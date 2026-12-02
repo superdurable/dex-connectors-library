@@ -24,3 +24,5 @@ starts a Worker and a Flow with that static connection name. Its integration
 test uses a local provider stand-in and a real Dex Worker and Client. Run
 `npm run check` for type, lint, unit, conformance replay, and build checks.
 Live Postmark authorization and API behavior remain unverified.
+
+This package exposes all 19 operations in the [Postmark operation table](../README.md). The [runnable Flows](examples/outbound-lookup/README.md) show sends, templates, bounces, suppressions, and inbound actions.

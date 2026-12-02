@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -67,9 +133,9 @@ export type CredentialSource = CredentialProvider<Credentials>;
 /** ListOutboundMessagesInput chooses a bounded outbound search page. */
 export interface ListOutboundMessagesInput {
   /** Count is the number of messages requested, up to 500; zero selects 50. */
-  "count"?: number | undefined;
+  "count"?: SignedInteger | undefined;
   /** Offset is the zero-based page offset; zero starts at the first message. */
-  "offset"?: number | undefined;
+  "offset"?: SignedInteger | undefined;
 }
 /** MessageDetails contains non-secret outbound message metadata. */
 export interface MessageDetails {
@@ -83,7 +149,7 @@ export interface MessageDetails {
 /** MessagePage is one outbound message search page. */
 export interface MessagePage {
   /** TotalCount is the count of matching provider records. */
-  "TotalCount": number;
+  "TotalCount": SignedInteger;
   /** Messages contains the current outbound page. */
   "Messages": Array<MessageDetails> | null;
 }
@@ -92,11 +158,243 @@ export interface GetMessageDetailsInput {
   /** MessageID is Postmark's outbound message identifier. */
   "messageId": string;
 }
+/** SendEmailInput describes one plain text transactional message. */
+export interface SendEmailInput {
+  /** From is a sender signature verified in the Postmark server. */
+  "from": string;
+  /** To is one recipient email address. */
+  "to": string;
+  /** Subject is the message subject. */
+  "subject": string;
+  /** TextBody is the plain text email body. */
+  "textBody": string;
+}
+/** SentEmail identifies one message accepted by Postmark. */
+export interface SentEmail {
+  /** MessageID is Postmark's outbound message identifier. */
+  "MessageID": string;
+  /** To is the accepted recipient. */
+  "To": string;
+}
+/** ListTemplatesInput chooses a template page. */
+export interface ListTemplatesInput {
+  /** Count is the page size; zero selects 50. */
+  "count"?: SignedInteger | undefined;
+  /** Offset is the zero-based page offset. */
+  "offset"?: SignedInteger | undefined;
+}
+/** Template is a Postmark server template with its stable provider identity. */
+export interface Template {
+  /** TemplateID is the Postmark numeric template identity. */
+  "TemplateId": SignedInteger;
+  /** Name is the server-visible template name. */
+  "Name": string;
+  /** Alias is the optional stable template alias. */
+  "Alias": string;
+  /** Active indicates that the template can be used to send email. */
+  "Active": boolean;
+  /** Subject is the standard-template subject markup when returned. */
+  "Subject"?: string | undefined;
+  /** TextBody is the plain-text markup when returned. */
+  "TextBody"?: string | undefined;
+  /** HtmlBody is the HTML markup when returned. */
+  "HtmlBody"?: string | undefined;
+}
+/** TemplatePage contains one bounded page of server templates. */
+export interface TemplatePage {
+  /** TotalCount is the count across all pages. */
+  "TotalCount": SignedInteger;
+  /** Templates contains the requested page. */
+  "Templates": Array<Template> | null;
+}
+/** GetTemplateInput identifies a template by numeric ID or alias. */
+export interface GetTemplateInput {
+  /** TemplateIDOrAlias is the server template ID or alias. */
+  "templateIdOrAlias": string;
+}
+/** CreateTemplateInput describes one standard transactional template. */
+export interface CreateTemplateInput {
+  /** Name is the server-visible template name. */
+  "name": string;
+  /** Subject is the template subject markup. */
+  "subject": string;
+  /** TextBody is plain-text markup; either it or HtmlBody is required. */
+  "textBody"?: string | undefined;
+  /** HtmlBody is HTML markup; either it or TextBody is required. */
+  "htmlBody"?: string | undefined;
+}
+/** UpdateTemplateInput replaces the editable fields of one standard template. */
+export interface UpdateTemplateInput {
+  /** TemplateIDOrAlias identifies the existing template. */
+  "templateIdOrAlias": string;
+  /** Name is the complete replacement name. */
+  "name": string;
+  /** Subject is the complete replacement subject markup. */
+  "subject": string;
+  /** TextBody is complete plain-text markup; either it or HtmlBody is required. */
+  "textBody"?: string | undefined;
+  /** HtmlBody is complete HTML markup; either it or TextBody is required. */
+  "htmlBody"?: string | undefined;
+  /** Alias optionally replaces the template alias; blank retains the current alias. */
+  "alias"?: string | undefined;
+}
+/** DeleteTemplateInput identifies a template to remove. */
+export interface DeleteTemplateInput {
+  /** TemplateIDOrAlias is the provider template ID or alias. */
+  "templateIdOrAlias": string;
+}
+/** DeletedTemplate confirms that the template is absent. */
+export interface DeletedTemplate {
+  /** Deleted is true when Postmark deleted the template or it was already absent. */
+  "deleted": boolean;
+}
+/** ListBouncesInput selects a bounded bounce page. */
+export interface ListBouncesInput {
+  /** Count is the page size, up to 500; zero selects 50. */
+  "count"?: SignedInteger | undefined;
+  /** Offset is the zero-based page offset. */
+  "offset"?: SignedInteger | undefined;
+}
+/** Bounce contains non-secret Postmark delivery failure metadata. */
+export interface Bounce {
+  /** ID is the provider bounce identity. */
+  "ID": SignedInteger;
+  /** Type classifies the delivery failure. */
+  "Type": string;
+  /** Email is the affected recipient address. */
+  "Email": string;
+  /** Inactive reports whether Postmark deactivated the recipient. */
+  "Inactive": boolean;
+  /** CanActivate reports whether Postmark permits reactivation. */
+  "CanActivate": boolean;
+  /** MessageID is the associated outbound message identity. */
+  "MessageID"?: string | undefined;
+}
+/** BouncePage contains one bounded page of delivery failures. */
+export interface BouncePage {
+  /** TotalCount is the number of matching bounces. */
+  "TotalCount": SignedInteger;
+  /** Bounces contains the current page. */
+  "Bounces": Array<Bounce> | null;
+}
+/** GetBounceInput identifies one bounce. */
+export interface GetBounceInput {
+  /** BounceID is the numeric provider identity. */
+  "bounceId": SignedInteger;
+}
+/** ActivateBounceInput identifies a bounce whose recipient should be reactivated. */
+export interface ActivateBounceInput {
+  /** BounceID is the numeric provider identity. */
+  "bounceId": SignedInteger;
+}
+/** ListSuppressionsInput chooses a message stream and optional recipient filter. */
+export interface ListSuppressionsInput {
+  /** StreamID is the ID shown under the server's Message Streams page. */
+  "streamId": string;
+  /** EmailAddress filters to one recipient when set. */
+  "emailAddress"?: string | undefined;
+}
+/** Suppression identifies an inactive recipient in one Postmark message stream. */
+export interface Suppression {
+  /** EmailAddress is the suppressed recipient. */
+  "EmailAddress": string;
+  /** SuppressionReason distinguishes hard bounces, complaints, and manual blocks. */
+  "SuppressionReason": string;
+  /** Origin identifies the recipient, customer, or administrator source. */
+  "Origin": string;
+  /** CreatedAt is the provider timestamp for the suppression. */
+  "CreatedAt"?: string | undefined;
+}
+/** SuppressionPage contains matching suppressions for one message stream. */
+export interface SuppressionPage {
+  /** Suppressions contains the matching recipients. */
+  "Suppressions": Array<Suppression> | null;
+}
+/** CreateSuppressionInput blocks one recipient in one message stream. */
+export interface CreateSuppressionInput {
+  /** StreamID is the ID shown under the server's Message Streams page. */
+  "streamId": string;
+  /** EmailAddress is the recipient to suppress. */
+  "emailAddress": string;
+}
+/** SuppressionAction reports the provider's per-address outcome. */
+export interface SuppressionAction {
+  /** EmailAddress is the requested recipient. */
+  "EmailAddress": string;
+  /** Status is Suppressed or Deleted on success. */
+  "Status": string;
+}
+/** DeleteSuppressionInput reactivates one non-complaint recipient in one stream. */
+export interface DeleteSuppressionInput {
+  /** StreamID is the ID shown under the server's Message Streams page. */
+  "streamId": string;
+  /** EmailAddress is the recipient to unsuppress. */
+  "emailAddress": string;
+}
+/** SendEmailWithTemplateInput describes one transactional message rendered from a Postmark template. */
+export interface SendEmailWithTemplateInput {
+  /** From is a sender signature verified in the Postmark server. */
+  "from": string;
+  /** To is one recipient email address. */
+  "to": string;
+  /** TemplateAlias identifies a standard template in the server. */
+  "templateAlias": string;
+  /** TemplateModel supplies the template rendering values; do not include secrets. */
+  "templateModel": { [key: string]: unknown | null } | null;
+}
+/** ListInboundMessagesInput chooses a bounded inbound search page. */
+export interface ListInboundMessagesInput {
+  /** Count is the page size, up to 500; zero selects 50. */
+  "count"?: SignedInteger | undefined;
+  /** Offset is the zero-based page offset. */
+  "offset"?: SignedInteger | undefined;
+  /** Status optionally filters to blocked, processed, queued, failed, or scheduled messages. */
+  "status"?: string | undefined;
+}
+/** InboundMessage contains inbound activity metadata without message bodies or attachments. */
+export interface InboundMessage {
+  /** MessageID identifies the provider message. */
+  "MessageID": string;
+  /** From is the sender address. */
+  "From": string;
+  /** To is the receiving address. */
+  "To": string;
+  /** Subject is the email subject. */
+  "Subject": string;
+  /** Status is the provider's processing state. */
+  "Status": string;
+  /** BlockedReason describes a provider rule, when present. */
+  "BlockedReason"?: string | undefined;
+}
+/** InboundMessagePage is one bounded inbound activity page. */
+export interface InboundMessagePage {
+  /** TotalCount is the count of matching messages. */
+  "TotalCount": SignedInteger;
+  /** Messages contains the requested page. */
+  "InboundMessages": Array<InboundMessage> | null;
+}
+/** GetInboundMessageDetailsInput identifies one inbound message. */
+export interface GetInboundMessageDetailsInput {
+  /** MessageID is the provider inbound message identity. */
+  "messageId": string;
+}
+/** InboundMessageActionInput identifies a blocked or failed inbound message. */
+export interface InboundMessageActionInput {
+  /** MessageID is the provider inbound message identity. */
+  "messageId": string;
+}
+/** InboundMessageAction confirms a provider processing request. */
+export interface InboundMessageAction {
+  /** MessageID is the requested provider message identity. */
+  "messageId": string;
+  /** Accepted is true when Postmark confirms the bypass or retry. */
+  "accepted": boolean;
+}
 
 /** Runtime validator for ListOutboundMessagesInput. */
 export const ListOutboundMessagesInputSchema = z.strictObject({
-  "count": z.number().int().optional(),
-  "offset": z.number().int().optional(),
+  "count": signedIntegerSchema.optional(),
+  "offset": signedIntegerSchema.optional(),
 }) satisfies z.ZodType<ListOutboundMessagesInput>;
 
 /** Runtime validator for MessageDetails. */
@@ -108,7 +406,7 @@ export const MessageDetailsSchema = z.strictObject({
 
 /** Runtime validator for MessagePage. */
 export const MessagePageSchema = z.strictObject({
-  "TotalCount": z.number().int(),
+  "TotalCount": signedIntegerSchema,
   "Messages": z.array(MessageDetailsSchema).nullable(),
 }) satisfies z.ZodType<MessagePage>;
 
@@ -116,3 +414,189 @@ export const MessagePageSchema = z.strictObject({
 export const GetMessageDetailsInputSchema = z.strictObject({
   "messageId": z.string(),
 }) satisfies z.ZodType<GetMessageDetailsInput>;
+
+/** Runtime validator for SendEmailInput. */
+export const SendEmailInputSchema = z.strictObject({
+  "from": z.string(),
+  "to": z.string(),
+  "subject": z.string(),
+  "textBody": z.string(),
+}) satisfies z.ZodType<SendEmailInput>;
+
+/** Runtime validator for SentEmail. */
+export const SentEmailSchema = z.strictObject({
+  "MessageID": z.string(),
+  "To": z.string(),
+}) satisfies z.ZodType<SentEmail>;
+
+/** Runtime validator for ListTemplatesInput. */
+export const ListTemplatesInputSchema = z.strictObject({
+  "count": signedIntegerSchema.optional(),
+  "offset": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ListTemplatesInput>;
+
+/** Runtime validator for Template. */
+export const TemplateSchema = z.strictObject({
+  "TemplateId": signedIntegerSchema,
+  "Name": z.string(),
+  "Alias": z.string(),
+  "Active": z.boolean(),
+  "Subject": z.string().optional(),
+  "TextBody": z.string().optional(),
+  "HtmlBody": z.string().optional(),
+}) satisfies z.ZodType<Template>;
+
+/** Runtime validator for TemplatePage. */
+export const TemplatePageSchema = z.strictObject({
+  "TotalCount": signedIntegerSchema,
+  "Templates": z.array(TemplateSchema).nullable(),
+}) satisfies z.ZodType<TemplatePage>;
+
+/** Runtime validator for GetTemplateInput. */
+export const GetTemplateInputSchema = z.strictObject({
+  "templateIdOrAlias": z.string(),
+}) satisfies z.ZodType<GetTemplateInput>;
+
+/** Runtime validator for CreateTemplateInput. */
+export const CreateTemplateInputSchema = z.strictObject({
+  "name": z.string(),
+  "subject": z.string(),
+  "textBody": z.string().optional(),
+  "htmlBody": z.string().optional(),
+}) satisfies z.ZodType<CreateTemplateInput>;
+
+/** Runtime validator for UpdateTemplateInput. */
+export const UpdateTemplateInputSchema = z.strictObject({
+  "templateIdOrAlias": z.string(),
+  "name": z.string(),
+  "subject": z.string(),
+  "textBody": z.string().optional(),
+  "htmlBody": z.string().optional(),
+  "alias": z.string().optional(),
+}) satisfies z.ZodType<UpdateTemplateInput>;
+
+/** Runtime validator for DeleteTemplateInput. */
+export const DeleteTemplateInputSchema = z.strictObject({
+  "templateIdOrAlias": z.string(),
+}) satisfies z.ZodType<DeleteTemplateInput>;
+
+/** Runtime validator for DeletedTemplate. */
+export const DeletedTemplateSchema = z.strictObject({
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedTemplate>;
+
+/** Runtime validator for ListBouncesInput. */
+export const ListBouncesInputSchema = z.strictObject({
+  "count": signedIntegerSchema.optional(),
+  "offset": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ListBouncesInput>;
+
+/** Runtime validator for Bounce. */
+export const BounceSchema = z.strictObject({
+  "ID": signedIntegerSchema,
+  "Type": z.string(),
+  "Email": z.string(),
+  "Inactive": z.boolean(),
+  "CanActivate": z.boolean(),
+  "MessageID": z.string().optional(),
+}) satisfies z.ZodType<Bounce>;
+
+/** Runtime validator for BouncePage. */
+export const BouncePageSchema = z.strictObject({
+  "TotalCount": signedIntegerSchema,
+  "Bounces": z.array(BounceSchema).nullable(),
+}) satisfies z.ZodType<BouncePage>;
+
+/** Runtime validator for GetBounceInput. */
+export const GetBounceInputSchema = z.strictObject({
+  "bounceId": signedIntegerSchema,
+}) satisfies z.ZodType<GetBounceInput>;
+
+/** Runtime validator for ActivateBounceInput. */
+export const ActivateBounceInputSchema = z.strictObject({
+  "bounceId": signedIntegerSchema,
+}) satisfies z.ZodType<ActivateBounceInput>;
+
+/** Runtime validator for ListSuppressionsInput. */
+export const ListSuppressionsInputSchema = z.strictObject({
+  "streamId": z.string(),
+  "emailAddress": z.string().optional(),
+}) satisfies z.ZodType<ListSuppressionsInput>;
+
+/** Runtime validator for Suppression. */
+export const SuppressionSchema = z.strictObject({
+  "EmailAddress": z.string(),
+  "SuppressionReason": z.string(),
+  "Origin": z.string(),
+  "CreatedAt": z.string().optional(),
+}) satisfies z.ZodType<Suppression>;
+
+/** Runtime validator for SuppressionPage. */
+export const SuppressionPageSchema = z.strictObject({
+  "Suppressions": z.array(SuppressionSchema).nullable(),
+}) satisfies z.ZodType<SuppressionPage>;
+
+/** Runtime validator for CreateSuppressionInput. */
+export const CreateSuppressionInputSchema = z.strictObject({
+  "streamId": z.string(),
+  "emailAddress": z.string(),
+}) satisfies z.ZodType<CreateSuppressionInput>;
+
+/** Runtime validator for SuppressionAction. */
+export const SuppressionActionSchema = z.strictObject({
+  "EmailAddress": z.string(),
+  "Status": z.string(),
+}) satisfies z.ZodType<SuppressionAction>;
+
+/** Runtime validator for DeleteSuppressionInput. */
+export const DeleteSuppressionInputSchema = z.strictObject({
+  "streamId": z.string(),
+  "emailAddress": z.string(),
+}) satisfies z.ZodType<DeleteSuppressionInput>;
+
+/** Runtime validator for SendEmailWithTemplateInput. */
+export const SendEmailWithTemplateInputSchema = z.strictObject({
+  "from": z.string(),
+  "to": z.string(),
+  "templateAlias": z.string(),
+  "templateModel": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<SendEmailWithTemplateInput>;
+
+/** Runtime validator for ListInboundMessagesInput. */
+export const ListInboundMessagesInputSchema = z.strictObject({
+  "count": signedIntegerSchema.optional(),
+  "offset": signedIntegerSchema.optional(),
+  "status": z.string().optional(),
+}) satisfies z.ZodType<ListInboundMessagesInput>;
+
+/** Runtime validator for InboundMessage. */
+export const InboundMessageSchema = z.strictObject({
+  "MessageID": z.string(),
+  "From": z.string(),
+  "To": z.string(),
+  "Subject": z.string(),
+  "Status": z.string(),
+  "BlockedReason": z.string().optional(),
+}) satisfies z.ZodType<InboundMessage>;
+
+/** Runtime validator for InboundMessagePage. */
+export const InboundMessagePageSchema = z.strictObject({
+  "TotalCount": signedIntegerSchema,
+  "InboundMessages": z.array(InboundMessageSchema).nullable(),
+}) satisfies z.ZodType<InboundMessagePage>;
+
+/** Runtime validator for GetInboundMessageDetailsInput. */
+export const GetInboundMessageDetailsInputSchema = z.strictObject({
+  "messageId": z.string(),
+}) satisfies z.ZodType<GetInboundMessageDetailsInput>;
+
+/** Runtime validator for InboundMessageActionInput. */
+export const InboundMessageActionInputSchema = z.strictObject({
+  "messageId": z.string(),
+}) satisfies z.ZodType<InboundMessageActionInput>;
+
+/** Runtime validator for InboundMessageAction. */
+export const InboundMessageActionSchema = z.strictObject({
+  "messageId": z.string(),
+  "accepted": z.boolean(),
+}) satisfies z.ZodType<InboundMessageAction>;

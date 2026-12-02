@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "postmark";
@@ -70,3 +70,511 @@ export const GetMessageDetailsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getMessageDetails. */
 export const GetMessageDetailsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for sendEmail. */
+export const SendEmailBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Postmark accepted the email. */
+export const SendEmailBranchSent = SendEmailBranch.Sent;
+/** Postmark definitively refused the email. */
+export const SendEmailBranchProviderRejected = SendEmailBranch.ProviderRejected;
+/** The capped send could not be confirmed from Postmark activity. */
+export const SendEmailBranchUncertain = SendEmailBranch.Uncertain;
+/** Local email input or connection credentials are invalid. */
+export const SendEmailBranchDefect = SendEmailBranch.Defect;
+/** Manifest definition for sendEmail. */
+export const SendEmailDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendEmail" },
+  branches: [
+    { id: "sent", description: "Postmark accepted the email." },
+    { id: "providerRejected", description: "Postmark definitively refused the email.", optional: true },
+    { id: "uncertain", description: "The capped send could not be confirmed from Postmark activity.", optional: true },
+    { id: "defect", description: "Local email input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendEmail. */
+export const SendEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listTemplates. */
+export const ListTemplatesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** ListTemplates listed outcome. */
+export const ListTemplatesBranchListed = ListTemplatesBranch.Listed;
+/** ListTemplates providerRejected outcome. */
+export const ListTemplatesBranchProviderRejected = ListTemplatesBranch.ProviderRejected;
+/** ListTemplates invalidResponse outcome. */
+export const ListTemplatesBranchInvalidResponse = ListTemplatesBranch.InvalidResponse;
+/** ListTemplates defect outcome. */
+export const ListTemplatesBranchDefect = ListTemplatesBranch.Defect;
+/** Manifest definition for listTemplates. */
+export const ListTemplatesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTemplates" },
+  branches: [
+    { id: "listed", description: "ListTemplates listed outcome." },
+    { id: "providerRejected", description: "ListTemplates providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "ListTemplates invalidResponse outcome.", optional: true },
+    { id: "defect", description: "ListTemplates defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTemplates. */
+export const ListTemplatesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTemplate. */
+export const GetTemplateBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** GetTemplate found outcome. */
+export const GetTemplateBranchFound = GetTemplateBranch.Found;
+/** GetTemplate providerRejected outcome. */
+export const GetTemplateBranchProviderRejected = GetTemplateBranch.ProviderRejected;
+/** GetTemplate invalidResponse outcome. */
+export const GetTemplateBranchInvalidResponse = GetTemplateBranch.InvalidResponse;
+/** GetTemplate defect outcome. */
+export const GetTemplateBranchDefect = GetTemplateBranch.Defect;
+/** Manifest definition for getTemplate. */
+export const GetTemplateDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTemplate" },
+  branches: [
+    { id: "found", description: "GetTemplate found outcome." },
+    { id: "providerRejected", description: "GetTemplate providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "GetTemplate invalidResponse outcome.", optional: true },
+    { id: "defect", description: "GetTemplate defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTemplate. */
+export const GetTemplateMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createTemplate. */
+export const CreateTemplateBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** CreateTemplate created outcome. */
+export const CreateTemplateBranchCreated = CreateTemplateBranch.Created;
+/** CreateTemplate providerRejected outcome. */
+export const CreateTemplateBranchProviderRejected = CreateTemplateBranch.ProviderRejected;
+/** CreateTemplate uncertain outcome. */
+export const CreateTemplateBranchUncertain = CreateTemplateBranch.Uncertain;
+/** CreateTemplate defect outcome. */
+export const CreateTemplateBranchDefect = CreateTemplateBranch.Defect;
+/** Manifest definition for createTemplate. */
+export const CreateTemplateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTemplate" },
+  branches: [
+    { id: "created", description: "CreateTemplate created outcome." },
+    { id: "providerRejected", description: "CreateTemplate providerRejected outcome.", optional: true },
+    { id: "uncertain", description: "CreateTemplate uncertain outcome.", optional: true },
+    { id: "defect", description: "CreateTemplate defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTemplate. */
+export const CreateTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateTemplate. */
+export const UpdateTemplateBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** UpdateTemplate updated outcome. */
+export const UpdateTemplateBranchUpdated = UpdateTemplateBranch.Updated;
+/** UpdateTemplate providerRejected outcome. */
+export const UpdateTemplateBranchProviderRejected = UpdateTemplateBranch.ProviderRejected;
+/** UpdateTemplate invalidResponse outcome. */
+export const UpdateTemplateBranchInvalidResponse = UpdateTemplateBranch.InvalidResponse;
+/** UpdateTemplate defect outcome. */
+export const UpdateTemplateBranchDefect = UpdateTemplateBranch.Defect;
+/** Manifest definition for updateTemplate. */
+export const UpdateTemplateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateTemplate" },
+  branches: [
+    { id: "updated", description: "UpdateTemplate updated outcome." },
+    { id: "providerRejected", description: "UpdateTemplate providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "UpdateTemplate invalidResponse outcome.", optional: true },
+    { id: "defect", description: "UpdateTemplate defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateTemplate. */
+export const UpdateTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteTemplate. */
+export const DeleteTemplateBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** DeleteTemplate deleted outcome. */
+export const DeleteTemplateBranchDeleted = DeleteTemplateBranch.Deleted;
+/** DeleteTemplate providerRejected outcome. */
+export const DeleteTemplateBranchProviderRejected = DeleteTemplateBranch.ProviderRejected;
+/** DeleteTemplate defect outcome. */
+export const DeleteTemplateBranchDefect = DeleteTemplateBranch.Defect;
+/** Manifest definition for deleteTemplate. */
+export const DeleteTemplateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteTemplate" },
+  branches: [
+    { id: "deleted", description: "DeleteTemplate deleted outcome." },
+    { id: "providerRejected", description: "DeleteTemplate providerRejected outcome.", optional: true },
+    { id: "defect", description: "DeleteTemplate defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteTemplate. */
+export const DeleteTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listBounces. */
+export const ListBouncesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Postmark returned the requested bounce outcome. */
+export const ListBouncesBranchListed = ListBouncesBranch.Listed;
+/** Postmark providerRejected outcome. */
+export const ListBouncesBranchProviderRejected = ListBouncesBranch.ProviderRejected;
+/** Postmark invalidResponse outcome. */
+export const ListBouncesBranchInvalidResponse = ListBouncesBranch.InvalidResponse;
+/** Postmark defect outcome. */
+export const ListBouncesBranchDefect = ListBouncesBranch.Defect;
+/** Manifest definition for listBounces. */
+export const ListBouncesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listBounces" },
+  branches: [
+    { id: "listed", description: "Postmark returned the requested bounce outcome." },
+    { id: "providerRejected", description: "Postmark providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "Postmark invalidResponse outcome.", optional: true },
+    { id: "defect", description: "Postmark defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listBounces. */
+export const ListBouncesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getBounce. */
+export const GetBounceBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Postmark returned the requested bounce outcome. */
+export const GetBounceBranchFound = GetBounceBranch.Found;
+/** Postmark providerRejected outcome. */
+export const GetBounceBranchProviderRejected = GetBounceBranch.ProviderRejected;
+/** Postmark invalidResponse outcome. */
+export const GetBounceBranchInvalidResponse = GetBounceBranch.InvalidResponse;
+/** Postmark defect outcome. */
+export const GetBounceBranchDefect = GetBounceBranch.Defect;
+/** Manifest definition for getBounce. */
+export const GetBounceDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getBounce" },
+  branches: [
+    { id: "found", description: "Postmark returned the requested bounce outcome." },
+    { id: "providerRejected", description: "Postmark providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "Postmark invalidResponse outcome.", optional: true },
+    { id: "defect", description: "Postmark defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getBounce. */
+export const GetBounceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for activateBounce. */
+export const ActivateBounceBranch = {
+  Activated: "activated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Postmark returned the requested bounce outcome. */
+export const ActivateBounceBranchActivated = ActivateBounceBranch.Activated;
+/** Postmark providerRejected outcome. */
+export const ActivateBounceBranchProviderRejected = ActivateBounceBranch.ProviderRejected;
+/** Postmark invalidResponse outcome. */
+export const ActivateBounceBranchInvalidResponse = ActivateBounceBranch.InvalidResponse;
+/** Postmark defect outcome. */
+export const ActivateBounceBranchDefect = ActivateBounceBranch.Defect;
+/** Manifest definition for activateBounce. */
+export const ActivateBounceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "activateBounce" },
+  branches: [
+    { id: "activated", description: "Postmark returned the requested bounce outcome." },
+    { id: "providerRejected", description: "Postmark providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "Postmark invalidResponse outcome.", optional: true },
+    { id: "defect", description: "Postmark defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for activateBounce. */
+export const ActivateBounceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listSuppressions. */
+export const ListSuppressionsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Postmark confirmed the suppression outcome. */
+export const ListSuppressionsBranchListed = ListSuppressionsBranch.Listed;
+/** Postmark providerRejected outcome. */
+export const ListSuppressionsBranchProviderRejected = ListSuppressionsBranch.ProviderRejected;
+/** Postmark invalidResponse outcome. */
+export const ListSuppressionsBranchInvalidResponse = ListSuppressionsBranch.InvalidResponse;
+/** Postmark defect outcome. */
+export const ListSuppressionsBranchDefect = ListSuppressionsBranch.Defect;
+/** Manifest definition for listSuppressions. */
+export const ListSuppressionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSuppressions" },
+  branches: [
+    { id: "listed", description: "Postmark confirmed the suppression outcome." },
+    { id: "providerRejected", description: "Postmark providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "Postmark invalidResponse outcome.", optional: true },
+    { id: "defect", description: "Postmark defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSuppressions. */
+export const ListSuppressionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createSuppression. */
+export const CreateSuppressionBranch = {
+  Suppressed: "suppressed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Postmark confirmed the suppression outcome. */
+export const CreateSuppressionBranchSuppressed = CreateSuppressionBranch.Suppressed;
+/** Postmark providerRejected outcome. */
+export const CreateSuppressionBranchProviderRejected = CreateSuppressionBranch.ProviderRejected;
+/** Postmark invalidResponse outcome. */
+export const CreateSuppressionBranchInvalidResponse = CreateSuppressionBranch.InvalidResponse;
+/** Postmark defect outcome. */
+export const CreateSuppressionBranchDefect = CreateSuppressionBranch.Defect;
+/** Manifest definition for createSuppression. */
+export const CreateSuppressionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createSuppression" },
+  branches: [
+    { id: "suppressed", description: "Postmark confirmed the suppression outcome." },
+    { id: "providerRejected", description: "Postmark providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "Postmark invalidResponse outcome.", optional: true },
+    { id: "defect", description: "Postmark defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createSuppression. */
+export const CreateSuppressionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteSuppression. */
+export const DeleteSuppressionBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Postmark confirmed the suppression outcome. */
+export const DeleteSuppressionBranchDeleted = DeleteSuppressionBranch.Deleted;
+/** Postmark providerRejected outcome. */
+export const DeleteSuppressionBranchProviderRejected = DeleteSuppressionBranch.ProviderRejected;
+/** Postmark invalidResponse outcome. */
+export const DeleteSuppressionBranchInvalidResponse = DeleteSuppressionBranch.InvalidResponse;
+/** Postmark defect outcome. */
+export const DeleteSuppressionBranchDefect = DeleteSuppressionBranch.Defect;
+/** Manifest definition for deleteSuppression. */
+export const DeleteSuppressionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteSuppression" },
+  branches: [
+    { id: "deleted", description: "Postmark confirmed the suppression outcome." },
+    { id: "providerRejected", description: "Postmark providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "Postmark invalidResponse outcome.", optional: true },
+    { id: "defect", description: "Postmark defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteSuppression. */
+export const DeleteSuppressionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendEmailWithTemplate. */
+export const SendEmailWithTemplateBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Postmark accepted the templated email. */
+export const SendEmailWithTemplateBranchSent = SendEmailWithTemplateBranch.Sent;
+/** Postmark definitively refused the templated email. */
+export const SendEmailWithTemplateBranchProviderRejected = SendEmailWithTemplateBranch.ProviderRejected;
+/** The capped send could not be confirmed from outbound activity. */
+export const SendEmailWithTemplateBranchUncertain = SendEmailWithTemplateBranch.Uncertain;
+/** Local template input or connection credentials are invalid. */
+export const SendEmailWithTemplateBranchDefect = SendEmailWithTemplateBranch.Defect;
+/** Manifest definition for sendEmailWithTemplate. */
+export const SendEmailWithTemplateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendEmailWithTemplate" },
+  branches: [
+    { id: "sent", description: "Postmark accepted the templated email." },
+    { id: "providerRejected", description: "Postmark definitively refused the templated email.", optional: true },
+    { id: "uncertain", description: "The capped send could not be confirmed from outbound activity.", optional: true },
+    { id: "defect", description: "Local template input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendEmailWithTemplate. */
+export const SendEmailWithTemplateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listInboundMessages. */
+export const ListInboundMessagesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Postmark returned the requested inbound outcome. */
+export const ListInboundMessagesBranchListed = ListInboundMessagesBranch.Listed;
+/** Postmark providerRejected outcome. */
+export const ListInboundMessagesBranchProviderRejected = ListInboundMessagesBranch.ProviderRejected;
+/** Postmark invalidResponse outcome. */
+export const ListInboundMessagesBranchInvalidResponse = ListInboundMessagesBranch.InvalidResponse;
+/** Postmark defect outcome. */
+export const ListInboundMessagesBranchDefect = ListInboundMessagesBranch.Defect;
+/** Manifest definition for listInboundMessages. */
+export const ListInboundMessagesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listInboundMessages" },
+  branches: [
+    { id: "listed", description: "Postmark returned the requested inbound outcome." },
+    { id: "providerRejected", description: "Postmark providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "Postmark invalidResponse outcome.", optional: true },
+    { id: "defect", description: "Postmark defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listInboundMessages. */
+export const ListInboundMessagesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getInboundMessageDetails. */
+export const GetInboundMessageDetailsBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Postmark returned the requested inbound outcome. */
+export const GetInboundMessageDetailsBranchFound = GetInboundMessageDetailsBranch.Found;
+/** Postmark notFound outcome. */
+export const GetInboundMessageDetailsBranchNotFound = GetInboundMessageDetailsBranch.NotFound;
+/** Postmark providerRejected outcome. */
+export const GetInboundMessageDetailsBranchProviderRejected = GetInboundMessageDetailsBranch.ProviderRejected;
+/** Postmark invalidResponse outcome. */
+export const GetInboundMessageDetailsBranchInvalidResponse = GetInboundMessageDetailsBranch.InvalidResponse;
+/** Postmark defect outcome. */
+export const GetInboundMessageDetailsBranchDefect = GetInboundMessageDetailsBranch.Defect;
+/** Manifest definition for getInboundMessageDetails. */
+export const GetInboundMessageDetailsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getInboundMessageDetails" },
+  branches: [
+    { id: "found", description: "Postmark returned the requested inbound outcome." },
+    { id: "notFound", description: "Postmark notFound outcome.", optional: true },
+    { id: "providerRejected", description: "Postmark providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "Postmark invalidResponse outcome.", optional: true },
+    { id: "defect", description: "Postmark defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getInboundMessageDetails. */
+export const GetInboundMessageDetailsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for bypassInboundMessage. */
+export const BypassInboundMessageBranch = {
+  Bypassed: "bypassed",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Postmark returned the requested inbound outcome. */
+export const BypassInboundMessageBranchBypassed = BypassInboundMessageBranch.Bypassed;
+/** Postmark providerRejected outcome. */
+export const BypassInboundMessageBranchProviderRejected = BypassInboundMessageBranch.ProviderRejected;
+/** Postmark uncertain outcome. */
+export const BypassInboundMessageBranchUncertain = BypassInboundMessageBranch.Uncertain;
+/** Postmark defect outcome. */
+export const BypassInboundMessageBranchDefect = BypassInboundMessageBranch.Defect;
+/** Manifest definition for bypassInboundMessage. */
+export const BypassInboundMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "bypassInboundMessage" },
+  branches: [
+    { id: "bypassed", description: "Postmark returned the requested inbound outcome." },
+    { id: "providerRejected", description: "Postmark providerRejected outcome.", optional: true },
+    { id: "uncertain", description: "Postmark uncertain outcome.", optional: true },
+    { id: "defect", description: "Postmark defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for bypassInboundMessage. */
+export const BypassInboundMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for retryInboundMessage. */
+export const RetryInboundMessageBranch = {
+  Retried: "retried",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Postmark returned the requested inbound outcome. */
+export const RetryInboundMessageBranchRetried = RetryInboundMessageBranch.Retried;
+/** Postmark providerRejected outcome. */
+export const RetryInboundMessageBranchProviderRejected = RetryInboundMessageBranch.ProviderRejected;
+/** Postmark uncertain outcome. */
+export const RetryInboundMessageBranchUncertain = RetryInboundMessageBranch.Uncertain;
+/** Postmark defect outcome. */
+export const RetryInboundMessageBranchDefect = RetryInboundMessageBranch.Defect;
+/** Manifest definition for retryInboundMessage. */
+export const RetryInboundMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "retryInboundMessage" },
+  branches: [
+    { id: "retried", description: "Postmark returned the requested inbound outcome." },
+    { id: "providerRejected", description: "Postmark providerRejected outcome.", optional: true },
+    { id: "uncertain", description: "Postmark uncertain outcome.", optional: true },
+    { id: "defect", description: "Postmark defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for retryInboundMessage. */
+export const RetryInboundMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

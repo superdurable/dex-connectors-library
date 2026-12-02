@@ -4,7 +4,7 @@ Install the Go module with `go get github.com/superdurable/dex-connectors-librar
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/postmark`.
 
-This Dex connector calls the public Postmark JSON API. Its
+Go, Python, and TypeScript expose all 19 operations for the Postmark JSON API. Its
 manifest version is `v0.4.0`; the Go module requires connector SDK `v0.38.0`
     and Dex Go SDK `v1.5.0` or newer. The runnable
 [`outbound-lookup` example](go/examples/outbound-lookup/README.md) shows a
@@ -14,8 +14,7 @@ The Python package is [`dex-connector-postmark`](python/README.md), imported as
 `dex_connectors.postmark`.
 
 The TypeScript package is [`@superdurable/connector-postmark`](typescript/README.md).
-Its [outbound lookup example](typescript/examples/outbound-lookup/README.md)
-uses the static `postmark` connection and a real Dex Worker and Client.
+The [Python](python/examples/outbound_lookup/README.md) and [TypeScript](typescript/examples/outbound-lookup/README.md) workers use the static `postmark` connection and register Flows for outbound activity, email, templates, bounces, suppressions, and inbound activity.
 
 ## Operations
 
@@ -138,3 +137,5 @@ test exercises a local provider stand-in through real Dex. Provider
 authorization and live API response variations remain unverified; a
 user-controlled live connection is still needed to confirm the account and
 permissions.
+
+The Python and TypeScript suites replay Go-recorded requests and outcomes. Local integration tests run the examples through Dex with a fixture provider. Postmark account authorization and live provider behavior remain unverified.

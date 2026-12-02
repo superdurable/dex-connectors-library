@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { PostmarkClient, type PostmarkClientOptions, type PostmarkRequestSender } from './client.js';
 export { ListOutboundMessagesOperation, GetMessageDetailsOperation } from './operations.js';
+export { SendEmailOperation, ListTemplatesOperation, GetTemplateOperation, CreateTemplateOperation, UpdateTemplateOperation, DeleteTemplateOperation, ListBouncesOperation, GetBounceOperation, ActivateBounceOperation, ListSuppressionsOperation, CreateSuppressionOperation, DeleteSuppressionOperation, SendEmailWithTemplateOperation, ListInboundMessagesOperation, GetInboundMessageDetailsOperation, BypassInboundMessageOperation, RetryInboundMessageOperation } from './management.js';

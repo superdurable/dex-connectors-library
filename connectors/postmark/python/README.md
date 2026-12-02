@@ -38,3 +38,5 @@ loaded a project containing the `postmark` connection.
 `postmarkmock.Mock` scripts both Queries and defaults to the manifest mock
 answers. Run `uv run pytest tests` for provider parity and manifest contract
 checks.
+
+This package exposes all 19 operations in the [Postmark operation table](../README.md). The [runnable Flows](examples/outbound_lookup/README.md) show sends, templates, bounces, suppressions, and inbound actions.

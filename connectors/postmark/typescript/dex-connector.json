@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-postmark",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "factories": [
     {
@@ -102,6 +102,929 @@
         "properties": {
           "messageId": {
             "description": "MessageID is Postmark's outbound message identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "messageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendEmailStep",
+      "kind": "mutation",
+      "operationId": "sendEmail",
+      "inputType": "SendEmailInput",
+      "description": "Send one transactional email with a durable dispatch fence and call-specific read-back marker.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendEmailInput describes one plain text transactional message.",
+        "properties": {
+          "from": {
+            "description": "From is a sender signature verified in the Postmark server.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the message subject.",
+            "type": "string"
+          },
+          "textBody": {
+            "description": "TextBody is the plain text email body.",
+            "type": "string"
+          },
+          "to": {
+            "description": "To is one recipient email address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "subject",
+          "textBody",
+          "to"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListTemplatesStep",
+      "kind": "query",
+      "operationId": "listTemplates",
+      "inputType": "ListTemplatesInput",
+      "description": "ListTemplates through the Postmark server-token Templates API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTemplatesInput chooses a template page.",
+        "properties": {
+          "count": {
+            "description": "Count is the page size; zero selects 50.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based page offset.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetTemplateStep",
+      "kind": "query",
+      "operationId": "getTemplate",
+      "inputType": "GetTemplateInput",
+      "description": "GetTemplate through the Postmark server-token Templates API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTemplateInput identifies a template by numeric ID or alias.",
+        "properties": {
+          "templateIdOrAlias": {
+            "description": "TemplateIDOrAlias is the server template ID or alias.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "templateIdOrAlias"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateTemplateStep",
+      "kind": "mutation",
+      "operationId": "createTemplate",
+      "inputType": "CreateTemplateInput",
+      "description": "CreateTemplate through the Postmark server-token Templates API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTemplateInput describes one standard transactional template.",
+        "properties": {
+          "htmlBody": {
+            "description": "HtmlBody is HTML markup; either it or TextBody is required.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the server-visible template name.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the template subject markup.",
+            "type": "string"
+          },
+          "textBody": {
+            "description": "TextBody is plain-text markup; either it or HtmlBody is required.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "subject"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateTemplateStep",
+      "kind": "mutation",
+      "operationId": "updateTemplate",
+      "inputType": "UpdateTemplateInput",
+      "description": "UpdateTemplate through the Postmark server-token Templates API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTemplateInput replaces the editable fields of one standard template.",
+        "properties": {
+          "alias": {
+            "description": "Alias optionally replaces the template alias; blank retains the current alias.",
+            "type": "string"
+          },
+          "htmlBody": {
+            "description": "HtmlBody is complete HTML markup; either it or TextBody is required.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the complete replacement name.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the complete replacement subject markup.",
+            "type": "string"
+          },
+          "templateIdOrAlias": {
+            "description": "TemplateIDOrAlias identifies the existing template.",
+            "type": "string"
+          },
+          "textBody": {
+            "description": "TextBody is complete plain-text markup; either it or HtmlBody is required.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "subject",
+          "templateIdOrAlias"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteTemplateStep",
+      "kind": "mutation",
+      "operationId": "deleteTemplate",
+      "inputType": "DeleteTemplateInput",
+      "description": "DeleteTemplate through the Postmark server-token Templates API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTemplateInput identifies a template to remove.",
+        "properties": {
+          "templateIdOrAlias": {
+            "description": "TemplateIDOrAlias is the provider template ID or alias.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "templateIdOrAlias"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListBouncesStep",
+      "kind": "query",
+      "operationId": "listBounces",
+      "inputType": "ListBouncesInput",
+      "description": "ListBounces through the Postmark server-token Bounce API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListBouncesInput selects a bounded bounce page.",
+        "properties": {
+          "count": {
+            "description": "Count is the page size, up to 500; zero selects 50.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based page offset.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetBounceStep",
+      "kind": "query",
+      "operationId": "getBounce",
+      "inputType": "GetBounceInput",
+      "description": "GetBounce through the Postmark server-token Bounce API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetBounceInput identifies one bounce.",
+        "properties": {
+          "bounceId": {
+            "description": "BounceID is the numeric provider identity.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bounceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newActivateBounceStep",
+      "kind": "mutation",
+      "operationId": "activateBounce",
+      "inputType": "ActivateBounceInput",
+      "description": "ActivateBounce through the Postmark server-token Bounce API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "activated",
+          "field": "activated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ActivateBounceInput identifies a bounce whose recipient should be reactivated.",
+        "properties": {
+          "bounceId": {
+            "description": "BounceID is the numeric provider identity.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "bounceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSuppressionsStep",
+      "kind": "query",
+      "operationId": "listSuppressions",
+      "inputType": "ListSuppressionsInput",
+      "description": "ListSuppressions through the Postmark server-token Suppressions API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSuppressionsInput chooses a message stream and optional recipient filter.",
+        "properties": {
+          "emailAddress": {
+            "description": "EmailAddress filters to one recipient when set.",
+            "type": "string"
+          },
+          "streamId": {
+            "description": "StreamID is the ID shown under the server's Message Streams page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "streamId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateSuppressionStep",
+      "kind": "mutation",
+      "operationId": "createSuppression",
+      "inputType": "CreateSuppressionInput",
+      "description": "CreateSuppression through the Postmark server-token Suppressions API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "suppressed",
+          "field": "suppressed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateSuppressionInput blocks one recipient in one message stream.",
+        "properties": {
+          "emailAddress": {
+            "description": "EmailAddress is the recipient to suppress.",
+            "type": "string"
+          },
+          "streamId": {
+            "description": "StreamID is the ID shown under the server's Message Streams page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailAddress",
+          "streamId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteSuppressionStep",
+      "kind": "mutation",
+      "operationId": "deleteSuppression",
+      "inputType": "DeleteSuppressionInput",
+      "description": "DeleteSuppression through the Postmark server-token Suppressions API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSuppressionInput reactivates one non-complaint recipient in one stream.",
+        "properties": {
+          "emailAddress": {
+            "description": "EmailAddress is the recipient to unsuppress.",
+            "type": "string"
+          },
+          "streamId": {
+            "description": "StreamID is the ID shown under the server's Message Streams page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailAddress",
+          "streamId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendEmailWithTemplateStep",
+      "kind": "mutation",
+      "operationId": "sendEmailWithTemplate",
+      "inputType": "SendEmailWithTemplateInput",
+      "description": "Send one transactional email using a Postmark template alias and model.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendEmailWithTemplateInput describes one transactional message rendered from a Postmark template.",
+        "properties": {
+          "from": {
+            "description": "From is a sender signature verified in the Postmark server.",
+            "type": "string"
+          },
+          "templateAlias": {
+            "description": "TemplateAlias identifies a standard template in the server.",
+            "type": "string"
+          },
+          "templateModel": {
+            "additionalProperties": {},
+            "description": "TemplateModel supplies the template rendering values; do not include secrets.",
+            "type": [
+              "object",
+              "null"
+            ]
+          },
+          "to": {
+            "description": "To is one recipient email address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "from",
+          "templateAlias",
+          "templateModel",
+          "to"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListInboundMessagesStep",
+      "kind": "query",
+      "operationId": "listInboundMessages",
+      "inputType": "ListInboundMessagesInput",
+      "description": "ListInboundMessages through the Postmark server-token Messages API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListInboundMessagesInput chooses a bounded inbound search page.",
+        "properties": {
+          "count": {
+            "description": "Count is the page size, up to 500; zero selects 50.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based page offset.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status optionally filters to blocked, processed, queued, failed, or scheduled messages.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetInboundMessageDetailsStep",
+      "kind": "query",
+      "operationId": "getInboundMessageDetails",
+      "inputType": "GetInboundMessageDetailsInput",
+      "description": "GetInboundMessageDetails through the Postmark server-token Messages API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetInboundMessageDetailsInput identifies one inbound message.",
+        "properties": {
+          "messageId": {
+            "description": "MessageID is the provider inbound message identity.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "messageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newBypassInboundMessageStep",
+      "kind": "mutation",
+      "operationId": "bypassInboundMessage",
+      "inputType": "InboundMessageActionInput",
+      "description": "BypassInboundMessage through the Postmark server-token Messages API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "bypassed",
+          "field": "bypassed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "InboundMessageActionInput identifies a blocked or failed inbound message.",
+        "properties": {
+          "messageId": {
+            "description": "MessageID is the provider inbound message identity.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "messageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newRetryInboundMessageStep",
+      "kind": "mutation",
+      "operationId": "retryInboundMessage",
+      "inputType": "InboundMessageActionInput",
+      "description": "RetryInboundMessage through the Postmark server-token Messages API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "retried",
+          "field": "retried",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "InboundMessageActionInput identifies a blocked or failed inbound message.",
+        "properties": {
+          "messageId": {
+            "description": "MessageID is the provider inbound message identity.",
             "type": "string"
           }
         },
