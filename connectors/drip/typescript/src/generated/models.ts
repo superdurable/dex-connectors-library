@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -64,6 +130,137 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** ListCampaignsInput selects a page and optional status or sort order. */
+export interface ListCampaignsInput {
+  /** AccountID is a numeric ID returned by ListAccounts. */
+  "accountId": string;
+  /** Page is one-based; zero selects the first page. */
+  "page"?: SignedInteger | undefined;
+  /** Status is draft, active, paused, or blank for all. */
+  "status"?: string | undefined;
+  /** Sort is created_at or name; blank uses Drip's default. */
+  "sort"?: string | undefined;
+  /** Direction is asc or desc; blank uses Drip's default. */
+  "direction"?: string | undefined;
+}
+/** CampaignMetadata contains a campaign's stable identity and lifecycle state. */
+export interface CampaignMetadata {
+  /** ID is Drip's campaign ID. */
+  "id": string;
+  /** Name is the campaign's private display name. */
+  "name": string;
+  /** Status is draft, active, or paused. */
+  "status": string;
+}
+/** CampaignsPage is one page of email series campaigns. */
+export interface CampaignsPage {
+  /** Campaigns contains the page's metadata. */
+  "campaigns": Array<CampaignMetadata> | null;
+  /** Page is the one-based returned page number. */
+  "page": SignedInteger;
+  /** TotalPages is the available number of pages. */
+  "totalPages": SignedInteger;
+  /** TotalCount is the total number of campaigns. */
+  "totalCount": SignedInteger;
+}
+/** CampaignIdentityInput identifies one email series campaign. */
+export interface CampaignIdentityInput {
+  /** AccountID is a numeric ID returned by ListAccounts. */
+  "accountId": string;
+  /** CampaignID is the numeric ID returned by ListCampaigns. */
+  "campaignId": string;
+}
+/** CampaignState confirms an absolute lifecycle state. */
+export interface CampaignState {
+  /** ID is the campaign ID. */
+  "id": string;
+  /** Status is active or paused. */
+  "status": string;
+}
+/** ListCampaignSubscribersInput selects a campaign subscriber page. */
+export interface ListCampaignSubscribersInput {
+  /** AccountID is a numeric Drip account ID. */
+  "accountId": string;
+  /** CampaignID is a numeric email series campaign ID. */
+  "campaignId": string;
+  /** Status is active, unsubscribed, or removed; blank selects active. */
+  "status"?: string | undefined;
+  /** Page is one-based; zero selects page one. */
+  "page"?: SignedInteger | undefined;
+  /** PerPage is 1–1000; zero selects Drip's default. */
+  "perPage"?: SignedInteger | undefined;
+  /** Direction is asc or desc by creation time; blank uses Drip's default. */
+  "direction"?: string | undefined;
+}
+/** SubscriberMetadata contains subscriber identity and status without custom fields. */
+export interface SubscriberMetadata {
+  /** ID is the stable Drip subscriber identifier. */
+  "id": string;
+  /** Email is the subscriber email address. */
+  "email": string;
+  /** FirstName is the given name when present. */
+  "firstName": string;
+  /** LastName is the surname when present. */
+  "lastName": string;
+  /** Status is the current subscriber status. */
+  "status": string;
+}
+/** SubscribersPage contains only identity and status from a Drip subscriber page. */
+export interface SubscribersPage {
+  /** Subscribers contains the page's subscriber metadata. */
+  "subscribers": Array<SubscriberMetadata> | null;
+  /** Page is the one-based page returned by Drip. */
+  "page": SignedInteger;
+  /** TotalPages is the total number of pages reported by Drip. */
+  "totalPages": SignedInteger;
+  /** TotalCount is the number of subscribers matching the filter. */
+  "totalCount": SignedInteger;
+}
+/** SubscriberIdentityInput selects one subscriber by ID or email. */
+export interface SubscriberIdentityInput {
+  /** AccountID is a numeric Drip account ID. */
+  "accountId": string;
+  /** SubscriberIDOrEmail is the stable Drip ID or email address. */
+  "subscriberIdOrEmail": string;
+}
+/** CampaignSubscription reports one email series campaign membership. */
+export interface CampaignSubscription {
+  /** ID is the subscription ID. */
+  "id": string;
+  /** CampaignID is the email series campaign ID. */
+  "campaignId": string;
+  /** Status is active, unsubscribed, or removed. */
+  "status": string;
+}
+/** CampaignSubscriptionsPage is one subscriber's campaign memberships. */
+export interface CampaignSubscriptionsPage {
+  /** Subscriptions contains the memberships returned by Drip. */
+  "subscriptions": Array<CampaignSubscription> | null;
+  /** Page is the one-based returned page number. */
+  "page": SignedInteger;
+  /** TotalPages is the number of available pages. */
+  "totalPages": SignedInteger;
+  /** TotalCount is the number of memberships. */
+  "totalCount": SignedInteger;
+}
+/** SubscribeToCampaignInput subscribes one email address to an email series campaign. */
+export interface SubscribeToCampaignInput {
+  /** AccountID is a numeric Drip account ID. */
+  "accountId": string;
+  /** CampaignID is a numeric email series campaign ID. */
+  "campaignId": string;
+  /** Email is the subscriber's email address and read-back identity. */
+  "email": string;
+}
+/** SubscriberCampaignIdentityInput selects one subscriber and campaign. */
+export interface SubscriberCampaignIdentityInput {
+  /** AccountID is a numeric Drip account ID. */
+  "accountId": string;
+  /** SubscriberIDOrEmail is the stable Drip ID or email address. */
+  "subscriberIdOrEmail": string;
+  /** CampaignID is a numeric email series campaign ID. */
+  "campaignId": string;
+}
 /** ListAccountsInput selects accounts accessible to the connected Drip user. */
 export interface ListAccountsInput {
 }
@@ -86,19 +283,138 @@ export interface GetSubscriberInput {
   /** SubscriberIDOrEmail is the Drip subscriber ID or email address. */
   "subscriberIdOrEmail": string;
 }
-/** SubscriberMetadata contains subscriber identity and status without custom fields. */
-export interface SubscriberMetadata {
-  /** ID is the stable Drip subscriber identifier. */
-  "id": string;
-  /** Email is the subscriber email address. */
-  "email": string;
-  /** FirstName is the given name when present. */
-  "firstName": string;
-  /** LastName is the surname when present. */
-  "lastName": string;
-  /** Status is the current subscriber status. */
-  "status": string;
+/** ListSubscribersInput selects a bounded Drip subscriber page. */
+export interface ListSubscribersInput {
+  /** AccountID is a numeric account ID returned by ListAccounts. */
+  "accountId": string;
+  /** Page is one-based; zero selects the first page. */
+  "page"?: SignedInteger | undefined;
+  /** PerPage is the number of subscribers, from 1 to 1000; zero selects 100. */
+  "perPage"?: SignedInteger | undefined;
+  /** Status is all, active, unsubscribed, active_or_unsubscribed, or undeliverable; blank selects active. */
+  "status"?: string | undefined;
 }
+/** UpsertSubscriberInput creates or updates a subscriber identified by email. */
+export interface UpsertSubscriberInput {
+  /** AccountID is a numeric account ID returned by ListAccounts. */
+  "accountId": string;
+  /** Email is the subscriber's email address and stable upsert identity. */
+  "email": string;
+  /** FirstName replaces the first name when nonempty. */
+  "firstName"?: string | undefined;
+  /** LastName replaces the last name when nonempty. */
+  "lastName"?: string | undefined;
+}
+/** DeleteSubscriberInput selects one subscriber for permanent deletion. */
+export interface DeleteSubscriberInput {
+  /** AccountID is a numeric account ID returned by ListAccounts. */
+  "accountId": string;
+  /** SubscriberIDOrEmail is the Drip subscriber ID or email address. */
+  "subscriberIdOrEmail": string;
+}
+/** DeletedSubscriber confirms that a subscriber is absent. */
+export interface DeletedSubscriber {
+  /** Deleted is true after Drip confirms deletion or absence. */
+  "deleted": boolean;
+}
+
+/** Runtime validator for ListCampaignsInput. */
+export const ListCampaignsInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "page": signedIntegerSchema.optional(),
+  "status": z.string().optional(),
+  "sort": z.string().optional(),
+  "direction": z.string().optional(),
+}) satisfies z.ZodType<ListCampaignsInput>;
+
+/** Runtime validator for CampaignMetadata. */
+export const CampaignMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<CampaignMetadata>;
+
+/** Runtime validator for CampaignsPage. */
+export const CampaignsPageSchema = z.strictObject({
+  "campaigns": z.array(CampaignMetadataSchema).nullable(),
+  "page": signedIntegerSchema,
+  "totalPages": signedIntegerSchema,
+  "totalCount": signedIntegerSchema,
+}) satisfies z.ZodType<CampaignsPage>;
+
+/** Runtime validator for CampaignIdentityInput. */
+export const CampaignIdentityInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "campaignId": z.string(),
+}) satisfies z.ZodType<CampaignIdentityInput>;
+
+/** Runtime validator for CampaignState. */
+export const CampaignStateSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<CampaignState>;
+
+/** Runtime validator for ListCampaignSubscribersInput. */
+export const ListCampaignSubscribersInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "campaignId": z.string(),
+  "status": z.string().optional(),
+  "page": signedIntegerSchema.optional(),
+  "perPage": signedIntegerSchema.optional(),
+  "direction": z.string().optional(),
+}) satisfies z.ZodType<ListCampaignSubscribersInput>;
+
+/** Runtime validator for SubscriberMetadata. */
+export const SubscriberMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "email": z.string(),
+  "firstName": z.string(),
+  "lastName": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<SubscriberMetadata>;
+
+/** Runtime validator for SubscribersPage. */
+export const SubscribersPageSchema = z.strictObject({
+  "subscribers": z.array(SubscriberMetadataSchema).nullable(),
+  "page": signedIntegerSchema,
+  "totalPages": signedIntegerSchema,
+  "totalCount": signedIntegerSchema,
+}) satisfies z.ZodType<SubscribersPage>;
+
+/** Runtime validator for SubscriberIdentityInput. */
+export const SubscriberIdentityInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "subscriberIdOrEmail": z.string(),
+}) satisfies z.ZodType<SubscriberIdentityInput>;
+
+/** Runtime validator for CampaignSubscription. */
+export const CampaignSubscriptionSchema = z.strictObject({
+  "id": z.string(),
+  "campaignId": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<CampaignSubscription>;
+
+/** Runtime validator for CampaignSubscriptionsPage. */
+export const CampaignSubscriptionsPageSchema = z.strictObject({
+  "subscriptions": z.array(CampaignSubscriptionSchema).nullable(),
+  "page": signedIntegerSchema,
+  "totalPages": signedIntegerSchema,
+  "totalCount": signedIntegerSchema,
+}) satisfies z.ZodType<CampaignSubscriptionsPage>;
+
+/** Runtime validator for SubscribeToCampaignInput. */
+export const SubscribeToCampaignInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "campaignId": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<SubscribeToCampaignInput>;
+
+/** Runtime validator for SubscriberCampaignIdentityInput. */
+export const SubscriberCampaignIdentityInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "subscriberIdOrEmail": z.string(),
+  "campaignId": z.string(),
+}) satisfies z.ZodType<SubscriberCampaignIdentityInput>;
 
 /** Runtime validator for ListAccountsInput. */
 export const ListAccountsInputSchema = z.strictObject({
@@ -121,11 +437,29 @@ export const GetSubscriberInputSchema = z.strictObject({
   "subscriberIdOrEmail": z.string(),
 }) satisfies z.ZodType<GetSubscriberInput>;
 
-/** Runtime validator for SubscriberMetadata. */
-export const SubscriberMetadataSchema = z.strictObject({
-  "id": z.string(),
+/** Runtime validator for ListSubscribersInput. */
+export const ListSubscribersInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "page": signedIntegerSchema.optional(),
+  "perPage": signedIntegerSchema.optional(),
+  "status": z.string().optional(),
+}) satisfies z.ZodType<ListSubscribersInput>;
+
+/** Runtime validator for UpsertSubscriberInput. */
+export const UpsertSubscriberInputSchema = z.strictObject({
+  "accountId": z.string(),
   "email": z.string(),
-  "firstName": z.string(),
-  "lastName": z.string(),
-  "status": z.string(),
-}) satisfies z.ZodType<SubscriberMetadata>;
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+}) satisfies z.ZodType<UpsertSubscriberInput>;
+
+/** Runtime validator for DeleteSubscriberInput. */
+export const DeleteSubscriberInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "subscriberIdOrEmail": z.string(),
+}) satisfies z.ZodType<DeleteSubscriberInput>;
+
+/** Runtime validator for DeletedSubscriber. */
+export const DeletedSubscriberSchema = z.strictObject({
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedSubscriber>;

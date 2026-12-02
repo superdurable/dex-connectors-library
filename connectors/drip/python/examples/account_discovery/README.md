@@ -1,5 +1,8 @@
 # Drip Python account discovery
 
+The same Worker registers the [campaign and subscriber Flows](operations.py)
+under the static `drip` connection.
+
 This runnable Flow calls `listAccounts` using the static `drip` connection, stores the account list in an Attribute, and completes with the typed result. Open [Drip user profile](https://www.getdrip.com/user/edit) and save the personal API Token in secret `api_key`. Leave `baseUrl`, timeout, and response-size fields blank for their displayed defaults.
 
 With `DEX_PROJECT_*` and `DEX_FLOW_SERVICE_ADDRESS` set for a running Dex development environment, run from `connectors/drip/python`:

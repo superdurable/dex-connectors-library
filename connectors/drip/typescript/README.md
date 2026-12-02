@@ -1,7 +1,25 @@
 # Drip TypeScript connector
 
-This package implements `listAccounts` and `getSubscriber` for Dex TypeScript Flows. Both operations replay the Go reference's provider requests, branches, retries, and exact outputs through shared conformance scenarios. Private account settings and subscriber custom fields remain outside Flow results.
+Install `@superdurable/connector-drip@0.2.0`. The package requires
+`@superdurable/connectors-sdk@0.12.0` and `@superdurable/dex>=1.28.0`.
 
-Open [your Drip user profile](https://www.getdrip.com/user/edit), copy the personal API Token, and save it in the Dex Web secret `api_key` field. Leave `baseUrl` blank for the API v2 default. The token is sent as the HTTP Basic username with an empty password. The [connector README](../README.md) describes operation inputs and defaults; [account discovery](examples/account-discovery/README.md) is the runnable Flow.
+| Resource | Step factories |
+| --- | --- |
+| Account | `newListAccountsStep` |
+| Campaign | `newListCampaignsStep`, `newGetCampaignStep`, `newActivateCampaignStep`, `newPauseCampaignStep` |
+| Subscriber | `newGetSubscriberStep`, `newListSubscribersStep`, `newUpsertSubscriberStep`, `newDeleteSubscriberStep` |
+| Campaign membership | `newListCampaignSubscribersStep`, `newListSubscriberCampaignSubscriptionsStep`, `newSubscribeToCampaignStep`, `newRemoveSubscriberFromCampaignStep`, `newUnsubscribeSubscriberFromAllStep` |
 
-Live Drip authorization and responses have not been verified locally. Package release is independent of the Go and Python releases.
+Use `maxSends` to override the subscription Step's send cap. An unconfirmed
+capped attempt selects `uncertain`. Page numbers and counts preserve signed
+64-bit integers. Use `parseExactIntegerJSON` and `exactIntegerJSONCodec` to
+carry values outside the JavaScript safe range. See the
+[operation contract](../README.md).
+If you call `newConnectionWithOperations` directly, supply all 14 operation
+bindings. Generated mocks supply manifest defaults.
+
+Configure the private `drip` connection and run the
+[example Worker](examples/account-discovery/README.md). Run `npm ci && npm run check`
+for package checks and Go-recorded provider conformance. Set
+`DEX_FLOW_SERVICE_ADDRESS` to the gRPC address of a running `dexcli dev` and run
+`npm run test:integration` for real Dex integration with synthetic Drip responses.

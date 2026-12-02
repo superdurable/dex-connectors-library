@@ -7,3 +7,4 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { DripClient, GetSubscriberOperation, ListAccountsOperation, type DripClientOptions } from './client.js';
+export { ListCampaignsOperation, GetCampaignOperation, ActivateCampaignOperation, PauseCampaignOperation, ListCampaignSubscribersOperation, ListSubscriberCampaignSubscriptionsOperation, SubscribeToCampaignOperation, RemoveSubscriberFromCampaignOperation, UnsubscribeSubscriberFromAllOperation, ListSubscribersOperation, UpsertSubscriberOperation, DeleteSubscriberOperation } from './operations.js';

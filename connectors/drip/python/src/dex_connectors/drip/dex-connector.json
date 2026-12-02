@@ -4,9 +4,527 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-drip",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_list_campaigns_step",
+      "kind": "query",
+      "operationId": "listCampaigns",
+      "inputType": "ListCampaignsInput",
+      "description": "List one page of email series campaign names and statuses.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCampaignsInput selects a page and optional status or sort order.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is a numeric ID returned by ListAccounts.",
+            "type": "string"
+          },
+          "direction": {
+            "description": "Direction is asc or desc; blank uses Drip's default.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page is one-based; zero selects the first page.",
+            "type": "integer"
+          },
+          "sort": {
+            "description": "Sort is created_at or name; blank uses Drip's default.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is draft, active, paused, or blank for all.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_campaign_step",
+      "kind": "query",
+      "operationId": "getCampaign",
+      "inputType": "CampaignIdentityInput",
+      "description": "Read one email series campaign's identity, name, and status.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CampaignIdentityInput identifies one email series campaign.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is a numeric ID returned by ListAccounts.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is the numeric ID returned by ListCampaigns.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_activate_campaign_step",
+      "kind": "mutation",
+      "operationId": "activateCampaign",
+      "inputType": "CampaignIdentityInput",
+      "description": "Ensure an email series campaign is active; a repeated activation confirms state by reading the campaign.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "active",
+          "field": "active",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CampaignIdentityInput identifies one email series campaign.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is a numeric ID returned by ListAccounts.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is the numeric ID returned by ListCampaigns.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_pause_campaign_step",
+      "kind": "mutation",
+      "operationId": "pauseCampaign",
+      "inputType": "CampaignIdentityInput",
+      "description": "Ensure an email series campaign is paused; a repeated pause confirms state by reading the campaign.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "paused",
+          "field": "paused",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CampaignIdentityInput identifies one email series campaign.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is a numeric ID returned by ListAccounts.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is the numeric ID returned by ListCampaigns.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_campaign_subscribers_step",
+      "kind": "query",
+      "operationId": "listCampaignSubscribers",
+      "inputType": "ListCampaignSubscribersInput",
+      "description": "List one bounded page of subscribers in an email series campaign.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCampaignSubscribersInput selects a campaign subscriber page.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is a numeric Drip account ID.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is a numeric email series campaign ID.",
+            "type": "string"
+          },
+          "direction": {
+            "description": "Direction is asc or desc by creation time; blank uses Drip's default.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page is one-based; zero selects page one.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is 1–1000; zero selects Drip's default.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status is active, unsubscribed, or removed; blank selects active.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "campaignId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_subscriber_campaign_subscriptions_step",
+      "kind": "query",
+      "operationId": "listSubscriberCampaignSubscriptions",
+      "inputType": "SubscriberIdentityInput",
+      "description": "Read one subscriber's email series campaign subscriptions and states.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SubscriberIdentityInput selects one subscriber by ID or email.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is a numeric Drip account ID.",
+            "type": "string"
+          },
+          "subscriberIdOrEmail": {
+            "description": "SubscriberIDOrEmail is the stable Drip ID or email address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "subscriberIdOrEmail"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_subscribe_to_campaign_step",
+      "kind": "mutation",
+      "operationId": "subscribeToCampaign",
+      "inputType": "SubscribeToCampaignInput",
+      "description": "Subscribe one email address to an email series campaign with a bounded send count.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "subscribed",
+          "field": "subscribed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SubscribeToCampaignInput subscribes one email address to an email series campaign.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is a numeric Drip account ID.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is a numeric email series campaign ID.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email is the subscriber's email address and read-back identity.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "campaignId",
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_remove_subscriber_from_campaign_step",
+      "kind": "mutation",
+      "operationId": "removeSubscriberFromCampaign",
+      "inputType": "SubscriberCampaignIdentityInput",
+      "description": "Remove one subscriber from one email series campaign.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "removed",
+          "field": "removed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SubscriberCampaignIdentityInput selects one subscriber and campaign.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is a numeric Drip account ID.",
+            "type": "string"
+          },
+          "campaignId": {
+            "description": "CampaignID is a numeric email series campaign ID.",
+            "type": "string"
+          },
+          "subscriberIdOrEmail": {
+            "description": "SubscriberIDOrEmail is the stable Drip ID or email address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "campaignId",
+          "subscriberIdOrEmail"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_unsubscribe_subscriber_from_all_step",
+      "kind": "mutation",
+      "operationId": "unsubscribeSubscriberFromAll",
+      "inputType": "SubscriberIdentityInput",
+      "description": "Ensure a subscriber is unsubscribed from all Drip mailings.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "unsubscribed",
+          "field": "unsubscribed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SubscriberIdentityInput selects one subscriber by ID or email.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is a numeric Drip account ID.",
+            "type": "string"
+          },
+          "subscriberIdOrEmail": {
+            "description": "SubscriberIDOrEmail is the stable Drip ID or email address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "subscriberIdOrEmail"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_accounts_step",
       "kind": "query",
@@ -93,6 +611,183 @@
         "properties": {
           "accountId": {
             "description": "AccountID is a numeric ID returned by ListAccounts.",
+            "type": "string"
+          },
+          "subscriberIdOrEmail": {
+            "description": "SubscriberIDOrEmail is the Drip subscriber ID or email address.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "subscriberIdOrEmail"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_subscribers_step",
+      "kind": "query",
+      "operationId": "listSubscribers",
+      "inputType": "ListSubscribersInput",
+      "description": "Read one bounded page of subscriber identities and statuses.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSubscribersInput selects a bounded Drip subscriber page.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is a numeric account ID returned by ListAccounts.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page is one-based; zero selects the first page.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is the number of subscribers, from 1 to 1000; zero selects 100.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status is all, active, unsubscribed, active_or_unsubscribed, or undeliverable; blank selects active.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_upsert_subscriber_step",
+      "kind": "mutation",
+      "operationId": "upsertSubscriber",
+      "inputType": "UpsertSubscriberInput",
+      "description": "Create or update one subscriber by email using Drip's upsert endpoint.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "upserted",
+          "field": "upserted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpsertSubscriberInput creates or updates a subscriber identified by email.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is a numeric account ID returned by ListAccounts.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email is the subscriber's email address and stable upsert identity.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName replaces the first name when nonempty.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName replaces the last name when nonempty.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId",
+          "email"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_subscriber_step",
+      "kind": "mutation",
+      "operationId": "deleteSubscriber",
+      "inputType": "DeleteSubscriberInput",
+      "description": "Permanently delete one subscriber by ID or email.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSubscriberInput selects one subscriber for permanent deletion.",
+        "properties": {
+          "accountId": {
+            "description": "AccountID is a numeric account ID returned by ListAccounts.",
             "type": "string"
           },
           "subscriberIdOrEmail": {

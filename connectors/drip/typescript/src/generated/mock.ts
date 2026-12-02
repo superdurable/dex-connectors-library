@@ -2,13 +2,90 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListAccountsInput, AccountMetadata, AccountsList, GetSubscriberInput, SubscriberMetadata } from './models.js';
-import { ListAccountsInputSchema, AccountMetadataSchema, AccountsListSchema, GetSubscriberInputSchema, SubscriberMetadataSchema } from './models.js';
-import { ProviderID, ListAccountsDefinition, GetSubscriberDefinition } from './definitions.js';
+import type { ListCampaignsInput, CampaignMetadata, CampaignsPage, CampaignIdentityInput, CampaignState, ListCampaignSubscribersInput, SubscriberMetadata, SubscribersPage, SubscriberIdentityInput, CampaignSubscription, CampaignSubscriptionsPage, SubscribeToCampaignInput, SubscriberCampaignIdentityInput, ListAccountsInput, AccountMetadata, AccountsList, GetSubscriberInput, ListSubscribersInput, UpsertSubscriberInput, DeleteSubscriberInput, DeletedSubscriber } from './models.js';
+import { parseExactIntegerJSON, ListCampaignsInputSchema, CampaignMetadataSchema, CampaignsPageSchema, CampaignIdentityInputSchema, CampaignStateSchema, ListCampaignSubscribersInputSchema, SubscriberMetadataSchema, SubscribersPageSchema, SubscriberIdentityInputSchema, CampaignSubscriptionSchema, CampaignSubscriptionsPageSchema, SubscribeToCampaignInputSchema, SubscriberCampaignIdentityInputSchema, ListAccountsInputSchema, AccountMetadataSchema, AccountsListSchema, GetSubscriberInputSchema, ListSubscribersInputSchema, UpsertSubscriberInputSchema, DeleteSubscriberInputSchema, DeletedSubscriberSchema } from './models.js';
+import { ProviderID, ListCampaignsDefinition, GetCampaignDefinition, ActivateCampaignDefinition, PauseCampaignDefinition, ListCampaignSubscribersDefinition, ListSubscriberCampaignSubscriptionsDefinition, SubscribeToCampaignDefinition, RemoveSubscriberFromCampaignDefinition, UnsubscribeSubscriberFromAllDefinition, ListAccountsDefinition, GetSubscriberDefinition, ListSubscribersDefinition, UpsertSubscriberDefinition, DeleteSubscriberDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ListCampaignsInput in scripted cases. */
+export const emptyListCampaignsInput: ListCampaignsInput = ListCampaignsInputSchema.parse({
+  "accountId": '',
+});
+/** Go zero value for CampaignMetadata in scripted cases. */
+export const emptyCampaignMetadata: CampaignMetadata = CampaignMetadataSchema.parse({
+  "id": '',
+  "name": '',
+  "status": '',
+});
+/** Go zero value for CampaignsPage in scripted cases. */
+export const emptyCampaignsPage: CampaignsPage = CampaignsPageSchema.parse({
+  "campaigns": [],
+  "page": 0,
+  "totalPages": 0,
+  "totalCount": 0,
+});
+/** Go zero value for CampaignIdentityInput in scripted cases. */
+export const emptyCampaignIdentityInput: CampaignIdentityInput = CampaignIdentityInputSchema.parse({
+  "accountId": '',
+  "campaignId": '',
+});
+/** Go zero value for CampaignState in scripted cases. */
+export const emptyCampaignState: CampaignState = CampaignStateSchema.parse({
+  "id": '',
+  "status": '',
+});
+/** Go zero value for ListCampaignSubscribersInput in scripted cases. */
+export const emptyListCampaignSubscribersInput: ListCampaignSubscribersInput = ListCampaignSubscribersInputSchema.parse({
+  "accountId": '',
+  "campaignId": '',
+});
+/** Go zero value for SubscriberMetadata in scripted cases. */
+export const emptySubscriberMetadata: SubscriberMetadata = SubscriberMetadataSchema.parse({
+  "id": '',
+  "email": '',
+  "firstName": '',
+  "lastName": '',
+  "status": '',
+});
+/** Go zero value for SubscribersPage in scripted cases. */
+export const emptySubscribersPage: SubscribersPage = SubscribersPageSchema.parse({
+  "subscribers": [],
+  "page": 0,
+  "totalPages": 0,
+  "totalCount": 0,
+});
+/** Go zero value for SubscriberIdentityInput in scripted cases. */
+export const emptySubscriberIdentityInput: SubscriberIdentityInput = SubscriberIdentityInputSchema.parse({
+  "accountId": '',
+  "subscriberIdOrEmail": '',
+});
+/** Go zero value for CampaignSubscription in scripted cases. */
+export const emptyCampaignSubscription: CampaignSubscription = CampaignSubscriptionSchema.parse({
+  "id": '',
+  "campaignId": '',
+  "status": '',
+});
+/** Go zero value for CampaignSubscriptionsPage in scripted cases. */
+export const emptyCampaignSubscriptionsPage: CampaignSubscriptionsPage = CampaignSubscriptionsPageSchema.parse({
+  "subscriptions": [],
+  "page": 0,
+  "totalPages": 0,
+  "totalCount": 0,
+});
+/** Go zero value for SubscribeToCampaignInput in scripted cases. */
+export const emptySubscribeToCampaignInput: SubscribeToCampaignInput = SubscribeToCampaignInputSchema.parse({
+  "accountId": '',
+  "campaignId": '',
+  "email": '',
+});
+/** Go zero value for SubscriberCampaignIdentityInput in scripted cases. */
+export const emptySubscriberCampaignIdentityInput: SubscriberCampaignIdentityInput = SubscriberCampaignIdentityInputSchema.parse({
+  "accountId": '',
+  "subscriberIdOrEmail": '',
+  "campaignId": '',
+});
 /** Go zero value for ListAccountsInput in scripted cases. */
 export const emptyListAccountsInput: ListAccountsInput = ListAccountsInputSchema.parse({
 });
@@ -26,14 +103,184 @@ export const emptyGetSubscriberInput: GetSubscriberInput = GetSubscriberInputSch
   "accountId": '',
   "subscriberIdOrEmail": '',
 });
-/** Go zero value for SubscriberMetadata in scripted cases. */
-export const emptySubscriberMetadata: SubscriberMetadata = SubscriberMetadataSchema.parse({
-  "id": '',
-  "email": '',
-  "firstName": '',
-  "lastName": '',
-  "status": '',
+/** Go zero value for ListSubscribersInput in scripted cases. */
+export const emptyListSubscribersInput: ListSubscribersInput = ListSubscribersInputSchema.parse({
+  "accountId": '',
 });
+/** Go zero value for UpsertSubscriberInput in scripted cases. */
+export const emptyUpsertSubscriberInput: UpsertSubscriberInput = UpsertSubscriberInputSchema.parse({
+  "accountId": '',
+  "email": '',
+});
+/** Go zero value for DeleteSubscriberInput in scripted cases. */
+export const emptyDeleteSubscriberInput: DeleteSubscriberInput = DeleteSubscriberInputSchema.parse({
+  "accountId": '',
+  "subscriberIdOrEmail": '',
+});
+/** Go zero value for DeletedSubscriber in scripted cases. */
+export const emptyDeletedSubscriber: DeletedSubscriber = DeletedSubscriberSchema.parse({
+  "deleted": false,
+});
+
+/** Script the listed branch. */
+export function listCampaignsListed(value: CampaignsPage, failure?: Failure): Case<CampaignsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCampaignsProviderRejected(value: CampaignsPage, failure?: Failure): Case<CampaignsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCampaignsInvalidResponse(value: CampaignsPage, failure?: Failure): Case<CampaignsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCampaignsDefect(value: CampaignsPage, failure?: Failure): Case<CampaignsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCampaigns. */
+export function listCampaignsRetry(failure: Failure, retryAfterMs = 0): Case<CampaignsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedCampaigns for listCampaigns. */
+export function listCampaignsListedCampaigns(): Case<CampaignsPage> {
+  const value = CampaignsPageSchema.parse(parseExactIntegerJSON("{\"campaigns\":[{\"id\":\"123456\",\"name\":\"Welcome Series\",\"status\":\"active\"}],\"page\":1,\"totalCount\":1,\"totalPages\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listCampaigns scenario. */
+export function listCampaignsDefault(): Case<CampaignsPage> { return listCampaignsListedCampaigns(); }
+
+/** Script the found branch. */
+export function getCampaignFound(value: CampaignMetadata, failure?: Failure): Case<CampaignMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCampaignNotFound(value: CampaignMetadata, failure?: Failure): Case<CampaignMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCampaignProviderRejected(value: CampaignMetadata, failure?: Failure): Case<CampaignMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCampaignInvalidResponse(value: CampaignMetadata, failure?: Failure): Case<CampaignMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCampaignDefect(value: CampaignMetadata, failure?: Failure): Case<CampaignMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getCampaign. */
+export function getCampaignRetry(failure: Failure, retryAfterMs = 0): Case<CampaignMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundCampaign for getCampaign. */
+export function getCampaignFoundCampaign(): Case<CampaignMetadata> {
+  const value = CampaignMetadataSchema.parse(parseExactIntegerJSON("{\"id\":\"123456\",\"name\":\"Welcome Series\",\"status\":\"active\"}"));
+  return branchCase("found", value);
+}
+/** Default getCampaign scenario. */
+export function getCampaignDefault(): Case<CampaignMetadata> { return getCampaignFoundCampaign(); }
+
+/** Script the active branch. */
+export function activateCampaignActive(value: CampaignState, failure?: Failure): Case<CampaignState> { return branchCase("active", value, failure); }
+/** Script the providerRejected branch. */
+export function activateCampaignProviderRejected(value: CampaignState, failure?: Failure): Case<CampaignState> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function activateCampaignDefect(value: CampaignState, failure?: Failure): Case<CampaignState> { return branchCase("defect", value, failure); }
+/** Script a safe retry of activateCampaign. */
+export function activateCampaignRetry(failure: Failure, retryAfterMs = 0): Case<CampaignState> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario activeCampaign for activateCampaign. */
+export function activateCampaignActiveCampaign(): Case<CampaignState> {
+  const value = CampaignStateSchema.parse(parseExactIntegerJSON("{\"id\":\"123456\",\"status\":\"active\"}"));
+  return branchCase("active", value);
+}
+/** Default activateCampaign scenario. */
+export function activateCampaignDefault(): Case<CampaignState> { return activateCampaignActiveCampaign(); }
+
+/** Script the paused branch. */
+export function pauseCampaignPaused(value: CampaignState, failure?: Failure): Case<CampaignState> { return branchCase("paused", value, failure); }
+/** Script the providerRejected branch. */
+export function pauseCampaignProviderRejected(value: CampaignState, failure?: Failure): Case<CampaignState> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function pauseCampaignDefect(value: CampaignState, failure?: Failure): Case<CampaignState> { return branchCase("defect", value, failure); }
+/** Script a safe retry of pauseCampaign. */
+export function pauseCampaignRetry(failure: Failure, retryAfterMs = 0): Case<CampaignState> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario pausedCampaign for pauseCampaign. */
+export function pauseCampaignPausedCampaign(): Case<CampaignState> {
+  const value = CampaignStateSchema.parse(parseExactIntegerJSON("{\"id\":\"123456\",\"status\":\"paused\"}"));
+  return branchCase("paused", value);
+}
+/** Default pauseCampaign scenario. */
+export function pauseCampaignDefault(): Case<CampaignState> { return pauseCampaignPausedCampaign(); }
+
+/** Script the listed branch. */
+export function listCampaignSubscribersListed(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCampaignSubscribersProviderRejected(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCampaignSubscribersInvalidResponse(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCampaignSubscribersDefect(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCampaignSubscribers. */
+export function listCampaignSubscribersRetry(failure: Failure, retryAfterMs = 0): Case<SubscribersPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario campaignSubscriberPage for listCampaignSubscribers. */
+export function listCampaignSubscribersCampaignSubscriberPage(): Case<SubscribersPage> {
+  const value = SubscribersPageSchema.parse(parseExactIntegerJSON("{\"page\":1,\"subscribers\":[{\"email\":\"ada@example.com\",\"firstName\":\"\",\"id\":\"sample-subscriber-id\",\"lastName\":\"\",\"status\":\"active\"}],\"totalCount\":1,\"totalPages\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listCampaignSubscribers scenario. */
+export function listCampaignSubscribersDefault(): Case<SubscribersPage> { return listCampaignSubscribersCampaignSubscriberPage(); }
+
+/** Script the listed branch. */
+export function listSubscriberCampaignSubscriptionsListed(value: CampaignSubscriptionsPage, failure?: Failure): Case<CampaignSubscriptionsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSubscriberCampaignSubscriptionsProviderRejected(value: CampaignSubscriptionsPage, failure?: Failure): Case<CampaignSubscriptionsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSubscriberCampaignSubscriptionsInvalidResponse(value: CampaignSubscriptionsPage, failure?: Failure): Case<CampaignSubscriptionsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSubscriberCampaignSubscriptionsDefect(value: CampaignSubscriptionsPage, failure?: Failure): Case<CampaignSubscriptionsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSubscriberCampaignSubscriptions. */
+export function listSubscriberCampaignSubscriptionsRetry(failure: Failure, retryAfterMs = 0): Case<CampaignSubscriptionsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario subscriberSubscriptions for listSubscriberCampaignSubscriptions. */
+export function listSubscriberCampaignSubscriptionsSubscriberSubscriptions(): Case<CampaignSubscriptionsPage> {
+  const value = CampaignSubscriptionsPageSchema.parse(parseExactIntegerJSON("{\"page\":1,\"subscriptions\":[{\"campaignId\":\"123456\",\"id\":\"123456\",\"status\":\"active\"}],\"totalCount\":1,\"totalPages\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listSubscriberCampaignSubscriptions scenario. */
+export function listSubscriberCampaignSubscriptionsDefault(): Case<CampaignSubscriptionsPage> { return listSubscriberCampaignSubscriptionsSubscriberSubscriptions(); }
+
+/** Script the subscribed branch. */
+export function subscribeToCampaignSubscribed(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("subscribed", value, failure); }
+/** Script the providerRejected branch. */
+export function subscribeToCampaignProviderRejected(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function subscribeToCampaignDefect(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of subscribeToCampaign. */
+export function subscribeToCampaignRetry(failure: Failure, retryAfterMs = 0): Case<SubscriberMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain subscribeToCampaign attempt. */
+export function subscribeToCampaignUncertain(value: SubscriberMetadata, failure: Failure): Case<SubscriberMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario campaignSubscribed for subscribeToCampaign. */
+export function subscribeToCampaignCampaignSubscribed(): Case<SubscriberMetadata> {
+  const value = SubscriberMetadataSchema.parse(parseExactIntegerJSON("{\"email\":\"ada@example.com\",\"firstName\":\"\",\"id\":\"sample-subscriber-id\",\"lastName\":\"\",\"status\":\"active\"}"));
+  return branchCase("subscribed", value);
+}
+/** Default subscribeToCampaign scenario. */
+export function subscribeToCampaignDefault(): Case<SubscriberMetadata> { return subscribeToCampaignCampaignSubscribed(); }
+
+/** Script the removed branch. */
+export function removeSubscriberFromCampaignRemoved(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("removed", value, failure); }
+/** Script the providerRejected branch. */
+export function removeSubscriberFromCampaignProviderRejected(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function removeSubscriberFromCampaignInvalidResponse(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function removeSubscriberFromCampaignDefect(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of removeSubscriberFromCampaign. */
+export function removeSubscriberFromCampaignRetry(failure: Failure, retryAfterMs = 0): Case<SubscriberMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario campaignRemoved for removeSubscriberFromCampaign. */
+export function removeSubscriberFromCampaignCampaignRemoved(): Case<SubscriberMetadata> {
+  const value = SubscriberMetadataSchema.parse(parseExactIntegerJSON("{\"email\":\"ada@example.com\",\"firstName\":\"\",\"id\":\"sample-subscriber-id\",\"lastName\":\"\",\"status\":\"active\"}"));
+  return branchCase("removed", value);
+}
+/** Default removeSubscriberFromCampaign scenario. */
+export function removeSubscriberFromCampaignDefault(): Case<SubscriberMetadata> { return removeSubscriberFromCampaignCampaignRemoved(); }
+
+/** Script the unsubscribed branch. */
+export function unsubscribeSubscriberFromAllUnsubscribed(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("unsubscribed", value, failure); }
+/** Script the providerRejected branch. */
+export function unsubscribeSubscriberFromAllProviderRejected(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function unsubscribeSubscriberFromAllInvalidResponse(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function unsubscribeSubscriberFromAllDefect(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of unsubscribeSubscriberFromAll. */
+export function unsubscribeSubscriberFromAllRetry(failure: Failure, retryAfterMs = 0): Case<SubscriberMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario allMailingsStopped for unsubscribeSubscriberFromAll. */
+export function unsubscribeSubscriberFromAllAllMailingsStopped(): Case<SubscriberMetadata> {
+  const value = SubscriberMetadataSchema.parse(parseExactIntegerJSON("{\"email\":\"ada@example.com\",\"firstName\":\"\",\"id\":\"sample-subscriber-id\",\"lastName\":\"\",\"status\":\"unsubscribed\"}"));
+  return branchCase("unsubscribed", value);
+}
+/** Default unsubscribeSubscriberFromAll scenario. */
+export function unsubscribeSubscriberFromAllDefault(): Case<SubscriberMetadata> { return unsubscribeSubscriberFromAllAllMailingsStopped(); }
 
 /** Script the listed branch. */
 export function listAccountsListed(value: AccountsList, failure?: Failure): Case<AccountsList> { return branchCase("listed", value, failure); }
@@ -47,7 +294,7 @@ export function listAccountsDefect(value: AccountsList, failure?: Failure): Case
 export function listAccountsRetry(failure: Failure, retryAfterMs = 0): Case<AccountsList> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDefault for listAccounts. */
 export function listAccountsListedDefault(): Case<AccountsList> {
-  const value = AccountsListSchema.parse({"accounts":[{"id":"9999999","name":"Sample Account"}]});
+  const value = AccountsListSchema.parse(parseExactIntegerJSON("{\"accounts\":[{\"id\":\"9999999\",\"name\":\"Sample Account\"}]}"));
   return branchCase("listed", value);
 }
 /** Default listAccounts scenario. */
@@ -67,29 +314,131 @@ export function getSubscriberDefect(value: SubscriberMetadata, failure?: Failure
 export function getSubscriberRetry(failure: Failure, retryAfterMs = 0): Case<SubscriberMetadata> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getSubscriber. */
 export function getSubscriberFoundDefault(): Case<SubscriberMetadata> {
-  const value = SubscriberMetadataSchema.parse({"email":"ada@example.com","firstName":"Ada","id":"sample-subscriber-id","lastName":"Lovelace","status":"active"});
+  const value = SubscriberMetadataSchema.parse(parseExactIntegerJSON("{\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"id\":\"sample-subscriber-id\",\"lastName\":\"Lovelace\",\"status\":\"active\"}"));
   return branchCase("found", value);
 }
 /** Default getSubscriber scenario. */
 export function getSubscriberDefault(): Case<SubscriberMetadata> { return getSubscriberFoundDefault(); }
 
+/** Script the listed branch. */
+export function listSubscribersListed(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSubscribersProviderRejected(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSubscribersInvalidResponse(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSubscribersDefect(value: SubscribersPage, failure?: Failure): Case<SubscribersPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSubscribers. */
+export function listSubscribersRetry(failure: Failure, retryAfterMs = 0): Case<SubscribersPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSubscribers. */
+export function listSubscribersListedDefault(): Case<SubscribersPage> {
+  const value = SubscribersPageSchema.parse(parseExactIntegerJSON("{\"page\":0,\"subscribers\":[{\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"id\":\"sample-subscriber-id\",\"lastName\":\"Lovelace\",\"status\":\"active\"}],\"totalCount\":0,\"totalPages\":0}"));
+  return branchCase("listed", value);
+}
+/** Default listSubscribers scenario. */
+export function listSubscribersDefault(): Case<SubscribersPage> { return listSubscribersListedDefault(); }
+
+/** Script the upserted branch. */
+export function upsertSubscriberUpserted(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("upserted", value, failure); }
+/** Script the providerRejected branch. */
+export function upsertSubscriberProviderRejected(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function upsertSubscriberInvalidResponse(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function upsertSubscriberDefect(value: SubscriberMetadata, failure?: Failure): Case<SubscriberMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of upsertSubscriber. */
+export function upsertSubscriberRetry(failure: Failure, retryAfterMs = 0): Case<SubscriberMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario upsertedDefault for upsertSubscriber. */
+export function upsertSubscriberUpsertedDefault(): Case<SubscriberMetadata> {
+  const value = SubscriberMetadataSchema.parse(parseExactIntegerJSON("{\"email\":\"ada@example.com\",\"firstName\":\"Ada\",\"id\":\"sample-subscriber-id\",\"lastName\":\"Lovelace\",\"status\":\"active\"}"));
+  return branchCase("upserted", value);
+}
+/** Default upsertSubscriber scenario. */
+export function upsertSubscriberDefault(): Case<SubscriberMetadata> { return upsertSubscriberUpsertedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteSubscriberDeleted(value: DeletedSubscriber, failure?: Failure): Case<DeletedSubscriber> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteSubscriberProviderRejected(value: DeletedSubscriber, failure?: Failure): Case<DeletedSubscriber> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteSubscriberInvalidResponse(value: DeletedSubscriber, failure?: Failure): Case<DeletedSubscriber> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteSubscriberDefect(value: DeletedSubscriber, failure?: Failure): Case<DeletedSubscriber> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteSubscriber. */
+export function deleteSubscriberRetry(failure: Failure, retryAfterMs = 0): Case<DeletedSubscriber> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteSubscriber. */
+export function deleteSubscriberDeletedDefault(): Case<DeletedSubscriber> {
+  const value = DeletedSubscriberSchema.parse(parseExactIntegerJSON("{\"deleted\":true}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteSubscriber scenario. */
+export function deleteSubscriberDefault(): Case<DeletedSubscriber> { return deleteSubscriberDeletedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listCampaigns: MockQuery<ListCampaignsInput, CampaignsPage>;
+  readonly #getCampaign: MockQuery<CampaignIdentityInput, CampaignMetadata>;
+  readonly #activateCampaign: MockMutation<CampaignIdentityInput, CampaignState>;
+  readonly #pauseCampaign: MockMutation<CampaignIdentityInput, CampaignState>;
+  readonly #listCampaignSubscribers: MockQuery<ListCampaignSubscribersInput, SubscribersPage>;
+  readonly #listSubscriberCampaignSubscriptions: MockQuery<SubscriberIdentityInput, CampaignSubscriptionsPage>;
+  readonly #subscribeToCampaign: MockMutation<SubscribeToCampaignInput, SubscriberMetadata>;
+  readonly #removeSubscriberFromCampaign: MockMutation<SubscriberCampaignIdentityInput, SubscriberMetadata>;
+  readonly #unsubscribeSubscriberFromAll: MockMutation<SubscriberIdentityInput, SubscriberMetadata>;
   readonly #listAccounts: MockQuery<ListAccountsInput, AccountsList>;
   readonly #getSubscriber: MockQuery<GetSubscriberInput, SubscriberMetadata>;
+  readonly #listSubscribers: MockQuery<ListSubscribersInput, SubscribersPage>;
+  readonly #upsertSubscriber: MockMutation<UpsertSubscriberInput, SubscriberMetadata>;
+  readonly #deleteSubscriber: MockMutation<DeleteSubscriberInput, DeletedSubscriber>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listCampaigns = newQuery<ListCampaignsInput, CampaignsPage>(ListCampaignsDefinition).default(listCampaignsDefault());
+    this.#getCampaign = newQuery<CampaignIdentityInput, CampaignMetadata>(GetCampaignDefinition).default(getCampaignDefault());
+    this.#activateCampaign = newMutation<CampaignIdentityInput, CampaignState>(ActivateCampaignDefinition).default(activateCampaignDefault());
+    this.#pauseCampaign = newMutation<CampaignIdentityInput, CampaignState>(PauseCampaignDefinition).default(pauseCampaignDefault());
+    this.#listCampaignSubscribers = newQuery<ListCampaignSubscribersInput, SubscribersPage>(ListCampaignSubscribersDefinition).default(listCampaignSubscribersDefault());
+    this.#listSubscriberCampaignSubscriptions = newQuery<SubscriberIdentityInput, CampaignSubscriptionsPage>(ListSubscriberCampaignSubscriptionsDefinition).default(listSubscriberCampaignSubscriptionsDefault());
+    this.#subscribeToCampaign = newMutation<SubscribeToCampaignInput, SubscriberMetadata>(SubscribeToCampaignDefinition).default(subscribeToCampaignDefault());
+    this.#removeSubscriberFromCampaign = newMutation<SubscriberCampaignIdentityInput, SubscriberMetadata>(RemoveSubscriberFromCampaignDefinition).default(removeSubscriberFromCampaignDefault());
+    this.#unsubscribeSubscriberFromAll = newMutation<SubscriberIdentityInput, SubscriberMetadata>(UnsubscribeSubscriberFromAllDefinition).default(unsubscribeSubscriberFromAllDefault());
     this.#listAccounts = newQuery<ListAccountsInput, AccountsList>(ListAccountsDefinition).default(listAccountsDefault());
     this.#getSubscriber = newQuery<GetSubscriberInput, SubscriberMetadata>(GetSubscriberDefinition).default(getSubscriberDefault());
+    this.#listSubscribers = newQuery<ListSubscribersInput, SubscribersPage>(ListSubscribersDefinition).default(listSubscribersDefault());
+    this.#upsertSubscriber = newMutation<UpsertSubscriberInput, SubscriberMetadata>(UpsertSubscriberDefinition).default(upsertSubscriberDefault());
+    this.#deleteSubscriber = newMutation<DeleteSubscriberInput, DeletedSubscriber>(DeleteSubscriberDefinition).default(deleteSubscriberDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listCampaigns(): MockQuery<ListCampaignsInput, CampaignsPage> { return this.#listCampaigns; }
+  getCampaign(): MockQuery<CampaignIdentityInput, CampaignMetadata> { return this.#getCampaign; }
+  activateCampaign(): MockMutation<CampaignIdentityInput, CampaignState> { return this.#activateCampaign; }
+  pauseCampaign(): MockMutation<CampaignIdentityInput, CampaignState> { return this.#pauseCampaign; }
+  listCampaignSubscribers(): MockQuery<ListCampaignSubscribersInput, SubscribersPage> { return this.#listCampaignSubscribers; }
+  listSubscriberCampaignSubscriptions(): MockQuery<SubscriberIdentityInput, CampaignSubscriptionsPage> { return this.#listSubscriberCampaignSubscriptions; }
+  subscribeToCampaign(): MockMutation<SubscribeToCampaignInput, SubscriberMetadata> { return this.#subscribeToCampaign; }
+  removeSubscriberFromCampaign(): MockMutation<SubscriberCampaignIdentityInput, SubscriberMetadata> { return this.#removeSubscriberFromCampaign; }
+  unsubscribeSubscriberFromAll(): MockMutation<SubscriberIdentityInput, SubscriberMetadata> { return this.#unsubscribeSubscriberFromAll; }
   listAccounts(): MockQuery<ListAccountsInput, AccountsList> { return this.#listAccounts; }
   getSubscriber(): MockQuery<GetSubscriberInput, SubscriberMetadata> { return this.#getSubscriber; }
+  listSubscribers(): MockQuery<ListSubscribersInput, SubscribersPage> { return this.#listSubscribers; }
+  upsertSubscriber(): MockMutation<UpsertSubscriberInput, SubscriberMetadata> { return this.#upsertSubscriber; }
+  deleteSubscriber(): MockMutation<DeleteSubscriberInput, DeletedSubscriber> { return this.#deleteSubscriber; }
   assertNoFailures(): void {
+    this.#listCampaigns.assertNoFailures();
+    this.#getCampaign.assertNoFailures();
+    this.#activateCampaign.assertNoFailures();
+    this.#pauseCampaign.assertNoFailures();
+    this.#listCampaignSubscribers.assertNoFailures();
+    this.#listSubscriberCampaignSubscriptions.assertNoFailures();
+    this.#subscribeToCampaign.assertNoFailures();
+    this.#removeSubscriberFromCampaign.assertNoFailures();
+    this.#unsubscribeSubscriberFromAll.assertNoFailures();
     this.#listAccounts.assertNoFailures();
     this.#getSubscriber.assertNoFailures();
+    this.#listSubscribers.assertNoFailures();
+    this.#upsertSubscriber.assertNoFailures();
+    this.#deleteSubscriber.assertNoFailures();
   }
 }

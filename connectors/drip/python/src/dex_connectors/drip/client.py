@@ -2,13 +2,13 @@
 # SPDX-License-Identifier: MIT
 """Authenticated Drip reads with Go-compatible decisions."""
 
+from __future__ import annotations
+
 import base64
 import json
-import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
 from typing import Any, TypeVar
-from urllib.parse import quote
 
 import httpx
 from dex_connectors.sdk import (
@@ -31,6 +31,7 @@ from dex_connectors.sdk.providerhttp import (
     validate_base_url,
 )
 
+from . import operations
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_SUBSCRIBER_DEFINITION, LIST_ACCOUNTS_DEFINITION
@@ -66,6 +67,14 @@ def _invalid(operation: str, empty: Output) -> QueryAttempt[Output]:
     ).with_empty(empty)
 
 
+@dataclass(frozen=True, slots=True)
+class _Exchange:
+    status: int = 0
+    body: bytes = b""
+    retry_after: float = 0
+    error: str = ""
+
+
 class Client:
     """Resolve the Drip API token per call and bound provider responses."""
 
@@ -87,13 +96,63 @@ class Client:
         self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
         self._owns_client = http_client is None
 
-    def list_accounts(self) -> "ListAccountsOperation":
+    def list_accounts(self) -> ListAccountsOperation:
         """Bind the account discovery Query."""
         return ListAccountsOperation(self)
 
-    def get_subscriber(self) -> "GetSubscriberOperation":
+    def get_subscriber(self) -> GetSubscriberOperation:
         """Bind the subscriber metadata Query."""
         return GetSubscriberOperation(self)
+
+    def list_campaigns(self) -> operations.ListCampaignsOperation:
+        """Bind the list campaigns operation."""
+        return operations.ListCampaignsOperation(self)
+
+    def get_campaign(self) -> operations.GetCampaignOperation:
+        """Bind the get campaign operation."""
+        return operations.GetCampaignOperation(self)
+
+    def activate_campaign(self) -> operations.ActivateCampaignOperation:
+        """Bind the activate campaign operation."""
+        return operations.ActivateCampaignOperation(self)
+
+    def pause_campaign(self) -> operations.PauseCampaignOperation:
+        """Bind the pause campaign operation."""
+        return operations.PauseCampaignOperation(self)
+
+    def list_campaign_subscribers(self) -> operations.ListCampaignSubscribersOperation:
+        """Bind the list campaign subscribers operation."""
+        return operations.ListCampaignSubscribersOperation(self)
+
+    def list_subscriber_campaign_subscriptions(
+        self,
+    ) -> operations.ListSubscriberCampaignSubscriptionsOperation:
+        """Bind the list subscriber campaign subscriptions operation."""
+        return operations.ListSubscriberCampaignSubscriptionsOperation(self)
+
+    def subscribe_to_campaign(self) -> operations.SubscribeToCampaignOperation:
+        """Bind the subscribe to campaign operation."""
+        return operations.SubscribeToCampaignOperation(self)
+
+    def remove_subscriber_from_campaign(self) -> operations.RemoveSubscriberFromCampaignOperation:
+        """Bind the remove subscriber from campaign operation."""
+        return operations.RemoveSubscriberFromCampaignOperation(self)
+
+    def unsubscribe_subscriber_from_all(self) -> operations.UnsubscribeSubscriberFromAllOperation:
+        """Bind the unsubscribe subscriber from all operation."""
+        return operations.UnsubscribeSubscriberFromAllOperation(self)
+
+    def list_subscribers(self) -> operations.ListSubscribersOperation:
+        """Bind the list subscribers operation."""
+        return operations.ListSubscribersOperation(self)
+
+    def upsert_subscriber(self) -> operations.UpsertSubscriberOperation:
+        """Bind the upsert subscriber operation."""
+        return operations.UpsertSubscriberOperation(self)
+
+    def delete_subscriber(self) -> operations.DeleteSubscriberOperation:
+        """Bind the delete subscriber operation."""
+        return operations.DeleteSubscriberOperation(self)
 
     async def aclose(self) -> None:
         """Close the transport when this client created it."""
@@ -102,88 +161,83 @@ class Client:
 
     async def get(self, call: Call, operation: str, path: str, has_not_found: bool) -> Any:
         """Fetch JSON or classify a provider failure without retaining its body."""
-        try:
-            credential = await self.credentials.resolve(call)
-            api_key = credential.api_key.reveal()
-            if not is_header_safe_credential(api_key):
-                raise ValueError("invalid API token")
-        except (ValueError, LookupError, OSError, AttributeError):
+        response = await self._send(call, "GET", path)
+        status, delay, error = response.status, response.retry_after, response.error
+        if error == "credential":
             return _failure(
                 operation,
                 "defect",
                 FailureKind.AUTHENTICATION,
                 "connection credentials are unavailable or invalid",
             )
+        if error == "request":
+            return _Outcome(
+                "", Failure(FailureKind.TRANSPORT, "drip", operation, "Drip request failed"), True
+            )
+        if status == 429:
+            return _Outcome(
+                "",
+                Failure(FailureKind.RATE_LIMIT, "drip", operation, "Drip rate limited the request"),
+                True,
+                delay,
+            )
+        if status == 408 or status >= 500:
+            return _Outcome(
+                "",
+                Failure(FailureKind.AVAILABILITY, "drip", operation, "Drip is temporarily unavailable"),
+                True,
+                delay,
+            )
+        if status == 404 and has_not_found:
+            return _failure(operation, "notFound", FailureKind.NOT_FOUND, "Drip did not find the resource")
+        if status != 200:
+            return _failure(
+                operation, "providerRejected", FailureKind.PROVIDER_REJECTION, f"Drip rejected HTTP {status}"
+            )
+        if error == "too_large":
+            return _failure(
+                operation,
+                "invalidResponse",
+                FailureKind.RESPONSE_TOO_LARGE,
+                "Drip response exceeded the configured limit",
+            )
+        if error:
+            return _Outcome(
+                "", Failure(FailureKind.TRANSPORT, "drip", operation, "Drip response was interrupted"), True
+            )
+        try:
+            return json.loads(response.body)
+        except (ValueError, UnicodeDecodeError):
+            return _failure(operation, "invalidResponse", FailureKind.PROTOCOL, "Drip returned invalid JSON")
+
+    async def _send(
+        self, call: Call, method: str, path: str, data: dict[str, Any] | None = None
+    ) -> _Exchange:
+        try:
+            credential = await self.credentials.resolve(call)
+            api_key = credential.api_key.reveal()
+            if not is_header_safe_credential(api_key):
+                raise ValueError("invalid API token")
+        except (ValueError, LookupError, OSError, AttributeError):
+            return _Exchange(error="credential")
         basic = base64.b64encode((api_key + ":").encode("utf-8")).decode("ascii")
+        headers = {"Accept": "application/json", "Authorization": "Basic " + basic, "User-Agent": USER_AGENT}
+        if data is not None:
+            headers["Content-Type"] = "application/json"
         try:
-            request = self.http_client.build_request(
-                "GET",
-                self.base_url + path,
-                headers={
-                    "Accept": "application/json",
-                    "Authorization": "Basic " + basic,
-                    "User-Agent": USER_AGENT,
-                },
-            )
-        except (httpx.HTTPError, ValueError):
-            return _Outcome(
-                "", Failure(FailureKind.TRANSPORT, "drip", operation, "Drip request failed"), True
-            )
-        try:
+            request = self.http_client.build_request(method, self.base_url + path, headers=headers, json=data)
             response, _ = await send_traced(self.http_client, request)
-        except ProviderTransportError:
-            return _Outcome(
-                "", Failure(FailureKind.TRANSPORT, "drip", operation, "Drip request failed"), True
-            )
+        except (httpx.HTTPError, ValueError, ProviderTransportError):
+            return _Exchange(error="request")
         try:
-            status = response.status_code
             retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
-            if status == 429:
-                return _Outcome(
-                    "",
-                    Failure(FailureKind.RATE_LIMIT, "drip", operation, "Drip rate limited the request"),
-                    True,
-                    retry_after,
-                )
-            if status == 408 or status >= 500:
-                return _Outcome(
-                    "",
-                    Failure(FailureKind.AVAILABILITY, "drip", operation, "Drip is temporarily unavailable"),
-                    True,
-                    retry_after,
-                )
-            if status == 404 and has_not_found:
-                return _failure(
-                    operation, "notFound", FailureKind.NOT_FOUND, "Drip did not find the resource"
-                )
-            if status != 200:
-                return _failure(
-                    operation,
-                    "providerRejected",
-                    FailureKind.PROVIDER_REJECTION,
-                    f"Drip rejected HTTP {status}",
-                )
             try:
                 body = await read_bounded_body(response, self.max_response_bytes)
             except BodyTooLargeError:
-                return _failure(
-                    operation,
-                    "invalidResponse",
-                    FailureKind.RESPONSE_TOO_LARGE,
-                    "Drip response exceeded the configured limit",
-                )
+                return _Exchange(status=response.status_code, retry_after=retry_after, error="too_large")
             except ProviderTransportError:
-                return _Outcome(
-                    "",
-                    Failure(FailureKind.TRANSPORT, "drip", operation, "Drip response was interrupted"),
-                    True,
-                )
-            try:
-                return json.loads(body)
-            except (ValueError, UnicodeDecodeError):
-                return _failure(
-                    operation, "invalidResponse", FailureKind.PROTOCOL, "Drip returned invalid JSON"
-                )
+                return _Exchange(status=response.status_code, retry_after=retry_after, error="interrupted")
+            return _Exchange(response.status_code, body, retry_after)
         finally:
             await response.aclose()
 
@@ -245,53 +299,18 @@ class GetSubscriberOperation:
                 FailureKind.VALIDATION,
                 "account ID or subscriber identifier is invalid",
             ).with_empty(empty)
-        path = f"/{input.account_id}/subscribers/{quote(input.subscriber_id_or_email, safe='@')}"
+        path = operations._subscriber_path(input.account_id, input.subscriber_id_or_email)
         response = await self.client.get(call, "getSubscriber", path, True)
         if isinstance(response, _Outcome):
             return response.with_empty(empty)
-        records = response.get("subscribers") if isinstance(response, dict) else None
-        if not isinstance(records, list) or len(records) != 1:
+        try:
+            subscriber = operations._single_subscriber(response)
+        except (TypeError, ValueError):
             return _invalid("getSubscriber", empty)
-        record = records[0]
-        if (
-            not isinstance(record, dict)
-            or not isinstance(record.get("id"), str)
-            or not record["id"]
-            or not isinstance(record.get("email"), str)
-            or not record["email"]
-            or not isinstance(record.get("status"), str)
-            or not record["status"]
-            or (record.get("first_name") is not None and not isinstance(record["first_name"], str))
-            or (record.get("last_name") is not None and not isinstance(record["last_name"], str))
-        ):
-            return _invalid("getSubscriber", empty)
-        return QueryAttempt.branch_result(
-            "found",
-            SubscriberMetadata(
-                record["id"],
-                record["email"],
-                record.get("first_name") or "",
-                record.get("last_name") or "",
-                record["status"],
-            ),
-            Receipt(),
-        )
+        return QueryAttempt.branch_result("found", subscriber, Receipt())
 
 
 def _valid_subscriber_input(input: GetSubscriberInput) -> bool:
-    account_id = input.account_id
-    subscriber_id_or_email = input.subscriber_id_or_email
-    if (
-        not isinstance(account_id, str)
-        or not re.fullmatch(r"[0-9]+", account_id)
-        or len(account_id) > 20
-        or not 0 < int(account_id) <= (1 << 64) - 1
-        or not isinstance(subscriber_id_or_email, str)
-        or not subscriber_id_or_email
-        or subscriber_id_or_email.strip() != subscriber_id_or_email
-    ):
-        return False
-    try:
-        return len(subscriber_id_or_email.encode("utf-8")) <= 512
-    except UnicodeEncodeError:
-        return False
+    return operations._valid_id(input.account_id) and operations._valid_subscriber(
+        input.subscriber_id_or_email
+    )
