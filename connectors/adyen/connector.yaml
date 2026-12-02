@@ -11,14 +11,15 @@ spec:
   provider: adyen
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-adyen
-      operations: [getPaymentLink]
+      operations: [getPaymentLink, lookupCardBrandsByBIN, capturePayment, cancelPayment, refundPayment, reversePayment, updateAuthorisedAmount, listPaymentMethods, createPaymentLink, expirePaymentLink]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-adyen"
-      operations: [getPaymentLink]
+      operations: [getPaymentLink, lookupCardBrandsByBIN, capturePayment, cancelPayment, refundPayment, reversePayment, updateAuthorisedAmount, listPaymentMethods, createPaymentLink, expirePaymentLink]
+      exactIntegerModels: [PaymentModificationInput, ListPaymentMethodsInput, CreatePaymentLinkInput, CreatedPaymentLink]
       triggers: []
   codegen:
     go:

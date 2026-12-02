@@ -2,9 +2,21 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetPaymentLinkDefinition } from './generated/definitions.js';
 import type { Config, Credentials, PaymentLinkStatus, GetPaymentLinkInput } from './generated/models.js';
+
+import {
+  LookupCardBrandsByBINOperation,
+  CapturePaymentOperation,
+  CancelPaymentOperation,
+  RefundPaymentOperation,
+  ReversePaymentOperation,
+  UpdateAuthorisedAmountOperation,
+  ListPaymentMethodsOperation,
+  CreatePaymentLinkOperation,
+  ExpirePaymentLinkOperation,
+} from './resources.js';
 
 const defaultBaseURL = 'https://checkout-test.adyen.com/v72';
 const emptyPaymentLink = (): PaymentLinkStatus => ({ id: '', status: '', currencyCode: '' });
@@ -14,11 +26,12 @@ export interface AdyenClientOptions {
   /** Provider sender; omitted uses the SDK transport. */ send?: (request: ProviderRequest) => Promise<ProviderResponse>;
 }
 
-interface Exchange {
+/** One bounded provider response. */
+export interface Exchange {
   status: number;
   body: Uint8Array;
   retryAfterMs: number;
-  error?: 'credential' | 'request' | 'tooLarge';
+  error?: 'credential' | 'request' | 'tooLarge' | 'interrupted';
 }
 
 /** Authenticated Adyen REST API client for payment link metadata. */
@@ -42,8 +55,40 @@ export class AdyenClient {
 
   /** Bind the getPaymentLink Query. */ getPaymentLink(): GetPaymentLinkOperation { return new GetPaymentLinkOperation(this); }
 
+  /** Look up the supported schemes for a six-digit issuer BIN. */
+  lookupCardBrandsByBIN(): LookupCardBrandsByBINOperation { return new LookupCardBrandsByBINOperation(this); }
+
+  /** Request capture of an authorized payment. */
+  capturePayment(): CapturePaymentOperation { return new CapturePaymentOperation(this); }
+
+  /** Request cancellation of an authorized payment. */
+  cancelPayment(): CancelPaymentOperation { return new CancelPaymentOperation(this); }
+
+  /** Request a refund for a captured payment. */
+  refundPayment(): RefundPaymentOperation { return new RefundPaymentOperation(this); }
+
+  /** Request reversal of a payment. */
+  reversePayment(): ReversePaymentOperation { return new ReversePaymentOperation(this); }
+
+  /** Set the new amount of an authorized payment. */
+  updateAuthorisedAmount(): UpdateAuthorisedAmountOperation { return new UpdateAuthorisedAmountOperation(this); }
+
+  /** List the methods available for a proposed payment. */
+  listPaymentMethods(): ListPaymentMethodsOperation { return new ListPaymentMethodsOperation(this); }
+
+  /** Create a hosted Adyen payment link. */
+  createPaymentLink(): CreatePaymentLinkOperation { return new CreatePaymentLinkOperation(this); }
+
+  /** Set an existing payment link to expired. */
+  expirePaymentLink(): ExpirePaymentLinkOperation { return new ExpirePaymentLinkOperation(this); }
+
   /** Resolve the API key and send one bounded payment link lookup. */
   async get(call: Call, paymentLinkID: string): Promise<Exchange> {
+    return this.exchange(call, 'GET', '/paymentLinks/' + encodeURIComponent(paymentLinkID));
+  }
+
+  /** Make a bounded request using the current Adyen credentials. */
+  async exchange(call: Call, method: string, path: string, payload?: object, usesIdempotencyKey = false): Promise<Exchange> {
     let apiKey: string;
     try {
       const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
@@ -51,8 +96,13 @@ export class AdyenClient {
     } catch { return emptyExchange('credential'); }
     if (!apiKey || !isHeaderSafeCredential(apiKey)) return emptyExchange('credential');
     const request: ProviderRequest = {
-      url: `${this.baseURL}/paymentLinks/${encodeURIComponent(paymentLinkID)}`, method: 'GET',
-      headers: { Accept: 'application/json', 'X-API-Key': apiKey },
+      url: this.baseURL + path, method,
+      headers: {
+        Accept: 'application/json', 'X-API-Key': apiKey,
+        ...(payload ? { 'Content-Type': 'application/json' } : {}),
+        ...(usesIdempotencyKey && call.idempotencyKey ? { 'Idempotency-Key': call.idempotencyKey } : {}),
+      },
+      ...(payload ? { body: Buffer.from(JSON.stringify(payload)) } : {}),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
       signal: call.context.cancellationSignal,
@@ -64,6 +114,11 @@ export class AdyenClient {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
         isTooLarge = true;
+      } else if (error instanceof ProviderTransportError && error.status !== undefined) {
+        return {
+          status: error.status, body: new Uint8Array(),
+          retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')), error: 'interrupted',
+        };
       } else return emptyExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
@@ -88,6 +143,7 @@ export class GetPaymentLinkOperation implements Query<GetPaymentLinkInput, Payme
     if (exchange.status === 408 || exchange.status >= 500) return retry('AVAILABILITY', 'Adyen is temporarily unavailable', exchange.retryAfterMs);
     if (exchange.status === 404) return terminal('notFound', 'NOT_FOUND', 'Adyen did not expose the payment link');
     if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Adyen rejected HTTP ${exchange.status}`);
+    if (exchange.error === 'interrupted') return retry('TRANSPORT', 'Adyen response was interrupted');
     if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'Adyen response exceeded the configured limit');
     const paymentLinkStatus = decodePaymentLink(exchange.body, input.paymentLinkId);
     if (!paymentLinkStatus) return terminal('invalidResponse', 'PROTOCOL', 'Adyen returned invalid payment link JSON');
@@ -95,7 +151,7 @@ export class GetPaymentLinkOperation implements Query<GetPaymentLinkInput, Payme
   }
 }
 
-function isValidPaymentLinkID(value: unknown): value is string {
+export function isValidPaymentLinkID(value: unknown): value is string {
   return typeof value === 'string' && /^[A-Za-z0-9_-]{1,128}$/.test(value);
 }
 function emptyExchange(error: NonNullable<Exchange['error']>): Exchange { return { status: 0, body: new Uint8Array(), retryAfterMs: 0, error }; }
@@ -106,8 +162,8 @@ function header(headers: ProviderResponse['headers'], name: string): string {
   const entry = Object.entries(headers).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1];
   return Array.isArray(entry) ? entry[0] ?? '' : entry ?? '';
 }
-function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
-function decodePaymentLink(body: Uint8Array, paymentLinkID: string): PaymentLinkStatus | undefined {
+export function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
+export function decodePaymentLink(body: Uint8Array, paymentLinkID: string): PaymentLinkStatus | undefined {
   let raw: unknown;
   try { raw = JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; }
   if (!isObject(raw) || !isObject(raw.amount)) return undefined;

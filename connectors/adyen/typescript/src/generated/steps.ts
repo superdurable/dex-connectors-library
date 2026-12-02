@@ -2,10 +2,271 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetPaymentLinkInput, PaymentLinkStatus } from './models.js';
+import type { LookupCardBrandsByBINInput, CardBrands, PaymentModificationInput, PaymentModificationReceipt, PaymentReferenceModificationInput, ListPaymentMethodsInput, PaymentMethodPage, CreatePaymentLinkInput, CreatedPaymentLink, ExpirePaymentLinkInput, PaymentLinkStatus, GetPaymentLinkInput } from './models.js';
+
+/** Configuration for the lookupCardBrandsByBIN connector Step. */
+export interface LookupCardBrandsByBINStepConfig<StepInput, OperationInput = LookupCardBrandsByBINInput, OperationOutput = CardBrands> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ lookupCardBrandsByBIN(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Adyen returned card brands for the issuer BIN. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Adyen conclusively rejected the lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Adyen returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the lookupCardBrandsByBIN Step from a named connection. */
+export function newLookupCardBrandsByBINStep<StepInput, OperationInput = LookupCardBrandsByBINInput, OperationOutput = CardBrands>(configuration: LookupCardBrandsByBINStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.lookupCardBrandsByBIN(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the capturePayment connector Step. */
+export interface CapturePaymentStepConfig<StepInput, OperationInput = PaymentModificationInput, OperationOutput = PaymentModificationReceipt> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ capturePayment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Adyen received the modification for asynchronous processing. */
+  received: StepTarget<MutationResult<OperationOutput>>;
+  /** Adyen conclusively rejected the modification. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the capturePayment Step from a named connection. */
+export function newCapturePaymentStep<StepInput, OperationInput = PaymentModificationInput, OperationOutput = PaymentModificationReceipt>(configuration: CapturePaymentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, received, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.capturePayment(), connection: connection.reference, branches: [
+    goToBranch("received", received),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the cancelPayment connector Step. */
+export interface CancelPaymentStepConfig<StepInput, OperationInput = PaymentReferenceModificationInput, OperationOutput = PaymentModificationReceipt> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelPayment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Adyen received the modification for asynchronous processing. */
+  received: StepTarget<MutationResult<OperationOutput>>;
+  /** Adyen conclusively rejected the modification. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the cancelPayment Step from a named connection. */
+export function newCancelPaymentStep<StepInput, OperationInput = PaymentReferenceModificationInput, OperationOutput = PaymentModificationReceipt>(configuration: CancelPaymentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, received, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelPayment(), connection: connection.reference, branches: [
+    goToBranch("received", received),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the refundPayment connector Step. */
+export interface RefundPaymentStepConfig<StepInput, OperationInput = PaymentModificationInput, OperationOutput = PaymentModificationReceipt> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ refundPayment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Adyen received the modification for asynchronous processing. */
+  received: StepTarget<MutationResult<OperationOutput>>;
+  /** Adyen conclusively rejected the modification. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the refundPayment Step from a named connection. */
+export function newRefundPaymentStep<StepInput, OperationInput = PaymentModificationInput, OperationOutput = PaymentModificationReceipt>(configuration: RefundPaymentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, received, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.refundPayment(), connection: connection.reference, branches: [
+    goToBranch("received", received),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the reversePayment connector Step. */
+export interface ReversePaymentStepConfig<StepInput, OperationInput = PaymentReferenceModificationInput, OperationOutput = PaymentModificationReceipt> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ reversePayment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Adyen received the modification for asynchronous processing. */
+  received: StepTarget<MutationResult<OperationOutput>>;
+  /** Adyen conclusively rejected the modification. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the reversePayment Step from a named connection. */
+export function newReversePaymentStep<StepInput, OperationInput = PaymentReferenceModificationInput, OperationOutput = PaymentModificationReceipt>(configuration: ReversePaymentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, received, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.reversePayment(), connection: connection.reference, branches: [
+    goToBranch("received", received),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateAuthorisedAmount connector Step. */
+export interface UpdateAuthorisedAmountStepConfig<StepInput, OperationInput = PaymentModificationInput, OperationOutput = PaymentModificationReceipt> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateAuthorisedAmount(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Adyen received the modification for asynchronous processing. */
+  received: StepTarget<MutationResult<OperationOutput>>;
+  /** Adyen conclusively rejected the modification. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateAuthorisedAmount Step from a named connection. */
+export function newUpdateAuthorisedAmountStep<StepInput, OperationInput = PaymentModificationInput, OperationOutput = PaymentModificationReceipt>(configuration: UpdateAuthorisedAmountStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, received, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateAuthorisedAmount(), connection: connection.reference, branches: [
+    goToBranch("received", received),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listPaymentMethods connector Step. */
+export interface ListPaymentMethodsStepConfig<StepInput, OperationInput = ListPaymentMethodsInput, OperationOutput = PaymentMethodPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listPaymentMethods(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Adyen returned available payment methods. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Adyen conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Adyen returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listPaymentMethods Step from a named connection. */
+export function newListPaymentMethodsStep<StepInput, OperationInput = ListPaymentMethodsInput, OperationOutput = PaymentMethodPage>(configuration: ListPaymentMethodsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listPaymentMethods(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createPaymentLink connector Step. */
+export interface CreatePaymentLinkStepConfig<StepInput, OperationInput = CreatePaymentLinkInput, OperationOutput = CreatedPaymentLink> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createPaymentLink(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Adyen created a payment link. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Adyen conclusively rejected the payment link request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Adyen returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createPaymentLink Step from a named connection. */
+export function newCreatePaymentLinkStep<StepInput, OperationInput = CreatePaymentLinkInput, OperationOutput = CreatedPaymentLink>(configuration: CreatePaymentLinkStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createPaymentLink(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the expirePaymentLink connector Step. */
+export interface ExpirePaymentLinkStepConfig<StepInput, OperationInput = ExpirePaymentLinkInput, OperationOutput = PaymentLinkStatus> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ expirePaymentLink(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Adyen confirmed the link expired. */
+  expired: StepTarget<MutationResult<OperationOutput>>;
+  /** Adyen did not expose the payment link. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Adyen conclusively rejected expiry. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Adyen returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the expirePaymentLink Step from a named connection. */
+export function newExpirePaymentLinkStep<StepInput, OperationInput = ExpirePaymentLinkInput, OperationOutput = PaymentLinkStatus>(configuration: ExpirePaymentLinkStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, expired, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.expirePaymentLink(), connection: connection.reference, branches: [
+    goToBranch("expired", expired),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getPaymentLink connector Step. */
 export interface GetPaymentLinkStepConfig<StepInput, OperationInput = GetPaymentLinkInput, OperationOutput = PaymentLinkStatus> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

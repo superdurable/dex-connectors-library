@@ -1614,7 +1614,8 @@
       },
       "idempotencyKey": "7543b909-1b6a-5959-9574-eb84ea94927b",
       "input": {
-        "merchantAccount": "bad"
+        "merchantAccount": "bad",
+        "paymentPspReference": ""
       },
       "name": "capturePayment-defect",
       "operation": "capturePayment"
@@ -1915,7 +1916,8 @@
       },
       "idempotencyKey": "021a0718-5e2a-57b3-8149-6d2aff279f60",
       "input": {
-        "merchantAccount": "bad"
+        "merchantAccount": "bad",
+        "paymentPspReference": ""
       },
       "name": "cancelPayment-defect",
       "operation": "cancelPayment"
@@ -2252,7 +2254,8 @@
       },
       "idempotencyKey": "dca80e36-babf-5cea-83d0-46749cd858e2",
       "input": {
-        "merchantAccount": "bad"
+        "merchantAccount": "bad",
+        "paymentPspReference": ""
       },
       "name": "refundPayment-defect",
       "operation": "refundPayment"
@@ -2553,7 +2556,8 @@
       },
       "idempotencyKey": "b0a7db26-13a9-5ba4-82d5-c264dfddd712",
       "input": {
-        "merchantAccount": "bad"
+        "merchantAccount": "bad",
+        "paymentPspReference": ""
       },
       "name": "reversePayment-defect",
       "operation": "reversePayment"
@@ -2890,7 +2894,8 @@
       },
       "idempotencyKey": "b2e3fe67-cfac-5f19-8b47-897d85b366fe",
       "input": {
-        "merchantAccount": "bad"
+        "merchantAccount": "bad",
+        "paymentPspReference": ""
       },
       "name": "updateAuthorisedAmount-defect",
       "operation": "updateAuthorisedAmount"
@@ -3191,6 +3196,319 @@
       },
       "name": "lookupCardBrandsByBIN-transportFailure",
       "operation": "lookupCardBrandsByBIN"
+    },
+    {
+      "attempts": 2,
+      "callId": "b7c524ba-3742-5c8e-a370-651f0cc59ebb",
+      "exchanges": [
+        {
+          "body": "{}",
+          "derivedKey": "b7c524ba-3742-5c8e-a370-651f0cc59ebb",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/paymentLinks",
+          "requestBody": {
+            "amount": {
+              "currency": "EUR",
+              "value": 1200
+            },
+            "countryCode": "NL",
+            "merchantAccount": "TestMerchant",
+            "reference": "order-100"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "sample-adyen-api-key"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"id\":\"PL50C5F751CED39G71\",\"status\":\"active\",\"amount\":{\"currency\":\"EUR\",\"value\":1200},\"url\":\"https://test.adyen.link/PL50C5F751CED39G71\"}",
+          "derivedKey": "b7c524ba-3742-5c8e-a370-651f0cc59ebb",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/paymentLinks",
+          "requestBody": {
+            "amount": {
+              "currency": "EUR",
+              "value": 1200
+            },
+            "countryCode": "NL",
+            "merchantAccount": "TestMerchant",
+            "reference": "order-100"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "sample-adyen-api-key"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "amountMinorUnits": 1200,
+          "currencyCode": "EUR",
+          "id": "PL50C5F751CED39G71",
+          "status": "active",
+          "url": "https://test.adyen.link/PL50C5F751CED39G71"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b7c524ba-3742-5c8e-a370-651f0cc59ebb",
+      "input": {
+        "amountMinorUnits": 1200,
+        "countryCode": "NL",
+        "currencyCode": "EUR",
+        "merchantAccount": "TestMerchant",
+        "reference": "order-100"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createPaymentLink-retriesWithSameKey",
+      "operation": "createPaymentLink"
+    },
+    {
+      "attempts": 2,
+      "callId": "7543b909-1b6a-5959-9574-eb84ea94927b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "derivedKey": "7543b909-1b6a-5959-9574-eb84ea94927b",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/payments/881617891407032C/captures",
+          "requestBody": {
+            "amount": {
+              "currency": "EUR",
+              "value": 1200
+            },
+            "merchantAccount": "TestMerchant",
+            "reference": "case-100"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "sample-adyen-api-key"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"status\":400,\"errorCode\":\"901\",\"message\":\"No acceptance\"}",
+          "derivedKey": "7543b909-1b6a-5959-9574-eb84ea94927b",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/payments/881617891407032C/captures",
+          "requestBody": {
+            "amount": {
+              "currency": "EUR",
+              "value": 1200
+            },
+            "merchantAccount": "TestMerchant",
+            "reference": "case-100"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "sample-adyen-api-key"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7543b909-1b6a-5959-9574-eb84ea94927b",
+      "input": {
+        "amountMinorUnits": 1200,
+        "currencyCode": "EUR",
+        "merchantAccount": "TestMerchant",
+        "paymentPspReference": "881617891407032C",
+        "reference": "case-100"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "capturePayment-laterRefusalIsInconclusive",
+      "operation": "capturePayment"
+    },
+    {
+      "attempts": 2,
+      "callId": "139872d7-7357-5495-a564-8db377afcc9f",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/paymentLinks/PL50C5F751CED39G71",
+          "requestBody": {
+            "status": "expired"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "sample-adyen-api-key"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"status\":404,\"errorCode\":\"404\",\"message\":\"No acceptance\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/paymentLinks/PL50C5F751CED39G71",
+          "requestBody": {
+            "status": "expired"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "sample-adyen-api-key"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "139872d7-7357-5495-a564-8db377afcc9f",
+      "input": {
+        "paymentLinkId": "PL50C5F751CED39G71"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "expirePaymentLink-laterNotFoundIsInconclusive",
+      "operation": "expirePaymentLink"
+    },
+    {
+      "callId": "b7c524ba-3742-5c8e-a370-651f0cc59ebb",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"PL50C5F751CED39G71\",\"status\":\"active\",\"amount\":{\"currency\":\"EUR\",\"value\":9007199254740993},\"url\":\"https://test.adyen.link/PL50C5F751CED39G71\"}",
+          "derivedKey": "b7c524ba-3742-5c8e-a370-651f0cc59ebb",
+          "headers": {},
+          "keyMode": "derived",
+          "method": "POST",
+          "path": "/paymentLinks",
+          "requestBody": {
+            "amount": {
+              "currency": "EUR",
+              "value": 9007199254740993
+            },
+            "countryCode": "NL",
+            "merchantAccount": "TestMerchant",
+            "reference": "order-100"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "X-Api-Key": [
+              "sample-adyen-api-key"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "amountMinorUnits": 9007199254740993,
+          "currencyCode": "EUR",
+          "id": "PL50C5F751CED39G71",
+          "status": "active",
+          "url": "https://test.adyen.link/PL50C5F751CED39G71"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b7c524ba-3742-5c8e-a370-651f0cc59ebb",
+      "input": {
+        "amountMinorUnits": 9007199254740993,
+        "countryCode": "NL",
+        "currencyCode": "EUR",
+        "merchantAccount": "TestMerchant",
+        "reference": "order-100"
+      },
+      "name": "createPaymentLink-exactMinorUnits",
+      "operation": "createPaymentLink"
     }
   ],
   "schemaVersion": 1

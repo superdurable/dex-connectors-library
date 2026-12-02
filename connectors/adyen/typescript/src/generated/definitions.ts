@@ -2,12 +2,264 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "adyen";
 /** Provider identity for named connections. */
 export const ProviderID = "adyen";
+
+/** Branch IDs for lookupCardBrandsByBIN. */
+export const LookupCardBrandsByBINBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Adyen returned card brands for the issuer BIN. */
+export const LookupCardBrandsByBINBranchFound = LookupCardBrandsByBINBranch.Found;
+/** Adyen conclusively rejected the lookup. */
+export const LookupCardBrandsByBINBranchProviderRejected = LookupCardBrandsByBINBranch.ProviderRejected;
+/** Adyen returned malformed or oversized JSON. */
+export const LookupCardBrandsByBINBranchInvalidResponse = LookupCardBrandsByBINBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const LookupCardBrandsByBINBranchDefect = LookupCardBrandsByBINBranch.Defect;
+/** Manifest definition for lookupCardBrandsByBIN. */
+export const LookupCardBrandsByBINDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "lookupCardBrandsByBIN" },
+  branches: [
+    { id: "found", description: "Adyen returned card brands for the issuer BIN." },
+    { id: "providerRejected", description: "Adyen conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Adyen returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for lookupCardBrandsByBIN. */
+export const LookupCardBrandsByBINMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for capturePayment. */
+export const CapturePaymentBranch = {
+  Received: "received",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Adyen received the modification for asynchronous processing. */
+export const CapturePaymentBranchReceived = CapturePaymentBranch.Received;
+/** Adyen conclusively rejected the modification. */
+export const CapturePaymentBranchProviderRejected = CapturePaymentBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CapturePaymentBranchDefect = CapturePaymentBranch.Defect;
+/** Manifest definition for capturePayment. */
+export const CapturePaymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "capturePayment" },
+  branches: [
+    { id: "received", description: "Adyen received the modification for asynchronous processing." },
+    { id: "providerRejected", description: "Adyen conclusively rejected the modification.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for capturePayment. */
+export const CapturePaymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for cancelPayment. */
+export const CancelPaymentBranch = {
+  Received: "received",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Adyen received the modification for asynchronous processing. */
+export const CancelPaymentBranchReceived = CancelPaymentBranch.Received;
+/** Adyen conclusively rejected the modification. */
+export const CancelPaymentBranchProviderRejected = CancelPaymentBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const CancelPaymentBranchDefect = CancelPaymentBranch.Defect;
+/** Manifest definition for cancelPayment. */
+export const CancelPaymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelPayment" },
+  branches: [
+    { id: "received", description: "Adyen received the modification for asynchronous processing." },
+    { id: "providerRejected", description: "Adyen conclusively rejected the modification.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelPayment. */
+export const CancelPaymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for refundPayment. */
+export const RefundPaymentBranch = {
+  Received: "received",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Adyen received the modification for asynchronous processing. */
+export const RefundPaymentBranchReceived = RefundPaymentBranch.Received;
+/** Adyen conclusively rejected the modification. */
+export const RefundPaymentBranchProviderRejected = RefundPaymentBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const RefundPaymentBranchDefect = RefundPaymentBranch.Defect;
+/** Manifest definition for refundPayment. */
+export const RefundPaymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "refundPayment" },
+  branches: [
+    { id: "received", description: "Adyen received the modification for asynchronous processing." },
+    { id: "providerRejected", description: "Adyen conclusively rejected the modification.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for refundPayment. */
+export const RefundPaymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for reversePayment. */
+export const ReversePaymentBranch = {
+  Received: "received",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Adyen received the modification for asynchronous processing. */
+export const ReversePaymentBranchReceived = ReversePaymentBranch.Received;
+/** Adyen conclusively rejected the modification. */
+export const ReversePaymentBranchProviderRejected = ReversePaymentBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const ReversePaymentBranchDefect = ReversePaymentBranch.Defect;
+/** Manifest definition for reversePayment. */
+export const ReversePaymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "reversePayment" },
+  branches: [
+    { id: "received", description: "Adyen received the modification for asynchronous processing." },
+    { id: "providerRejected", description: "Adyen conclusively rejected the modification.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for reversePayment. */
+export const ReversePaymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateAuthorisedAmount. */
+export const UpdateAuthorisedAmountBranch = {
+  Received: "received",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Adyen received the modification for asynchronous processing. */
+export const UpdateAuthorisedAmountBranchReceived = UpdateAuthorisedAmountBranch.Received;
+/** Adyen conclusively rejected the modification. */
+export const UpdateAuthorisedAmountBranchProviderRejected = UpdateAuthorisedAmountBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const UpdateAuthorisedAmountBranchDefect = UpdateAuthorisedAmountBranch.Defect;
+/** Manifest definition for updateAuthorisedAmount. */
+export const UpdateAuthorisedAmountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateAuthorisedAmount" },
+  branches: [
+    { id: "received", description: "Adyen received the modification for asynchronous processing." },
+    { id: "providerRejected", description: "Adyen conclusively rejected the modification.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateAuthorisedAmount. */
+export const UpdateAuthorisedAmountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listPaymentMethods. */
+export const ListPaymentMethodsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Adyen returned available payment methods. */
+export const ListPaymentMethodsBranchListed = ListPaymentMethodsBranch.Listed;
+/** Adyen conclusively rejected the request. */
+export const ListPaymentMethodsBranchProviderRejected = ListPaymentMethodsBranch.ProviderRejected;
+/** Adyen returned malformed or oversized JSON. */
+export const ListPaymentMethodsBranchInvalidResponse = ListPaymentMethodsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListPaymentMethodsBranchDefect = ListPaymentMethodsBranch.Defect;
+/** Manifest definition for listPaymentMethods. */
+export const ListPaymentMethodsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPaymentMethods" },
+  branches: [
+    { id: "listed", description: "Adyen returned available payment methods." },
+    { id: "providerRejected", description: "Adyen conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Adyen returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPaymentMethods. */
+export const ListPaymentMethodsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createPaymentLink. */
+export const CreatePaymentLinkBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Adyen created a payment link. */
+export const CreatePaymentLinkBranchCreated = CreatePaymentLinkBranch.Created;
+/** Adyen conclusively rejected the payment link request. */
+export const CreatePaymentLinkBranchProviderRejected = CreatePaymentLinkBranch.ProviderRejected;
+/** Adyen returned malformed or oversized JSON. */
+export const CreatePaymentLinkBranchInvalidResponse = CreatePaymentLinkBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CreatePaymentLinkBranchDefect = CreatePaymentLinkBranch.Defect;
+/** Manifest definition for createPaymentLink. */
+export const CreatePaymentLinkDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createPaymentLink" },
+  branches: [
+    { id: "created", description: "Adyen created a payment link." },
+    { id: "providerRejected", description: "Adyen conclusively rejected the payment link request.", optional: true },
+    { id: "invalidResponse", description: "Adyen returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createPaymentLink. */
+export const CreatePaymentLinkMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for expirePaymentLink. */
+export const ExpirePaymentLinkBranch = {
+  Expired: "expired",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Adyen confirmed the link expired. */
+export const ExpirePaymentLinkBranchExpired = ExpirePaymentLinkBranch.Expired;
+/** Adyen did not expose the payment link. */
+export const ExpirePaymentLinkBranchNotFound = ExpirePaymentLinkBranch.NotFound;
+/** Adyen conclusively rejected expiry. */
+export const ExpirePaymentLinkBranchProviderRejected = ExpirePaymentLinkBranch.ProviderRejected;
+/** Adyen returned malformed or oversized JSON. */
+export const ExpirePaymentLinkBranchInvalidResponse = ExpirePaymentLinkBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ExpirePaymentLinkBranchDefect = ExpirePaymentLinkBranch.Defect;
+/** Manifest definition for expirePaymentLink. */
+export const ExpirePaymentLinkDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "expirePaymentLink" },
+  branches: [
+    { id: "expired", description: "Adyen confirmed the link expired." },
+    { id: "notFound", description: "Adyen did not expose the payment link.", optional: true },
+    { id: "providerRejected", description: "Adyen conclusively rejected expiry.", optional: true },
+    { id: "invalidResponse", description: "Adyen returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for expirePaymentLink. */
+export const ExpirePaymentLinkMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getPaymentLink. */
 export const GetPaymentLinkBranch = {

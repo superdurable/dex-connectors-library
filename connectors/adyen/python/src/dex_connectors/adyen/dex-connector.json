@@ -4,9 +4,541 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-adyen",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_lookup_card_brands_by_bin_step",
+      "kind": "query",
+      "operationId": "lookupCardBrandsByBIN",
+      "inputType": "LookupCardBrandsByBINInput",
+      "description": "Look up supported card brands using only a six-digit issuer BIN.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "LookupCardBrandsByBINInput supplies only a six-digit issuer prefix, never a full card number.",
+        "properties": {
+          "countryCode": {
+            "description": "CountryCode optionally narrows supported brands to an uppercase two-letter shopper country.",
+            "type": "string"
+          },
+          "issuerBin": {
+            "description": "IssuerBIN is exactly the first six card digits; never supply the remaining digits.",
+            "type": "string"
+          },
+          "merchantAccount": {
+            "description": "MerchantAccount is the account shown in Customer Area > Settings > Merchant accounts.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "issuerBin",
+          "merchantAccount"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_capture_payment_step",
+      "kind": "mutation",
+      "operationId": "capturePayment",
+      "inputType": "PaymentModificationInput",
+      "description": "Capture an authorised payment amount. Adyen idempotency keys make retries safe.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "received",
+          "field": "received",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PaymentModificationInput identifies a payment and optional amount to modify.",
+        "properties": {
+          "amountMinorUnits": {
+            "description": "AmountMinorUnits is the positive capture/refund amount or replacement authorised amount.",
+            "type": "integer"
+          },
+          "currencyCode": {
+            "description": "CurrencyCode is the original payment's three-letter ISO currency for amount operations.",
+            "type": "string"
+          },
+          "merchantAccount": {
+            "description": "MerchantAccount is the account in Customer Area > Settings > Merchant accounts.",
+            "type": "string"
+          },
+          "paymentPspReference": {
+            "description": "PaymentPspReference is the payment reference from Customer Area > Payments > Payment list.",
+            "type": "string"
+          },
+          "reference": {
+            "description": "Reference is an optional merchant reconciliation reference of at most 80 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "merchantAccount",
+          "paymentPspReference"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_cancel_payment_step",
+      "kind": "mutation",
+      "operationId": "cancelPayment",
+      "inputType": "PaymentReferenceModificationInput",
+      "description": "Cancel an authorised uncaptured payment. Adyen idempotency keys make retries safe.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "received",
+          "field": "received",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PaymentReferenceModificationInput selects a payment for a full cancel or reversal.",
+        "properties": {
+          "merchantAccount": {
+            "description": "MerchantAccount is the account in Customer Area > Settings > Merchant accounts.",
+            "type": "string"
+          },
+          "paymentPspReference": {
+            "description": "PaymentPspReference is the payment reference from Customer Area > Payments > Payment list.",
+            "type": "string"
+          },
+          "reference": {
+            "description": "Reference is an optional merchant reconciliation reference of at most 80 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "merchantAccount",
+          "paymentPspReference"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_refund_payment_step",
+      "kind": "mutation",
+      "operationId": "refundPayment",
+      "inputType": "PaymentModificationInput",
+      "description": "Refund a captured payment amount. Adyen idempotency keys make retries safe.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "received",
+          "field": "received",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PaymentModificationInput identifies a payment and optional amount to modify.",
+        "properties": {
+          "amountMinorUnits": {
+            "description": "AmountMinorUnits is the positive capture/refund amount or replacement authorised amount.",
+            "type": "integer"
+          },
+          "currencyCode": {
+            "description": "CurrencyCode is the original payment's three-letter ISO currency for amount operations.",
+            "type": "string"
+          },
+          "merchantAccount": {
+            "description": "MerchantAccount is the account in Customer Area > Settings > Merchant accounts.",
+            "type": "string"
+          },
+          "paymentPspReference": {
+            "description": "PaymentPspReference is the payment reference from Customer Area > Payments > Payment list.",
+            "type": "string"
+          },
+          "reference": {
+            "description": "Reference is an optional merchant reconciliation reference of at most 80 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "merchantAccount",
+          "paymentPspReference"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_reverse_payment_step",
+      "kind": "mutation",
+      "operationId": "reversePayment",
+      "inputType": "PaymentReferenceModificationInput",
+      "description": "Cancel or refund a full payment. Adyen idempotency keys make retries safe.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "received",
+          "field": "received",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PaymentReferenceModificationInput selects a payment for a full cancel or reversal.",
+        "properties": {
+          "merchantAccount": {
+            "description": "MerchantAccount is the account in Customer Area > Settings > Merchant accounts.",
+            "type": "string"
+          },
+          "paymentPspReference": {
+            "description": "PaymentPspReference is the payment reference from Customer Area > Payments > Payment list.",
+            "type": "string"
+          },
+          "reference": {
+            "description": "Reference is an optional merchant reconciliation reference of at most 80 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "merchantAccount",
+          "paymentPspReference"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_authorised_amount_step",
+      "kind": "mutation",
+      "operationId": "updateAuthorisedAmount",
+      "inputType": "PaymentModificationInput",
+      "description": "Replace an uncaptured payment authorisation amount. Adyen idempotency keys make retries safe.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "received",
+          "field": "received",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PaymentModificationInput identifies a payment and optional amount to modify.",
+        "properties": {
+          "amountMinorUnits": {
+            "description": "AmountMinorUnits is the positive capture/refund amount or replacement authorised amount.",
+            "type": "integer"
+          },
+          "currencyCode": {
+            "description": "CurrencyCode is the original payment's three-letter ISO currency for amount operations.",
+            "type": "string"
+          },
+          "merchantAccount": {
+            "description": "MerchantAccount is the account in Customer Area > Settings > Merchant accounts.",
+            "type": "string"
+          },
+          "paymentPspReference": {
+            "description": "PaymentPspReference is the payment reference from Customer Area > Payments > Payment list.",
+            "type": "string"
+          },
+          "reference": {
+            "description": "Reference is an optional merchant reconciliation reference of at most 80 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "merchantAccount",
+          "paymentPspReference"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_payment_methods_step",
+      "kind": "query",
+      "operationId": "listPaymentMethods",
+      "inputType": "ListPaymentMethodsInput",
+      "description": "List available method codes and names without stored shopper payment details.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPaymentMethodsInput describes a checkout context without shopper identity.",
+        "properties": {
+          "amountMinorUnits": {
+            "description": "AmountMinorUnits is the positive proposed amount in currency minor units.",
+            "type": "integer"
+          },
+          "countryCode": {
+            "description": "CountryCode optionally narrows methods to an uppercase two-letter shopper country.",
+            "type": "string"
+          },
+          "currencyCode": {
+            "description": "CurrencyCode is the three-letter ISO currency of the proposed payment.",
+            "type": "string"
+          },
+          "merchantAccount": {
+            "description": "MerchantAccount is the account shown in Adyen Customer Area > Settings > Merchant accounts.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amountMinorUnits",
+          "currencyCode",
+          "merchantAccount"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_payment_link_step",
+      "kind": "mutation",
+      "operationId": "createPaymentLink",
+      "inputType": "CreatePaymentLinkInput",
+      "description": "Create a payment link for a merchant reference and amount with an Adyen idempotency key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreatePaymentLinkInput supplies the required Checkout fields and an optional shopper country.",
+        "properties": {
+          "amountMinorUnits": {
+            "description": "AmountMinorUnits is the positive amount in the currency's minor units.",
+            "type": "integer"
+          },
+          "countryCode": {
+            "description": "CountryCode optionally narrows available payment methods to a two-letter shopper country.",
+            "type": "string"
+          },
+          "currencyCode": {
+            "description": "CurrencyCode is the three-letter ISO currency of the amount.",
+            "type": "string"
+          },
+          "merchantAccount": {
+            "description": "MerchantAccount is the account shown in Adyen Customer Area > Settings > Merchant accounts.",
+            "type": "string"
+          },
+          "reference": {
+            "description": "Reference identifies the payment in future Adyen status communications.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amountMinorUnits",
+          "currencyCode",
+          "merchantAccount",
+          "reference"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_expire_payment_link_step",
+      "kind": "mutation",
+      "operationId": "expirePaymentLink",
+      "inputType": "ExpirePaymentLinkInput",
+      "description": "Force a payment link to expire using the absolute expired status.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "expired",
+          "field": "expired",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ExpirePaymentLinkInput selects one link whose status should become expired.",
+        "properties": {
+          "paymentLinkId": {
+            "description": "PaymentLinkID is the non-secret Adyen link ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentLinkId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_get_payment_link_step",
       "kind": "query",

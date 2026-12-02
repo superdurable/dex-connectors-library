@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/adyen/scenarios.json")
-    if scenario["operation"] == "getPaymentLink"
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/adyen/scenarios.json")
 CONNECTION = sdk.ConnectionRef("adyen", "adyen")
 TEST_CREDENTIALS = adyen.Credentials(sdk.SecretString("sample-adyen-api-key"))
 ADAPTER = conformance.PythonOperationAdapter(
@@ -30,6 +26,16 @@ ADAPTER = conformance.PythonOperationAdapter(
         conformance.static_credentials(CONNECTION, TEST_CREDENTIALS),
         http_client,
     ),
+    operation_types={"lookupCardBrandsByBIN": adyen.LookupCardBrandsByBINOperation},
+    input_types={
+        "capturePayment": adyen.PaymentModificationInput,
+        "cancelPayment": adyen.PaymentReferenceModificationInput,
+        "refundPayment": adyen.PaymentModificationInput,
+        "reversePayment": adyen.PaymentReferenceModificationInput,
+        "updateAuthorisedAmount": adyen.PaymentModificationInput,
+    },
+    with_context=True,
+    decode_input_with_dex=True,
 )
 
 

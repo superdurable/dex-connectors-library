@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 import httpx
@@ -36,6 +36,18 @@ from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_PAYMENT_LINK_DEFINITION
 from .models import GetPaymentLinkInput, PaymentLinkStatus
 
+if TYPE_CHECKING:
+    from .resources import (
+        CancelPaymentOperation,
+        CapturePaymentOperation,
+        CreatePaymentLinkOperation,
+        ExpirePaymentLinkOperation,
+        ListPaymentMethodsOperation,
+        LookupCardBrandsByBINOperation,
+        RefundPaymentOperation,
+        ReversePaymentOperation,
+        UpdateAuthorisedAmountOperation,
+    )
 
 @dataclass(frozen=True, slots=True)
 class _Exchange:
@@ -111,12 +123,72 @@ class Client:
         """Bind the getPaymentLink Query to this client."""
         return GetPaymentLinkOperation(self)
 
+    def lookup_card_brands_by_bin(self) -> LookupCardBrandsByBINOperation:
+        """Look up the supported schemes for a six-digit issuer BIN."""
+        from .resources import LookupCardBrandsByBINOperation
+
+        return LookupCardBrandsByBINOperation(self)
+
+    def capture_payment(self) -> CapturePaymentOperation:
+        """Request capture of an authorized payment."""
+        from .resources import CapturePaymentOperation
+
+        return CapturePaymentOperation(self)
+
+    def cancel_payment(self) -> CancelPaymentOperation:
+        """Request cancellation of an authorized payment."""
+        from .resources import CancelPaymentOperation
+
+        return CancelPaymentOperation(self)
+
+    def refund_payment(self) -> RefundPaymentOperation:
+        """Request a refund for a captured payment."""
+        from .resources import RefundPaymentOperation
+
+        return RefundPaymentOperation(self)
+
+    def reverse_payment(self) -> ReversePaymentOperation:
+        """Request reversal of a payment."""
+        from .resources import ReversePaymentOperation
+
+        return ReversePaymentOperation(self)
+
+    def update_authorised_amount(self) -> UpdateAuthorisedAmountOperation:
+        """Set the new amount of an authorized payment."""
+        from .resources import UpdateAuthorisedAmountOperation
+
+        return UpdateAuthorisedAmountOperation(self)
+
+    def list_payment_methods(self) -> ListPaymentMethodsOperation:
+        """List the methods available for a proposed payment."""
+        from .resources import ListPaymentMethodsOperation
+
+        return ListPaymentMethodsOperation(self)
+
+    def create_payment_link(self) -> CreatePaymentLinkOperation:
+        """Create a hosted Adyen payment link."""
+        from .resources import CreatePaymentLinkOperation
+
+        return CreatePaymentLinkOperation(self)
+
+    def expire_payment_link(self) -> ExpirePaymentLinkOperation:
+        """Set an existing payment link to expired."""
+        from .resources import ExpirePaymentLinkOperation
+
+        return ExpirePaymentLinkOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get(self, call: Call, payment_link_id: str) -> _Exchange:
+        return await self._exchange(call, "GET", "/paymentLinks/" + quote(payment_link_id, safe=""))
+
+    async def _exchange(
+        self, call: Call, method: str, path: str, payload: dict[str, Any] | None = None,
+        *, uses_idempotency_key: bool = False,
+    ) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
@@ -126,9 +198,14 @@ class Client:
             return _Exchange(error="credential")
         try:
             request = self.http_client.build_request(
-                "GET",
-                self.base_url + "/paymentLinks/" + quote(payment_link_id, safe=""),
-                headers={"Accept": "application/json", "X-API-Key": api_key},
+                method,
+                self.base_url + path,
+                json=payload,
+                headers={
+                    "Accept": "application/json",
+                    "X-API-Key": api_key,
+                    **({"Idempotency-Key": str(call.idempotency_key)} if uses_idempotency_key else {}),
+                },
             )
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):

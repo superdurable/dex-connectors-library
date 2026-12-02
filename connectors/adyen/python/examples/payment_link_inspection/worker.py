@@ -13,6 +13,17 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.adyen import new_project_connection
 
 from .flow import CONNECTION_NAME, PaymentLinkInspectionFlow
+from .operations import (
+    CancelPaymentFlow,
+    CapturePaymentFlow,
+    CreatePaymentLinkFlow,
+    ExpirePaymentLinkFlow,
+    ListPaymentMethodsFlow,
+    LookupCardBrandsByBINFlow,
+    RefundPaymentFlow,
+    ReversePaymentFlow,
+    UpdateAuthorisedAmountFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +33,21 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([PaymentLinkInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                PaymentLinkInspectionFlow(connection),
+                LookupCardBrandsByBINFlow(connection),
+                CapturePaymentFlow(connection),
+                CancelPaymentFlow(connection),
+                RefundPaymentFlow(connection),
+                ReversePaymentFlow(connection),
+                UpdateAuthorisedAmountFlow(connection),
+                ListPaymentMethodsFlow(connection),
+                CreatePaymentLinkFlow(connection),
+                ExpirePaymentLinkFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-adyen-payment-link-inspection-blobs"),
