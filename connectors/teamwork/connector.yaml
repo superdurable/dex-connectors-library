@@ -11,14 +11,14 @@ spec:
   provider: teamwork
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-teamwork
-      operations: [getTask]
+      operations: [getTask, listTasks, createTask, updateTask, deleteTask, listProjects, getProject, createProject, updateProject]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-teamwork"
-      operations: [getTask]
+      operations: [getTask, listTasks, createTask, updateTask, deleteTask, listProjects, getProject, createProject, updateProject]
       triggers: []
   codegen:
     go:

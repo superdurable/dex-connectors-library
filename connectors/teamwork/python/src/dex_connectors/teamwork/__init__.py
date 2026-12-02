@@ -2,12 +2,80 @@
 # SPDX-License-Identifier: MIT
 """Teamwork task Queries for Dex Flows."""
 
-from .client import Client, Config, Credentials, GetTaskOperation
+from .client import (
+    Client,
+    Config,
+    CreateProjectOperation,
+    CreateTaskOperation,
+    Credentials,
+    DeleteTaskOperation,
+    GetProjectOperation,
+    GetTaskOperation,
+    ListProjectsOperation,
+    ListTasksOperation,
+    UpdateProjectOperation,
+    UpdateTaskOperation,
+)
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import GetTaskInput, TaskSummary
-from .steps import new_get_task_step
+from .models import (
+    CreateProjectInput,
+    CreateTaskInput,
+    DeleteTaskInput,
+    DeleteTaskOutput,
+    GetProjectInput,
+    GetTaskInput,
+    ListProjectsInput,
+    ListTasksInput,
+    ProjectID,
+    ProjectPage,
+    ProjectSummary,
+    TaskPage,
+    TaskSummary,
+    UpdateProjectInput,
+    UpdateTaskInput,
+)
+from .steps import (
+    new_create_project_step,
+    new_create_task_step,
+    new_delete_task_step,
+    new_get_project_step,
+    new_get_task_step,
+    new_list_projects_step,
+    new_list_tasks_step,
+    new_update_project_step,
+    new_update_task_step,
+)
 
 __all__ = [
+    "CreateProjectInput",
+    "CreateTaskInput",
+    "DeleteTaskInput",
+    "DeleteTaskOutput",
+    "GetProjectInput",
+    "ListProjectsInput",
+    "ListTasksInput",
+    "ProjectID",
+    "ProjectPage",
+    "ProjectSummary",
+    "TaskPage",
+    "UpdateProjectInput",
+    "UpdateTaskInput",
+    "new_list_tasks_step",
+    "new_create_task_step",
+    "new_update_task_step",
+    "new_delete_task_step",
+    "new_list_projects_step",
+    "new_get_project_step",
+    "new_create_project_step",
+    "new_update_project_step",
+    "ListTasksOperation",
+    "CreateTaskOperation",
+    "UpdateTaskOperation",
+    "DeleteTaskOperation",
+    "ListProjectsOperation",
+    "GetProjectOperation",
+    "CreateProjectOperation",
+    "UpdateProjectOperation",
     "TaskSummary",
     "Client",
     "Config",

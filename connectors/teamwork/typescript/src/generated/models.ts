@@ -64,10 +64,57 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetTaskInput selects a task by its non-secret Teamwork ID. */
-export interface GetTaskInput {
-  /** TaskID is the ID shown in Teamwork Tasks or returned by the API. */
-  "taskId": string;
+/** ListProjectsInput selects one bounded project page. */
+export interface ListProjectsInput {
+  /** Page is one-based; zero selects the first page. */
+  "page"?: number | undefined;
+  /** PageSize is from 1 through 500; zero selects 50. */
+  "pageSize"?: number | undefined;
+}
+/** ProjectSummary excludes project descriptions, client identity, and member data. */
+export interface ProjectSummary {
+  /** ID is the Teamwork project ID. */
+  "id": string;
+  /** Name is the project name. */
+  "name": string;
+  /** Status is the Teamwork project state. */
+  "status": string;
+}
+/** ProjectPage holds one project page without private project details. */
+export interface ProjectPage {
+  /** Projects are project summaries. */
+  "projects": Array<ProjectSummary> | null;
+  /** Page is the requested one-based page. */
+  "page": number;
+}
+/** GetProjectInput identifies one Teamwork project. */
+export interface GetProjectInput {
+  /** ProjectID is the numeric Teamwork project ID. */
+  "projectId": string;
+}
+/** CreateProjectInput names a new project. */
+export interface CreateProjectInput {
+  /** Name is the nonempty project name. */
+  "name": string;
+}
+/** ProjectID is the identity returned by a project write. */
+export interface ProjectID {
+  /** ID is the Teamwork project ID. */
+  "id": string;
+}
+/** UpdateProjectInput replaces a project's name. */
+export interface UpdateProjectInput {
+  /** ProjectID is the numeric Teamwork project ID. */
+  "projectId": string;
+  /** Name is the replacement project name. */
+  "name": string;
+}
+/** ListTasksInput selects one bounded Teamwork task page. */
+export interface ListTasksInput {
+  /** Page is one-based; zero selects the first page. */
+  "page"?: number | undefined;
+  /** PageSize is from 1 through 500; zero selects 50. */
+  "pageSize"?: number | undefined;
 }
 /** TaskSummary excludes descriptions and assignee details. */
 export interface TaskSummary {
@@ -78,11 +125,88 @@ export interface TaskSummary {
   /** Status is the task workflow state such as pending. */
   "status": string;
 }
+/** TaskPage contains task identity and state without private task details. */
+export interface TaskPage {
+  /** Tasks are the task summaries in this page. */
+  "tasks": Array<TaskSummary> | null;
+  /** Page is the requested one-based page. */
+  "page": number;
+}
+/** GetTaskInput selects a task by its non-secret Teamwork ID. */
+export interface GetTaskInput {
+  /** TaskID is the ID shown in Teamwork Tasks or returned by the API. */
+  "taskId": string;
+}
+/** CreateTaskInput names a new task in an existing task list. */
+export interface CreateTaskInput {
+  /** TasklistID is the numeric Teamwork task list ID. */
+  "tasklistId": string;
+  /** Name is the new task title. */
+  "name": string;
+}
+/** UpdateTaskInput replaces a task's title. */
+export interface UpdateTaskInput {
+  /** TaskID is the numeric Teamwork task ID. */
+  "taskId": string;
+  /** Name is the replacement title. */
+  "name": string;
+}
+/** DeleteTaskInput identifies a task to delete with its subtasks. */
+export interface DeleteTaskInput {
+  /** TaskID is the numeric Teamwork task ID. */
+  "taskId": string;
+}
+/** DeleteTaskOutput identifies the deleted or already absent task. */
+export interface DeleteTaskOutput {
+  /** ID is the requested task ID. */
+  "id": string;
+}
 
-/** Runtime validator for GetTaskInput. */
-export const GetTaskInputSchema = z.strictObject({
-  "taskId": z.string(),
-}) satisfies z.ZodType<GetTaskInput>;
+/** Runtime validator for ListProjectsInput. */
+export const ListProjectsInputSchema = z.strictObject({
+  "page": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+}) satisfies z.ZodType<ListProjectsInput>;
+
+/** Runtime validator for ProjectSummary. */
+export const ProjectSummarySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<ProjectSummary>;
+
+/** Runtime validator for ProjectPage. */
+export const ProjectPageSchema = z.strictObject({
+  "projects": z.array(ProjectSummarySchema).nullable(),
+  "page": z.number().int(),
+}) satisfies z.ZodType<ProjectPage>;
+
+/** Runtime validator for GetProjectInput. */
+export const GetProjectInputSchema = z.strictObject({
+  "projectId": z.string(),
+}) satisfies z.ZodType<GetProjectInput>;
+
+/** Runtime validator for CreateProjectInput. */
+export const CreateProjectInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CreateProjectInput>;
+
+/** Runtime validator for ProjectID. */
+export const ProjectIDSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<ProjectID>;
+
+/** Runtime validator for UpdateProjectInput. */
+export const UpdateProjectInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateProjectInput>;
+
+/** Runtime validator for ListTasksInput. */
+export const ListTasksInputSchema = z.strictObject({
+  "page": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+}) satisfies z.ZodType<ListTasksInput>;
 
 /** Runtime validator for TaskSummary. */
 export const TaskSummarySchema = z.strictObject({
@@ -90,3 +214,36 @@ export const TaskSummarySchema = z.strictObject({
   "name": z.string(),
   "status": z.string(),
 }) satisfies z.ZodType<TaskSummary>;
+
+/** Runtime validator for TaskPage. */
+export const TaskPageSchema = z.strictObject({
+  "tasks": z.array(TaskSummarySchema).nullable(),
+  "page": z.number().int(),
+}) satisfies z.ZodType<TaskPage>;
+
+/** Runtime validator for GetTaskInput. */
+export const GetTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+}) satisfies z.ZodType<GetTaskInput>;
+
+/** Runtime validator for CreateTaskInput. */
+export const CreateTaskInputSchema = z.strictObject({
+  "tasklistId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateTaskInput>;
+
+/** Runtime validator for UpdateTaskInput. */
+export const UpdateTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateTaskInput>;
+
+/** Runtime validator for DeleteTaskInput. */
+export const DeleteTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+}) satisfies z.ZodType<DeleteTaskInput>;
+
+/** Runtime validator for DeleteTaskOutput. */
+export const DeleteTaskOutputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeleteTaskOutput>;
