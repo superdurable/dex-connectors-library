@@ -11,14 +11,14 @@ spec:
   provider: dropbox-sign
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-dropbox-sign
-      operations: [getSignatureRequest]
+      operations: [getSignatureRequest, listSignatureRequests, sendSignatureRequest, sendSignatureRequestWithTemplate, cancelIncompleteSignatureRequest, remindSignatureRequest, updateSignerName, listTemplates, getTemplate, deleteTemplate]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-dropbox-sign"
-      operations: [getSignatureRequest]
+      operations: [getSignatureRequest, listSignatureRequests, sendSignatureRequest, sendSignatureRequestWithTemplate, cancelIncompleteSignatureRequest, remindSignatureRequest, updateSignerName, listTemplates, getTemplate, deleteTemplate]
       triggers: []
   codegen:
     go:

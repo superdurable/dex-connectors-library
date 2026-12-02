@@ -13,6 +13,17 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.dropbox_sign import new_project_connection
 
 from .flow import CONNECTION_NAME, SignatureRequestInspectionFlow
+from .operations import (
+    CancelIncompleteSignatureRequestFlow,
+    DeleteTemplateFlow,
+    GetTemplateFlow,
+    ListSignatureRequestsFlow,
+    ListTemplatesFlow,
+    RemindSignatureRequestFlow,
+    SendSignatureRequestFlow,
+    SendSignatureRequestWithTemplateFlow,
+    UpdateSignerNameFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +33,21 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([SignatureRequestInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                SignatureRequestInspectionFlow(connection),
+                ListSignatureRequestsFlow(connection),
+                SendSignatureRequestFlow(connection),
+                SendSignatureRequestWithTemplateFlow(connection),
+                CancelIncompleteSignatureRequestFlow(connection),
+                RemindSignatureRequestFlow(connection),
+                UpdateSignerNameFlow(connection),
+                ListTemplatesFlow(connection),
+                GetTemplateFlow(connection),
+                DeleteTemplateFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-dropbox_sign-signature-request-inspection-blobs"),

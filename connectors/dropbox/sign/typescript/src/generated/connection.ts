@@ -2,15 +2,33 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetSignatureRequestInput, SignatureRequestStatus } from './models.js';
+import type { GetSignatureRequestInput, SignatureRequestStatus, ListSignatureRequestsInput, SignatureRequestPage, SendSignatureRequestInput, SendSignatureRequestWithTemplateInput, CancellationQueued, RemindSignatureRequestInput, UpdateSignerNameInput, UpdatedSignerName, ListTemplatesInput, TemplatesPage, TemplateIdentityInput, TemplateMetadata, DeletedTemplate } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
   /** Invoke getSignatureRequest through this connection. */
   getSignatureRequest(): Query<GetSignatureRequestInput, SignatureRequestStatus>;
+  /** Invoke listSignatureRequests through this connection. */
+  listSignatureRequests(): Query<ListSignatureRequestsInput, SignatureRequestPage>;
+  /** Invoke sendSignatureRequest through this connection. */
+  sendSignatureRequest(): Mutation<SendSignatureRequestInput, SignatureRequestStatus>;
+  /** Invoke sendSignatureRequestWithTemplate through this connection. */
+  sendSignatureRequestWithTemplate(): Mutation<SendSignatureRequestWithTemplateInput, SignatureRequestStatus>;
+  /** Invoke cancelIncompleteSignatureRequest through this connection. */
+  cancelIncompleteSignatureRequest(): Mutation<GetSignatureRequestInput, CancellationQueued>;
+  /** Invoke remindSignatureRequest through this connection. */
+  remindSignatureRequest(): Mutation<RemindSignatureRequestInput, SignatureRequestStatus>;
+  /** Invoke updateSignerName through this connection. */
+  updateSignerName(): Mutation<UpdateSignerNameInput, UpdatedSignerName>;
+  /** Invoke listTemplates through this connection. */
+  listTemplates(): Query<ListTemplatesInput, TemplatesPage>;
+  /** Invoke getTemplate through this connection. */
+  getTemplate(): Query<TemplateIdentityInput, TemplateMetadata>;
+  /** Invoke deleteTemplate through this connection. */
+  deleteTemplate(): Mutation<TemplateIdentityInput, DeletedTemplate>;
 }
 
 /** Named connector connection kept outside Flow state. */

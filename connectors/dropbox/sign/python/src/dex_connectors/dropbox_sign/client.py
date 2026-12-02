@@ -8,7 +8,7 @@ import base64
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 import httpx
@@ -37,6 +37,18 @@ from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_SIGNATURE_REQUEST_DEFINITION
 from .models import GetSignatureRequestInput, SignatureRequestStatus
 
+if TYPE_CHECKING:
+    from .resources import (
+        CancelIncompleteSignatureRequestOperation,
+        DeleteTemplateOperation,
+        GetTemplateOperation,
+        ListSignatureRequestsOperation,
+        ListTemplatesOperation,
+        RemindSignatureRequestOperation,
+        SendSignatureRequestOperation,
+        SendSignatureRequestWithTemplateOperation,
+        UpdateSignerNameOperation,
+    )
 
 @dataclass(frozen=True, slots=True)
 class _Exchange:
@@ -61,13 +73,18 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Si
 
 
 def _valid_signature_request_id(value: object) -> bool:
-    return (
-        isinstance(value, str)
-        and bool(value)
-        and len(value.encode("utf-8")) <= 256
-        and not any(ord(char) < 32 or 127 <= ord(char) <= 159 or char in "/?#" for char in value)
-    )
+    if not isinstance(value, str) or not value:
+        return False
+    try:
+        return len(value.encode("utf-8")) <= 256 and not any(
+            ord(char) < 32 or 127 <= ord(char) <= 159 or char in "/?#" for char in value
+        )
+    except UnicodeEncodeError:
+        return False
 
+
+def _escape_path_segment(value: str) -> str:
+    return quote(value, safe="-._~$&+=:@")
 
 def _decode_signature_request(body: bytes, requested_id: str) -> SignatureRequestStatus:
     raw: Any = json.loads(body)
@@ -119,12 +136,72 @@ class Client:
         """Bind the getSignatureRequest Query to this client."""
         return GetSignatureRequestOperation(self)
 
+    def list_signature_requests(self) -> ListSignatureRequestsOperation:
+        """List one page of Dropbox Sign signature requests."""
+        from .resources import ListSignatureRequestsOperation
+
+        return ListSignatureRequestsOperation(self)
+
+    def send_signature_request(self) -> SendSignatureRequestOperation:
+        """Send public documents to the selected signers."""
+        from .resources import SendSignatureRequestOperation
+
+        return SendSignatureRequestOperation(self)
+
+    def send_signature_request_with_template(self) -> SendSignatureRequestWithTemplateOperation:
+        """Send a Dropbox Sign request using templates."""
+        from .resources import SendSignatureRequestWithTemplateOperation
+
+        return SendSignatureRequestWithTemplateOperation(self)
+
+    def cancel_incomplete_signature_request(self) -> CancelIncompleteSignatureRequestOperation:
+        """Queue cancellation of an incomplete signature request."""
+        from .resources import CancelIncompleteSignatureRequestOperation
+
+        return CancelIncompleteSignatureRequestOperation(self)
+
+    def remind_signature_request(self) -> RemindSignatureRequestOperation:
+        """Remind one signer about an open request."""
+        from .resources import RemindSignatureRequestOperation
+
+        return RemindSignatureRequestOperation(self)
+
+    def update_signer_name(self) -> UpdateSignerNameOperation:
+        """Replace the display name of one signer."""
+        from .resources import UpdateSignerNameOperation
+
+        return UpdateSignerNameOperation(self)
+
+    def list_templates(self) -> ListTemplatesOperation:
+        """List one page of Dropbox Sign templates."""
+        from .resources import ListTemplatesOperation
+
+        return ListTemplatesOperation(self)
+
+    def get_template(self) -> GetTemplateOperation:
+        """Read one template and its signer roles."""
+        from .resources import GetTemplateOperation
+
+        return GetTemplateOperation(self)
+
+    def delete_template(self) -> DeleteTemplateOperation:
+        """Permanently delete one Dropbox Sign template."""
+        from .resources import DeleteTemplateOperation
+
+        return DeleteTemplateOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get(self, call: Call, request_id: str) -> _Exchange:
+        return await self._exchange(call, "GET", "/signature_request/" + _escape_path_segment(request_id))
+
+    async def _exchange(
+        self, call: Call, method: str, path: str, *, payload: dict[str, Any] | None = None,
+        form: dict[str, str] | None = None, deadline: datetime | None = None,
+    ) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
@@ -134,13 +211,22 @@ class Client:
             return _Exchange(error="credential")
         try:
             request = self.http_client.build_request(
-                "GET",
-                self.base_url + "/signature_request/" + quote(request_id, safe=""),
+                method,
+                self.base_url + path,
+                json=payload,
+                files={name: (None, value) for name, value in form.items()} if form else None,
                 headers={
                     "Accept": "application/json",
                     "Authorization": "Basic " + base64.b64encode((api_key + ":").encode()).decode(),
                 },
             )
+            if deadline is not None:
+                remaining = max(0, (deadline - datetime.now(UTC)).total_seconds())
+                timeouts = request.extensions.get("timeout", {})
+                request.extensions["timeout"] = {
+                    phase: min(timeouts.get(phase) or remaining, remaining)
+                    for phase in ("connect", "read", "write", "pool")
+                }
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):
             return _Exchange(error="request")

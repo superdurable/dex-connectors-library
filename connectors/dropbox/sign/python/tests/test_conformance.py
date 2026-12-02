@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/dropbox/sign/scenarios.json")
-    if scenario["operation"] == "getSignatureRequest"
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/dropbox/sign/scenarios.json")
 CONNECTION = sdk.ConnectionRef("dropbox-sign", "dropbox-sign")
 TEST_CREDENTIALS = dropbox_sign.Credentials(sdk.SecretString("sample-dropbox-sign-api-key"))
 ADAPTER = conformance.PythonOperationAdapter(
@@ -30,6 +26,13 @@ ADAPTER = conformance.PythonOperationAdapter(
         conformance.static_credentials(CONNECTION, TEST_CREDENTIALS),
         http_client,
     ),
+    input_types={
+        "getTemplate": dropbox_sign.TemplateIdentityInput,
+        "deleteTemplate": dropbox_sign.TemplateIdentityInput,
+        "cancelIncompleteSignatureRequest": dropbox_sign.GetSignatureRequestInput,
+    },
+    with_context=True,
+    decode_input_with_dex=True,
 )
 
 
