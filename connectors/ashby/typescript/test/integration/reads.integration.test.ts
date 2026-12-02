@@ -76,7 +76,7 @@ it('runs Ashby reads through a real Dex Worker', async () => {
     await verify(listCandidateNotes, ashby.ListCandidateNotesInputSchema.parse, byName.get('listCandidateNotes-listed')!);
     await verify(listCandidateProjects, ashby.ListCandidateProjectsInputSchema.parse, byName.get('listCandidateProjects-listed')!);
     await verify(searchCandidates, ashby.SearchCandidatesInputSchema.parse, byName.get('searchCandidates-found')!);
-    await verify(listCandidates, ashby.ListCandidatesInputSchema.parse, byName.get('listCandidates-listed')!);
+    await verify(listCandidates, ashby.ListCandidatesInputSchema.parse, byName.get('listCandidates-multipleCandidatesWithoutTimestamps')!);
     await verify(listJobs, ashby.ListJobsInputSchema.parse, byName.get('listJobs-unavailableThenListed')!);
   } finally {
     await client.close();

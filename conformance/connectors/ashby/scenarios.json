@@ -13040,6 +13040,66 @@
       },
       "name": "createCandidate-invalidBusinessRefusalResults",
       "operation": "createCandidate"
+    },
+    {
+      "callId": "6abaa63c-239a-55af-befd-c135ce7ce0de",
+      "exchanges": [
+        {
+          "body": "{\"success\":true,\"results\":[{\"id\":\"e9ed20fd-d45f-4aad-8a00-a19bfba0083e\",\"name\":\"Test Candidate A\"},{\"id\":\"18e16531-6639-45a1-8ee3-1357a15ddea1\",\"name\":\"Test Candidate B\"}],\"nextCursor\":\"next\",\"moreDataAvailable\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/candidate.list",
+          "requestBody": {
+            "cursor": "start",
+            "limit": 25
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json; version=1"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLWFzaGJ5LWFwaS1rZXk6"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "candidates": [
+            {
+              "createdAt": "",
+              "id": "e9ed20fd-d45f-4aad-8a00-a19bfba0083e",
+              "name": "Test Candidate A",
+              "updatedAt": ""
+            },
+            {
+              "createdAt": "",
+              "id": "18e16531-6639-45a1-8ee3-1357a15ddea1",
+              "name": "Test Candidate B",
+              "updatedAt": ""
+            }
+          ],
+          "moreDataAvailable": true,
+          "nextCursor": "next"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "start",
+        "limit": 25
+      },
+      "name": "listCandidates-multipleCandidatesWithoutTimestamps",
+      "operation": "listCandidates"
     }
   ],
   "schemaVersion": 1

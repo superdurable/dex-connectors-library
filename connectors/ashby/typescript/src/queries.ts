@@ -133,7 +133,7 @@ function boolean(row: Record<string, unknown>, key: string): boolean {
 
 function records<Item>(document: Record<string, unknown>, decode: (value: unknown) => Item): Item[] {
   if (!Array.isArray(document.results)) throw new TypeError('Ashby result list missing');
-  return document.results.map(decode);
+  return document.results.map(value => decode(value));
 }
 
 function page<Item>(document: Record<string, unknown>, decode: (value: unknown) => Item) {
