@@ -4,17 +4,16 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Registry, Worker, openBlobCache, type BlobCache, type Flow } from '@superdurable/dex';
-import type { ListRepositoriesInput } from '@superdurable/connector-atlassian-bitbucket';
+import { Worker, openBlobCache, type BlobCache, type Registry } from '@superdurable/dex';
 
 /** Run the Bitbucket Flow Worker until the host aborts. */
-export async function runResourceReadWorker(flow: Flow<ListRepositoriesInput>, signal: AbortSignal): Promise<void> {
+export async function runResourceReadWorker(registry: Registry, signal: AbortSignal): Promise<void> {
   const directory = await mkdtemp(join(tmpdir(), 'dex-bitbucket-resource-worker-'));
   let cache: BlobCache | undefined;
   let worker: Worker | undefined;
   try {
     cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
-    worker = new Worker(new Registry([flow]), cache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:34370' });
+    worker = new Worker(registry, cache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:34370' });
     await worker.start();
     await worker.waitPullRegistered({ timeoutMs: 30_000, signal });
     await new Promise<void>(resolve => {

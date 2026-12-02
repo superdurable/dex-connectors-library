@@ -12,12 +12,13 @@ spec:
   languages:
     python:
       version: v0.2.0
-      operations: [listRepositories, listPullRequests]
+      operations: [listBranches, getBranch, createBranch, deleteBranch, listPullRequestComments, getPullRequestComment, createPullRequestComment, updatePullRequestComment, deletePullRequestComment, resolvePullRequestComment, unresolvePullRequestComment, createPullRequest, mergePullRequest, declinePullRequest, createRepository, updateRepository, deleteRepository, getRepository, getPullRequest, updatePullRequestTitle, listRepositories, listPullRequests]
       triggers: [repositoryEventReceived]
     typescript:
       version: v0.2.0
       package: "@superdurable/connector-atlassian-bitbucket"
-      operations: [listRepositories, listPullRequests]
+      exactIntegerModels: [RepositoryPage, PullRequestPage, BranchPage, PullRequestCommentPage, PullRequest, GetPullRequestInput, PullRequestActionInput, PullRequestCommentIDInput, PullRequestComment, DeletedPullRequestComment, CreatePullRequestCommentInput, UpdatePullRequestCommentInput, UpdatePullRequestTitleInput]
+      operations: [listBranches, getBranch, createBranch, deleteBranch, listPullRequestComments, getPullRequestComment, createPullRequestComment, updatePullRequestComment, deletePullRequestComment, resolvePullRequestComment, unresolvePullRequestComment, createPullRequest, mergePullRequest, declinePullRequest, createRepository, updateRepository, deleteRepository, getRepository, getPullRequest, updatePullRequestTitle, listRepositories, listPullRequests]
       triggers: [repositoryEventReceived]
   codegen:
     go:
@@ -32,7 +33,7 @@ spec:
       - name: timeout
         goName: Timeout
         type: duration
-        description: "Maximum duration of one provider HTTP request as a positive Go duration, such as 15s or 1m. Blank uses the displayed default; override for slow network paths."
+        description: "Maximum duration of one provider HTTP request. Enter a positive Go duration using ms, s, or m. Blank uses the displayed default. Increase it only for slow network paths."
         default: 15s
       - name: maxResponseBytes
         goName: MaxResponseBytes
@@ -57,7 +58,7 @@ spec:
         - "For pull requests, open https://bitbucket.org > workspace > repository > Branches to find source and destination branch names; supply both non-secret names and a non-blank title. Find the positive pull request ID at repository > Pull requests > selected pull request, in its URL. Blank branch names or IDs are invalid. Pull requests Write permits creation, merge, and decline."
         - "For comments, open https://bitbucket.org > workspace > repository > Pull requests > selected request > Comments. Use Markdown text in raw; blank is invalid, and the text is not a credential. Find commentId in the selected comment's URL anchor or the Bitbucket comment API response. Pull requests Write permits comment create, update, delete, resolve, and reopen."
         - "For branches, open https://bitbucket.org > workspace > repository > Branches to find a non-secret branch name without refs/heads/. Find the full 40-character hex target commit hash under repository > Commits > selected commit; blank or abbreviated hashes are invalid for create. Repositories Write permits branch create and delete."
-        - "For events, open https://bitbucket.org > workspace > repository > Repository settings > Webhooks > Add webhook, or workspace > Workspace settings > Webhooks. Enter the application's public HTTPS endpoint URL, choose the desired events, and generate a secret. Pass the same secret to the Go client through WithWebhookSecret; it stays outside Dex connection credentials and Flow input. The URL must accept POST and be publicly reachable; a blank secret leaves the Trigger unavailable."
+        - "For events, open https://bitbucket.org > workspace > repository > Repository settings > Webhooks > Add webhook, or workspace > Workspace settings > Webhooks. Enter the application's public HTTPS endpoint URL, choose the desired events, and generate a secret. Pass the same secret to the webhook runner as described in the example for your SDK. Keep it outside Dex connection credentials and Flow input. The URL must accept POST and be publicly reachable; a blank secret leaves the Trigger unavailable."
   triggers:
     - name: repositoryEventReceived
       goName: RepositoryEventReceived

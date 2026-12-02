@@ -3,14 +3,80 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
   /** Fixed provider API URL; blank uses the displayed default. Override only for a compatible gateway or loopback test server. */
   baseUrl?: string;
-  /** Maximum duration of one provider HTTP request as a positive Go duration, such as 15s or 1m. Blank uses the displayed default; override for slow network paths. Runtime value in milliseconds. */
+  /** Maximum duration of one provider HTTP request. Enter a positive Go duration using ms, s, or m. Blank uses the displayed default. Increase it only for slow network paths. Runtime value in milliseconds. */
   timeoutMs?: number;
   /** Maximum provider JSON response size in bytes as a positive integer. Blank uses the displayed default; raise only for larger result pages. */
   maxResponseBytes?: number;
@@ -64,10 +130,184 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** ListRepositoriesInput identifies the workspace whose repositories are read. */
-export interface ListRepositoriesInput {
+/** ListBranchesInput identifies a Bitbucket repository. */
+export interface ListBranchesInput {
   /** Workspace is the Bitbucket workspace slug. */
   "workspace": string;
+  /** Repository is the repository slug. */
+  "repository": string;
+}
+/** BranchTarget identifies the commit at a Bitbucket branch tip. */
+export interface BranchTarget {
+  /** Hash is the full target commit hash. */
+  "hash": string;
+}
+/** Branch is a Bitbucket repository branch. */
+export interface Branch {
+  /** Name is the branch name without refs/heads/. */
+  "name": string;
+  /** Target identifies the branch tip. */
+  "target": BranchTarget;
+}
+/** BranchPage is one provider page of branches. */
+export interface BranchPage {
+  /** Values contains the returned branches. */
+  "values": Array<Branch> | null;
+  /** Next is an untrusted provider pagination URL. */
+  "next": string;
+  /** Page is the one-based page number. */
+  "page": SignedInteger;
+  /** PageLength is the provider page length. */
+  "pagelen": SignedInteger;
+}
+/** BranchRefInput identifies one branch in a repository. */
+export interface BranchRefInput {
+  /** Workspace is the Bitbucket workspace slug. */
+  "workspace": string;
+  /** Repository is the repository slug. */
+  "repository": string;
+  /** Name is the branch name without refs/heads/. */
+  "name": string;
+}
+/** CreateBranchInput selects a name and exact target commit. */
+export interface CreateBranchInput {
+  /** Workspace is the Bitbucket workspace slug. */
+  "workspace": string;
+  /** Repository is the repository slug. */
+  "repository": string;
+  /** Name is the new branch name without refs/heads/. */
+  "name": string;
+  /** TargetHash is the full 40-character target commit hash. */
+  "targetHash": string;
+}
+/** DeletedBranch identifies a deleted branch. */
+export interface DeletedBranch {
+  /** Workspace is the Bitbucket workspace slug. */
+  "workspace": string;
+  /** Repository is the repository slug. */
+  "repository": string;
+  /** Name is the deleted branch name. */
+  "name": string;
+}
+/** PullRequestActionInput identifies an existing pull request. */
+export interface PullRequestActionInput {
+  /** Workspace is the Bitbucket workspace slug. */
+  "workspace": string;
+  /** Repository is the repository slug. */
+  "repository": string;
+  /** PullRequestID is the positive repository-local ID. */
+  "pullRequestId": SignedInteger;
+}
+/** PullRequestCommentContent is the Markdown source of a Bitbucket comment. */
+export interface PullRequestCommentContent {
+  /** Raw is the Markdown text. */
+  "raw": string;
+}
+/** PullRequestCommentResolution identifies a resolved comment state. */
+export interface PullRequestCommentResolution {
+  /** CreatedOn is the provider timestamp when the resolution was created. */
+  "created_on": string;
+}
+/** PullRequestComment is one repository-local pull request comment. */
+export interface PullRequestComment {
+  /** ID is the positive comment ID. */
+  "id": SignedInteger;
+  /** Content contains the provider's Markdown source. */
+  "content": PullRequestCommentContent;
+  /** Deleted reports whether Bitbucket has deleted the comment. */
+  "deleted": boolean;
+  /** Resolution is present when the comment thread is resolved. */
+  "resolution"?: PullRequestCommentResolution | undefined;
+}
+/** PullRequestCommentPage is one provider page of comments. */
+export interface PullRequestCommentPage {
+  /** Values contains the returned comments. */
+  "values": Array<PullRequestComment> | null;
+  /** Next is an untrusted provider pagination URL. */
+  "next": string;
+  /** Page is the one-based page number. */
+  "page": SignedInteger;
+  /** PageLength is the provider page length. */
+  "pagelen": SignedInteger;
+}
+/** PullRequestCommentIDInput identifies a comment in one pull request. */
+export interface PullRequestCommentIDInput {
+  /** Workspace is the Bitbucket workspace slug. */
+  "workspace": string;
+  /** Repository is the repository slug. */
+  "repository": string;
+  /** PullRequestID is the repository-local pull request ID. */
+  "pullRequestId": SignedInteger;
+  /** CommentID is the positive comment ID. */
+  "commentId": SignedInteger;
+}
+/** CreatePullRequestCommentInput supplies Markdown text for a new PR comment. */
+export interface CreatePullRequestCommentInput {
+  /** Workspace is the Bitbucket workspace slug. */
+  "workspace": string;
+  /** Repository is the repository slug. */
+  "repository": string;
+  /** PullRequestID is the repository-local pull request ID. */
+  "pullRequestId": SignedInteger;
+  /** Raw is the new comment's Markdown text. */
+  "raw": string;
+}
+/** UpdatePullRequestCommentInput replaces the Markdown text of one comment. */
+export interface UpdatePullRequestCommentInput {
+  /** Workspace is the Bitbucket workspace slug. */
+  "workspace": string;
+  /** Repository is the repository slug. */
+  "repository": string;
+  /** PullRequestID is the repository-local pull request ID. */
+  "pullRequestId": SignedInteger;
+  /** CommentID is the positive comment ID. */
+  "commentId": SignedInteger;
+  /** Raw is the complete replacement Markdown text. */
+  "raw": string;
+}
+/** DeletedPullRequestComment identifies a successfully deleted comment. */
+export interface DeletedPullRequestComment {
+  /** Workspace is the Bitbucket workspace slug. */
+  "workspace": string;
+  /** Repository is the repository slug. */
+  "repository": string;
+  /** PullRequestID is the repository-local pull request ID. */
+  "pullRequestId": SignedInteger;
+  /** CommentID is the deleted comment ID. */
+  "commentId": SignedInteger;
+}
+/** CreatePullRequestInput selects two branches of one repository. */
+export interface CreatePullRequestInput {
+  /** Workspace is the Bitbucket workspace slug. */
+  "workspace": string;
+  /** Repository is the repository slug. */
+  "repository": string;
+  /** Title is the new pull request title. */
+  "title": string;
+  /** SourceBranch is the source branch name. */
+  "sourceBranch": string;
+  /** DestinationBranch is the destination branch name. */
+  "destinationBranch": string;
+}
+/** PullRequest is a minimal Bitbucket pull request summary. */
+export interface PullRequest {
+  /** ID is the repository-local numeric pull request ID. */
+  "id": SignedInteger;
+  /** Title is the pull request title. */
+  "title": string;
+  /** State is the provider state such as OPEN. */
+  "state": string;
+}
+/** CreateRepositoryInput selects a stable slug, name, and visibility. */
+export interface CreateRepositoryInput {
+  /** Workspace is the owning Bitbucket workspace slug. */
+  "workspace": string;
+  /** Repository is the new repository slug. */
+  "repository": string;
+  /** Name is the display name, up to 255 bytes. */
+  "name": string;
+  /** IsPrivate selects private or public visibility; it must be supplied. */
+  "is_private": boolean | null;
 }
 /** Repository is a minimal Bitbucket repository summary. */
 export interface Repository {
@@ -80,6 +320,63 @@ export interface Repository {
   /** IsPrivate reports repository visibility. */
   "is_private": boolean;
 }
+/** UpdateRepositoryInput replaces a repository name and visibility. */
+export interface UpdateRepositoryInput {
+  /** Workspace is the owning Bitbucket workspace slug. */
+  "workspace": string;
+  /** Repository is the repository slug. */
+  "repository": string;
+  /** Name is the complete replacement display name, up to 255 bytes. */
+  "name": string;
+  /** IsPrivate selects private or public visibility; it must be supplied. */
+  "is_private": boolean | null;
+}
+/** DeleteRepositoryInput identifies a repository to delete. */
+export interface DeleteRepositoryInput {
+  /** Workspace is the owning Bitbucket workspace slug. */
+  "workspace": string;
+  /** Repository is the repository slug. */
+  "repository": string;
+}
+/** DeletedRepository records the workspace and slug whose deletion succeeded. */
+export interface DeletedRepository {
+  /** Workspace is the owning Bitbucket workspace slug. */
+  "workspace": string;
+  /** Repository is the deleted repository slug. */
+  "repository": string;
+}
+/** GetRepositoryInput identifies one repository within a workspace. */
+export interface GetRepositoryInput {
+  /** Workspace is the Bitbucket workspace slug. */
+  "workspace": string;
+  /** Repository is the repository slug in that workspace. */
+  "repository": string;
+}
+/** GetPullRequestInput identifies one repository-local pull request. */
+export interface GetPullRequestInput {
+  /** Workspace is the Bitbucket workspace slug. */
+  "workspace": string;
+  /** Repository is the repository slug in that workspace. */
+  "repository": string;
+  /** PullRequestID is the positive numeric ID in that repository. */
+  "pullRequestId": SignedInteger;
+}
+/** UpdatePullRequestTitleInput selects a pull request and supplies its complete new title. */
+export interface UpdatePullRequestTitleInput {
+  /** Workspace is the Bitbucket workspace slug. */
+  "workspace": string;
+  /** Repository is the repository slug in that workspace. */
+  "repository": string;
+  /** PullRequestID is the positive numeric ID in that repository. */
+  "pullRequestId": SignedInteger;
+  /** Title is the full replacement title; blank is invalid. */
+  "title": string;
+}
+/** ListRepositoriesInput identifies the workspace whose repositories are read. */
+export interface ListRepositoriesInput {
+  /** Workspace is the Bitbucket workspace slug. */
+  "workspace": string;
+}
 /** RepositoryPage is one Bitbucket repository page. */
 export interface RepositoryPage {
   /** Values contains repositories, possibly none. */
@@ -87,9 +384,9 @@ export interface RepositoryPage {
   /** Next is the provider's next page URL, if any; applications must treat it as untrusted. */
   "next": string;
   /** Page is the one-based page number. */
-  "page": number;
+  "page": SignedInteger;
   /** PageLength is the provider page length. */
-  "pagelen": number;
+  "pagelen": SignedInteger;
 }
 /** ListPullRequestsInput identifies a repository within a workspace. */
 export interface ListPullRequestsInput {
@@ -98,15 +395,6 @@ export interface ListPullRequestsInput {
   /** Repository is the repository slug within the workspace. */
   "repository": string;
 }
-/** PullRequest is a minimal Bitbucket pull request summary. */
-export interface PullRequest {
-  /** ID is the repository-local numeric pull request ID. */
-  "id": number;
-  /** Title is the pull request title. */
-  "title": string;
-  /** State is the provider state such as OPEN. */
-  "state": string;
-}
 /** PullRequestPage is one Bitbucket pull request page. */
 export interface PullRequestPage {
   /** Values contains pull requests, possibly none. */
@@ -114,15 +402,147 @@ export interface PullRequestPage {
   /** Next is the provider's next page URL, if any; applications must treat it as untrusted. */
   "next": string;
   /** Page is the one-based page number. */
-  "page": number;
+  "page": SignedInteger;
   /** PageLength is the provider page length. */
-  "pagelen": number;
+  "pagelen": SignedInteger;
 }
 
-/** Runtime validator for ListRepositoriesInput. */
-export const ListRepositoriesInputSchema = z.strictObject({
+/** Runtime validator for ListBranchesInput. */
+export const ListBranchesInputSchema = z.strictObject({
   "workspace": z.string(),
-}) satisfies z.ZodType<ListRepositoriesInput>;
+  "repository": z.string(),
+}) satisfies z.ZodType<ListBranchesInput>;
+
+/** Runtime validator for BranchTarget. */
+export const BranchTargetSchema = z.strictObject({
+  "hash": z.string(),
+}) satisfies z.ZodType<BranchTarget>;
+
+/** Runtime validator for Branch. */
+export const BranchSchema = z.strictObject({
+  "name": z.string(),
+  "target": BranchTargetSchema,
+}) satisfies z.ZodType<Branch>;
+
+/** Runtime validator for BranchPage. */
+export const BranchPageSchema = z.strictObject({
+  "values": z.array(BranchSchema).nullable(),
+  "next": z.string(),
+  "page": signedIntegerSchema,
+  "pagelen": signedIntegerSchema,
+}) satisfies z.ZodType<BranchPage>;
+
+/** Runtime validator for BranchRefInput. */
+export const BranchRefInputSchema = z.strictObject({
+  "workspace": z.string(),
+  "repository": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<BranchRefInput>;
+
+/** Runtime validator for CreateBranchInput. */
+export const CreateBranchInputSchema = z.strictObject({
+  "workspace": z.string(),
+  "repository": z.string(),
+  "name": z.string(),
+  "targetHash": z.string(),
+}) satisfies z.ZodType<CreateBranchInput>;
+
+/** Runtime validator for DeletedBranch. */
+export const DeletedBranchSchema = z.strictObject({
+  "workspace": z.string(),
+  "repository": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<DeletedBranch>;
+
+/** Runtime validator for PullRequestActionInput. */
+export const PullRequestActionInputSchema = z.strictObject({
+  "workspace": z.string(),
+  "repository": z.string(),
+  "pullRequestId": signedIntegerSchema,
+}) satisfies z.ZodType<PullRequestActionInput>;
+
+/** Runtime validator for PullRequestCommentContent. */
+export const PullRequestCommentContentSchema = z.strictObject({
+  "raw": z.string(),
+}) satisfies z.ZodType<PullRequestCommentContent>;
+
+/** Runtime validator for PullRequestCommentResolution. */
+export const PullRequestCommentResolutionSchema = z.strictObject({
+  "created_on": z.string(),
+}) satisfies z.ZodType<PullRequestCommentResolution>;
+
+/** Runtime validator for PullRequestComment. */
+export const PullRequestCommentSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "content": PullRequestCommentContentSchema,
+  "deleted": z.boolean(),
+  "resolution": PullRequestCommentResolutionSchema.optional(),
+}) satisfies z.ZodType<PullRequestComment>;
+
+/** Runtime validator for PullRequestCommentPage. */
+export const PullRequestCommentPageSchema = z.strictObject({
+  "values": z.array(PullRequestCommentSchema).nullable(),
+  "next": z.string(),
+  "page": signedIntegerSchema,
+  "pagelen": signedIntegerSchema,
+}) satisfies z.ZodType<PullRequestCommentPage>;
+
+/** Runtime validator for PullRequestCommentIDInput. */
+export const PullRequestCommentIDInputSchema = z.strictObject({
+  "workspace": z.string(),
+  "repository": z.string(),
+  "pullRequestId": signedIntegerSchema,
+  "commentId": signedIntegerSchema,
+}) satisfies z.ZodType<PullRequestCommentIDInput>;
+
+/** Runtime validator for CreatePullRequestCommentInput. */
+export const CreatePullRequestCommentInputSchema = z.strictObject({
+  "workspace": z.string(),
+  "repository": z.string(),
+  "pullRequestId": signedIntegerSchema,
+  "raw": z.string(),
+}) satisfies z.ZodType<CreatePullRequestCommentInput>;
+
+/** Runtime validator for UpdatePullRequestCommentInput. */
+export const UpdatePullRequestCommentInputSchema = z.strictObject({
+  "workspace": z.string(),
+  "repository": z.string(),
+  "pullRequestId": signedIntegerSchema,
+  "commentId": signedIntegerSchema,
+  "raw": z.string(),
+}) satisfies z.ZodType<UpdatePullRequestCommentInput>;
+
+/** Runtime validator for DeletedPullRequestComment. */
+export const DeletedPullRequestCommentSchema = z.strictObject({
+  "workspace": z.string(),
+  "repository": z.string(),
+  "pullRequestId": signedIntegerSchema,
+  "commentId": signedIntegerSchema,
+}) satisfies z.ZodType<DeletedPullRequestComment>;
+
+/** Runtime validator for CreatePullRequestInput. */
+export const CreatePullRequestInputSchema = z.strictObject({
+  "workspace": z.string(),
+  "repository": z.string(),
+  "title": z.string(),
+  "sourceBranch": z.string(),
+  "destinationBranch": z.string(),
+}) satisfies z.ZodType<CreatePullRequestInput>;
+
+/** Runtime validator for PullRequest. */
+export const PullRequestSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "title": z.string(),
+  "state": z.string(),
+}) satisfies z.ZodType<PullRequest>;
+
+/** Runtime validator for CreateRepositoryInput. */
+export const CreateRepositoryInputSchema = z.strictObject({
+  "workspace": z.string(),
+  "repository": z.string(),
+  "name": z.string(),
+  "is_private": z.boolean().nullable(),
+}) satisfies z.ZodType<CreateRepositoryInput>;
 
 /** Runtime validator for Repository. */
 export const RepositorySchema = z.strictObject({
@@ -132,12 +552,58 @@ export const RepositorySchema = z.strictObject({
   "is_private": z.boolean(),
 }) satisfies z.ZodType<Repository>;
 
+/** Runtime validator for UpdateRepositoryInput. */
+export const UpdateRepositoryInputSchema = z.strictObject({
+  "workspace": z.string(),
+  "repository": z.string(),
+  "name": z.string(),
+  "is_private": z.boolean().nullable(),
+}) satisfies z.ZodType<UpdateRepositoryInput>;
+
+/** Runtime validator for DeleteRepositoryInput. */
+export const DeleteRepositoryInputSchema = z.strictObject({
+  "workspace": z.string(),
+  "repository": z.string(),
+}) satisfies z.ZodType<DeleteRepositoryInput>;
+
+/** Runtime validator for DeletedRepository. */
+export const DeletedRepositorySchema = z.strictObject({
+  "workspace": z.string(),
+  "repository": z.string(),
+}) satisfies z.ZodType<DeletedRepository>;
+
+/** Runtime validator for GetRepositoryInput. */
+export const GetRepositoryInputSchema = z.strictObject({
+  "workspace": z.string(),
+  "repository": z.string(),
+}) satisfies z.ZodType<GetRepositoryInput>;
+
+/** Runtime validator for GetPullRequestInput. */
+export const GetPullRequestInputSchema = z.strictObject({
+  "workspace": z.string(),
+  "repository": z.string(),
+  "pullRequestId": signedIntegerSchema,
+}) satisfies z.ZodType<GetPullRequestInput>;
+
+/** Runtime validator for UpdatePullRequestTitleInput. */
+export const UpdatePullRequestTitleInputSchema = z.strictObject({
+  "workspace": z.string(),
+  "repository": z.string(),
+  "pullRequestId": signedIntegerSchema,
+  "title": z.string(),
+}) satisfies z.ZodType<UpdatePullRequestTitleInput>;
+
+/** Runtime validator for ListRepositoriesInput. */
+export const ListRepositoriesInputSchema = z.strictObject({
+  "workspace": z.string(),
+}) satisfies z.ZodType<ListRepositoriesInput>;
+
 /** Runtime validator for RepositoryPage. */
 export const RepositoryPageSchema = z.strictObject({
   "values": z.array(RepositorySchema).nullable(),
   "next": z.string(),
-  "page": z.number().int(),
-  "pagelen": z.number().int(),
+  "page": signedIntegerSchema,
+  "pagelen": signedIntegerSchema,
 }) satisfies z.ZodType<RepositoryPage>;
 
 /** Runtime validator for ListPullRequestsInput. */
@@ -146,17 +612,10 @@ export const ListPullRequestsInputSchema = z.strictObject({
   "repository": z.string(),
 }) satisfies z.ZodType<ListPullRequestsInput>;
 
-/** Runtime validator for PullRequest. */
-export const PullRequestSchema = z.strictObject({
-  "id": z.number().int(),
-  "title": z.string(),
-  "state": z.string(),
-}) satisfies z.ZodType<PullRequest>;
-
 /** Runtime validator for PullRequestPage. */
 export const PullRequestPageSchema = z.strictObject({
   "values": z.array(PullRequestSchema).nullable(),
   "next": z.string(),
-  "page": z.number().int(),
-  "pagelen": z.number().int(),
+  "page": signedIntegerSchema,
+  "pagelen": signedIntegerSchema,
 }) satisfies z.ZodType<PullRequestPage>;

@@ -2,13 +2,53 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListRepositoriesInput, RepositoryPage, ListPullRequestsInput, PullRequestPage } from './models.js';
+import type { ListBranchesInput, BranchPage, BranchRefInput, Branch, CreateBranchInput, DeletedBranch, PullRequestActionInput, PullRequestCommentPage, PullRequestCommentIDInput, PullRequestComment, CreatePullRequestCommentInput, UpdatePullRequestCommentInput, DeletedPullRequestComment, CreatePullRequestInput, PullRequest, CreateRepositoryInput, Repository, UpdateRepositoryInput, DeleteRepositoryInput, DeletedRepository, GetRepositoryInput, GetPullRequestInput, UpdatePullRequestTitleInput, ListRepositoriesInput, RepositoryPage, ListPullRequestsInput, PullRequestPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listBranches through this connection. */
+  listBranches(): Query<ListBranchesInput, BranchPage>;
+  /** Invoke getBranch through this connection. */
+  getBranch(): Query<BranchRefInput, Branch>;
+  /** Invoke createBranch through this connection. */
+  createBranch(): Mutation<CreateBranchInput, Branch>;
+  /** Invoke deleteBranch through this connection. */
+  deleteBranch(): Mutation<BranchRefInput, DeletedBranch>;
+  /** Invoke listPullRequestComments through this connection. */
+  listPullRequestComments(): Query<PullRequestActionInput, PullRequestCommentPage>;
+  /** Invoke getPullRequestComment through this connection. */
+  getPullRequestComment(): Query<PullRequestCommentIDInput, PullRequestComment>;
+  /** Invoke createPullRequestComment through this connection. */
+  createPullRequestComment(): Mutation<CreatePullRequestCommentInput, PullRequestComment>;
+  /** Invoke updatePullRequestComment through this connection. */
+  updatePullRequestComment(): Mutation<UpdatePullRequestCommentInput, PullRequestComment>;
+  /** Invoke deletePullRequestComment through this connection. */
+  deletePullRequestComment(): Mutation<PullRequestCommentIDInput, DeletedPullRequestComment>;
+  /** Invoke resolvePullRequestComment through this connection. */
+  resolvePullRequestComment(): Mutation<PullRequestCommentIDInput, PullRequestComment>;
+  /** Invoke unresolvePullRequestComment through this connection. */
+  unresolvePullRequestComment(): Mutation<PullRequestCommentIDInput, PullRequestComment>;
+  /** Invoke createPullRequest through this connection. */
+  createPullRequest(): Mutation<CreatePullRequestInput, PullRequest>;
+  /** Invoke mergePullRequest through this connection. */
+  mergePullRequest(): Mutation<PullRequestActionInput, PullRequest>;
+  /** Invoke declinePullRequest through this connection. */
+  declinePullRequest(): Mutation<PullRequestActionInput, PullRequest>;
+  /** Invoke createRepository through this connection. */
+  createRepository(): Mutation<CreateRepositoryInput, Repository>;
+  /** Invoke updateRepository through this connection. */
+  updateRepository(): Mutation<UpdateRepositoryInput, Repository>;
+  /** Invoke deleteRepository through this connection. */
+  deleteRepository(): Mutation<DeleteRepositoryInput, DeletedRepository>;
+  /** Invoke getRepository through this connection. */
+  getRepository(): Query<GetRepositoryInput, Repository>;
+  /** Invoke getPullRequest through this connection. */
+  getPullRequest(): Query<GetPullRequestInput, PullRequest>;
+  /** Invoke updatePullRequestTitle through this connection. */
+  updatePullRequestTitle(): Mutation<UpdatePullRequestTitleInput, PullRequest>;
   /** Invoke listRepositories through this connection. */
   listRepositories(): Query<ListRepositoriesInput, RepositoryPage>;
   /** Invoke listPullRequests through this connection. */

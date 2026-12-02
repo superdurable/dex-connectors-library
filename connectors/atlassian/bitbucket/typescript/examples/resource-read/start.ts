@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache, type BlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { ListRepositoriesInputSchema, newProjectConnection, type RepositoryPage } from '@superdurable/connector-atlassian-bitbucket';
+import { exactIntegerJSONCodec, ListRepositoriesInputSchema, newProjectConnection, type RepositoryPage } from '@superdurable/connector-atlassian-bitbucket';
 import { ConnectionName, ResourceReadFlow } from './flow/workflow.js';
 
 async function startResourceRead(): Promise<void> {
@@ -26,7 +26,7 @@ async function startResourceRead(): Promise<void> {
     await client.startFlow(flow, flowId, input);
     const result = await client.waitForFlow(flowId, 90_000);
     if (result.status !== 'completed') throw new Error('Bitbucket resource Flow did not complete');
-    process.stdout.write(`${JSON.stringify(result.singleOutput<RepositoryPage>())}\n`);
+    process.stdout.write(`${JSON.stringify(result.singleOutput(exactIntegerJSONCodec<RepositoryPage>()))}\n`);
   } finally {
     try { await client?.close(); } finally {
       cache?.close();

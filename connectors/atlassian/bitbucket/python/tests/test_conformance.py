@@ -12,15 +12,9 @@ import dex_connectors.atlassian_bitbucket as bitbucket
 
 ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
-import connector_scenarios as conformance  # noqa: E402
+import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(
-        ROOT / "conformance/connectors/atlassian/bitbucket/scenarios.json"
-    )
-    if scenario["operation"] in {"listRepositories", "listPullRequests"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/atlassian/bitbucket/scenarios.json")
 CONNECTION = sdk.ConnectionRef("bitbucket", "bitbucket")
 ADAPTER = conformance.PythonOperationAdapter(
     "bitbucket",
@@ -31,6 +25,18 @@ ADAPTER = conformance.PythonOperationAdapter(
         conformance.static_credentials(CONNECTION, bitbucket.Credentials(sdk.SecretString("test-token"))),
         client,
     ),
+    with_context=True,
+    input_types={
+        "getBranch": bitbucket.BranchRefInput,
+        "deleteBranch": bitbucket.BranchRefInput,
+        "listPullRequestComments": bitbucket.PullRequestActionInput,
+        "getPullRequestComment": bitbucket.PullRequestCommentIDInput,
+        "deletePullRequestComment": bitbucket.PullRequestCommentIDInput,
+        "resolvePullRequestComment": bitbucket.PullRequestCommentIDInput,
+        "unresolvePullRequestComment": bitbucket.PullRequestCommentIDInput,
+        "mergePullRequest": bitbucket.PullRequestActionInput,
+        "declinePullRequest": bitbucket.PullRequestActionInput,
+    },
 )
 
 

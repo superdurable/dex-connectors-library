@@ -2,12 +2,14 @@
 # SPDX-License-Identifier: MIT
 """Bitbucket provider reads and Go-compatible branch classification."""
 
+from __future__ import annotations
+
 import json
 from collections.abc import Callable
 from dataclasses import dataclass as dataclass
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 from urllib.parse import quote, urlencode
 
 import httpx
@@ -19,7 +21,6 @@ from dex_connectors.sdk import (
     FailureKind,
     QueryAttempt,
     QueryDefinition,
-    ReauthorizationRequiredError,
     Receipt,
 )
 from dex_connectors.sdk import OperationRef as OperationRef
@@ -91,6 +92,18 @@ _DEFAULT_MAX_RESPONSE_BYTES = 2_097_152
 Output = TypeVar("Output")
 
 
+if TYPE_CHECKING:
+    from . import management
+
+
+@dataclass(frozen=True, slots=True)
+class _WriteExchange:
+    status: int = 0
+    body: bytes = b""
+    retry_after: float = 0
+    error: str = ""
+
+
 class Client:
     """One redirect-safe HTTP client and call-time credential source."""
 
@@ -116,13 +129,133 @@ class Client:
             config.timeout_seconds or _DEFAULT_TIMEOUT_SECONDS
         )
 
-    def list_repositories(self) -> "ListRepositoriesOperation":
+    def list_repositories(self) -> ListRepositoriesOperation:
         """Bind the repository page Query to this client."""
         return ListRepositoriesOperation(self)
 
-    def list_pull_requests(self) -> "ListPullRequestsOperation":
+    def list_pull_requests(self) -> ListPullRequestsOperation:
         """Bind the pull request page Query to this client."""
         return ListPullRequestsOperation(self)
+
+    def list_branches(self) -> management.ListBranchesOperation:
+        """Bind the listBranches operation."""
+        from .management import ListBranchesOperation
+
+        return ListBranchesOperation(self)
+
+    def get_branch(self) -> management.GetBranchOperation:
+        """Bind the getBranch operation."""
+        from .management import GetBranchOperation
+
+        return GetBranchOperation(self)
+
+    def create_branch(self) -> management.CreateBranchOperation:
+        """Bind the createBranch operation."""
+        from .management import CreateBranchOperation
+
+        return CreateBranchOperation(self)
+
+    def delete_branch(self) -> management.DeleteBranchOperation:
+        """Bind the deleteBranch operation."""
+        from .management import DeleteBranchOperation
+
+        return DeleteBranchOperation(self)
+
+    def list_pull_request_comments(self) -> management.ListPullRequestCommentsOperation:
+        """Bind the listPullRequestComments operation."""
+        from .management import ListPullRequestCommentsOperation
+
+        return ListPullRequestCommentsOperation(self)
+
+    def get_pull_request_comment(self) -> management.GetPullRequestCommentOperation:
+        """Bind the getPullRequestComment operation."""
+        from .management import GetPullRequestCommentOperation
+
+        return GetPullRequestCommentOperation(self)
+
+    def create_pull_request_comment(self) -> management.CreatePullRequestCommentOperation:
+        """Bind the createPullRequestComment operation."""
+        from .management import CreatePullRequestCommentOperation
+
+        return CreatePullRequestCommentOperation(self)
+
+    def update_pull_request_comment(self) -> management.UpdatePullRequestCommentOperation:
+        """Bind the updatePullRequestComment operation."""
+        from .management import UpdatePullRequestCommentOperation
+
+        return UpdatePullRequestCommentOperation(self)
+
+    def delete_pull_request_comment(self) -> management.DeletePullRequestCommentOperation:
+        """Bind the deletePullRequestComment operation."""
+        from .management import DeletePullRequestCommentOperation
+
+        return DeletePullRequestCommentOperation(self)
+
+    def resolve_pull_request_comment(self) -> management.ResolvePullRequestCommentOperation:
+        """Bind the resolvePullRequestComment operation."""
+        from .management import ResolvePullRequestCommentOperation
+
+        return ResolvePullRequestCommentOperation(self)
+
+    def unresolve_pull_request_comment(self) -> management.UnresolvePullRequestCommentOperation:
+        """Bind the unresolvePullRequestComment operation."""
+        from .management import UnresolvePullRequestCommentOperation
+
+        return UnresolvePullRequestCommentOperation(self)
+
+    def create_pull_request(self) -> management.CreatePullRequestOperation:
+        """Bind the createPullRequest operation."""
+        from .management import CreatePullRequestOperation
+
+        return CreatePullRequestOperation(self)
+
+    def merge_pull_request(self) -> management.MergePullRequestOperation:
+        """Bind the mergePullRequest operation."""
+        from .management import MergePullRequestOperation
+
+        return MergePullRequestOperation(self)
+
+    def decline_pull_request(self) -> management.DeclinePullRequestOperation:
+        """Bind the declinePullRequest operation."""
+        from .management import DeclinePullRequestOperation
+
+        return DeclinePullRequestOperation(self)
+
+    def create_repository(self) -> management.CreateRepositoryOperation:
+        """Bind the createRepository operation."""
+        from .management import CreateRepositoryOperation
+
+        return CreateRepositoryOperation(self)
+
+    def update_repository(self) -> management.UpdateRepositoryOperation:
+        """Bind the updateRepository operation."""
+        from .management import UpdateRepositoryOperation
+
+        return UpdateRepositoryOperation(self)
+
+    def delete_repository(self) -> management.DeleteRepositoryOperation:
+        """Bind the deleteRepository operation."""
+        from .management import DeleteRepositoryOperation
+
+        return DeleteRepositoryOperation(self)
+
+    def get_repository(self) -> management.GetRepositoryOperation:
+        """Bind the getRepository operation."""
+        from .management import GetRepositoryOperation
+
+        return GetRepositoryOperation(self)
+
+    def get_pull_request(self) -> management.GetPullRequestOperation:
+        """Bind the getPullRequest operation."""
+        from .management import GetPullRequestOperation
+
+        return GetPullRequestOperation(self)
+
+    def update_pull_request_title(self) -> management.UpdatePullRequestTitleOperation:
+        """Bind the updatePullRequestTitle operation."""
+        from .management import UpdatePullRequestTitleOperation
+
+        return UpdatePullRequestTitleOperation(self)
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
@@ -132,12 +265,53 @@ class Client:
         """Return the authentication headers, or None when credentials are unusable."""
         try:
             credentials = await self.credentials.resolve(call)
-        except (ValueError, LookupError, OSError, ReauthorizationRequiredError):
+            token = credentials.access_token.reveal()
+        except Exception:
             return None
-        token = credentials.access_token.reveal()
         if not token or not is_header_safe_credential(token):
             return None
         return {"Authorization": "Bearer " + token}
+
+    async def _prepare_write(
+        self,
+        call: Call,
+        method: str,
+        path: str,
+        payload: object = None,
+    ) -> httpx.Request | _WriteExchange:
+        headers = await self.authorize(call)
+        if headers is None:
+            return _WriteExchange(error="credential")
+        headers["Accept"] = "application/json"
+        if payload is not None:
+            headers["Content-Type"] = "application/json"
+        try:
+            return self.http_client.build_request(
+                method,
+                self.base_url + path,
+                headers=headers,
+                content=None if payload is None else json.dumps(payload).encode(),
+            )
+        except (httpx.HTTPError, ValueError):
+            return _WriteExchange(error="build")
+
+    async def _send_write(self, request: httpx.Request) -> _WriteExchange:
+        try:
+            response, _ = await send_traced(self.http_client, request)
+        except (ProviderTransportError, httpx.HTTPError):
+            return _WriteExchange(error="transport")
+        try:
+            status = response.status_code
+            delay = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
+            try:
+                body = await read_bounded_body(response, self.max_response_bytes)
+            except BodyTooLargeError:
+                return _WriteExchange(status, retry_after=delay, error="too_large")
+            except ProviderTransportError:
+                return _WriteExchange(status, retry_after=delay, error="read")
+            return _WriteExchange(status, body, delay)
+        finally:
+            await response.aclose()
 
     async def execute_read(
         self,
@@ -222,7 +396,7 @@ class Client:
                 return _retry(operation, FailureKind.AVAILABILITY, "provider response was interrupted", 0)
             try:
                 value = decode(json.loads(body))
-            except (ValueError, TypeError, UnicodeDecodeError):
+            except (ValueError, TypeError, RecursionError):
                 return _failed(
                     operation, INVALID_RESPONSE, empty, FailureKind.PROTOCOL, "provider returned invalid JSON"
                 )
@@ -367,7 +541,7 @@ def _integer(document: dict[str, Any], name: str) -> int:
     value = document.get(name)
     if value is None:
         return 0
-    if type(value) is not int:
+    if type(value) is not int or not -(2**63) <= value <= 2**63 - 1:
         raise ValueError
     return value
 

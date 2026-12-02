@@ -4,7 +4,7 @@
 import { newQueryBranch, newQueryRetry, type Call, type Query, type QueryAttempt } from '@superdurable/connectors-sdk';
 import type { BitbucketClient, ReadResult } from './client.js';
 import { ListPullRequestsDefinition, ListRepositoriesDefinition } from './generated/definitions.js';
-import type { ListPullRequestsInput, ListRepositoriesInput, PullRequest, PullRequestPage, Repository, RepositoryPage } from './generated/models.js';
+import { decodeSignedInteger, parseJSONNumberTokens, type SignedInteger, type ListPullRequestsInput, type ListRepositoriesInput, type PullRequest, type PullRequestPage, type Repository, type RepositoryPage } from './generated/models.js';
 
 const zeroRepositories: RepositoryPage = { values: [], next: '', page: 0, pagelen: 0 };
 const zeroPullRequests: PullRequestPage = { values: [], next: '', page: 0, pagelen: 0 };
@@ -39,11 +39,11 @@ export class ListPullRequestsOperation implements Query<ListPullRequestsInput, P
   }
 }
 
-function validSegment(value: string): boolean {
+export function validSegment(value: string): boolean {
   return typeof value === 'string' && value !== '' && value !== '.' && value !== '..' && !/[/?#]/.test(value) && ![...value].some(character => character.charCodeAt(0) < 32);
 }
 
-function escapePathSegment(value: string): string {
+export function escapePathSegment(value: string): string {
   return encodeURIComponent(value).replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`).replace(/%24|%26|%2B|%3D|%3A|%40/gi, encoded => String.fromCharCode(Number.parseInt(encoded.slice(1), 16)));
 }
 
@@ -57,17 +57,17 @@ function failed<T>(operation: string, branch: string, kind: 'VALIDATION' | 'PROT
 }
 
 function decodePage(body: Uint8Array): Record<string, unknown> {
-  const value: unknown = JSON.parse(Buffer.from(body).toString('utf8'));
+  const value: unknown = parseJSONNumberTokens(Buffer.from(body).toString('utf8'));
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('invalid page');
   const page = value as Record<string, unknown>;
   if (!Array.isArray(page.values)) throw new TypeError('missing values');
   return page;
 }
 
-function goString(value: unknown): string { if (value === undefined || value === null) return ''; if (typeof value !== 'string') throw new TypeError('invalid string'); return value; }
-function goInteger(value: unknown): number { if (value === undefined || value === null) return 0; if (typeof value !== 'number' || !Number.isSafeInteger(value)) throw new TypeError('invalid integer'); return value; }
-function goBoolean(value: unknown): boolean { if (value === undefined || value === null) return false; if (typeof value !== 'boolean') throw new TypeError('invalid boolean'); return value; }
-function goObject(value: unknown): Record<string, unknown> { if (value === null) return {}; if (typeof value !== 'object' || Array.isArray(value)) throw new TypeError('invalid item'); return value as Record<string, unknown>; }
+export function goString(value: unknown): string { if (value === undefined || value === null) return ''; if (typeof value !== 'string') throw new TypeError('invalid string'); return value; }
+export function goInteger(value: unknown): SignedInteger { return decodeSignedInteger(value ?? 0); }
+export function goBoolean(value: unknown): boolean { if (value === undefined || value === null) return false; if (typeof value !== 'boolean') throw new TypeError('invalid boolean'); return value; }
+export function goObject(value: unknown): Record<string, unknown> { if (value === null) return {}; if (typeof value !== 'object' || Array.isArray(value)) throw new TypeError('invalid item'); return value as Record<string, unknown>; }
 
 function decodeRepositoryPage(body: Uint8Array): RepositoryPage {
   const page = decodePage(body);

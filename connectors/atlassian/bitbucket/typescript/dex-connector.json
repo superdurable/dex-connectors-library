@@ -8,6 +8,1322 @@
   },
   "factories": [
     {
+      "name": "newListBranchesStep",
+      "kind": "query",
+      "operationId": "listBranches",
+      "inputType": "ListBranchesInput",
+      "description": "List Branches in a Bitbucket repository.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListBranchesInput identifies a Bitbucket repository.",
+        "properties": {
+          "repository": {
+            "description": "Repository is the repository slug.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetBranchStep",
+      "kind": "query",
+      "operationId": "getBranch",
+      "inputType": "BranchRefInput",
+      "description": "Get Branch in a Bitbucket repository.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "BranchRefInput identifies one branch in a repository.",
+        "properties": {
+          "name": {
+            "description": "Name is the branch name without refs/heads/.",
+            "type": "string"
+          },
+          "repository": {
+            "description": "Repository is the repository slug.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateBranchStep",
+      "kind": "mutation",
+      "operationId": "createBranch",
+      "inputType": "CreateBranchInput",
+      "description": "Create Branch in a Bitbucket repository.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateBranchInput selects a name and exact target commit.",
+        "properties": {
+          "name": {
+            "description": "Name is the new branch name without refs/heads/.",
+            "type": "string"
+          },
+          "repository": {
+            "description": "Repository is the repository slug.",
+            "type": "string"
+          },
+          "targetHash": {
+            "description": "TargetHash is the full 40-character target commit hash.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "repository",
+          "targetHash",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteBranchStep",
+      "kind": "mutation",
+      "operationId": "deleteBranch",
+      "inputType": "BranchRefInput",
+      "description": "Delete Branch in a Bitbucket repository.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "BranchRefInput identifies one branch in a repository.",
+        "properties": {
+          "name": {
+            "description": "Name is the branch name without refs/heads/.",
+            "type": "string"
+          },
+          "repository": {
+            "description": "Repository is the repository slug.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListPullRequestCommentsStep",
+      "kind": "query",
+      "operationId": "listPullRequestComments",
+      "inputType": "PullRequestActionInput",
+      "description": "List comments on a pull request.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PullRequestActionInput identifies an existing pull request.",
+        "properties": {
+          "pullRequestId": {
+            "description": "PullRequestID is the positive repository-local ID.",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "Repository is the repository slug.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pullRequestId",
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetPullRequestCommentStep",
+      "kind": "query",
+      "operationId": "getPullRequestComment",
+      "inputType": "PullRequestCommentIDInput",
+      "description": "Read one pull request comment.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PullRequestCommentIDInput identifies a comment in one pull request.",
+        "properties": {
+          "commentId": {
+            "description": "CommentID is the positive comment ID.",
+            "type": "integer"
+          },
+          "pullRequestId": {
+            "description": "PullRequestID is the repository-local pull request ID.",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "Repository is the repository slug.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commentId",
+          "pullRequestId",
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreatePullRequestCommentStep",
+      "kind": "mutation",
+      "operationId": "createPullRequestComment",
+      "inputType": "CreatePullRequestCommentInput",
+      "description": "Create a pull request comment.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreatePullRequestCommentInput supplies Markdown text for a new PR comment.",
+        "properties": {
+          "pullRequestId": {
+            "description": "PullRequestID is the repository-local pull request ID.",
+            "type": "integer"
+          },
+          "raw": {
+            "description": "Raw is the new comment's Markdown text.",
+            "type": "string"
+          },
+          "repository": {
+            "description": "Repository is the repository slug.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pullRequestId",
+          "raw",
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdatePullRequestCommentStep",
+      "kind": "mutation",
+      "operationId": "updatePullRequestComment",
+      "inputType": "UpdatePullRequestCommentInput",
+      "description": "Replace pull request comment text.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdatePullRequestCommentInput replaces the Markdown text of one comment.",
+        "properties": {
+          "commentId": {
+            "description": "CommentID is the positive comment ID.",
+            "type": "integer"
+          },
+          "pullRequestId": {
+            "description": "PullRequestID is the repository-local pull request ID.",
+            "type": "integer"
+          },
+          "raw": {
+            "description": "Raw is the complete replacement Markdown text.",
+            "type": "string"
+          },
+          "repository": {
+            "description": "Repository is the repository slug.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commentId",
+          "pullRequestId",
+          "raw",
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeletePullRequestCommentStep",
+      "kind": "mutation",
+      "operationId": "deletePullRequestComment",
+      "inputType": "PullRequestCommentIDInput",
+      "description": "Delete a pull request comment.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PullRequestCommentIDInput identifies a comment in one pull request.",
+        "properties": {
+          "commentId": {
+            "description": "CommentID is the positive comment ID.",
+            "type": "integer"
+          },
+          "pullRequestId": {
+            "description": "PullRequestID is the repository-local pull request ID.",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "Repository is the repository slug.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commentId",
+          "pullRequestId",
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newResolvePullRequestCommentStep",
+      "kind": "mutation",
+      "operationId": "resolvePullRequestComment",
+      "inputType": "PullRequestCommentIDInput",
+      "description": "Resolve a pull request comment.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "resolved",
+          "field": "resolved",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PullRequestCommentIDInput identifies a comment in one pull request.",
+        "properties": {
+          "commentId": {
+            "description": "CommentID is the positive comment ID.",
+            "type": "integer"
+          },
+          "pullRequestId": {
+            "description": "PullRequestID is the repository-local pull request ID.",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "Repository is the repository slug.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commentId",
+          "pullRequestId",
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUnresolvePullRequestCommentStep",
+      "kind": "mutation",
+      "operationId": "unresolvePullRequestComment",
+      "inputType": "PullRequestCommentIDInput",
+      "description": "Reopen a resolved pull request comment.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "unresolved",
+          "field": "unresolved",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PullRequestCommentIDInput identifies a comment in one pull request.",
+        "properties": {
+          "commentId": {
+            "description": "CommentID is the positive comment ID.",
+            "type": "integer"
+          },
+          "pullRequestId": {
+            "description": "PullRequestID is the repository-local pull request ID.",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "Repository is the repository slug.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commentId",
+          "pullRequestId",
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreatePullRequestStep",
+      "kind": "mutation",
+      "operationId": "createPullRequest",
+      "inputType": "CreatePullRequestInput",
+      "description": "Create a pull request between two branches of one repository.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreatePullRequestInput selects two branches of one repository.",
+        "properties": {
+          "destinationBranch": {
+            "description": "DestinationBranch is the destination branch name.",
+            "type": "string"
+          },
+          "repository": {
+            "description": "Repository is the repository slug.",
+            "type": "string"
+          },
+          "sourceBranch": {
+            "description": "SourceBranch is the source branch name.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the new pull request title.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "destinationBranch",
+          "repository",
+          "sourceBranch",
+          "title",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newMergePullRequestStep",
+      "kind": "mutation",
+      "operationId": "mergePullRequest",
+      "inputType": "PullRequestActionInput",
+      "description": "Merge an open pull request into its destination branch.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "merged",
+          "field": "merged",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PullRequestActionInput identifies an existing pull request.",
+        "properties": {
+          "pullRequestId": {
+            "description": "PullRequestID is the positive repository-local ID.",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "Repository is the repository slug.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pullRequestId",
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeclinePullRequestStep",
+      "kind": "mutation",
+      "operationId": "declinePullRequest",
+      "inputType": "PullRequestActionInput",
+      "description": "Decline an open pull request.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "declined",
+          "field": "declined",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PullRequestActionInput identifies an existing pull request.",
+        "properties": {
+          "pullRequestId": {
+            "description": "PullRequestID is the positive repository-local ID.",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "Repository is the repository slug.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pullRequestId",
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateRepositoryStep",
+      "kind": "mutation",
+      "operationId": "createRepository",
+      "inputType": "CreateRepositoryInput",
+      "description": "Create a private Bitbucket repository under a workspace.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateRepositoryInput selects a stable slug, name, and visibility.",
+        "properties": {
+          "is_private": {
+            "description": "IsPrivate selects private or public visibility; it must be supplied.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "Name is the display name, up to 255 bytes.",
+            "type": "string"
+          },
+          "repository": {
+            "description": "Repository is the new repository slug.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the owning Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "is_private",
+          "name",
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateRepositoryStep",
+      "kind": "mutation",
+      "operationId": "updateRepository",
+      "inputType": "UpdateRepositoryInput",
+      "description": "Replace a repository's name and visibility.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateRepositoryInput replaces a repository name and visibility.",
+        "properties": {
+          "is_private": {
+            "description": "IsPrivate selects private or public visibility; it must be supplied.",
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "name": {
+            "description": "Name is the complete replacement display name, up to 255 bytes.",
+            "type": "string"
+          },
+          "repository": {
+            "description": "Repository is the repository slug.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the owning Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "is_private",
+          "name",
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteRepositoryStep",
+      "kind": "mutation",
+      "operationId": "deleteRepository",
+      "inputType": "DeleteRepositoryInput",
+      "description": "Delete a repository by workspace and slug.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteRepositoryInput identifies a repository to delete.",
+        "properties": {
+          "repository": {
+            "description": "Repository is the repository slug.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the owning Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetRepositoryStep",
+      "kind": "query",
+      "operationId": "getRepository",
+      "inputType": "GetRepositoryInput",
+      "description": "Read one repository by workspace and repository slug.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetRepositoryInput identifies one repository within a workspace.",
+        "properties": {
+          "repository": {
+            "description": "Repository is the repository slug in that workspace.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetPullRequestStep",
+      "kind": "query",
+      "operationId": "getPullRequest",
+      "inputType": "GetPullRequestInput",
+      "description": "Read one pull request by workspace, repository, and numeric ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPullRequestInput identifies one repository-local pull request.",
+        "properties": {
+          "pullRequestId": {
+            "description": "PullRequestID is the positive numeric ID in that repository.",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "Repository is the repository slug in that workspace.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pullRequestId",
+          "repository",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdatePullRequestTitleStep",
+      "kind": "mutation",
+      "operationId": "updatePullRequestTitle",
+      "inputType": "UpdatePullRequestTitleInput",
+      "description": "Replace one pull request title with an absolute value.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdatePullRequestTitleInput selects a pull request and supplies its complete new title.",
+        "properties": {
+          "pullRequestId": {
+            "description": "PullRequestID is the positive numeric ID in that repository.",
+            "type": "integer"
+          },
+          "repository": {
+            "description": "Repository is the repository slug in that workspace.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the full replacement title; blank is invalid.",
+            "type": "string"
+          },
+          "workspace": {
+            "description": "Workspace is the Bitbucket workspace slug.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pullRequestId",
+          "repository",
+          "title",
+          "workspace"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListRepositoriesStep",
       "kind": "query",
       "operationId": "listRepositories",

@@ -9,3 +9,4 @@ export { BitbucketClient, type BitbucketClientOptions, type BitbucketRequestSend
 export { ListPullRequestsOperation, ListRepositoriesOperation } from './operations.js';
 export { newProjectConnection } from './project.js';
 export * from './trigger.js';
+export * from './management.js';
