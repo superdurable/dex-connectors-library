@@ -12,17 +12,34 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.paddle import new_project_connection
 
+from . import operations
 from .flow import CONNECTION_NAME, TransactionInspectionFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Paddle reads."""
+    """Load the named Dex Web connection and serve Paddle Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([TransactionInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                TransactionInspectionFlow(connection),
+                operations.ListCustomersFlow(connection),
+                operations.GetCustomerFlow(connection),
+                operations.ListDiscountsFlow(connection),
+                operations.GetDiscountFlow(connection),
+                operations.ListProductsFlow(connection),
+                operations.GetProductFlow(connection),
+                operations.ListPricesFlow(connection),
+                operations.GetPriceFlow(connection),
+                operations.ListTransactionsFlow(connection),
+                operations.ListSubscriptionsFlow(connection),
+                operations.GetSubscriptionFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-paddle-transaction-inspection-blobs"),

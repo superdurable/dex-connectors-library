@@ -4,11 +4,33 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetTransactionInput, TransactionStatus } from './models.js';
+import type { ListCustomersInput, CustomerPage, CustomerIDInput, PaddleCustomer, ListDiscountsInput, DiscountPage, DiscountIDInput, PaddleDiscount, ListProductsInput, ProductPage, ProductIDInput, PaddleProduct, ListPricesInput, PricePage, PriceIDInput, PaddlePrice, ListTransactionsInput, TransactionPage, ListSubscriptionsInput, SubscriptionPage, SubscriptionIDInput, PaddleSubscription, GetTransactionInput, TransactionStatus } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listCustomers through this connection. */
+  listCustomers(): Query<ListCustomersInput, CustomerPage>;
+  /** Invoke getCustomer through this connection. */
+  getCustomer(): Query<CustomerIDInput, PaddleCustomer>;
+  /** Invoke listDiscounts through this connection. */
+  listDiscounts(): Query<ListDiscountsInput, DiscountPage>;
+  /** Invoke getDiscount through this connection. */
+  getDiscount(): Query<DiscountIDInput, PaddleDiscount>;
+  /** Invoke listProducts through this connection. */
+  listProducts(): Query<ListProductsInput, ProductPage>;
+  /** Invoke getProduct through this connection. */
+  getProduct(): Query<ProductIDInput, PaddleProduct>;
+  /** Invoke listPrices through this connection. */
+  listPrices(): Query<ListPricesInput, PricePage>;
+  /** Invoke getPrice through this connection. */
+  getPrice(): Query<PriceIDInput, PaddlePrice>;
+  /** Invoke listTransactions through this connection. */
+  listTransactions(): Query<ListTransactionsInput, TransactionPage>;
+  /** Invoke listSubscriptions through this connection. */
+  listSubscriptions(): Query<ListSubscriptionsInput, SubscriptionPage>;
+  /** Invoke getSubscription through this connection. */
+  getSubscription(): Query<SubscriptionIDInput, PaddleSubscription>;
   /** Invoke getTransaction through this connection. */
   getTransaction(): Query<GetTransactionInput, TransactionStatus>;
 }

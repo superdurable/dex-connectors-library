@@ -6,6 +6,8 @@ import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProvide
 import { GetTransactionDefinition } from './generated/definitions.js';
 import type { Config, Credentials, TransactionStatus, GetTransactionInput } from './generated/models.js';
 
+import * as queries from './queries.js';
+
 const defaultBaseURL = 'https://sandbox-api.paddle.com';
 const emptyTransaction = (): TransactionStatus => ({ id: '', status: '', currencyCode: '' });
 
@@ -42,8 +44,26 @@ export class PaddleClient {
 
   /** Bind the getTransaction Query. */ getTransaction(): GetTransactionOperation { return new GetTransactionOperation(this); }
 
+  /** Bind the listCustomers Query. */ listCustomers(): queries.ListCustomersOperation { return new queries.ListCustomersOperation(this); }
+  /** Bind the getCustomer Query. */ getCustomer(): queries.GetCustomerOperation { return new queries.GetCustomerOperation(this); }
+  /** Bind the listDiscounts Query. */ listDiscounts(): queries.ListDiscountsOperation { return new queries.ListDiscountsOperation(this); }
+  /** Bind the getDiscount Query. */ getDiscount(): queries.GetDiscountOperation { return new queries.GetDiscountOperation(this); }
+  /** Bind the listProducts Query. */ listProducts(): queries.ListProductsOperation { return new queries.ListProductsOperation(this); }
+  /** Bind the getProduct Query. */ getProduct(): queries.GetProductOperation { return new queries.GetProductOperation(this); }
+  /** Bind the listPrices Query. */ listPrices(): queries.ListPricesOperation { return new queries.ListPricesOperation(this); }
+  /** Bind the getPrice Query. */ getPrice(): queries.GetPriceOperation { return new queries.GetPriceOperation(this); }
+  /** Bind the listTransactions Query. */ listTransactions(): queries.ListTransactionsOperation { return new queries.ListTransactionsOperation(this); }
+  /** Bind the listSubscriptions Query. */ listSubscriptions(): queries.ListSubscriptionsOperation { return new queries.ListSubscriptionsOperation(this); }
+  /** Bind the getSubscription Query. */ getSubscription(): queries.GetSubscriptionOperation { return new queries.GetSubscriptionOperation(this); }
+
   /** Resolve the API key and send one bounded transaction lookup. */
   async get(call: Call, transactionID: string): Promise<Exchange> {
+    return this.getPath(call, `/transactions/${encodeURIComponent(transactionID)}`);
+  }
+
+  /** Send one bounded request to a connector-owned read endpoint. */
+  async getPath(call: Call, path: string): Promise<Exchange> {
+    if (!path.startsWith('/')) return emptyExchange('request');
     let apiKey: string;
     try {
       const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
@@ -51,7 +71,7 @@ export class PaddleClient {
     } catch { return emptyExchange('credential'); }
     if (!apiKey || !isHeaderSafeCredential(apiKey)) return emptyExchange('credential');
     const request: ProviderRequest = {
-      url: `${this.baseURL}/transactions/${encodeURIComponent(transactionID)}`, method: 'GET',
+      url: `${this.baseURL}${path}`, method: 'GET',
       headers: { Accept: 'application/json', Authorization: `Bearer ${apiKey}` },
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',

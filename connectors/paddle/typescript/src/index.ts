@@ -7,3 +7,4 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { PaddleClient, GetTransactionOperation, type PaddleClientOptions } from './client.js';
+export * from './queries.js';

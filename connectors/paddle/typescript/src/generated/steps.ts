@@ -5,7 +5,330 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetTransactionInput, TransactionStatus } from './models.js';
+import type { ListCustomersInput, CustomerPage, CustomerIDInput, PaddleCustomer, ListDiscountsInput, DiscountPage, DiscountIDInput, PaddleDiscount, ListProductsInput, ProductPage, ProductIDInput, PaddleProduct, ListPricesInput, PricePage, PriceIDInput, PaddlePrice, ListTransactionsInput, TransactionPage, ListSubscriptionsInput, SubscriptionPage, SubscriptionIDInput, PaddleSubscription, GetTransactionInput, TransactionStatus } from './models.js';
+
+/** Configuration for the listCustomers connector Step. */
+export interface ListCustomersStepConfig<StepInput, OperationInput = ListCustomersInput, OperationOutput = CustomerPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCustomers(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned a customer page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Paddle rejected the listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Paddle returned malformed customer JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCustomers Step from a named connection. */
+export function newListCustomersStep<StepInput, OperationInput = ListCustomersInput, OperationOutput = CustomerPage>(configuration: ListCustomersStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCustomers(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getCustomer connector Step. */
+export interface GetCustomerStepConfig<StepInput, OperationInput = CustomerIDInput, OperationOutput = PaddleCustomer> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCustomer(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the customer. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Customer is absent. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Paddle rejected the lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Paddle returned malformed customer JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCustomer Step from a named connection. */
+export function newGetCustomerStep<StepInput, OperationInput = CustomerIDInput, OperationOutput = PaddleCustomer>(configuration: GetCustomerStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCustomer(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listDiscounts connector Step. */
+export interface ListDiscountsStepConfig<StepInput, OperationInput = ListDiscountsInput, OperationOutput = DiscountPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listDiscounts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the listDiscounts. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** invalidResponse outcome. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listDiscounts Step from a named connection. */
+export function newListDiscountsStep<StepInput, OperationInput = ListDiscountsInput, OperationOutput = DiscountPage>(configuration: ListDiscountsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listDiscounts(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getDiscount connector Step. */
+export interface GetDiscountStepConfig<StepInput, OperationInput = DiscountIDInput, OperationOutput = PaddleDiscount> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getDiscount(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the getDiscount. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** notFound outcome. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** invalidResponse outcome. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getDiscount Step from a named connection. */
+export function newGetDiscountStep<StepInput, OperationInput = DiscountIDInput, OperationOutput = PaddleDiscount>(configuration: GetDiscountStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getDiscount(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listProducts connector Step. */
+export interface ListProductsStepConfig<StepInput, OperationInput = ListProductsInput, OperationOutput = ProductPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listProducts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the listProducts. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** invalidResponse outcome. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listProducts Step from a named connection. */
+export function newListProductsStep<StepInput, OperationInput = ListProductsInput, OperationOutput = ProductPage>(configuration: ListProductsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listProducts(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getProduct connector Step. */
+export interface GetProductStepConfig<StepInput, OperationInput = ProductIDInput, OperationOutput = PaddleProduct> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getProduct(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the getProduct. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** notFound outcome. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** invalidResponse outcome. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getProduct Step from a named connection. */
+export function newGetProductStep<StepInput, OperationInput = ProductIDInput, OperationOutput = PaddleProduct>(configuration: GetProductStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getProduct(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listPrices connector Step. */
+export interface ListPricesStepConfig<StepInput, OperationInput = ListPricesInput, OperationOutput = PricePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listPrices(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the listPrices. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** invalidResponse outcome. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listPrices Step from a named connection. */
+export function newListPricesStep<StepInput, OperationInput = ListPricesInput, OperationOutput = PricePage>(configuration: ListPricesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listPrices(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getPrice connector Step. */
+export interface GetPriceStepConfig<StepInput, OperationInput = PriceIDInput, OperationOutput = PaddlePrice> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getPrice(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the getPrice. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** notFound outcome. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** invalidResponse outcome. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getPrice Step from a named connection. */
+export function newGetPriceStep<StepInput, OperationInput = PriceIDInput, OperationOutput = PaddlePrice>(configuration: GetPriceStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getPrice(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listTransactions connector Step. */
+export interface ListTransactionsStepConfig<StepInput, OperationInput = ListTransactionsInput, OperationOutput = TransactionPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTransactions(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the listTransactions. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** providerRejected outcome. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** invalidResponse outcome. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** defect outcome. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTransactions Step from a named connection. */
+export function newListTransactionsStep<StepInput, OperationInput = ListTransactionsInput, OperationOutput = TransactionPage>(configuration: ListTransactionsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTransactions(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listSubscriptions connector Step. */
+export interface ListSubscriptionsStepConfig<StepInput, OperationInput = ListSubscriptionsInput, OperationOutput = SubscriptionPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSubscriptions(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned subscriptions. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Paddle rejected listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Paddle returned malformed data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSubscriptions Step from a named connection. */
+export function newListSubscriptionsStep<StepInput, OperationInput = ListSubscriptionsInput, OperationOutput = SubscriptionPage>(configuration: ListSubscriptionsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSubscriptions(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getSubscription connector Step. */
+export interface GetSubscriptionStepConfig<StepInput, OperationInput = SubscriptionIDInput, OperationOutput = PaddleSubscription> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getSubscription(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Paddle returned the subscription. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Paddle did not find the subscription. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Paddle rejected lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Paddle returned malformed data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getSubscription Step from a named connection. */
+export function newGetSubscriptionStep<StepInput, OperationInput = SubscriptionIDInput, OperationOutput = PaddleSubscription>(configuration: GetSubscriptionStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSubscription(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getTransaction connector Step. */
 export interface GetTransactionStepConfig<StepInput, OperationInput = GetTransactionInput, OperationOutput = TransactionStatus> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

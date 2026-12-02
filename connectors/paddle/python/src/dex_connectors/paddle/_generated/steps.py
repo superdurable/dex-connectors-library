@@ -14,9 +14,574 @@ from dex_connectors.sdk import (
 )
 
 from ..connection import Connection
-from ..models import GetTransactionInput, TransactionStatus
+from ..models import CustomerIDInput, CustomerPage, DiscountIDInput, DiscountPage, GetTransactionInput, ListCustomersInput, ListDiscountsInput, ListPricesInput, ListProductsInput, ListSubscriptionsInput, ListTransactionsInput, PaddleCustomer, PaddleDiscount, PaddlePrice, PaddleProduct, PaddleSubscription, PriceIDInput, PricePage, ProductIDInput, ProductPage, SubscriptionIDInput, SubscriptionPage, TransactionPage, TransactionStatus
 
 StepInput = TypeVar("StepInput")
+
+def new_list_customers_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListCustomersInput],
+    listed: dex.StepTarget[QueryResult[CustomerPage]],
+    provider_rejected: dex.StepTarget[QueryResult[CustomerPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[CustomerPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[CustomerPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[CustomerPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListCustomersInput, CustomerPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Paddle Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Paddle Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Paddle Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_customers"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_customers_step, '__module__', 'dex_connectors.paddle.steps')
+
+def new_get_customer_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CustomerIDInput],
+    found: dex.StepTarget[QueryResult[PaddleCustomer]],
+    not_found: dex.StepTarget[QueryResult[PaddleCustomer]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[PaddleCustomer]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[PaddleCustomer]] | None = None,
+    defect: dex.StepTarget[QueryResult[PaddleCustomer]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[PaddleCustomer]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, CustomerIDInput, PaddleCustomer]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Paddle Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Paddle Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Paddle Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_customer"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_customer_step, '__module__', 'dex_connectors.paddle.steps')
+
+def new_list_discounts_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListDiscountsInput],
+    listed: dex.StepTarget[QueryResult[DiscountPage]],
+    provider_rejected: dex.StepTarget[QueryResult[DiscountPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[DiscountPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[DiscountPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[DiscountPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListDiscountsInput, DiscountPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Paddle Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Paddle Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Paddle Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_discounts"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_discounts_step, '__module__', 'dex_connectors.paddle.steps')
+
+def new_get_discount_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], DiscountIDInput],
+    found: dex.StepTarget[QueryResult[PaddleDiscount]],
+    not_found: dex.StepTarget[QueryResult[PaddleDiscount]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[PaddleDiscount]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[PaddleDiscount]] | None = None,
+    defect: dex.StepTarget[QueryResult[PaddleDiscount]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[PaddleDiscount]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, DiscountIDInput, PaddleDiscount]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Paddle Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Paddle Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Paddle Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_discount"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_discount_step, '__module__', 'dex_connectors.paddle.steps')
+
+def new_list_products_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListProductsInput],
+    listed: dex.StepTarget[QueryResult[ProductPage]],
+    provider_rejected: dex.StepTarget[QueryResult[ProductPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[ProductPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[ProductPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[ProductPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListProductsInput, ProductPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Paddle Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Paddle Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Paddle Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_products"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_products_step, '__module__', 'dex_connectors.paddle.steps')
+
+def new_get_product_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ProductIDInput],
+    found: dex.StepTarget[QueryResult[PaddleProduct]],
+    not_found: dex.StepTarget[QueryResult[PaddleProduct]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[PaddleProduct]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[PaddleProduct]] | None = None,
+    defect: dex.StepTarget[QueryResult[PaddleProduct]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[PaddleProduct]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ProductIDInput, PaddleProduct]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Paddle Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Paddle Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Paddle Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_product"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_product_step, '__module__', 'dex_connectors.paddle.steps')
+
+def new_list_prices_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListPricesInput],
+    listed: dex.StepTarget[QueryResult[PricePage]],
+    provider_rejected: dex.StepTarget[QueryResult[PricePage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[PricePage]] | None = None,
+    defect: dex.StepTarget[QueryResult[PricePage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[PricePage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListPricesInput, PricePage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Paddle Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Paddle Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Paddle Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_prices"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_prices_step, '__module__', 'dex_connectors.paddle.steps')
+
+def new_get_price_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], PriceIDInput],
+    found: dex.StepTarget[QueryResult[PaddlePrice]],
+    not_found: dex.StepTarget[QueryResult[PaddlePrice]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[PaddlePrice]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[PaddlePrice]] | None = None,
+    defect: dex.StepTarget[QueryResult[PaddlePrice]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[PaddlePrice]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, PriceIDInput, PaddlePrice]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Paddle Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Paddle Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Paddle Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_price"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_price_step, '__module__', 'dex_connectors.paddle.steps')
+
+def new_list_transactions_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListTransactionsInput],
+    listed: dex.StepTarget[QueryResult[TransactionPage]],
+    provider_rejected: dex.StepTarget[QueryResult[TransactionPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[TransactionPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[TransactionPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[TransactionPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListTransactionsInput, TransactionPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Paddle Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Paddle Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Paddle Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_transactions"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_transactions_step, '__module__', 'dex_connectors.paddle.steps')
+
+def new_list_subscriptions_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ListSubscriptionsInput],
+    listed: dex.StepTarget[QueryResult[SubscriptionPage]],
+    provider_rejected: dex.StepTarget[QueryResult[SubscriptionPage]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[SubscriptionPage]] | None = None,
+    defect: dex.StepTarget[QueryResult[SubscriptionPage]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[SubscriptionPage]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, ListSubscriptionsInput, SubscriptionPage]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Paddle Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Paddle Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Paddle Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "listed": listed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "list_subscriptions"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_list_subscriptions_step, '__module__', 'dex_connectors.paddle.steps')
+
+def new_get_subscription_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], SubscriptionIDInput],
+    found: dex.StepTarget[QueryResult[PaddleSubscription]],
+    not_found: dex.StepTarget[QueryResult[PaddleSubscription]] | None = None,
+    provider_rejected: dex.StepTarget[QueryResult[PaddleSubscription]] | None = None,
+    invalid_response: dex.StepTarget[QueryResult[PaddleSubscription]] | None = None,
+    defect: dex.StepTarget[QueryResult[PaddleSubscription]] | None = None,
+    result_attribute: dex.Attribute[QueryResult[PaddleSubscription]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+) -> QueryStep[StepInput, SubscriptionIDInput, PaddleSubscription]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Paddle Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Paddle Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Paddle Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "found": found,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return QueryStep(
+        QueryStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "get_subscription"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_get_subscription_step, '__module__', 'dex_connectors.paddle.steps')
 
 def new_get_transaction_step(
     *,

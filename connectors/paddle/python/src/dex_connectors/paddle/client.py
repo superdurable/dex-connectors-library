@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 import httpx
@@ -35,6 +35,9 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_TRANSACTION_DEFINITION
 from .models import GetTransactionInput, TransactionStatus
+
+if TYPE_CHECKING:
+    from . import queries
 
 
 @dataclass(frozen=True, slots=True)
@@ -111,12 +114,81 @@ class Client:
         """Bind the getTransaction Query to this client."""
         return GetTransactionOperation(self)
 
+    def list_customers(self) -> queries.ListCustomersOperation:
+        """Bind the listCustomers Query to this client."""
+        from .queries import ListCustomersOperation
+
+        return ListCustomersOperation(self)
+
+    def get_customer(self) -> queries.GetCustomerOperation:
+        """Bind the getCustomer Query to this client."""
+        from .queries import GetCustomerOperation
+
+        return GetCustomerOperation(self)
+
+    def list_discounts(self) -> queries.ListDiscountsOperation:
+        """Bind the listDiscounts Query to this client."""
+        from .queries import ListDiscountsOperation
+
+        return ListDiscountsOperation(self)
+
+    def get_discount(self) -> queries.GetDiscountOperation:
+        """Bind the getDiscount Query to this client."""
+        from .queries import GetDiscountOperation
+
+        return GetDiscountOperation(self)
+
+    def list_products(self) -> queries.ListProductsOperation:
+        """Bind the listProducts Query to this client."""
+        from .queries import ListProductsOperation
+
+        return ListProductsOperation(self)
+
+    def get_product(self) -> queries.GetProductOperation:
+        """Bind the getProduct Query to this client."""
+        from .queries import GetProductOperation
+
+        return GetProductOperation(self)
+
+    def list_prices(self) -> queries.ListPricesOperation:
+        """Bind the listPrices Query to this client."""
+        from .queries import ListPricesOperation
+
+        return ListPricesOperation(self)
+
+    def get_price(self) -> queries.GetPriceOperation:
+        """Bind the getPrice Query to this client."""
+        from .queries import GetPriceOperation
+
+        return GetPriceOperation(self)
+
+    def list_transactions(self) -> queries.ListTransactionsOperation:
+        """Bind the listTransactions Query to this client."""
+        from .queries import ListTransactionsOperation
+
+        return ListTransactionsOperation(self)
+
+    def list_subscriptions(self) -> queries.ListSubscriptionsOperation:
+        """Bind the listSubscriptions Query to this client."""
+        from .queries import ListSubscriptionsOperation
+
+        return ListSubscriptionsOperation(self)
+
+    def get_subscription(self) -> queries.GetSubscriptionOperation:
+        """Bind the getSubscription Query to this client."""
+        from .queries import GetSubscriptionOperation
+
+        return GetSubscriptionOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get(self, call: Call, transaction_id: str) -> _Exchange:
+        return await self._get_path(call, "/transactions/" + quote(transaction_id, safe=""))
+
+    async def _get_path(self, call: Call, path: str) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
@@ -127,7 +199,7 @@ class Client:
         try:
             request = self.http_client.build_request(
                 "GET",
-                self.base_url + "/transactions/" + quote(transaction_id, safe=""),
+                self.base_url + path,
                 headers={"Accept": "application/json", "Authorization": "Bearer " + api_key},
             )
             response, _ = await send_traced(self.http_client, request)

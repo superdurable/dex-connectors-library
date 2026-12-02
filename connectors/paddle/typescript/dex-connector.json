@@ -1,12 +1,616 @@
 {
   "connectorId": "paddle",
-  "releaseTag": "connectors/paddle/go/v0.2.0",
+  "releaseTag": "connectors/paddle/go/v0.2.1",
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-paddle",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newListCustomersStep",
+      "kind": "query",
+      "operationId": "listCustomers",
+      "inputType": "ListCustomersInput",
+      "description": "List Paddle customers with cursor pagination.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCustomersInput selects a page of Paddle customers.",
+        "properties": {
+          "after": {
+            "description": "After is an optional ctm_ ID from the previous page's nextCursor.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email optionally filters for one exact email address.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage is the page size from 1 through 200.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "perPage"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetCustomerStep",
+      "kind": "query",
+      "operationId": "getCustomer",
+      "inputType": "CustomerIDInput",
+      "description": "Read a Paddle customer.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CustomerIDInput selects one Paddle customer by its non-secret ID.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is a ctm_ ID from the Paddle Customers page or an API response.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListDiscountsStep",
+      "kind": "query",
+      "operationId": "listDiscounts",
+      "inputType": "ListDiscountsInput",
+      "description": "List Paddle discounts with cursor pagination.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListDiscountsInput selects one page of discounts.",
+        "properties": {
+          "after": {
+            "description": "After is the optional dsc_ cursor from the previous page.",
+            "type": "string"
+          },
+          "code": {
+            "description": "Code optionally filters for one exact checkout code.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage is the page size from 1 through 200.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "perPage"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetDiscountStep",
+      "kind": "query",
+      "operationId": "getDiscount",
+      "inputType": "DiscountIDInput",
+      "description": "Read a Paddle discount.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DiscountIDInput identifies one Paddle discount.",
+        "properties": {
+          "discountId": {
+            "description": "DiscountID is a dsc_ ID from Catalog > Discounts or an API response.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "discountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListProductsStep",
+      "kind": "query",
+      "operationId": "listProducts",
+      "inputType": "ListProductsInput",
+      "description": "List Paddle catalog products.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProductsInput selects one page of products.",
+        "properties": {
+          "after": {
+            "description": "After is the optional pro_ cursor from the previous page.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage is the page size from 1 through 200.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "perPage"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetProductStep",
+      "kind": "query",
+      "operationId": "getProduct",
+      "inputType": "ProductIDInput",
+      "description": "Read a Paddle catalog product.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ProductIDInput identifies one Paddle catalog product.",
+        "properties": {
+          "productId": {
+            "description": "ProductID is a pro_ ID from Catalog > Products or an API response.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "productId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListPricesStep",
+      "kind": "query",
+      "operationId": "listPrices",
+      "inputType": "ListPricesInput",
+      "description": "List Paddle prices for a product.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPricesInput selects a page of product prices.",
+        "properties": {
+          "after": {
+            "description": "After is the optional pri_ cursor from the previous page.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage is the page size from 1 through 200.",
+            "type": "integer"
+          },
+          "productId": {
+            "description": "ProductID optionally filters to prices for one pro_ product.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "perPage"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetPriceStep",
+      "kind": "query",
+      "operationId": "getPrice",
+      "inputType": "PriceIDInput",
+      "description": "Read a Paddle price.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PriceIDInput identifies one Paddle price.",
+        "properties": {
+          "priceId": {
+            "description": "PriceID is a pri_ ID from Catalog > Products > Prices or an API response.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "priceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListTransactionsStep",
+      "kind": "query",
+      "operationId": "listTransactions",
+      "inputType": "ListTransactionsInput",
+      "description": "List Paddle transactions with cursor pagination.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTransactionsInput selects one page of Paddle transactions.",
+        "properties": {
+          "after": {
+            "description": "After is an optional txn_ ID from the previous page's cursor.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage is the page size from 1 through 30.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status optionally filters by one Paddle transaction status.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "perPage"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSubscriptionsStep",
+      "kind": "query",
+      "operationId": "listSubscriptions",
+      "inputType": "ListSubscriptionsInput",
+      "description": "List Paddle Billing subscriptions with cursor pagination.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSubscriptionsInput selects a page of subscriptions.",
+        "properties": {
+          "after": {
+            "description": "After is the sub_ cursor from a previous page, or blank for the first page.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage is the page size from 1 through 200.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "perPage"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetSubscriptionStep",
+      "kind": "query",
+      "operationId": "getSubscription",
+      "inputType": "SubscriptionIDInput",
+      "description": "Read one Paddle Billing subscription.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SubscriptionIDInput identifies one Paddle subscription.",
+        "properties": {
+          "subscriptionId": {
+            "description": "SubscriptionID is a Paddle sub_ identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscriptionId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newGetTransactionStep",
       "kind": "query",

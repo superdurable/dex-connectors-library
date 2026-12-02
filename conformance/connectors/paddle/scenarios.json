@@ -4686,6 +4686,157 @@
       "operation": "listProducts"
     },
     {
+      "callId": "00000000-0000-4000-8000-000000000201",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"pro_01htz88xpr0mm7b3ta2pjkr7w2\",\"name\":\"Sample Product\",\"tax_category\":\"standard\",\"status\":\"active\"}],\"meta\":{\"pagination\":{\"has_more\":true,\"next\":\"/products?after=pri_01htz88xpr0mm7b3ta2pjkr7w2\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/products",
+          "query": {
+            "after": [
+              "pro_01htz88xpr0mm7b3ta2pjkr7w2"
+            ],
+            "per_page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-paddle-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasMore": false,
+          "items": [],
+          "nextCursor": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "pro_01htz88xpr0mm7b3ta2pjkr7w2",
+        "perPage": 2
+      },
+      "name": "listProducts-mismatchedCursorType",
+      "operation": "listProducts"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000201",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"pro_01htz88xpr0mm7b3ta2pjkr7w2\",\"name\":\"Sample Product\",\"tax_category\":\"standard\",\"status\":\"active\"}],\"meta\":{\"pagination\":{\"has_more\":true,\"next\":\"/prices?after=pro_01htz88xpr0mm7b3ta2pjkr7w2\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/products",
+          "query": {
+            "after": [
+              "pro_01htz88xpr0mm7b3ta2pjkr7w2"
+            ],
+            "per_page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-paddle-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "hasMore": false,
+          "items": [],
+          "nextCursor": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "pro_01htz88xpr0mm7b3ta2pjkr7w2",
+        "perPage": 2
+      },
+      "name": "listProducts-mismatchedCursorPath",
+      "operation": "listProducts"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000201",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":\"pro_01htz88xpr0mm7b3ta2pjkr7w2\",\"name\":\"Sample Product\",\"tax_category\":\"standard\",\"status\":\"active\"}],\"meta\":{\"pagination\":{\"has_more\":true,\"next\":\"https://api.paddle.com/products?after=pro_01htz88xpr0mm7b3ta2pjkr7w2\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/products",
+          "query": {
+            "after": [
+              "pro_01htz88xpr0mm7b3ta2pjkr7w2"
+            ],
+            "per_page": [
+              "2"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-paddle-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "hasMore": true,
+          "items": [
+            {
+              "id": "pro_01htz88xpr0mm7b3ta2pjkr7w2",
+              "name": "Sample Product",
+              "status": "active",
+              "taxCategory": "standard"
+            }
+          ],
+          "nextCursor": "pro_01htz88xpr0mm7b3ta2pjkr7w2"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "after": "pro_01htz88xpr0mm7b3ta2pjkr7w2",
+        "perPage": 2
+      },
+      "name": "listProducts-nextCursor",
+      "operation": "listProducts"
+    },
+    {
       "callId": "00000000-0000-4000-8000-000000000202",
       "exchanges": [
         {
@@ -9958,6 +10109,84 @@
       "operation": "getSubscription"
     },
     {
+      "callId": "6abaa63c-239a-55af-befd-c135ce7ce0de",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"sub_01hv8y5ehszzq0yv20ttx3166y\",\"status\":\"active\",\"next_billed_at\":\"2030-05-12T10:37:59.123456789+02:00\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions/sub_01hv8y5ehszzq0yv20ttx3166y",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-paddle-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "sub_01hv8y5ehszzq0yv20ttx3166y",
+          "nextBilledAt": "2030-05-12T10:37:59.123456789+02:00",
+          "status": "active"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "subscriptionId": "sub_01hv8y5ehszzq0yv20ttx3166y"
+      },
+      "name": "getSubscription-nanosecondRenewalTime",
+      "operation": "getSubscription"
+    },
+    {
+      "callId": "6abaa63c-239a-55af-befd-c135ce7ce0de",
+      "exchanges": [
+        {
+          "body": "{\"data\":{\"id\":\"sub_01hv8y5ehszzq0yv20ttx3166y\",\"status\":\"active\",\"next_billed_at\":\"2030-02-30T10:37:59Z\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/subscriptions/sub_01hv8y5ehszzq0yv20ttx3166y",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-paddle-api-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "id": "",
+          "nextBilledAt": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "subscriptionId": "sub_01hv8y5ehszzq0yv20ttx3166y"
+      },
+      "name": "getSubscription-invalidRenewalTime",
+      "operation": "getSubscription"
+    },
+    {
       "callId": "a1361226-b65b-52cd-81c9-423cc323222b",
       "exchanges": [
         {
@@ -10302,7 +10531,7 @@
       "callId": "00000000-0000-4000-8000-000000000403",
       "exchanges": [
         {
-          "body": "{\"data\":[{\"id\":\"sub_01hv8y5ehszzq0yv20ttx3166y\",\"status\":\"active\",\"next_billed_at\":\"2030-05-12T10:37:59Z\"}],\"meta\":{\"pagination\":{\"has_more\":false,\"next\":\"\"}}}",
+          "body": "{\"data\":null}",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -10327,17 +10556,11 @@
         }
       ],
       "expected": {
-        "branch": "listed",
-        "failureKind": "",
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
         "output": {
           "hasMore": false,
-          "items": [
-            {
-              "id": "sub_01hv8y5ehszzq0yv20ttx3166y",
-              "nextBilledAt": "2030-05-12T10:37:59Z",
-              "status": "active"
-            }
-          ],
+          "items": [],
           "nextCursor": ""
         },
         "requestCount": 1,
