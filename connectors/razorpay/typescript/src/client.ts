@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetPaymentDefinition } from './generated/definitions.js';
+import { decodeSignedInteger, parseJSONNumberTokens } from './generated/models.js';
 import type { Config, Credentials, PaymentStatus, GetPaymentInput } from './generated/models.js';
+
+import { ListPaymentLinksOperation, GetPaymentLinkOperation, CreatePaymentLinkOperation, CancelPaymentLinkOperation, ListRefundsOperation, GetRefundOperation, CreateNormalRefundOperation, ListPaymentsOperation, CapturePaymentOperation, ListOrdersOperation, GetOrderOperation, CreateOrderOperation } from './operations.js';
 
 const defaultBaseURL = 'https://api.razorpay.com/v1';
 const emptyPayment = (): PaymentStatus => ({ id: '', status: '', amount: 0, currencyCode: '' });
@@ -14,11 +17,11 @@ export interface RazorpayClientOptions {
   /** Provider sender; omitted uses the SDK transport. */ send?: (request: ProviderRequest) => Promise<ProviderResponse>;
 }
 
-interface Exchange {
+export interface Exchange {
   status: number;
   body: Uint8Array;
   retryAfterMs: number;
-  error?: 'credential' | 'request' | 'tooLarge';
+  error?: 'credential' | 'request' | 'tooLarge' | 'interrupted';
 }
 
 /** Authenticated Razorpay REST API client for payment metadata. */
@@ -42,8 +45,38 @@ export class RazorpayClient {
 
   /** Bind the getPayment Query. */ getPayment(): GetPaymentOperation { return new GetPaymentOperation(this); }
 
+  /** List standard payment links. */
+  listPaymentLinks(): ListPaymentLinksOperation { return new ListPaymentLinksOperation(this); }
+  /** Read one standard payment link. */
+  getPaymentLink(): GetPaymentLinkOperation { return new GetPaymentLinkOperation(this); }
+  /** Create a standard payment link without notifications. */
+  createPaymentLink(): CreatePaymentLinkOperation { return new CreatePaymentLinkOperation(this); }
+  /** Cancel one standard payment link. */
+  cancelPaymentLink(): CancelPaymentLinkOperation { return new CancelPaymentLinkOperation(this); }
+  /** List a page of refunds. */
+  listRefunds(): ListRefundsOperation { return new ListRefundsOperation(this); }
+  /** Read one refund. */
+  getRefund(): GetRefundOperation { return new GetRefundOperation(this); }
+  /** Create an idempotent normal refund. */
+  createNormalRefund(): CreateNormalRefundOperation { return new CreateNormalRefundOperation(this); }
+  /** List a page of payments. */
+  listPayments(): ListPaymentsOperation { return new ListPaymentsOperation(this); }
+  /** Capture a payment for its authorized amount. */
+  capturePayment(): CapturePaymentOperation { return new CapturePaymentOperation(this); }
+  /** List a page of orders. */
+  listOrders(): ListOrdersOperation { return new ListOrdersOperation(this); }
+  /** Read one order. */
+  getOrder(): GetOrderOperation { return new GetOrderOperation(this); }
+  /** Create or recover an order by receipt. */
+  createOrder(): CreateOrderOperation { return new CreateOrderOperation(this); }
+
   /** Resolve the API key and send one bounded payment lookup. */
   async get(call: Call, paymentID: string): Promise<Exchange> {
+    return this.request(call, 'GET', '/payments/' + encodeURIComponent(paymentID));
+  }
+
+  /** Send one authenticated Razorpay request with a bounded response body. */
+  async request(call: Call, method: 'GET' | 'POST', path: string, body?: Uint8Array, refundKey?: string): Promise<Exchange> {
     let keyID: string;
     let keySecret: string;
     try {
@@ -52,25 +85,28 @@ export class RazorpayClient {
       keySecret = credentials.keySecret instanceof SecretString ? credentials.keySecret.reveal() : '';
     } catch { return emptyExchange('credential'); }
     if (!keyID || !keySecret || !isHeaderSafeCredential(keyID) || keyID.includes(':') || !isHeaderSafeCredential(keySecret)) return emptyExchange('credential');
+    const headers: Record<string, string> = { Accept: 'application/json',
+      Authorization: 'Basic ' + Buffer.from(keyID + ':' + keySecret).toString('base64') };
+    if (method === 'POST') headers['Content-Type'] = 'application/json';
+    if (refundKey !== undefined) headers['X-Refund-Idempotency'] = refundKey;
     const request: ProviderRequest = {
-      url: `${this.baseURL}/payments/${encodeURIComponent(paymentID)}`, method: 'GET',
-      headers: { Accept: 'application/json', Authorization: `Basic ${Buffer.from(keyID + ':' + keySecret).toString('base64')}` },
+      url: this.baseURL + path, method, body, headers,
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
       signal: call.context.cancellationSignal,
     };
     let response: ProviderResponse;
-    let isTooLarge = false;
+    let readError: 'tooLarge' | 'interrupted' | undefined;
     try { response = await this.send(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) {
+      if ((error instanceof BodyTooLargeError || error instanceof ProviderTransportError) && error.status !== undefined) {
         response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
-        isTooLarge = true;
+        readError = error instanceof BodyTooLargeError ? 'tooLarge' : 'interrupted';
       } else return emptyExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
-    if (isTooLarge || response.body.length > this.maxResponseBytes)
-      return { status: response.status, body: new Uint8Array(), retryAfterMs, error: 'tooLarge' };
+    if (readError || response.body.length > this.maxResponseBytes)
+      return { status: response.status, body: new Uint8Array(), retryAfterMs, error: readError ?? 'tooLarge' };
     return { status: response.status, body: response.body, retryAfterMs };
   }
 }
@@ -91,6 +127,7 @@ export class GetPaymentOperation implements Query<GetPaymentInput, PaymentStatus
     if (exchange.status === 404 || (exchange.status === 400 && !exchange.error && isPaymentMissing(exchange.body))) return terminal('notFound', 'NOT_FOUND', 'Razorpay did not expose the payment');
     if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Razorpay rejected HTTP ${exchange.status}`);
     if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'Razorpay response exceeded the configured limit');
+    if (exchange.error === 'interrupted') return retry('TRANSPORT', 'Razorpay response was interrupted');
     const paymentStatus = decodePayment(exchange.body, input.paymentId);
     if (!paymentStatus) return terminal('invalidResponse', 'PROTOCOL', 'Razorpay returned invalid payment JSON');
     return newQueryBranch('found', paymentStatus);
@@ -108,7 +145,7 @@ function header(headers: ProviderResponse['headers'], name: string): string {
   const entry = Object.entries(headers).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1];
   return Array.isArray(entry) ? entry[0] ?? '' : entry ?? '';
 }
-function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
+export function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 /** Report Razorpay's documented HTTP 400 error for an unknown payment ID. */
 function isPaymentMissing(body: Uint8Array): boolean {
   let raw: unknown;
@@ -117,11 +154,17 @@ function isPaymentMissing(body: Uint8Array): boolean {
     raw.error.description === 'The id provided does not exist';
 }
 function decodePayment(body: Uint8Array, paymentID: string): PaymentStatus | undefined {
-  let data: unknown;
-  try { data = JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; }
+  try { return decodePaymentDocument(parseJSONNumberTokens(Buffer.from(body).toString('utf8')), paymentID); }
+  catch { return undefined; }
+}
+
+export function decodePaymentDocument(data: unknown, paymentID: string): PaymentStatus | undefined {
   if (!isObject(data) || data.id !== paymentID || data.entity !== 'payment' ||
     typeof data.status !== 'string' || !data.status.trim() ||
-    typeof data.amount !== 'number' || !Number.isSafeInteger(data.amount) || data.amount <= 0 ||
-    typeof data.currency !== 'string' || data.currency.length !== 3) return undefined;
-  return { id: paymentID, status: data.status, amount: data.amount, currencyCode: data.currency };
+    typeof data.currency !== 'string' || Buffer.byteLength(data.currency) !== 3) return undefined;
+  try {
+    const amount = decodeSignedInteger(data.amount);
+    if (BigInt(typeof amount === 'number' ? amount : amount.rawJSON) <= 0n) return undefined;
+    return { id: paymentID, status: data.status, amount, currencyCode: data.currency };
+  } catch { return undefined; }
 }

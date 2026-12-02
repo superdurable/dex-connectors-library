@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -69,10 +135,93 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetPaymentInput selects a payment by its non-secret Razorpay ID. */
-export interface GetPaymentInput {
-  /** PaymentID is a Razorpay payment ID prefixed pay_. */
+/** ListPaymentLinksInput optionally narrows the list to one merchant reference. */
+export interface ListPaymentLinksInput {
+  /** ReferenceID is an exact reference ID; blank lists all links within the response limit. */
+  "referenceId": string;
+}
+/** PaymentLinkSummary contains shareable link details without customer information. */
+export interface PaymentLinkSummary {
+  /** ID is the Razorpay standard payment link ID. */
+  "id": string;
+  /** Status is the current link state. */
+  "status": string;
+  /** Amount is the requested amount in currency subunits. */
+  "amount": SignedInteger;
+  /** CurrencyCode is the ISO 4217 currency code. */
+  "currencyCode": string;
+  /** ReferenceID identifies the merchant's link request when present. */
+  "referenceId": string;
+  /** ShortURL is the provider-hosted payment URL to share with a payer. */
+  "shortUrl": string;
+}
+/** PaymentLinkPage contains standard payment links returned by Razorpay. */
+export interface PaymentLinkPage {
+  /** Links contains only shareable link metadata. */
+  "links": Array<PaymentLinkSummary> | null;
+}
+/** GetPaymentLinkInput selects a standard link by ID. */
+export interface GetPaymentLinkInput {
+  /** PaymentLinkID is the exact ID prefixed plink_. */
+  "paymentLinkId": string;
+}
+/** CreatePaymentLinkInput supplies a standard link amount and currency. */
+export interface CreatePaymentLinkInput {
+  /** Amount is the positive requested amount in currency subunits. */
+  "amount": SignedInteger;
+  /** CurrencyCode is the uppercase ISO 4217 code. */
+  "currencyCode": string;
+}
+/** CancelPaymentLinkInput selects an unpaid standard link to cancel. */
+export interface CancelPaymentLinkInput {
+  /** PaymentLinkID is the exact ID prefixed plink_. */
+  "paymentLinkId": string;
+}
+/** ListRefundsInput selects one bounded refund page. */
+export interface ListRefundsInput {
+  /** Count is the page size from 1 to 100. */
+  "count": SignedInteger;
+  /** Skip is the non-negative collection offset. */
+  "skip": SignedInteger;
+}
+/** RefundStatus contains refund identity and state without customer or bank details. */
+export interface RefundStatus {
+  /** ID is the Razorpay refund ID. */
+  "id": string;
+  /** PaymentID identifies the refunded payment. */
   "paymentId": string;
+  /** Status is the refund state such as pending or processed. */
+  "status": string;
+  /** Amount is the refund amount in currency subunits. */
+  "amount": SignedInteger;
+  /** CurrencyCode is the ISO 4217 currency code. */
+  "currencyCode": string;
+}
+/** RefundPage contains selected refund statuses. */
+export interface RefundPage {
+  /** Refunds contains only safe refund fields. */
+  "refunds": Array<RefundStatus> | null;
+  /** Count is the number of returned refunds. */
+  "count": SignedInteger;
+}
+/** GetRefundInput selects a refund by its ID. */
+export interface GetRefundInput {
+  /** RefundID is the exact ID prefixed rfnd_. */
+  "refundId": string;
+}
+/** CreateNormalRefundInput identifies one captured payment and a positive refund amount. */
+export interface CreateNormalRefundInput {
+  /** PaymentID is the exact pay_ ID. */
+  "paymentId": string;
+  /** Amount is the requested refund in currency subunits. */
+  "amount": SignedInteger;
+}
+/** ListPaymentsInput selects one bounded page of payments. */
+export interface ListPaymentsInput {
+  /** Count is the page size from 1 to 100. */
+  "count": SignedInteger;
+  /** Skip is the non-negative collection offset. */
+  "skip": SignedInteger;
 }
 /** PaymentStatus excludes customer identities and payment details. */
 export interface PaymentStatus {
@@ -81,20 +230,199 @@ export interface PaymentStatus {
   /** Status is a Razorpay payment state such as captured. */
   "status": string;
   /** Amount is the positive payment amount in currency subunits. */
-  "amount": number;
+  "amount": SignedInteger;
   /** CurrencyCode is the payment's ISO 4217 currency. */
   "currencyCode": string;
 }
+/** PaymentPage contains selected safe fields from a payment collection. */
+export interface PaymentPage {
+  /** Payments contains only payment identity, status, amount, and currency. */
+  "payments": Array<PaymentStatus> | null;
+  /** Count is the number of returned payments. */
+  "count": SignedInteger;
+}
+/** CapturePaymentInput names the authorized payment and full amount to capture. */
+export interface CapturePaymentInput {
+  /** PaymentID is the exact pay_ ID. */
+  "paymentId": string;
+  /** Amount is the full authorized amount in currency subunits. */
+  "amount": SignedInteger;
+  /** CurrencyCode is the uppercase ISO 4217 code of the payment. */
+  "currencyCode": string;
+}
+/** ListOrdersInput selects a bounded page of orders. */
+export interface ListOrdersInput {
+  /** Count is the page size from 1 to 100. */
+  "count": SignedInteger;
+  /** Skip is the non-negative offset into the order collection. */
+  "skip": SignedInteger;
+}
+/** OrderSummary contains safe order metadata without customer information. */
+export interface OrderSummary {
+  /** ID is the Razorpay order ID. */
+  "id": string;
+  /** Status is the current Razorpay order state. */
+  "status": string;
+  /** Amount is the order amount in currency subunits. */
+  "amount": SignedInteger;
+  /** CurrencyCode is the ISO 4217 code. */
+  "currencyCode": string;
+  /** Receipt is the request-specific identifier generated from the Dex Call ID. */
+  "receipt": string;
+}
+/** OrderPage contains safe order summaries and a page item count. */
+export interface OrderPage {
+  /** Orders contains only order identity, state, amount, currency, and receipt. */
+  "orders": Array<OrderSummary> | null;
+  /** Count is the number of returned orders. */
+  "count": SignedInteger;
+}
+/** GetOrderInput selects a Razorpay order by its ID. */
+export interface GetOrderInput {
+  /** OrderID is the exact ID prefixed order_. */
+  "orderId": string;
+}
+/** CreateOrderInput specifies an order amount and ISO 4217 currency. */
+export interface CreateOrderInput {
+  /** Amount is the positive order amount in the currency's smallest subunit. */
+  "amount": SignedInteger;
+  /** CurrencyCode is a three-letter uppercase ISO 4217 code. */
+  "currencyCode": string;
+}
+/** GetPaymentInput selects a payment by its non-secret Razorpay ID. */
+export interface GetPaymentInput {
+  /** PaymentID is a Razorpay payment ID prefixed pay_. */
+  "paymentId": string;
+}
 
-/** Runtime validator for GetPaymentInput. */
-export const GetPaymentInputSchema = z.strictObject({
+/** Runtime validator for ListPaymentLinksInput. */
+export const ListPaymentLinksInputSchema = z.strictObject({
+  "referenceId": z.string(),
+}) satisfies z.ZodType<ListPaymentLinksInput>;
+
+/** Runtime validator for PaymentLinkSummary. */
+export const PaymentLinkSummarySchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+  "amount": signedIntegerSchema,
+  "currencyCode": z.string(),
+  "referenceId": z.string(),
+  "shortUrl": z.string(),
+}) satisfies z.ZodType<PaymentLinkSummary>;
+
+/** Runtime validator for PaymentLinkPage. */
+export const PaymentLinkPageSchema = z.strictObject({
+  "links": z.array(PaymentLinkSummarySchema).nullable(),
+}) satisfies z.ZodType<PaymentLinkPage>;
+
+/** Runtime validator for GetPaymentLinkInput. */
+export const GetPaymentLinkInputSchema = z.strictObject({
+  "paymentLinkId": z.string(),
+}) satisfies z.ZodType<GetPaymentLinkInput>;
+
+/** Runtime validator for CreatePaymentLinkInput. */
+export const CreatePaymentLinkInputSchema = z.strictObject({
+  "amount": signedIntegerSchema,
+  "currencyCode": z.string(),
+}) satisfies z.ZodType<CreatePaymentLinkInput>;
+
+/** Runtime validator for CancelPaymentLinkInput. */
+export const CancelPaymentLinkInputSchema = z.strictObject({
+  "paymentLinkId": z.string(),
+}) satisfies z.ZodType<CancelPaymentLinkInput>;
+
+/** Runtime validator for ListRefundsInput. */
+export const ListRefundsInputSchema = z.strictObject({
+  "count": signedIntegerSchema,
+  "skip": signedIntegerSchema,
+}) satisfies z.ZodType<ListRefundsInput>;
+
+/** Runtime validator for RefundStatus. */
+export const RefundStatusSchema = z.strictObject({
+  "id": z.string(),
   "paymentId": z.string(),
-}) satisfies z.ZodType<GetPaymentInput>;
+  "status": z.string(),
+  "amount": signedIntegerSchema,
+  "currencyCode": z.string(),
+}) satisfies z.ZodType<RefundStatus>;
+
+/** Runtime validator for RefundPage. */
+export const RefundPageSchema = z.strictObject({
+  "refunds": z.array(RefundStatusSchema).nullable(),
+  "count": signedIntegerSchema,
+}) satisfies z.ZodType<RefundPage>;
+
+/** Runtime validator for GetRefundInput. */
+export const GetRefundInputSchema = z.strictObject({
+  "refundId": z.string(),
+}) satisfies z.ZodType<GetRefundInput>;
+
+/** Runtime validator for CreateNormalRefundInput. */
+export const CreateNormalRefundInputSchema = z.strictObject({
+  "paymentId": z.string(),
+  "amount": signedIntegerSchema,
+}) satisfies z.ZodType<CreateNormalRefundInput>;
+
+/** Runtime validator for ListPaymentsInput. */
+export const ListPaymentsInputSchema = z.strictObject({
+  "count": signedIntegerSchema,
+  "skip": signedIntegerSchema,
+}) satisfies z.ZodType<ListPaymentsInput>;
 
 /** Runtime validator for PaymentStatus. */
 export const PaymentStatusSchema = z.strictObject({
   "id": z.string(),
   "status": z.string(),
-  "amount": z.number().int(),
+  "amount": signedIntegerSchema,
   "currencyCode": z.string(),
 }) satisfies z.ZodType<PaymentStatus>;
+
+/** Runtime validator for PaymentPage. */
+export const PaymentPageSchema = z.strictObject({
+  "payments": z.array(PaymentStatusSchema).nullable(),
+  "count": signedIntegerSchema,
+}) satisfies z.ZodType<PaymentPage>;
+
+/** Runtime validator for CapturePaymentInput. */
+export const CapturePaymentInputSchema = z.strictObject({
+  "paymentId": z.string(),
+  "amount": signedIntegerSchema,
+  "currencyCode": z.string(),
+}) satisfies z.ZodType<CapturePaymentInput>;
+
+/** Runtime validator for ListOrdersInput. */
+export const ListOrdersInputSchema = z.strictObject({
+  "count": signedIntegerSchema,
+  "skip": signedIntegerSchema,
+}) satisfies z.ZodType<ListOrdersInput>;
+
+/** Runtime validator for OrderSummary. */
+export const OrderSummarySchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+  "amount": signedIntegerSchema,
+  "currencyCode": z.string(),
+  "receipt": z.string(),
+}) satisfies z.ZodType<OrderSummary>;
+
+/** Runtime validator for OrderPage. */
+export const OrderPageSchema = z.strictObject({
+  "orders": z.array(OrderSummarySchema).nullable(),
+  "count": signedIntegerSchema,
+}) satisfies z.ZodType<OrderPage>;
+
+/** Runtime validator for GetOrderInput. */
+export const GetOrderInputSchema = z.strictObject({
+  "orderId": z.string(),
+}) satisfies z.ZodType<GetOrderInput>;
+
+/** Runtime validator for CreateOrderInput. */
+export const CreateOrderInputSchema = z.strictObject({
+  "amount": signedIntegerSchema,
+  "currencyCode": z.string(),
+}) satisfies z.ZodType<CreateOrderInput>;
+
+/** Runtime validator for GetPaymentInput. */
+export const GetPaymentInputSchema = z.strictObject({
+  "paymentId": z.string(),
+}) satisfies z.ZodType<GetPaymentInput>;

@@ -11,7 +11,7 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { RazorpayClient } from '../../src/client.js';
-import { newConnection, type PaymentStatus, type Credentials } from '../../src/index.js';
+import { exactIntegerJSONCodec, newConnection, type PaymentStatus, type Credentials } from '../../src/index.js';
 import { ConnectionName, PaymentInspectionFlow } from '../../examples/payment-inspection/flow.js';
 
 it('retries a provider 503 and persists the payment through real Dex', async () => {
@@ -24,9 +24,9 @@ it('retries a provider 503 and persists the payment through real Dex', async () 
     if (request.url !== `/api/payments/${encodeURIComponent(paymentId)}`) { response.writeHead(404).end(); return; }
     attempts++;
     if (attempts === 1) { response.writeHead(503).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end(JSON.stringify({
-      id: paymentId, entity: 'payment', status: 'captured', amount: 100, currency: 'INR',
-    }));
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end(
+      `{"id":${JSON.stringify(paymentId)},"entity":"payment","status":"captured","amount":9007199254740993,"currency":"INR"}`,
+    );
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -50,8 +50,10 @@ it('retries a provider 503 and persists the payment through real Dex', async () 
     await client.startFlow(flow, flowId, { paymentId });
     const result = await client.waitForFlow(flowId, 60_000);
     expect(result.status, result.errorMessage).toBe('completed');
-    expect(result.singleOutput<PaymentStatus>().id).toBe(paymentId);
-    expect(result.singleOutput<PaymentStatus>().status).toBe('captured');
+    const payment = result.singleOutput(exactIntegerJSONCodec<PaymentStatus>());
+    expect(payment.id).toBe(paymentId);
+    expect(payment.status).toBe('captured');
+    expect(JSON.stringify(payment.amount)).toBe('9007199254740993');
     expect(attempts).toBe(2);
   } finally {
     await client.close(); await worker.close(); cache.close();

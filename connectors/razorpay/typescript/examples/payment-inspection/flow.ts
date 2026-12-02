@@ -2,17 +2,17 @@
 // SPDX-License-Identifier: MIT
 
 import {
-  Attribute, StepList, StepRef, gracefulComplete, jsonCodec,
+  Attribute, StepList, StepRef, gracefulComplete,
   type Context, type Flow, type PersistenceSchema, type Step, type StepDecision,
 } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
 import {
-  newGetPaymentStep, type Connection, type PaymentStatus, type GetPaymentInput,
+  exactIntegerJSONCodec, newGetPaymentStep, type Connection, type PaymentStatus, type GetPaymentInput,
 } from '@superdurable/connector-razorpay';
 
 /** Static Dex Web connection for this example. */
 export const ConnectionName = 'razorpay';
-const paymentAttribute = new Attribute<PaymentStatus>('razorpay-payment', jsonCodec<PaymentStatus>());
+const paymentAttribute = new Attribute<PaymentStatus>('razorpay-payment', exactIntegerJSONCodec<PaymentStatus>());
 
 /** Read one payment through a typed Razorpay Query. */
 export class PaymentInspectionFlow implements Flow<GetPaymentInput> {
@@ -43,6 +43,7 @@ export class PaymentInspectionFlow implements Flow<GetPaymentInput> {
 // dex:group group-id:result group-label:"Result"
 // dex:explanation text:"Persist the selected payment and complete the Flow."
 class CompletePaymentInspection implements Step<QueryResult<PaymentStatus>> {
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<PaymentStatus>>();
   /** Return the stable Step identity. */ getStepType(): string { return 'CompleteRazorpay'; }
   /** Persist and return the selected payment. */
   execute(context: Context, result: QueryResult<PaymentStatus>): StepDecision {

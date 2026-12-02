@@ -11,14 +11,15 @@ spec:
   provider: razorpay
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-razorpay
-      operations: [getPayment]
+      operations: [getPayment, listPaymentLinks, getPaymentLink, createPaymentLink, cancelPaymentLink, listRefunds, getRefund, createNormalRefund, listPayments, capturePayment, listOrders, getOrder, createOrder]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-razorpay"
-      operations: [getPayment]
+      exactIntegerModels: [PaymentStatus, CreatePaymentLinkInput, PaymentLinkSummary, ListRefundsInput, RefundPage, RefundStatus, CreateNormalRefundInput, ListPaymentsInput, PaymentPage, CapturePaymentInput, ListOrdersInput, OrderPage, OrderSummary, CreateOrderInput]
+      operations: [getPayment, listPaymentLinks, getPaymentLink, createPaymentLink, cancelPaymentLink, listRefunds, getRefund, createNormalRefund, listPayments, capturePayment, listOrders, getOrder, createOrder]
       triggers: []
   codegen:
     go:

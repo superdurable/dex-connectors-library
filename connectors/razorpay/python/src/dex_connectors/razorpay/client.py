@@ -9,7 +9,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 import httpx
@@ -20,6 +20,7 @@ from dex_connectors.sdk import (
     FailureKind,
     QueryAttempt,
     QueryDefinition,
+    ReauthorizationRequiredError,
     Receipt,
 )
 from dex_connectors.sdk.providerhttp import (
@@ -37,6 +38,22 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_PAYMENT_DEFINITION
 from .models import GetPaymentInput, PaymentStatus
+
+if TYPE_CHECKING:
+    from .operations import (
+        CancelPaymentLinkOperation,
+        CapturePaymentOperation,
+        CreateNormalRefundOperation,
+        CreateOrderOperation,
+        CreatePaymentLinkOperation,
+        GetOrderOperation,
+        GetPaymentLinkOperation,
+        GetRefundOperation,
+        ListOrdersOperation,
+        ListPaymentLinksOperation,
+        ListPaymentsOperation,
+        ListRefundsOperation,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -80,16 +97,19 @@ def _is_payment_missing(body: bytes) -> bool:
 
 
 def _decode_payment(body: bytes, requested_payment_id: str) -> PaymentStatus:
-    data: Any = json.loads(body)
+    return _decode_payment_document(json.loads(body), requested_payment_id)
+
+
+def _decode_payment_document(data: Any, requested_payment_id: str) -> PaymentStatus:
     if not isinstance(data, dict) or (
         data.get("id") != requested_payment_id
         or data.get("entity") != "payment"
         or not isinstance(data.get("status"), str)
         or not data["status"].strip()
         or type(data.get("amount")) is not int
-        or data["amount"] <= 0
+        or not 0 < data["amount"] < 2**63
         or not isinstance(data.get("currency"), str)
-        or len(data["currency"]) != 3
+        or len(data["currency"].encode()) != 3
     ):
         raise ValueError("payment identity, status, amount, or currency missing")
     return PaymentStatus(data["id"], data["status"], data["amount"], data["currency"])
@@ -122,17 +142,94 @@ class Client:
         """Bind the getPayment Query to this client."""
         return GetPaymentOperation(self)
 
+    def list_payment_links(self) -> ListPaymentLinksOperation:
+        """List standard payment links."""
+        from .operations import ListPaymentLinksOperation
+
+        return ListPaymentLinksOperation(self)
+
+    def get_payment_link(self) -> GetPaymentLinkOperation:
+        """Read one standard payment link."""
+        from .operations import GetPaymentLinkOperation
+
+        return GetPaymentLinkOperation(self)
+
+    def create_payment_link(self) -> CreatePaymentLinkOperation:
+        """Create a standard payment link without notifications."""
+        from .operations import CreatePaymentLinkOperation
+
+        return CreatePaymentLinkOperation(self)
+
+    def cancel_payment_link(self) -> CancelPaymentLinkOperation:
+        """Cancel one standard payment link."""
+        from .operations import CancelPaymentLinkOperation
+
+        return CancelPaymentLinkOperation(self)
+
+    def list_refunds(self) -> ListRefundsOperation:
+        """List a page of refunds."""
+        from .operations import ListRefundsOperation
+
+        return ListRefundsOperation(self)
+
+    def get_refund(self) -> GetRefundOperation:
+        """Read one refund."""
+        from .operations import GetRefundOperation
+
+        return GetRefundOperation(self)
+
+    def create_normal_refund(self) -> CreateNormalRefundOperation:
+        """Create an idempotent normal refund."""
+        from .operations import CreateNormalRefundOperation
+
+        return CreateNormalRefundOperation(self)
+
+    def list_payments(self) -> ListPaymentsOperation:
+        """List a page of payments."""
+        from .operations import ListPaymentsOperation
+
+        return ListPaymentsOperation(self)
+
+    def capture_payment(self) -> CapturePaymentOperation:
+        """Capture a payment for its authorized amount."""
+        from .operations import CapturePaymentOperation
+
+        return CapturePaymentOperation(self)
+
+    def list_orders(self) -> ListOrdersOperation:
+        """List a page of orders."""
+        from .operations import ListOrdersOperation
+
+        return ListOrdersOperation(self)
+
+    def get_order(self) -> GetOrderOperation:
+        """Read one order."""
+        from .operations import GetOrderOperation
+
+        return GetOrderOperation(self)
+
+    def create_order(self) -> CreateOrderOperation:
+        """Create or recover an order by receipt."""
+        from .operations import CreateOrderOperation
+
+        return CreateOrderOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get(self, call: Call, payment_id: str) -> _Exchange:
+        return await self._request(call, "GET", "/payments/" + quote(payment_id, safe=""))
+
+    async def _request(
+        self, call: Call, method: str, path: str, payload: bytes | None = None, refund_key: str | None = None
+    ) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             key_id = credential.key_id.reveal()
             key_secret = credential.key_secret.reveal()
-        except (ValueError, LookupError, OSError, AttributeError):
+        except (ValueError, LookupError, OSError, AttributeError, ReauthorizationRequiredError):
             return _Exchange(error="credential")
         if (
             not is_header_safe_credential(key_id)
@@ -140,15 +237,17 @@ class Client:
             or not is_header_safe_credential(key_secret)
         ):
             return _Exchange(error="credential")
+        headers = {
+            "Accept": "application/json",
+            "Authorization": "Basic " + base64.b64encode((key_id + ":" + key_secret).encode()).decode(),
+        }
+        if method == "POST":
+            headers["Content-Type"] = "application/json"
+        if refund_key is not None:
+            headers["X-Refund-Idempotency"] = refund_key
         try:
             request = self.http_client.build_request(
-                "GET",
-                self.base_url + "/payments/" + quote(payment_id, safe=""),
-                headers={
-                    "Accept": "application/json",
-                    "Authorization": "Basic "
-                    + base64.b64encode((key_id + ":" + key_secret).encode()).decode(),
-                },
+                method, self.base_url + path, headers=headers, content=payload
             )
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):
@@ -218,7 +317,5 @@ class GetPaymentOperation:
         try:
             payment_status = _decode_payment(exchange.body, input.payment_id)
         except (ValueError, TypeError, UnicodeDecodeError):
-            return _branch(
-                "invalidResponse", FailureKind.PROTOCOL, "Razorpay returned invalid payment JSON"
-            )
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "Razorpay returned invalid payment JSON")
         return QueryAttempt.branch_result("found", payment_status, Receipt())
