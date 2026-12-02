@@ -13,6 +13,22 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.woocommerce import new_project_connection
 
 from .flow import CONNECTION_NAME, ResourceReadFlow
+from .operations import (
+    CreateCustomerFlow,
+    CreateOrderFlow,
+    CreateProductFlow,
+    DeleteCustomerFlow,
+    DeleteOrderFlow,
+    DeleteProductFlow,
+    GetCustomerFlow,
+    GetOrderFlow,
+    GetProductFlow,
+    ListCustomersFlow,
+    ListProductsFlow,
+    UpdateCustomerFlow,
+    UpdateOrderFlow,
+    UpdateProductFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +38,26 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ResourceReadFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ResourceReadFlow(connection),
+                GetOrderFlow(connection),
+                CreateOrderFlow(connection),
+                UpdateOrderFlow(connection),
+                ListCustomersFlow(connection),
+                GetCustomerFlow(connection),
+                CreateCustomerFlow(connection),
+                UpdateCustomerFlow(connection),
+                DeleteCustomerFlow(connection),
+                ListProductsFlow(connection),
+                GetProductFlow(connection),
+                CreateProductFlow(connection),
+                UpdateProductFlow(connection),
+                DeleteProductFlow(connection),
+                DeleteOrderFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-woocommerce-resource-read-blobs")
         )

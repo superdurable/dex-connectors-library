@@ -8820,6 +8820,906 @@
       },
       "name": "deleteProduct-empty-400-retry",
       "operation": "deleteProduct"
+    },
+    {
+      "callId": "7900be08-bebc-52fb-b091-54f2d319c2a9",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"provider_error\",\"message\":\"The resource could not be changed\",\"data\":{\"status\":404}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/wp-json/wc/v3/orders/101",
+          "requestBody": {
+            "status": "completed"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "currency": "",
+          "id": 0,
+          "status": "",
+          "total": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7900be08-bebc-52fb-b091-54f2d319c2a9",
+      "input": {
+        "orderId": 101,
+        "status": "completed"
+      },
+      "name": "updateOrder-definite-not-found",
+      "operation": "updateOrder"
+    },
+    {
+      "callId": "26d9906d-eaf6-58f1-9430-6086dc494c3b",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"provider_error\",\"message\":\"The resource could not be changed\",\"data\":{\"status\":404}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/wp-json/wc/v3/customers",
+          "requestBody": {
+            "email": "sample@example.com",
+            "first_name": "Ava",
+            "last_name": "Lee"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "26d9906d-eaf6-58f1-9430-6086dc494c3b",
+          "state": "canResend"
+        },
+        "output": {
+          "email": "",
+          "first_name": "",
+          "id": 0,
+          "last_name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "26d9906d-eaf6-58f1-9430-6086dc494c3b",
+      "input": {
+        "email": "sample@example.com",
+        "firstName": "Ava",
+        "lastName": "Lee"
+      },
+      "name": "createCustomer-definite-not-found",
+      "operation": "createCustomer"
+    },
+    {
+      "callId": "598b3a96-265b-5854-82c6-782f4e8591cd",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"provider_error\",\"message\":\"The resource could not be changed\",\"data\":{\"status\":404}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/wp-json/wc/v3/customers/11",
+          "requestBody": {
+            "first_name": "Ava",
+            "last_name": "Lee"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "email": "",
+          "first_name": "",
+          "id": 0,
+          "last_name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "598b3a96-265b-5854-82c6-782f4e8591cd",
+      "input": {
+        "customerId": 11,
+        "firstName": "Ava",
+        "lastName": "Lee"
+      },
+      "name": "updateCustomer-definite-not-found",
+      "operation": "updateCustomer"
+    },
+    {
+      "callId": "598b3a96-265b-5854-82c6-782f4e8591cd",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"provider_error\",\"message\":\"The resource could not be changed\",\"data\":{\"status\":403}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/wp-json/wc/v3/customers/11",
+          "requestBody": {
+            "first_name": "Ava",
+            "last_name": "Lee"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "email": "",
+          "first_name": "",
+          "id": 0,
+          "last_name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "598b3a96-265b-5854-82c6-782f4e8591cd",
+      "input": {
+        "customerId": 11,
+        "firstName": "Ava",
+        "lastName": "Lee"
+      },
+      "name": "updateCustomer-definite-refusal",
+      "operation": "updateCustomer"
+    },
+    {
+      "callId": "c9900086-15bd-5472-a828-66a9eca6851b",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"provider_error\",\"message\":\"The resource could not be changed\",\"data\":{\"status\":404}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/wp-json/wc/v3/customers/11",
+          "query": {
+            "force": [
+              "true"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "email": "",
+          "first_name": "",
+          "id": 0,
+          "last_name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c9900086-15bd-5472-a828-66a9eca6851b",
+      "input": {
+        "customerId": 11
+      },
+      "name": "deleteCustomer-definite-not-found",
+      "operation": "deleteCustomer"
+    },
+    {
+      "callId": "c9900086-15bd-5472-a828-66a9eca6851b",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"provider_error\",\"message\":\"The resource could not be changed\",\"data\":{\"status\":403}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/wp-json/wc/v3/customers/11",
+          "query": {
+            "force": [
+              "true"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "email": "",
+          "first_name": "",
+          "id": 0,
+          "last_name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c9900086-15bd-5472-a828-66a9eca6851b",
+      "input": {
+        "customerId": 11
+      },
+      "name": "deleteCustomer-definite-refusal",
+      "operation": "deleteCustomer"
+    },
+    {
+      "callId": "008af73f-5830-52e9-a376-cc1785bf488d",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"provider_error\",\"message\":\"The resource could not be changed\",\"data\":{\"status\":404}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/wp-json/wc/v3/products",
+          "requestBody": {
+            "name": "Sample mug",
+            "regular_price": "12.00",
+            "sku": "MUG-21",
+            "type": "simple"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "008af73f-5830-52e9-a376-cc1785bf488d",
+          "state": "canResend"
+        },
+        "output": {
+          "id": 0,
+          "name": "",
+          "regular_price": "",
+          "sku": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "008af73f-5830-52e9-a376-cc1785bf488d",
+      "input": {
+        "name": "Sample mug",
+        "regularPrice": "12.00",
+        "sku": "MUG-21"
+      },
+      "name": "createProduct-definite-not-found",
+      "operation": "createProduct"
+    },
+    {
+      "callId": "cc12ae8f-64ac-57d1-ad30-204673bb6302",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"provider_error\",\"message\":\"The resource could not be changed\",\"data\":{\"status\":404}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/wp-json/wc/v3/products/21",
+          "requestBody": {
+            "name": "Sample mug",
+            "regular_price": "12.00"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0,
+          "name": "",
+          "regular_price": "",
+          "sku": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc12ae8f-64ac-57d1-ad30-204673bb6302",
+      "input": {
+        "name": "Sample mug",
+        "productId": 21,
+        "regularPrice": "12.00"
+      },
+      "name": "updateProduct-definite-not-found",
+      "operation": "updateProduct"
+    },
+    {
+      "callId": "cc12ae8f-64ac-57d1-ad30-204673bb6302",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"provider_error\",\"message\":\"The resource could not be changed\",\"data\":{\"status\":403}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/wp-json/wc/v3/products/21",
+          "requestBody": {
+            "name": "Sample mug",
+            "regular_price": "12.00"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "id": 0,
+          "name": "",
+          "regular_price": "",
+          "sku": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "cc12ae8f-64ac-57d1-ad30-204673bb6302",
+      "input": {
+        "name": "Sample mug",
+        "productId": 21,
+        "regularPrice": "12.00"
+      },
+      "name": "updateProduct-definite-refusal",
+      "operation": "updateProduct"
+    },
+    {
+      "callId": "3b460c3f-a42a-5dc3-9471-f9940caa7407",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"provider_error\",\"message\":\"The resource could not be changed\",\"data\":{\"status\":404}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/wp-json/wc/v3/products/21",
+          "query": {
+            "force": [
+              "true"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": 0,
+          "name": "",
+          "regular_price": "",
+          "sku": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3b460c3f-a42a-5dc3-9471-f9940caa7407",
+      "input": {
+        "productId": 21
+      },
+      "name": "deleteProduct-definite-not-found",
+      "operation": "deleteProduct"
+    },
+    {
+      "callId": "3b460c3f-a42a-5dc3-9471-f9940caa7407",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"provider_error\",\"message\":\"The resource could not be changed\",\"data\":{\"status\":403}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/wp-json/wc/v3/products/21",
+          "query": {
+            "force": [
+              "true"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "id": 0,
+          "name": "",
+          "regular_price": "",
+          "sku": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3b460c3f-a42a-5dc3-9471-f9940caa7407",
+      "input": {
+        "productId": 21
+      },
+      "name": "deleteProduct-definite-refusal",
+      "operation": "deleteProduct"
+    },
+    {
+      "callId": "e751f016-6bc7-5db4-a953-5427eaabd829",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"provider_error\",\"message\":\"The resource could not be changed\",\"data\":{\"status\":404}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/wp-json/wc/v3/orders/101",
+          "query": {
+            "force": [
+              "true"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "currency": "",
+          "id": 0,
+          "status": "",
+          "total": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e751f016-6bc7-5db4-a953-5427eaabd829",
+      "input": {
+        "orderId": 101
+      },
+      "name": "deleteOrder-definite-not-found",
+      "operation": "deleteOrder"
+    },
+    {
+      "callId": "e751f016-6bc7-5db4-a953-5427eaabd829",
+      "exchanges": [
+        {
+          "body": "{\"code\":\"provider_error\",\"message\":\"The resource could not be changed\",\"data\":{\"status\":403}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/wp-json/wc/v3/orders/101",
+          "query": {
+            "force": [
+              "true"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "currency": "",
+          "id": 0,
+          "status": "",
+          "total": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e751f016-6bc7-5db4-a953-5427eaabd829",
+      "input": {
+        "orderId": 101
+      },
+      "name": "deleteOrder-definite-refusal",
+      "operation": "deleteOrder"
+    },
+    {
+      "callId": "be888041-bab6-5857-a14e-ebfed0edf52c",
+      "exchanges": [
+        {
+          "body": "{\"id\":102,\"status\":\"pending\",\"total\":\"29.00\",\"currency\":\"USD\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/wp-json/wc/v3/orders/102",
+          "requestHeaders": {
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "currency": "USD",
+          "id": 102,
+          "status": "pending",
+          "total": "29.00"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "be888041-bab6-5857-a14e-ebfed0edf52c",
+      "input": {
+        "customerId": 5,
+        "lineItems": [
+          {
+            "product_id": 8,
+            "quantity": 2
+          }
+        ],
+        "status": "pending"
+      },
+      "name": "createOrder-checkpoint-read-back",
+      "operation": "createOrder",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "be888041-bab6-5857-a14e-ebfed0edf52c",
+          "providerId": "102",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "26d9906d-eaf6-58f1-9430-6086dc494c3b",
+      "exchanges": [
+        {
+          "body": "{\"id\":11,\"email\":\"sample@example.com\",\"first_name\":\"Ava\",\"last_name\":\"Lee\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/wp-json/wc/v3/customers/11",
+          "requestHeaders": {
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "email": "sample@example.com",
+          "first_name": "Ava",
+          "id": 11,
+          "last_name": "Lee"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "26d9906d-eaf6-58f1-9430-6086dc494c3b",
+      "input": {
+        "email": "sample@example.com",
+        "firstName": "Ava",
+        "lastName": "Lee"
+      },
+      "name": "createCustomer-checkpoint-read-back",
+      "operation": "createCustomer",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "26d9906d-eaf6-58f1-9430-6086dc494c3b",
+          "providerId": "11",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "008af73f-5830-52e9-a376-cc1785bf488d",
+      "exchanges": [
+        {
+          "body": "{\"id\":21,\"name\":\"Sample mug\",\"sku\":\"MUG-21\",\"regular_price\":\"12.00\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/wp-json/wc/v3/products/21",
+          "requestHeaders": {
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": 21,
+          "name": "Sample mug",
+          "regular_price": "12.00",
+          "sku": "MUG-21"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "008af73f-5830-52e9-a376-cc1785bf488d",
+      "input": {
+        "name": "Sample mug",
+        "regularPrice": "12.00",
+        "sku": "MUG-21"
+      },
+      "name": "createProduct-checkpoint-read-back",
+      "operation": "createProduct",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "008af73f-5830-52e9-a376-cc1785bf488d",
+          "providerId": "21",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "11111111-1111-4111-8111-000000000007",
+      "exchanges": [
+        {
+          "body": "{\"id\":9223372036854775807,\"name\":\"Sample mug\",\"sku\":\"MUG-21\",\"regular_price\":\"12.00\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/wp-json/wc/v3/products/9223372036854775807",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": 9223372036854775807,
+          "name": "Sample mug",
+          "regular_price": "12.00",
+          "sku": "MUG-21"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "productId": 9223372036854775807
+      },
+      "name": "getProduct-exact-id",
+      "operation": "getProduct"
+    },
+    {
+      "callId": "be888041-bab6-5857-a14e-ebfed0edf52c",
+      "exchanges": [
+        {
+          "body": "{\"id\":102,\"status\":\"pending\",\"total\":\"29.00\",\"currency\":\"USD\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/wp-json/wc/v3/orders",
+          "requestBody": {
+            "customer_id": 9223372036854775807,
+            "line_items": [
+              {
+                "product_id": 9223372036854775806,
+                "quantity": 2
+              }
+            ],
+            "status": "pending"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic Y2tfdGVzdDpjc190ZXN0"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "be888041-bab6-5857-a14e-ebfed0edf52c",
+          "providerId": "102",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "currency": "USD",
+          "id": 102,
+          "status": "pending",
+          "total": "29.00"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "be888041-bab6-5857-a14e-ebfed0edf52c",
+      "input": {
+        "customerId": 9223372036854775807,
+        "lineItems": [
+          {
+            "product_id": 9223372036854775806,
+            "quantity": 2
+          }
+        ],
+        "status": "pending"
+      },
+      "name": "createOrder-exact-ids",
+      "operation": "createOrder"
     }
   ],
   "schemaVersion": 1

@@ -1,38 +1,25 @@
 # WooCommerce connector for Python
 
-Install with `pip install dex-connector-woocommerce==0.1.0`. The package
-requires `dex-connectors-sdk==0.1.0` and `dex-python-sdk>=1.28.0`, and
-implements the manifest Queries `listOrders` and `getOrder` with the same
-branches, defaults, and failure classification as the Go module.
+Install with `pip install dex-connector-woocommerce==0.2.0`. The package
+requires `dex-connectors-sdk>=0.12.0,<1` and `dex-python-sdk>=1.28.0`.
 
-## Operations
+| Resource | Step factories |
+| --- | --- |
+| Order | `new_list_orders_step`, `new_get_order_step`, `new_create_order_step`, `new_update_order_step`, `new_delete_order_step` |
+| Customer | `new_list_customers_step`, `new_get_customer_step`, `new_create_customer_step`, `new_update_customer_step`, `new_delete_customer_step` |
+| Product | `new_list_products_step`, `new_get_product_step`, `new_create_product_step`, `new_update_product_step`, `new_delete_product_step` |
 
-| Operation | Factory | Happy branch | Optional branches |
-| --- | --- | --- | --- |
-| `listOrders` | `new_list_orders_step` | `listed` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
-| `getOrder` | `new_get_order_step` | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+Set `max_sends` to override a create Step's send cap. Creation reads back any
+WooCommerce ID already saved by the Step. See the [operation contract](../README.md).
+Supply all 15 operation bindings if you call `new_connection_with_operations`
+directly. Generated `woocommercemock.Mock` bindings supply manifest defaults.
 
-Requests go to `<storeUrl>/wp-json/wc/v3`. `listOrders` passes optional `page`
-and `per_page` (at most 100); `getOrder` requires a positive order ID. HTTP 404
-selects `notFound`; 408, 429, 5xx, and transport failures retry; 401, 403, and
-other non-200 responses select `providerRejected`.
+Configure the private `woocommerce` connection in [Dex Web](../README.md#authentication-and-configuration).
+Run the Worker with `uv run python -m examples.resource_read.worker` to register
+the [order page Flow](examples/resource_read/flow.py) and
+[order, customer, and product Flows](examples/resource_read/operations.py).
 
-## Authorization
-
-Create a Dex Web connection named `woocommerce` as described in the
-[connector README](../README.md#authentication-and-configuration). The
-consumer key and secret travel only as HTTP Basic credentials and are resolved
-for every attempt.
-
-## Example
-
-[`examples/resource_read`](examples/resource_read/flow.py) reads one page of
-orders and records it. Run the Worker with
-`uv run python -m examples.resource_read.worker` after `dexcli dev` has loaded
-a project containing the `woocommerce` connection.
-
-## Tests
-
-`woocommercemock.Mock` scripts both Queries and defaults to the manifest
-answers. Run `uv run pytest tests` for provider parity and manifest contract
-checks.
+Run `uv run pytest tests` for Go-recorded provider conformance. With
+`DEX_FLOW_SERVICE_ADDRESS` set to the gRPC address of a running `dexcli dev`,
+run `uv run pytest examples/resource_read/resource_integration_test.py` for
+real Dex integration with synthetic WooCommerce responses.

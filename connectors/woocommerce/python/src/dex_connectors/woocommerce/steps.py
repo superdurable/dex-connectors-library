@@ -15,12 +15,25 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_create_customer_step as new_create_customer_step
+from ._generated.steps import new_create_order_step as new_create_order_step
+from ._generated.steps import new_create_product_step as new_create_product_step
+from ._generated.steps import new_delete_customer_step as new_delete_customer_step
+from ._generated.steps import new_delete_order_step as new_delete_order_step
+from ._generated.steps import new_delete_product_step as new_delete_product_step
+from ._generated.steps import new_get_customer_step as new_get_customer_step
 from ._generated.steps import (
     new_get_order_step as new_get_order_step,
 )
+from ._generated.steps import new_get_product_step as new_get_product_step
+from ._generated.steps import new_list_customers_step as new_list_customers_step
 from ._generated.steps import (
     new_list_orders_step as new_list_orders_step,
 )
+from ._generated.steps import new_list_products_step as new_list_products_step
+from ._generated.steps import new_update_customer_step as new_update_customer_step
+from ._generated.steps import new_update_order_step as new_update_order_step
+from ._generated.steps import new_update_product_step as new_update_product_step
 from .connection import Connection as Connection
 from .models import GetOrderInput as GetOrderInput
 from .models import ListOrdersInput as ListOrdersInput
