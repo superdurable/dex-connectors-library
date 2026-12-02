@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { GitLabClient, pathEscape, type GitLabClientOptions, type GitLabRequestSender } from './client.js';
 export { GetProjectOperation, ListIssuesOperation, UpdateIssueLabelsOperation } from './operations.js';
+export { CreateIssueOperation, CreateIssueCommentOperation, GetIssueOperation, EditIssueOperation, LockIssueOperation, DeleteIssueOperation, CreateReleaseOperation, GetReleaseOperation, ListReleasesOperation, UpdateReleaseOperation, DeleteReleaseOperation, ListRepositoryTreeOperation, ListUserProjectsOperation } from './management.js';

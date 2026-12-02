@@ -44,7 +44,8 @@ it.each([
   [302, '', 'retry'],
   [425, '{}', 'retry'],
   [200, '{"id":1,"iid":0,"title":"x","labels":[],"web_url":"https://gitlab.com/x"}', 'retry'],
-  [422, '{}', 'providerRejected'],
+  [422, '{}', 'retry'],
+  [422, '{"message":"Invalid labels"}', 'providerRejected'],
 ])('classifies the label write after HTTP %i as %s', async (status, body, expected) => {
   const client = new GitLabClient({}, credentials, { send: async () => ({ status, headers: {}, body: Buffer.from(body) }) });
   const attempt = await client.updateIssueLabels().invoke(call, { projectId: '42', issueIid: 7, labels: ['review'] });

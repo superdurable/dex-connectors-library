@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-gitlab",
-  "version": "0.1.1",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "GitLab project, issue, and label operations for Dex Flows",
   "repository": {
@@ -45,7 +45,7 @@
     "example:get-project:start": "npm run build && tsx examples/get-project/start.ts"
   },
   "dependencies": {
-    "@superdurable/connectors-sdk": "0.1.0",
+    "@superdurable/connectors-sdk": "0.13.0",
     "@superdurable/dex": ">=1.28.0",
     "zod": "^4.1.0"
   },

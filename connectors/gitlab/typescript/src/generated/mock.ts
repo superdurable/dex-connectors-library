@@ -2,13 +2,52 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetProjectInput, Project, ListIssuesInput, Issue, IssuesPage, UpdateIssueLabelsInput } from './models.js';
-import { GetProjectInputSchema, ProjectSchema, ListIssuesInputSchema, IssueSchema, IssuesPageSchema, UpdateIssueLabelsInputSchema } from './models.js';
-import { ProviderID, GetProjectDefinition, ListIssuesDefinition, UpdateIssueLabelsDefinition } from './definitions.js';
+import type { CreateIssueInput, Issue, CreateIssueCommentInput, IssueComment, GetIssueInput, EditIssueInput, DeleteIssueOutput, GetProjectInput, Project, ListIssuesInput, IssuesPage, UpdateIssueLabelsInput, CreateReleaseInput, Release, GetReleaseInput, ListReleasesInput, ReleasesPage, UpdateReleaseInput, DeleteReleaseOutput, ListRepositoryTreeInput, RepositoryTreeEntry, RepositoryTreePage, ListUserProjectsInput, UserProjectsPage } from './models.js';
+import { parseExactIntegerJSON, CreateIssueInputSchema, IssueSchema, CreateIssueCommentInputSchema, IssueCommentSchema, GetIssueInputSchema, EditIssueInputSchema, DeleteIssueOutputSchema, GetProjectInputSchema, ProjectSchema, ListIssuesInputSchema, IssuesPageSchema, UpdateIssueLabelsInputSchema, CreateReleaseInputSchema, ReleaseSchema, GetReleaseInputSchema, ListReleasesInputSchema, ReleasesPageSchema, UpdateReleaseInputSchema, DeleteReleaseOutputSchema, ListRepositoryTreeInputSchema, RepositoryTreeEntrySchema, RepositoryTreePageSchema, ListUserProjectsInputSchema, UserProjectsPageSchema } from './models.js';
+import { ProviderID, CreateIssueDefinition, CreateIssueCommentDefinition, GetIssueDefinition, EditIssueDefinition, LockIssueDefinition, DeleteIssueDefinition, GetProjectDefinition, ListIssuesDefinition, UpdateIssueLabelsDefinition, CreateReleaseDefinition, GetReleaseDefinition, ListReleasesDefinition, UpdateReleaseDefinition, DeleteReleaseDefinition, ListRepositoryTreeDefinition, ListUserProjectsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for CreateIssueInput in scripted cases. */
+export const emptyCreateIssueInput: CreateIssueInput = CreateIssueInputSchema.parse({
+  "projectId": '',
+  "title": '',
+});
+/** Go zero value for Issue in scripted cases. */
+export const emptyIssue: Issue = IssueSchema.parse({
+  "id": 0,
+  "iid": 0,
+  "title": '',
+  "labels": [],
+  "web_url": '',
+});
+/** Go zero value for CreateIssueCommentInput in scripted cases. */
+export const emptyCreateIssueCommentInput: CreateIssueCommentInput = CreateIssueCommentInputSchema.parse({
+  "projectId": '',
+  "issueIid": 0,
+  "body": '',
+});
+/** Go zero value for IssueComment in scripted cases. */
+export const emptyIssueComment: IssueComment = IssueCommentSchema.parse({
+  "id": 0,
+  "body": '',
+});
+/** Go zero value for GetIssueInput in scripted cases. */
+export const emptyGetIssueInput: GetIssueInput = GetIssueInputSchema.parse({
+  "projectId": '',
+  "issueIid": 0,
+});
+/** Go zero value for EditIssueInput in scripted cases. */
+export const emptyEditIssueInput: EditIssueInput = EditIssueInputSchema.parse({
+  "projectId": '',
+  "issueIid": 0,
+});
+/** Go zero value for DeleteIssueOutput in scripted cases. */
+export const emptyDeleteIssueOutput: DeleteIssueOutput = DeleteIssueOutputSchema.parse({
+  "projectId": '',
+  "issueIid": 0,
+});
 /** Go zero value for GetProjectInput in scripted cases. */
 export const emptyGetProjectInput: GetProjectInput = GetProjectInputSchema.parse({
   "projectId": '',
@@ -24,14 +63,6 @@ export const emptyProject: Project = ProjectSchema.parse({
 export const emptyListIssuesInput: ListIssuesInput = ListIssuesInputSchema.parse({
   "projectId": '',
 });
-/** Go zero value for Issue in scripted cases. */
-export const emptyIssue: Issue = IssueSchema.parse({
-  "id": 0,
-  "iid": 0,
-  "title": '',
-  "labels": [],
-  "web_url": '',
-});
 /** Go zero value for IssuesPage in scripted cases. */
 export const emptyIssuesPage: IssuesPage = IssuesPageSchema.parse({
   "issues": [],
@@ -42,6 +73,177 @@ export const emptyUpdateIssueLabelsInput: UpdateIssueLabelsInput = UpdateIssueLa
   "issueIid": 0,
   "labels": [],
 });
+/** Go zero value for CreateReleaseInput in scripted cases. */
+export const emptyCreateReleaseInput: CreateReleaseInput = CreateReleaseInputSchema.parse({
+  "projectId": '',
+  "tagName": '',
+});
+/** Go zero value for Release in scripted cases. */
+export const emptyRelease: Release = ReleaseSchema.parse({
+  "tag_name": '',
+  "name": '',
+  "description": '',
+});
+/** Go zero value for GetReleaseInput in scripted cases. */
+export const emptyGetReleaseInput: GetReleaseInput = GetReleaseInputSchema.parse({
+  "projectId": '',
+  "tagName": '',
+});
+/** Go zero value for ListReleasesInput in scripted cases. */
+export const emptyListReleasesInput: ListReleasesInput = ListReleasesInputSchema.parse({
+  "projectId": '',
+});
+/** Go zero value for ReleasesPage in scripted cases. */
+export const emptyReleasesPage: ReleasesPage = ReleasesPageSchema.parse({
+  "releases": [],
+});
+/** Go zero value for UpdateReleaseInput in scripted cases. */
+export const emptyUpdateReleaseInput: UpdateReleaseInput = UpdateReleaseInputSchema.parse({
+  "projectId": '',
+  "tagName": '',
+});
+/** Go zero value for DeleteReleaseOutput in scripted cases. */
+export const emptyDeleteReleaseOutput: DeleteReleaseOutput = DeleteReleaseOutputSchema.parse({
+  "projectId": '',
+  "tagName": '',
+});
+/** Go zero value for ListRepositoryTreeInput in scripted cases. */
+export const emptyListRepositoryTreeInput: ListRepositoryTreeInput = ListRepositoryTreeInputSchema.parse({
+  "projectId": '',
+});
+/** Go zero value for RepositoryTreeEntry in scripted cases. */
+export const emptyRepositoryTreeEntry: RepositoryTreeEntry = RepositoryTreeEntrySchema.parse({
+  "id": '',
+  "name": '',
+  "path": '',
+  "type": '',
+});
+/** Go zero value for RepositoryTreePage in scripted cases. */
+export const emptyRepositoryTreePage: RepositoryTreePage = RepositoryTreePageSchema.parse({
+  "entries": [],
+});
+/** Go zero value for ListUserProjectsInput in scripted cases. */
+export const emptyListUserProjectsInput: ListUserProjectsInput = ListUserProjectsInputSchema.parse({
+  "userId": '',
+});
+/** Go zero value for UserProjectsPage in scripted cases. */
+export const emptyUserProjectsPage: UserProjectsPage = UserProjectsPageSchema.parse({
+  "projects": [],
+});
+
+/** Script the created branch. */
+export function createIssueCreated(value: Issue, failure?: Failure): Case<Issue> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createIssueProviderRejected(value: Issue, failure?: Failure): Case<Issue> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createIssueDefect(value: Issue, failure?: Failure): Case<Issue> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createIssue. */
+export function createIssueRetry(failure: Failure, retryAfterMs = 0): Case<Issue> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createIssue attempt. */
+export function createIssueUncertain(value: Issue, failure: Failure): Case<Issue> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createIssue. */
+export function createIssueCreatedDefault(): Case<Issue> {
+  const value = IssueSchema.parse(parseExactIntegerJSON("{\"id\":123,\"iid\":7,\"labels\":[],\"title\":\"Review release notes\",\"web_url\":\"https://gitlab.com/meridian/web/-/issues/7\"}"));
+  return branchCase("created", value);
+}
+/** Default createIssue scenario. */
+export function createIssueDefault(): Case<Issue> { return createIssueCreatedDefault(); }
+
+/** Script the created branch. */
+export function createIssueCommentCreated(value: IssueComment, failure?: Failure): Case<IssueComment> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createIssueCommentProviderRejected(value: IssueComment, failure?: Failure): Case<IssueComment> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createIssueCommentDefect(value: IssueComment, failure?: Failure): Case<IssueComment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createIssueComment. */
+export function createIssueCommentRetry(failure: Failure, retryAfterMs = 0): Case<IssueComment> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createIssueComment attempt. */
+export function createIssueCommentUncertain(value: IssueComment, failure: Failure): Case<IssueComment> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createIssueComment. */
+export function createIssueCommentCreatedDefault(): Case<IssueComment> {
+  const value = IssueCommentSchema.parse(parseExactIntegerJSON("{\"body\":\"Reviewed\",\"id\":45}"));
+  return branchCase("created", value);
+}
+/** Default createIssueComment scenario. */
+export function createIssueCommentDefault(): Case<IssueComment> { return createIssueCommentCreatedDefault(); }
+
+/** Script the found branch. */
+export function getIssueFound(value: Issue, failure?: Failure): Case<Issue> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getIssueNotFound(value: Issue, failure?: Failure): Case<Issue> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getIssueProviderRejected(value: Issue, failure?: Failure): Case<Issue> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getIssueInvalidResponse(value: Issue, failure?: Failure): Case<Issue> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getIssueDefect(value: Issue, failure?: Failure): Case<Issue> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getIssue. */
+export function getIssueRetry(failure: Failure, retryAfterMs = 0): Case<Issue> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getIssue. */
+export function getIssueFoundDefault(): Case<Issue> {
+  const value = IssueSchema.parse(parseExactIntegerJSON("{\"id\":123,\"iid\":7,\"labels\":[],\"title\":\"Review release notes\",\"web_url\":\"https://gitlab.com/meridian/web/-/issues/7\"}"));
+  return branchCase("found", value);
+}
+/** Default getIssue scenario. */
+export function getIssueDefault(): Case<Issue> { return getIssueFoundDefault(); }
+
+/** Script the updated branch. */
+export function editIssueUpdated(value: Issue, failure?: Failure): Case<Issue> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function editIssueNotFound(value: Issue, failure?: Failure): Case<Issue> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function editIssueProviderRejected(value: Issue, failure?: Failure): Case<Issue> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function editIssueInvalidResponse(value: Issue, failure?: Failure): Case<Issue> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function editIssueDefect(value: Issue, failure?: Failure): Case<Issue> { return branchCase("defect", value, failure); }
+/** Script a safe retry of editIssue. */
+export function editIssueRetry(failure: Failure, retryAfterMs = 0): Case<Issue> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for editIssue. */
+export function editIssueUpdatedDefault(): Case<Issue> {
+  const value = IssueSchema.parse(parseExactIntegerJSON("{\"id\":123,\"iid\":7,\"labels\":[],\"title\":\"Revised release notes\",\"web_url\":\"https://gitlab.com/meridian/web/-/issues/7\"}"));
+  return branchCase("updated", value);
+}
+/** Default editIssue scenario. */
+export function editIssueDefault(): Case<Issue> { return editIssueUpdatedDefault(); }
+
+/** Script the locked branch. */
+export function lockIssueLocked(value: Issue, failure?: Failure): Case<Issue> { return branchCase("locked", value, failure); }
+/** Script the notFound branch. */
+export function lockIssueNotFound(value: Issue, failure?: Failure): Case<Issue> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function lockIssueProviderRejected(value: Issue, failure?: Failure): Case<Issue> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function lockIssueInvalidResponse(value: Issue, failure?: Failure): Case<Issue> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function lockIssueDefect(value: Issue, failure?: Failure): Case<Issue> { return branchCase("defect", value, failure); }
+/** Script a safe retry of lockIssue. */
+export function lockIssueRetry(failure: Failure, retryAfterMs = 0): Case<Issue> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario lockedDefault for lockIssue. */
+export function lockIssueLockedDefault(): Case<Issue> {
+  const value = IssueSchema.parse(parseExactIntegerJSON("{\"id\":123,\"iid\":7,\"labels\":[],\"title\":\"Review release notes\",\"web_url\":\"https://gitlab.com/meridian/web/-/issues/7\"}"));
+  return branchCase("locked", value);
+}
+/** Default lockIssue scenario. */
+export function lockIssueDefault(): Case<Issue> { return lockIssueLockedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteIssueDeleted(value: DeleteIssueOutput, failure?: Failure): Case<DeleteIssueOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteIssueNotFound(value: DeleteIssueOutput, failure?: Failure): Case<DeleteIssueOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteIssueProviderRejected(value: DeleteIssueOutput, failure?: Failure): Case<DeleteIssueOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteIssueDefect(value: DeleteIssueOutput, failure?: Failure): Case<DeleteIssueOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteIssue. */
+export function deleteIssueRetry(failure: Failure, retryAfterMs = 0): Case<DeleteIssueOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteIssue. */
+export function deleteIssueDeletedDefault(): Case<DeleteIssueOutput> {
+  const value = DeleteIssueOutputSchema.parse(parseExactIntegerJSON("{\"issueIid\":7,\"projectId\":\"meridian/web\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteIssue scenario. */
+export function deleteIssueDefault(): Case<DeleteIssueOutput> { return deleteIssueDeletedDefault(); }
 
 /** Script the found branch. */
 export function getProjectFound(value: Project, failure?: Failure): Case<Project> { return branchCase("found", value, failure); }
@@ -57,7 +259,7 @@ export function getProjectDefect(value: Project, failure?: Failure): Case<Projec
 export function getProjectRetry(failure: Failure, retryAfterMs = 0): Case<Project> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getProject. */
 export function getProjectFoundDefault(): Case<Project> {
-  const value = ProjectSchema.parse({"id":42,"name":"Meridian Web","path_with_namespace":"meridian/web","web_url":"https://gitlab.com/meridian/web"});
+  const value = ProjectSchema.parse(parseExactIntegerJSON("{\"id\":42,\"name\":\"Meridian Web\",\"path_with_namespace\":\"meridian/web\",\"web_url\":\"https://gitlab.com/meridian/web\"}"));
   return branchCase("found", value);
 }
 /** Default getProject scenario. */
@@ -77,7 +279,7 @@ export function listIssuesDefect(value: IssuesPage, failure?: Failure): Case<Iss
 export function listIssuesRetry(failure: Failure, retryAfterMs = 0): Case<IssuesPage> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDefault for listIssues. */
 export function listIssuesListedDefault(): Case<IssuesPage> {
-  const value = IssuesPageSchema.parse({"issues":[{"id":123,"iid":7,"labels":["review"],"title":"Review release notes","web_url":"https://gitlab.com/meridian/web/-/issues/7"}]});
+  const value = IssuesPageSchema.parse(parseExactIntegerJSON("{\"issues\":[{\"id\":123,\"iid\":7,\"labels\":[\"review\"],\"title\":\"Review release notes\",\"web_url\":\"https://gitlab.com/meridian/web/-/issues/7\"}]}"));
   return branchCase("listed", value);
 }
 /** Default listIssues scenario. */
@@ -97,33 +299,223 @@ export function updateIssueLabelsDefect(value: Issue, failure?: Failure): Case<I
 export function updateIssueLabelsRetry(failure: Failure, retryAfterMs = 0): Case<Issue> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario updatedDefault for updateIssueLabels. */
 export function updateIssueLabelsUpdatedDefault(): Case<Issue> {
-  const value = IssueSchema.parse({"id":123,"iid":7,"labels":["review","ready"],"title":"Review release notes","web_url":"https://gitlab.com/meridian/web/-/issues/7"});
+  const value = IssueSchema.parse(parseExactIntegerJSON("{\"id\":123,\"iid\":7,\"labels\":[\"review\",\"ready\"],\"title\":\"Review release notes\",\"web_url\":\"https://gitlab.com/meridian/web/-/issues/7\"}"));
   return branchCase("updated", value);
 }
 /** Default updateIssueLabels scenario. */
 export function updateIssueLabelsDefault(): Case<Issue> { return updateIssueLabelsUpdatedDefault(); }
 
+/** Script the created branch. */
+export function createReleaseCreated(value: Release, failure?: Failure): Case<Release> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createReleaseProviderRejected(value: Release, failure?: Failure): Case<Release> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createReleaseDefect(value: Release, failure?: Failure): Case<Release> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createRelease. */
+export function createReleaseRetry(failure: Failure, retryAfterMs = 0): Case<Release> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createRelease attempt. */
+export function createReleaseUncertain(value: Release, failure: Failure): Case<Release> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createRelease. */
+export function createReleaseCreatedDefault(): Case<Release> {
+  const value = ReleaseSchema.parse(parseExactIntegerJSON("{\"description\":\"Notes\",\"name\":\"Release 1.2\",\"tag_name\":\"v1.2.0\"}"));
+  return branchCase("created", value);
+}
+/** Default createRelease scenario. */
+export function createReleaseDefault(): Case<Release> { return createReleaseCreatedDefault(); }
+
+/** Script the found branch. */
+export function getReleaseFound(value: Release, failure?: Failure): Case<Release> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getReleaseNotFound(value: Release, failure?: Failure): Case<Release> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getReleaseProviderRejected(value: Release, failure?: Failure): Case<Release> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getReleaseInvalidResponse(value: Release, failure?: Failure): Case<Release> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getReleaseDefect(value: Release, failure?: Failure): Case<Release> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getRelease. */
+export function getReleaseRetry(failure: Failure, retryAfterMs = 0): Case<Release> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getRelease. */
+export function getReleaseFoundDefault(): Case<Release> {
+  const value = ReleaseSchema.parse(parseExactIntegerJSON("{\"description\":\"Notes\",\"name\":\"Release 1.2\",\"tag_name\":\"v1.2.0\"}"));
+  return branchCase("found", value);
+}
+/** Default getRelease scenario. */
+export function getReleaseDefault(): Case<Release> { return getReleaseFoundDefault(); }
+
+/** Script the listed branch. */
+export function listReleasesListed(value: ReleasesPage, failure?: Failure): Case<ReleasesPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listReleasesNotFound(value: ReleasesPage, failure?: Failure): Case<ReleasesPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listReleasesProviderRejected(value: ReleasesPage, failure?: Failure): Case<ReleasesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listReleasesInvalidResponse(value: ReleasesPage, failure?: Failure): Case<ReleasesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listReleasesDefect(value: ReleasesPage, failure?: Failure): Case<ReleasesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listReleases. */
+export function listReleasesRetry(failure: Failure, retryAfterMs = 0): Case<ReleasesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listReleases. */
+export function listReleasesListedDefault(): Case<ReleasesPage> {
+  const value = ReleasesPageSchema.parse(parseExactIntegerJSON("{\"releases\":[{\"description\":\"Notes\",\"name\":\"Release 1.2\",\"tag_name\":\"v1.2.0\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listReleases scenario. */
+export function listReleasesDefault(): Case<ReleasesPage> { return listReleasesListedDefault(); }
+
+/** Script the updated branch. */
+export function updateReleaseUpdated(value: Release, failure?: Failure): Case<Release> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateReleaseNotFound(value: Release, failure?: Failure): Case<Release> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateReleaseProviderRejected(value: Release, failure?: Failure): Case<Release> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateReleaseInvalidResponse(value: Release, failure?: Failure): Case<Release> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateReleaseDefect(value: Release, failure?: Failure): Case<Release> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateRelease. */
+export function updateReleaseRetry(failure: Failure, retryAfterMs = 0): Case<Release> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateRelease. */
+export function updateReleaseUpdatedDefault(): Case<Release> {
+  const value = ReleaseSchema.parse(parseExactIntegerJSON("{\"description\":\"Notes\",\"name\":\"Release 1.2 revised\",\"tag_name\":\"v1.2.0\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateRelease scenario. */
+export function updateReleaseDefault(): Case<Release> { return updateReleaseUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteReleaseDeleted(value: DeleteReleaseOutput, failure?: Failure): Case<DeleteReleaseOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteReleaseNotFound(value: DeleteReleaseOutput, failure?: Failure): Case<DeleteReleaseOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteReleaseProviderRejected(value: DeleteReleaseOutput, failure?: Failure): Case<DeleteReleaseOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteReleaseInvalidResponse(value: DeleteReleaseOutput, failure?: Failure): Case<DeleteReleaseOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteReleaseDefect(value: DeleteReleaseOutput, failure?: Failure): Case<DeleteReleaseOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteRelease. */
+export function deleteReleaseRetry(failure: Failure, retryAfterMs = 0): Case<DeleteReleaseOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteRelease. */
+export function deleteReleaseDeletedDefault(): Case<DeleteReleaseOutput> {
+  const value = DeleteReleaseOutputSchema.parse(parseExactIntegerJSON("{\"projectId\":\"meridian/web\",\"tagName\":\"v1.2.0\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteRelease scenario. */
+export function deleteReleaseDefault(): Case<DeleteReleaseOutput> { return deleteReleaseDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listRepositoryTreeListed(value: RepositoryTreePage, failure?: Failure): Case<RepositoryTreePage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listRepositoryTreeNotFound(value: RepositoryTreePage, failure?: Failure): Case<RepositoryTreePage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listRepositoryTreeProviderRejected(value: RepositoryTreePage, failure?: Failure): Case<RepositoryTreePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listRepositoryTreeInvalidResponse(value: RepositoryTreePage, failure?: Failure): Case<RepositoryTreePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listRepositoryTreeDefect(value: RepositoryTreePage, failure?: Failure): Case<RepositoryTreePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listRepositoryTree. */
+export function listRepositoryTreeRetry(failure: Failure, retryAfterMs = 0): Case<RepositoryTreePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listRepositoryTree. */
+export function listRepositoryTreeListedDefault(): Case<RepositoryTreePage> {
+  const value = RepositoryTreePageSchema.parse(parseExactIntegerJSON("{\"entries\":[{\"id\":\"abc123\",\"name\":\"main.go\",\"path\":\"cmd/main.go\",\"type\":\"blob\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listRepositoryTree scenario. */
+export function listRepositoryTreeDefault(): Case<RepositoryTreePage> { return listRepositoryTreeListedDefault(); }
+
+/** Script the listed branch. */
+export function listUserProjectsListed(value: UserProjectsPage, failure?: Failure): Case<UserProjectsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listUserProjectsNotFound(value: UserProjectsPage, failure?: Failure): Case<UserProjectsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listUserProjectsProviderRejected(value: UserProjectsPage, failure?: Failure): Case<UserProjectsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listUserProjectsInvalidResponse(value: UserProjectsPage, failure?: Failure): Case<UserProjectsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listUserProjectsDefect(value: UserProjectsPage, failure?: Failure): Case<UserProjectsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listUserProjects. */
+export function listUserProjectsRetry(failure: Failure, retryAfterMs = 0): Case<UserProjectsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listUserProjects. */
+export function listUserProjectsListedDefault(): Case<UserProjectsPage> {
+  const value = UserProjectsPageSchema.parse(parseExactIntegerJSON("{\"projects\":[{\"id\":123,\"name\":\"web\",\"path_with_namespace\":\"meridian/web\",\"web_url\":\"https://gitlab.com/meridian/web\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listUserProjects scenario. */
+export function listUserProjectsDefault(): Case<UserProjectsPage> { return listUserProjectsListedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createIssue: MockMutation<CreateIssueInput, Issue>;
+  readonly #createIssueComment: MockMutation<CreateIssueCommentInput, IssueComment>;
+  readonly #getIssue: MockQuery<GetIssueInput, Issue>;
+  readonly #editIssue: MockMutation<EditIssueInput, Issue>;
+  readonly #lockIssue: MockMutation<GetIssueInput, Issue>;
+  readonly #deleteIssue: MockMutation<GetIssueInput, DeleteIssueOutput>;
   readonly #getProject: MockQuery<GetProjectInput, Project>;
   readonly #listIssues: MockQuery<ListIssuesInput, IssuesPage>;
   readonly #updateIssueLabels: MockMutation<UpdateIssueLabelsInput, Issue>;
+  readonly #createRelease: MockMutation<CreateReleaseInput, Release>;
+  readonly #getRelease: MockQuery<GetReleaseInput, Release>;
+  readonly #listReleases: MockQuery<ListReleasesInput, ReleasesPage>;
+  readonly #updateRelease: MockMutation<UpdateReleaseInput, Release>;
+  readonly #deleteRelease: MockMutation<GetReleaseInput, DeleteReleaseOutput>;
+  readonly #listRepositoryTree: MockQuery<ListRepositoryTreeInput, RepositoryTreePage>;
+  readonly #listUserProjects: MockQuery<ListUserProjectsInput, UserProjectsPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createIssue = newMutation<CreateIssueInput, Issue>(CreateIssueDefinition).default(createIssueDefault());
+    this.#createIssueComment = newMutation<CreateIssueCommentInput, IssueComment>(CreateIssueCommentDefinition).default(createIssueCommentDefault());
+    this.#getIssue = newQuery<GetIssueInput, Issue>(GetIssueDefinition).default(getIssueDefault());
+    this.#editIssue = newMutation<EditIssueInput, Issue>(EditIssueDefinition).default(editIssueDefault());
+    this.#lockIssue = newMutation<GetIssueInput, Issue>(LockIssueDefinition).default(lockIssueDefault());
+    this.#deleteIssue = newMutation<GetIssueInput, DeleteIssueOutput>(DeleteIssueDefinition).default(deleteIssueDefault());
     this.#getProject = newQuery<GetProjectInput, Project>(GetProjectDefinition).default(getProjectDefault());
     this.#listIssues = newQuery<ListIssuesInput, IssuesPage>(ListIssuesDefinition).default(listIssuesDefault());
     this.#updateIssueLabels = newMutation<UpdateIssueLabelsInput, Issue>(UpdateIssueLabelsDefinition).default(updateIssueLabelsDefault());
+    this.#createRelease = newMutation<CreateReleaseInput, Release>(CreateReleaseDefinition).default(createReleaseDefault());
+    this.#getRelease = newQuery<GetReleaseInput, Release>(GetReleaseDefinition).default(getReleaseDefault());
+    this.#listReleases = newQuery<ListReleasesInput, ReleasesPage>(ListReleasesDefinition).default(listReleasesDefault());
+    this.#updateRelease = newMutation<UpdateReleaseInput, Release>(UpdateReleaseDefinition).default(updateReleaseDefault());
+    this.#deleteRelease = newMutation<GetReleaseInput, DeleteReleaseOutput>(DeleteReleaseDefinition).default(deleteReleaseDefault());
+    this.#listRepositoryTree = newQuery<ListRepositoryTreeInput, RepositoryTreePage>(ListRepositoryTreeDefinition).default(listRepositoryTreeDefault());
+    this.#listUserProjects = newQuery<ListUserProjectsInput, UserProjectsPage>(ListUserProjectsDefinition).default(listUserProjectsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createIssue(): MockMutation<CreateIssueInput, Issue> { return this.#createIssue; }
+  createIssueComment(): MockMutation<CreateIssueCommentInput, IssueComment> { return this.#createIssueComment; }
+  getIssue(): MockQuery<GetIssueInput, Issue> { return this.#getIssue; }
+  editIssue(): MockMutation<EditIssueInput, Issue> { return this.#editIssue; }
+  lockIssue(): MockMutation<GetIssueInput, Issue> { return this.#lockIssue; }
+  deleteIssue(): MockMutation<GetIssueInput, DeleteIssueOutput> { return this.#deleteIssue; }
   getProject(): MockQuery<GetProjectInput, Project> { return this.#getProject; }
   listIssues(): MockQuery<ListIssuesInput, IssuesPage> { return this.#listIssues; }
   updateIssueLabels(): MockMutation<UpdateIssueLabelsInput, Issue> { return this.#updateIssueLabels; }
+  createRelease(): MockMutation<CreateReleaseInput, Release> { return this.#createRelease; }
+  getRelease(): MockQuery<GetReleaseInput, Release> { return this.#getRelease; }
+  listReleases(): MockQuery<ListReleasesInput, ReleasesPage> { return this.#listReleases; }
+  updateRelease(): MockMutation<UpdateReleaseInput, Release> { return this.#updateRelease; }
+  deleteRelease(): MockMutation<GetReleaseInput, DeleteReleaseOutput> { return this.#deleteRelease; }
+  listRepositoryTree(): MockQuery<ListRepositoryTreeInput, RepositoryTreePage> { return this.#listRepositoryTree; }
+  listUserProjects(): MockQuery<ListUserProjectsInput, UserProjectsPage> { return this.#listUserProjects; }
   assertNoFailures(): void {
+    this.#createIssue.assertNoFailures();
+    this.#createIssueComment.assertNoFailures();
+    this.#getIssue.assertNoFailures();
+    this.#editIssue.assertNoFailures();
+    this.#lockIssue.assertNoFailures();
+    this.#deleteIssue.assertNoFailures();
     this.#getProject.assertNoFailures();
     this.#listIssues.assertNoFailures();
     this.#updateIssueLabels.assertNoFailures();
+    this.#createRelease.assertNoFailures();
+    this.#getRelease.assertNoFailures();
+    this.#listReleases.assertNoFailures();
+    this.#updateRelease.assertNoFailures();
+    this.#deleteRelease.assertNoFailures();
+    this.#listRepositoryTree.assertNoFailures();
+    this.#listUserProjects.assertNoFailures();
   }
 }

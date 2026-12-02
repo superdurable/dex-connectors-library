@@ -4,7 +4,7 @@ Install the Go module with `go get github.com/superdurable/dex-connectors-librar
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/gitlab`.
 
-The `gitlab` Go module exposes typed Dex Steps for GitLab. Its [runnable lookup Flow](go/examples/gitlab-lookup/README.md) uses the static connection name `gitlab`.
+The Go, Python, and TypeScript packages expose all 16 GitLab operations as typed Dex Steps. Their examples use the static connection name `gitlab`. [Go lookup Flow](go/examples/gitlab-lookup/README.md), [Python examples](python/examples/gitlab_lookup/README.md), [TypeScript examples](typescript/examples/get-project/README.md).
 
 ## Operations
 
@@ -27,7 +27,7 @@ The `gitlab` Go module exposes typed Dex Steps for GitLab. Its [runnable lookup 
 | NewListRepositoryTreeStep | GET /api/v4/projects/{id}/repository/tree | project, path, ref, page | `RepositoryTreePage` | `listed` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
 | NewListUserProjectsStep | GET /api/v4/users/{user}/projects | user, page, page size | `UserProjectsPage` | `listed` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
 
-`updateIssueLabels` sends the `labels` form field as a comma-separated absolute replacement. An empty list sends an empty field and clears all labels. Repeating the same set is safe, so the manifest declares `repeatOnUnknown: safe`: HTTP 404 selects `notFound`, only HTTP 400, 401, 403, 411, 413, 414, 415, or 422 selects `providerRejected`, and any other status or a malformed or oversized answer retries. Label names containing commas are rejected locally. Malformed stored credential material selects `defect`. The list operation returns GitLab’s first default page of 20 issues.
+`updateIssueLabels` sends the `labels` form field as a comma-separated absolute replacement. An empty list sends an empty field and clears all labels. Repeating the same set is safe. A recognized refusal status with a readable GitLab error message selects `notFound` for HTTP 404 or `providerRejected` for HTTP 400, 401, 403, 411, 413, 414, 415, and 422. An unknown outcome or malformed or oversized write response retries. Label names containing commas are rejected locally. Malformed stored credential material selects `defect`. The list operation returns GitLab’s first default page of 20 issues.
 
 `deleteRelease` retries after an unreadable, malformed, or contradictory success response. On a retry it reads the release back; confirmed absence selects `deleted`.
 
@@ -80,8 +80,8 @@ Issue and release creates use bounded `limited` dispatch with at most three poss
 
 ## Verification limits
 
-The provider calls have not been exercised with live account credentials. Real Dex execution, release compatibility, and provider authorization remain unverified locally. Unlisted response fields and undocumented status details are not asserted.
+Python and TypeScript replay every operation against Go-recorded scenarios and run the examples through real Dex Workers with local provider fixtures. Live GitLab authorization, API calls, and Dex Web Connections setup have not been verified.
 
 ## TypeScript
 
-The [`typescript/`](typescript/) package provides `getProject`, `listIssues`, and `updateIssueLabels` at `@superdurable/connector-gitlab` version `0.1.1`. Its [runnable project lookup](typescript/examples/get-project/README.md) binds the static `gitlab` connection and can be verified through `dexcli dev`. Authorization uses a GitLab personal access token with `read_api` for queries or `api` for label updates.
+The [`typescript/`](typescript/) package provides all 16 operations at `@superdurable/connector-gitlab`. Its [runnable project lookup](typescript/examples/get-project/README.md) binds the static `gitlab` connection and can be verified through `dexcli dev`. Authorization uses a GitLab personal access token with `read_api` for queries or `api` for writes.

@@ -11,13 +11,14 @@ spec:
   provider: gitlab
   languages:
     typescript:
-      version: v0.1.1
+      version: v0.2.0
       package: "@superdurable/connector-gitlab"
-      operations: [getProject, listIssues, updateIssueLabels]
+      exactIntegerModels: [Project, Issue, UpdateIssueLabelsInput, CreateIssueCommentInput, IssueComment, GetIssueInput, EditIssueInput, DeleteIssueOutput, ListReleasesInput, ListRepositoryTreeInput, ListUserProjectsInput]
+      operations: [createIssue, createIssueComment, getIssue, editIssue, lockIssue, deleteIssue, getProject, listIssues, updateIssueLabels, createRelease, getRelease, listReleases, updateRelease, deleteRelease, listRepositoryTree, listUserProjects]
       triggers: []
     python:
-      version: v0.1.1
-      operations: [getProject, listIssues, updateIssueLabels]
+      version: v0.2.0
+      operations: [createIssue, createIssueComment, getIssue, editIssue, lockIssue, deleteIssue, getProject, listIssues, updateIssueLabels, createRelease, getRelease, listReleases, updateRelease, deleteRelease, listRepositoryTree, listUserProjects]
       triggers: []
   codegen:
     go:

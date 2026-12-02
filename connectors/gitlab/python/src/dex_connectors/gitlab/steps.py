@@ -18,15 +18,28 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_create_issue_comment_step as new_create_issue_comment_step
+from ._generated.steps import new_create_issue_step as new_create_issue_step
+from ._generated.steps import new_create_release_step as new_create_release_step
+from ._generated.steps import new_delete_issue_step as new_delete_issue_step
+from ._generated.steps import new_delete_release_step as new_delete_release_step
+from ._generated.steps import new_edit_issue_step as new_edit_issue_step
+from ._generated.steps import new_get_issue_step as new_get_issue_step
 from ._generated.steps import (
     new_get_project_step as new_get_project_step,
 )
+from ._generated.steps import new_get_release_step as new_get_release_step
 from ._generated.steps import (
     new_list_issues_step as new_list_issues_step,
 )
+from ._generated.steps import new_list_releases_step as new_list_releases_step
+from ._generated.steps import new_list_repository_tree_step as new_list_repository_tree_step
+from ._generated.steps import new_list_user_projects_step as new_list_user_projects_step
+from ._generated.steps import new_lock_issue_step as new_lock_issue_step
 from ._generated.steps import (
     new_update_issue_labels_step as new_update_issue_labels_step,
 )
+from ._generated.steps import new_update_release_step as new_update_release_step
 from .connection import Connection as Connection
 from .models import GetProjectInput as GetProjectInput
 from .models import Issue as Issue

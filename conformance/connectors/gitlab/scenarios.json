@@ -3756,16 +3756,16 @@
               "test-accesstoken"
             ]
           },
-          "status": 201
+          "status": 200
         }
       ],
       "expected": {
-        "branch": "providerRejected",
-        "failureKind": "PROVIDER_REJECTION",
+        "branch": "found",
+        "failureKind": "",
         "output": {
-          "description": "",
-          "name": "",
-          "tag_name": ""
+          "description": "Notes",
+          "name": "Release 1.2",
+          "tag_name": "v1.2.0"
         },
         "requestCount": 1,
         "retry": false,
@@ -6308,6 +6308,156 @@
       ],
       "name": "createRelease-retriedAfterUnknown",
       "operation": "createRelease"
+    },
+    {
+      "callId": "6e0d9b2a-785b-4bc3-967a-ecbc2fc5c944",
+      "exchanges": [
+        {
+          "body": "{\"id\":9223372036854775807,\"iid\":9007199254740993,\"title\":\"Review release notes\",\"labels\":[\"review\"],\"web_url\":\"https://gitlab.com/meridian/web/-/issues/7\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/projects/meridian/web/issues/9007199254740993",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "test-accesstoken"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": 9223372036854775807,
+          "iid": 9007199254740993,
+          "labels": [
+            "review"
+          ],
+          "title": "Review release notes",
+          "web_url": "https://gitlab.com/meridian/web/-/issues/7"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "issueIid": 9007199254740993,
+        "projectId": "meridian/web"
+      },
+      "name": "getIssue-exact-identifiers",
+      "operation": "getIssue"
+    },
+    {
+      "callId": "75b2d368-fc8c-5710-abfb-1b96e2f4fd29",
+      "exchanges": [
+        {
+          "body": "{\"tag_name\":\"v1.2.0\",\"name\":\"Release 1.2 revised\",\"description\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/projects/meridian/web/releases/v1.2.0",
+          "requestBody": {
+            "description": "",
+            "name": "Release 1.2 revised"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "test-accesstoken"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "description": "",
+          "name": "Release 1.2 revised",
+          "tag_name": "v1.2.0"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "75b2d368-fc8c-5710-abfb-1b96e2f4fd29",
+      "input": {
+        "description": "",
+        "name": "Release 1.2 revised",
+        "projectId": "meridian/web",
+        "tagName": "v1.2.0"
+      },
+      "name": "updateRelease-clear-notes",
+      "operation": "updateRelease"
+    },
+    {
+      "callId": "4fbb55ef-a17e-5c2f-93a0-b1eeb8e98f69",
+      "exchanges": [
+        {
+          "body": "{\"id\":123,\"iid\":7,\"title\":\"Review release notes\",\"labels\":[\"review\"],\"web_url\":\"https://gitlab.com/meridian/web/-/issues/7\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/projects/meridian/web/issues/7",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Private-Token": [
+              "test-accesstoken"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": 123,
+          "iid": 7,
+          "labels": [
+            "review"
+          ],
+          "title": "Review release notes",
+          "web_url": "https://gitlab.com/meridian/web/-/issues/7"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4fbb55ef-a17e-5c2f-93a0-b1eeb8e98f69",
+      "input": {
+        "description": "Check changes",
+        "projectId": "meridian/web",
+        "title": "Review release notes"
+      },
+      "name": "createIssue-recover-checkpoint",
+      "operation": "createIssue",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "4fbb55ef-a17e-5c2f-93a0-b1eeb8e98f69",
+          "providerId": "7",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
     }
   ],
   "schemaVersion": 1

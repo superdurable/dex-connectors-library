@@ -180,10 +180,26 @@ async def test_blank_project_is_defect_without_request() -> None:
 @pytest.mark.parametrize(
     ("response", "branch", "kind"),
     [
-        (httpx.Response(404), NOT_FOUND, FailureKind.NOT_FOUND),
-        (httpx.Response(400), PROVIDER_REJECTED, FailureKind.VALIDATION),
-        (httpx.Response(401), PROVIDER_REJECTED, FailureKind.AUTHENTICATION),
-        (httpx.Response(403), PROVIDER_REJECTED, FailureKind.AUTHORIZATION),
+        (
+            httpx.Response(404, json={"message": "GitLab refused the update"}),
+            NOT_FOUND,
+            FailureKind.NOT_FOUND,
+        ),
+        (
+            httpx.Response(400, json={"message": "GitLab refused the update"}),
+            PROVIDER_REJECTED,
+            FailureKind.VALIDATION,
+        ),
+        (
+            httpx.Response(401, json={"message": "GitLab refused the update"}),
+            PROVIDER_REJECTED,
+            FailureKind.AUTHENTICATION,
+        ),
+        (
+            httpx.Response(403, json={"message": "GitLab refused the update"}),
+            PROVIDER_REJECTED,
+            FailureKind.AUTHORIZATION,
+        ),
     ],
 )
 async def test_update_branches(response: httpx.Response, branch: str, kind: FailureKind) -> None:
@@ -203,6 +219,7 @@ async def test_update_branches(response: httpx.Response, branch: str, kind: Fail
         (httpx.Response(200, content=b"x" * 400), FailureKind.RESPONSE_TOO_LARGE),
         (httpx.Response(302), FailureKind.AVAILABILITY),
         (httpx.Response(425), FailureKind.AVAILABILITY),
+        (httpx.Response(404), FailureKind.AVAILABILITY),
     ],
 )
 async def test_update_retries_unknown_answers(response: httpx.Response, kind: FailureKind) -> None:

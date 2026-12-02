@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -64,6 +130,71 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** CreateIssueInput supplies the project, title, and optional description. */
+export interface CreateIssueInput {
+  /** ProjectID is a numeric project ID or namespace path. */
+  "projectId": string;
+  /** Title is the nonblank issue title. */
+  "title": string;
+  /** Description is optional Markdown content. */
+  "description"?: string | undefined;
+}
+/** Issue is a GitLab issue summary. */
+export interface Issue {
+  /** ID is the global issue identifier. */
+  "id": SignedInteger;
+  /** IID is the issue number inside its project. */
+  "iid": SignedInteger;
+  /** Title is the issue title. */
+  "title": string;
+  /** Labels is the issue's complete label set. */
+  "labels": Array<string> | null;
+  /** WebURL links to the issue in GitLab. */
+  "web_url": string;
+}
+/** CreateIssueCommentInput supplies the issue and comment body. */
+export interface CreateIssueCommentInput {
+  /** ProjectID is a numeric project ID or namespace path. */
+  "projectId": string;
+  /** IssueIID is the project-local issue number. */
+  "issueIid": SignedInteger;
+  /** Body is the nonblank comment content. */
+  "body": string;
+}
+/** IssueComment is the identity and content of a GitLab issue note. */
+export interface IssueComment {
+  /** ID is the global note ID. */
+  "id": SignedInteger;
+  /** Body is GitLab's stored comment content. */
+  "body": string;
+}
+/** GetIssueInput selects an issue by project and project-local IID. */
+export interface GetIssueInput {
+  /** ProjectID is a numeric project ID or namespace path. */
+  "projectId": string;
+  /** IssueIID is the positive project-local issue number. */
+  "issueIid": SignedInteger;
+}
+/** EditIssueInput supplies absolute issue fields to replace. */
+export interface EditIssueInput {
+  /** ProjectID is a numeric project ID or namespace path. */
+  "projectId": string;
+  /** IssueIID is the positive project-local issue number. */
+  "issueIid": SignedInteger;
+  /** Title replaces the title when present. */
+  "title"?: string | undefined;
+  /** Description replaces Markdown content when present, including empty to clear it. */
+  "description"?: string | undefined;
+  /** StateEvent is close or reopen; blank leaves state unchanged. */
+  "stateEvent"?: string | undefined;
+}
+/** DeleteIssueOutput identifies the issue removed by the API. */
+export interface DeleteIssueOutput {
+  /** ProjectID is the original project identifier. */
+  "projectId": string;
+  /** IssueIID is the removed project-local issue number. */
+  "issueIid": SignedInteger;
+}
 /** GetProjectInput identifies a project by numeric ID or namespace path. */
 export interface GetProjectInput {
   /** ProjectID is a numeric ID or namespace path, such as meridian/web. */
@@ -72,7 +203,7 @@ export interface GetProjectInput {
 /** Project is a GitLab project summary. */
 export interface Project {
   /** ID is the project's numeric identifier. */
-  "id": number;
+  "id": SignedInteger;
   /** Name is the project display name. */
   "name": string;
   /** PathWithNamespace is the full group and project path. */
@@ -85,19 +216,6 @@ export interface ListIssuesInput {
   /** ProjectID is a numeric ID or namespace path. */
   "projectId": string;
 }
-/** Issue is a GitLab issue summary. */
-export interface Issue {
-  /** ID is the global issue identifier. */
-  "id": number;
-  /** IID is the issue number inside its project. */
-  "iid": number;
-  /** Title is the issue title. */
-  "title": string;
-  /** Labels is the issue's complete label set. */
-  "labels": Array<string> | null;
-  /** WebURL links to the issue in GitLab. */
-  "web_url": string;
-}
 /** IssuesPage contains GitLab's default issue page. */
 export interface IssuesPage {
   /** Issues contains one provider page, possibly empty. */
@@ -108,10 +226,164 @@ export interface UpdateIssueLabelsInput {
   /** ProjectID is a numeric ID or namespace path. */
   "projectId": string;
   /** IssueIID is the positive project-local issue number. */
-  "issueIid": number;
+  "issueIid": SignedInteger;
   /** Labels is the desired complete label set; empty clears all labels. */
   "labels": Array<string> | null;
 }
+/** CreateReleaseInput names a tag and optional source ref for a new release. */
+export interface CreateReleaseInput {
+  /** ProjectID is a numeric project ID or namespace path. */
+  "projectId": string;
+  /** TagName is the Git tag, such as v1.2.0. */
+  "tagName": string;
+  /** Name is the optional displayed title. */
+  "name"?: string | undefined;
+  /** Description is optional Markdown release notes. */
+  "description"?: string | undefined;
+  /** Ref is a branch, tag, or commit SHA used when TagName does not exist. */
+  "ref"?: string | undefined;
+}
+/** Release is the public identity and content of a GitLab project release. */
+export interface Release {
+  /** TagName is the associated Git tag. */
+  "tag_name": string;
+  /** Name is the displayed release title. */
+  "name": string;
+  /** Description is the release notes in Markdown. */
+  "description": string;
+}
+/** GetReleaseInput selects a project release by Git tag. */
+export interface GetReleaseInput {
+  /** ProjectID is a numeric project ID or namespace path. */
+  "projectId": string;
+  /** TagName is the associated Git tag. */
+  "tagName": string;
+}
+/** ListReleasesInput selects one page of project releases. */
+export interface ListReleasesInput {
+  /** ProjectID is a numeric project ID or namespace path. */
+  "projectId": string;
+  /** Page is one-based; zero uses the first page. */
+  "page"?: SignedInteger | undefined;
+  /** PerPage is at most 100; zero uses GitLab's default. */
+  "perPage"?: SignedInteger | undefined;
+}
+/** ReleasesPage contains one page of project releases. */
+export interface ReleasesPage {
+  /** Releases contains the returned releases, possibly empty. */
+  "releases": Array<Release> | null;
+}
+/** UpdateReleaseInput replaces selected release fields. */
+export interface UpdateReleaseInput {
+  /** ProjectID is a numeric project ID or namespace path. */
+  "projectId": string;
+  /** TagName is the associated Git tag. */
+  "tagName": string;
+  /** Name replaces the title when present. */
+  "name"?: string | undefined;
+  /** Description replaces Markdown notes when present, including empty to clear them. */
+  "description"?: string | undefined;
+}
+/** DeleteReleaseOutput identifies the deleted release without its former content. */
+export interface DeleteReleaseOutput {
+  /** ProjectID is the project used for the request. */
+  "projectId": string;
+  /** TagName is the associated Git tag, which remains after deletion. */
+  "tagName": string;
+}
+/** ListRepositoryTreeInput selects a project path and page. */
+export interface ListRepositoryTreeInput {
+  /** ProjectID is the numeric ID or namespace path. */
+  "projectId": string;
+  /** Path is an optional repository-relative directory; blank lists the root. */
+  "path"?: string | undefined;
+  /** Ref is an optional branch or tag; blank uses the default branch. */
+  "ref"?: string | undefined;
+  /** Page is one-based; zero uses the first page. */
+  "page"?: SignedInteger | undefined;
+  /** PerPage is at most 100; zero uses GitLab's default. */
+  "perPage"?: SignedInteger | undefined;
+}
+/** RepositoryTreeEntry is a GitLab file or directory reference. */
+export interface RepositoryTreeEntry {
+  /** ID is the Git object SHA. */
+  "id": string;
+  /** Name is the entry's final path component. */
+  "name": string;
+  /** Path is the repository-relative path. */
+  "path": string;
+  /** Type is blob or tree. */
+  "type": string;
+}
+/** RepositoryTreePage contains one page of repository entries. */
+export interface RepositoryTreePage {
+  /** Entries contains the returned files and directories. */
+  "entries": Array<RepositoryTreeEntry> | null;
+}
+/** ListUserProjectsInput selects a GitLab user and page. */
+export interface ListUserProjectsInput {
+  /** UserID is the user's numeric ID or username. */
+  "userId": string;
+  /** Page is one-based; zero uses the first page. */
+  "page"?: SignedInteger | undefined;
+  /** PerPage is at most 100; zero uses GitLab's default. */
+  "perPage"?: SignedInteger | undefined;
+}
+/** UserProjectsPage contains one page of a user's personal projects. */
+export interface UserProjectsPage {
+  /** Projects contains the returned projects. */
+  "projects": Array<Project> | null;
+}
+
+/** Runtime validator for CreateIssueInput. */
+export const CreateIssueInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "title": z.string(),
+  "description": z.string().optional(),
+}) satisfies z.ZodType<CreateIssueInput>;
+
+/** Runtime validator for Issue. */
+export const IssueSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "iid": signedIntegerSchema,
+  "title": z.string(),
+  "labels": z.array(z.string()).nullable(),
+  "web_url": z.string(),
+}) satisfies z.ZodType<Issue>;
+
+/** Runtime validator for CreateIssueCommentInput. */
+export const CreateIssueCommentInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "issueIid": signedIntegerSchema,
+  "body": z.string(),
+}) satisfies z.ZodType<CreateIssueCommentInput>;
+
+/** Runtime validator for IssueComment. */
+export const IssueCommentSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "body": z.string(),
+}) satisfies z.ZodType<IssueComment>;
+
+/** Runtime validator for GetIssueInput. */
+export const GetIssueInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "issueIid": signedIntegerSchema,
+}) satisfies z.ZodType<GetIssueInput>;
+
+/** Runtime validator for EditIssueInput. */
+export const EditIssueInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "issueIid": signedIntegerSchema,
+  "title": z.string().optional(),
+  "description": z.string().optional(),
+  "stateEvent": z.string().optional(),
+}) satisfies z.ZodType<EditIssueInput>;
+
+/** Runtime validator for DeleteIssueOutput. */
+export const DeleteIssueOutputSchema = z.strictObject({
+  "projectId": z.string(),
+  "issueIid": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteIssueOutput>;
 
 /** Runtime validator for GetProjectInput. */
 export const GetProjectInputSchema = z.strictObject({
@@ -120,7 +392,7 @@ export const GetProjectInputSchema = z.strictObject({
 
 /** Runtime validator for Project. */
 export const ProjectSchema = z.strictObject({
-  "id": z.number().int(),
+  "id": signedIntegerSchema,
   "name": z.string(),
   "path_with_namespace": z.string(),
   "web_url": z.string(),
@@ -131,15 +403,6 @@ export const ListIssuesInputSchema = z.strictObject({
   "projectId": z.string(),
 }) satisfies z.ZodType<ListIssuesInput>;
 
-/** Runtime validator for Issue. */
-export const IssueSchema = z.strictObject({
-  "id": z.number().int(),
-  "iid": z.number().int(),
-  "title": z.string(),
-  "labels": z.array(z.string()).nullable(),
-  "web_url": z.string(),
-}) satisfies z.ZodType<Issue>;
-
 /** Runtime validator for IssuesPage. */
 export const IssuesPageSchema = z.strictObject({
   "issues": z.array(IssueSchema).nullable(),
@@ -148,6 +411,88 @@ export const IssuesPageSchema = z.strictObject({
 /** Runtime validator for UpdateIssueLabelsInput. */
 export const UpdateIssueLabelsInputSchema = z.strictObject({
   "projectId": z.string(),
-  "issueIid": z.number().int(),
+  "issueIid": signedIntegerSchema,
   "labels": z.array(z.string()).nullable(),
 }) satisfies z.ZodType<UpdateIssueLabelsInput>;
+
+/** Runtime validator for CreateReleaseInput. */
+export const CreateReleaseInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "tagName": z.string(),
+  "name": z.string().optional(),
+  "description": z.string().optional(),
+  "ref": z.string().optional(),
+}) satisfies z.ZodType<CreateReleaseInput>;
+
+/** Runtime validator for Release. */
+export const ReleaseSchema = z.strictObject({
+  "tag_name": z.string(),
+  "name": z.string(),
+  "description": z.string(),
+}) satisfies z.ZodType<Release>;
+
+/** Runtime validator for GetReleaseInput. */
+export const GetReleaseInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "tagName": z.string(),
+}) satisfies z.ZodType<GetReleaseInput>;
+
+/** Runtime validator for ListReleasesInput. */
+export const ListReleasesInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "page": signedIntegerSchema.optional(),
+  "perPage": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ListReleasesInput>;
+
+/** Runtime validator for ReleasesPage. */
+export const ReleasesPageSchema = z.strictObject({
+  "releases": z.array(ReleaseSchema).nullable(),
+}) satisfies z.ZodType<ReleasesPage>;
+
+/** Runtime validator for UpdateReleaseInput. */
+export const UpdateReleaseInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "tagName": z.string(),
+  "name": z.string().optional(),
+  "description": z.string().optional(),
+}) satisfies z.ZodType<UpdateReleaseInput>;
+
+/** Runtime validator for DeleteReleaseOutput. */
+export const DeleteReleaseOutputSchema = z.strictObject({
+  "projectId": z.string(),
+  "tagName": z.string(),
+}) satisfies z.ZodType<DeleteReleaseOutput>;
+
+/** Runtime validator for ListRepositoryTreeInput. */
+export const ListRepositoryTreeInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "path": z.string().optional(),
+  "ref": z.string().optional(),
+  "page": signedIntegerSchema.optional(),
+  "perPage": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ListRepositoryTreeInput>;
+
+/** Runtime validator for RepositoryTreeEntry. */
+export const RepositoryTreeEntrySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "path": z.string(),
+  "type": z.string(),
+}) satisfies z.ZodType<RepositoryTreeEntry>;
+
+/** Runtime validator for RepositoryTreePage. */
+export const RepositoryTreePageSchema = z.strictObject({
+  "entries": z.array(RepositoryTreeEntrySchema).nullable(),
+}) satisfies z.ZodType<RepositoryTreePage>;
+
+/** Runtime validator for ListUserProjectsInput. */
+export const ListUserProjectsInputSchema = z.strictObject({
+  "userId": z.string(),
+  "page": signedIntegerSchema.optional(),
+  "perPage": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<ListUserProjectsInput>;
+
+/** Runtime validator for UserProjectsPage. */
+export const UserProjectsPageSchema = z.strictObject({
+  "projects": z.array(ProjectSchema).nullable(),
+}) satisfies z.ZodType<UserProjectsPage>;

@@ -4,6 +4,7 @@
 package gitlab
 
 import (
+	"encoding/json"
 	"net/http"
 	"testing"
 
@@ -22,6 +23,12 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 	}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	mutationContext := singledispatchtest.NewContext("gitlab-provider-test", "mutation")
+	priorAttempt := conformancePriorAttempt(t, scenario.PriorHeartbeat, func(value []byte) {
+		require.NoError(t, mutationContext.SetPersistedCheckpoint(json.RawMessage(value)))
+	})
+	for range priorAttempt {
+		mutationContext.AdvanceAttempt()
+	}
 	return &conformanceMappedInvoker{t: t, scenario: scenario, before: func(attempt int) {
 		if attempt > 1 {
 			mutationContext.AdvanceAttempt()
