@@ -21,13 +21,23 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		reference: {APIKey: sdkgo.NewSecretString("sample-amplitude-api-key"), SecretKey: sdkgo.NewSecretString("sample-amplitude-secret-key")},
 	}, WithHTTPClient(transport))
 	require.NoError(t, err)
-	return &conformanceMappedInvoker{t: t, scenario: scenario, actions: map[string]conformanceOperationInvocation{
-		"searchUsers":         newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.SearchUsers(), reference),
-		"trackEvent":          newConformanceMutationInvocation(t, scenario.Input, queryContext{}, client.TrackEvent(), reference, scenario.CallID),
-		"identifyUser":        newConformanceMutationInvocation(t, scenario.Input, queryContext{}, client.IdentifyUser(), reference, scenario.CallID),
-		"getUserActivity":     newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetUserActivity(), reference),
-		"unsetUserProperty":   newConformanceMutationInvocation(t, scenario.Input, queryContext{}, client.UnsetUserProperty(), reference, scenario.CallID),
-		"queryChart":          newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.QueryChart(), reference),
-		"getActiveUserCounts": newConformanceQueryInvocation(t, scenario.Input, queryContext{}, client.GetActiveUserCounts(), reference),
+	context := &amplitudeConformanceContext{attempt: 1}
+	return &conformanceMappedInvoker{t: t, scenario: scenario, before: func(attempt int) {
+		context.attempt = int32(attempt)
+	}, actions: map[string]conformanceOperationInvocation{
+		"searchUsers":         newConformanceQueryInvocation(t, scenario.Input, context, client.SearchUsers(), reference),
+		"trackEvent":          newConformanceMutationInvocation(t, scenario.Input, context, client.TrackEvent(), reference, scenario.CallID),
+		"identifyUser":        newConformanceMutationInvocation(t, scenario.Input, context, client.IdentifyUser(), reference, scenario.CallID),
+		"getUserActivity":     newConformanceQueryInvocation(t, scenario.Input, context, client.GetUserActivity(), reference),
+		"unsetUserProperty":   newConformanceMutationInvocation(t, scenario.Input, context, client.UnsetUserProperty(), reference, scenario.CallID),
+		"queryChart":          newConformanceQueryInvocation(t, scenario.Input, context, client.QueryChart(), reference),
+		"getActiveUserCounts": newConformanceQueryInvocation(t, scenario.Input, context, client.GetActiveUserCounts(), reference),
 	}}
 }
+
+type amplitudeConformanceContext struct {
+	queryContext
+	attempt int32
+}
+
+func (context *amplitudeConformanceContext) Attempt() int32 { return context.attempt }

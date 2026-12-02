@@ -4,9 +4,350 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-amplitude",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newQueryChartStep",
+      "kind": "query",
+      "operationId": "queryChart",
+      "inputType": "QueryChartInput",
+      "description": "Read a saved chart's bounded JSON results by chart ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "missing",
+          "field": "missing",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "QueryChartInput identifies a saved chart by its URL ID.",
+        "properties": {
+          "chartID": {
+            "description": "ChartID is the segment after /chart/ in an Amplitude chart URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "chartID"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetActiveUserCountsStep",
+      "kind": "query",
+      "operationId": "getActiveUserCounts",
+      "inputType": "ActiveUserCountsInput",
+      "description": "Read daily, weekly, or monthly active or new user counts for a date range.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "counted",
+          "field": "counted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ActiveUserCountsInput selects a date range and active or new user metric.",
+        "properties": {
+          "endDate": {
+            "description": "EndDate is the last included date in YYYYMMDD format.",
+            "type": "string"
+          },
+          "intervalDays": {
+            "description": "IntervalDays is 1, 7, or 30; zero uses 1.",
+            "type": "integer"
+          },
+          "metric": {
+            "description": "Metric is active or new; blank uses active.",
+            "type": "string"
+          },
+          "startDate": {
+            "description": "StartDate is the first included date in YYYYMMDD format.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "endDate",
+          "startDate"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetUserActivityStep",
+      "kind": "query",
+      "operationId": "getUserActivity",
+      "inputType": "GetUserActivityInput",
+      "description": "Read one Amplitude user's event and session counts with a bounded event page.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "missing",
+          "field": "missing",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetUserActivityInput selects a bounded page of activity by Amplitude's numeric ID.",
+        "properties": {
+          "amplitudeID": {
+            "description": "AmplitudeID is the numeric ID returned by Amplitude User Lookup.",
+            "type": "string"
+          },
+          "direction": {
+            "description": "Direction is latest or earliest; blank uses latest.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the requested number of events, 1–1000; zero uses 100.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based offset from the most recent event.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "amplitudeID"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUnsetUserPropertyStep",
+      "kind": "mutation",
+      "operationId": "unsetUserProperty",
+      "inputType": "UnsetUserPropertyInput",
+      "description": "Remove one user property from future events with an absolute Identify $unset.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "unset",
+          "field": "unset",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UnsetUserPropertyInput removes one user property from future events.",
+        "properties": {
+          "propertyName": {
+            "description": "PropertyName names the user property to remove.",
+            "type": "string"
+          },
+          "userID": {
+            "description": "UserID is the existing Amplitude user ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "propertyName",
+          "userID"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newTrackEventStep",
+      "kind": "mutation",
+      "operationId": "trackEvent",
+      "inputType": "TrackEventInput",
+      "description": "Upload one analytics event with a stable Dex-derived insert ID; Amplitude deduplicates repeats for seven days.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "tracked",
+          "field": "tracked",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TrackEventInput uploads one event for an existing or new Amplitude user.",
+        "properties": {
+          "eventProperties": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "EventProperties are optional string properties; blank map sends no properties.",
+            "type": "object"
+          },
+          "eventType": {
+            "description": "EventType is the nonempty event name visible in Amplitude's event catalog.",
+            "type": "string"
+          },
+          "userID": {
+            "description": "UserID is a non-secret project user ID of at least five UTF-8 bytes.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "eventType",
+          "userID"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newIdentifyUserStep",
+      "kind": "mutation",
+      "operationId": "identifyUser",
+      "inputType": "IdentifyUserInput",
+      "description": "Absolutely set one user property through Amplitude Identify API.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "identified",
+          "field": "identified",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "IdentifyUserInput absolutely sets one string user property.",
+        "properties": {
+          "propertyName": {
+            "description": "PropertyName is a user property shown in Amplitude User Lookup.",
+            "type": "string"
+          },
+          "propertyValue": {
+            "description": "PropertyValue replaces the current string value; blank sets the empty string.",
+            "type": "string"
+          },
+          "userID": {
+            "description": "UserID is a non-secret Amplitude user ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "propertyName",
+          "propertyValue",
+          "userID"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newSearchUsersStep",
       "kind": "query",

@@ -2,12 +2,185 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "amplitude";
 /** Provider identity for named connections. */
 export const ProviderID = "amplitude";
+
+/** Branch IDs for queryChart. */
+export const QueryChartBranch = {
+  Found: "found",
+  Missing: "missing",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Amplitude returned chart results. */
+export const QueryChartBranchFound = QueryChartBranch.Found;
+/** The saved chart does not exist. */
+export const QueryChartBranchMissing = QueryChartBranch.Missing;
+/** Amplitude refused the chart query. */
+export const QueryChartBranchProviderRejected = QueryChartBranch.ProviderRejected;
+/** Amplitude returned invalid chart JSON. */
+export const QueryChartBranchInvalidResponse = QueryChartBranch.InvalidResponse;
+/** The chart ID or credentials are invalid. */
+export const QueryChartBranchDefect = QueryChartBranch.Defect;
+/** Manifest definition for queryChart. */
+export const QueryChartDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "queryChart" },
+  branches: [
+    { id: "found", description: "Amplitude returned chart results." },
+    { id: "missing", description: "The saved chart does not exist.", optional: true },
+    { id: "providerRejected", description: "Amplitude refused the chart query.", optional: true },
+    { id: "invalidResponse", description: "Amplitude returned invalid chart JSON.", optional: true },
+    { id: "defect", description: "The chart ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for queryChart. */
+export const QueryChartMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getActiveUserCounts. */
+export const GetActiveUserCountsBranch = {
+  Counted: "counted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Amplitude returned user count series. */
+export const GetActiveUserCountsBranchCounted = GetActiveUserCountsBranch.Counted;
+/** Amplitude refused the metric query. */
+export const GetActiveUserCountsBranchProviderRejected = GetActiveUserCountsBranch.ProviderRejected;
+/** Amplitude returned invalid metric JSON. */
+export const GetActiveUserCountsBranchInvalidResponse = GetActiveUserCountsBranch.InvalidResponse;
+/** Dates, metric, interval, or credentials are invalid. */
+export const GetActiveUserCountsBranchDefect = GetActiveUserCountsBranch.Defect;
+/** Manifest definition for getActiveUserCounts. */
+export const GetActiveUserCountsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getActiveUserCounts" },
+  branches: [
+    { id: "counted", description: "Amplitude returned user count series." },
+    { id: "providerRejected", description: "Amplitude refused the metric query.", optional: true },
+    { id: "invalidResponse", description: "Amplitude returned invalid metric JSON.", optional: true },
+    { id: "defect", description: "Dates, metric, interval, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getActiveUserCounts. */
+export const GetActiveUserCountsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getUserActivity. */
+export const GetUserActivityBranch = {
+  Found: "found",
+  Missing: "missing",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Amplitude returned the user's activity summary. */
+export const GetUserActivityBranchFound = GetUserActivityBranch.Found;
+/** Amplitude has no activity for this user. */
+export const GetUserActivityBranchMissing = GetUserActivityBranch.Missing;
+/** Amplitude refused the activity read. */
+export const GetUserActivityBranchProviderRejected = GetUserActivityBranch.ProviderRejected;
+/** Amplitude returned invalid activity JSON. */
+export const GetUserActivityBranchInvalidResponse = GetUserActivityBranch.InvalidResponse;
+/** The Amplitude ID or credentials are invalid. */
+export const GetUserActivityBranchDefect = GetUserActivityBranch.Defect;
+/** Manifest definition for getUserActivity. */
+export const GetUserActivityDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getUserActivity" },
+  branches: [
+    { id: "found", description: "Amplitude returned the user's activity summary." },
+    { id: "missing", description: "Amplitude has no activity for this user.", optional: true },
+    { id: "providerRejected", description: "Amplitude refused the activity read.", optional: true },
+    { id: "invalidResponse", description: "Amplitude returned invalid activity JSON.", optional: true },
+    { id: "defect", description: "The Amplitude ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getUserActivity. */
+export const GetUserActivityMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for unsetUserProperty. */
+export const UnsetUserPropertyBranch = {
+  Unset: "unset",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Amplitude accepted the property removal. */
+export const UnsetUserPropertyBranchUnset = UnsetUserPropertyBranch.Unset;
+/** Amplitude conclusively refused the removal. */
+export const UnsetUserPropertyBranchProviderRejected = UnsetUserPropertyBranch.ProviderRejected;
+/** The user, property, or connection is invalid. */
+export const UnsetUserPropertyBranchDefect = UnsetUserPropertyBranch.Defect;
+/** Manifest definition for unsetUserProperty. */
+export const UnsetUserPropertyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "unsetUserProperty" },
+  branches: [
+    { id: "unset", description: "Amplitude accepted the property removal." },
+    { id: "providerRejected", description: "Amplitude conclusively refused the removal.", optional: true },
+    { id: "defect", description: "The user, property, or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for unsetUserProperty. */
+export const UnsetUserPropertyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for trackEvent. */
+export const TrackEventBranch = {
+  Tracked: "tracked",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Amplitude ingested the event. */
+export const TrackEventBranchTracked = TrackEventBranch.Tracked;
+/** Amplitude conclusively rejected the event. */
+export const TrackEventBranchProviderRejected = TrackEventBranch.ProviderRejected;
+/** The event or connection is invalid. */
+export const TrackEventBranchDefect = TrackEventBranch.Defect;
+/** Manifest definition for trackEvent. */
+export const TrackEventDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "trackEvent" },
+  branches: [
+    { id: "tracked", description: "Amplitude ingested the event." },
+    { id: "providerRejected", description: "Amplitude conclusively rejected the event.", optional: true },
+    { id: "defect", description: "The event or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for trackEvent. */
+export const TrackEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for identifyUser. */
+export const IdentifyUserBranch = {
+  Identified: "identified",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Amplitude accepted the property replacement. */
+export const IdentifyUserBranchIdentified = IdentifyUserBranch.Identified;
+/** Amplitude conclusively rejected the property update. */
+export const IdentifyUserBranchProviderRejected = IdentifyUserBranch.ProviderRejected;
+/** The user, property, or connection is invalid. */
+export const IdentifyUserBranchDefect = IdentifyUserBranch.Defect;
+/** Manifest definition for identifyUser. */
+export const IdentifyUserDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "identifyUser" },
+  branches: [
+    { id: "identified", description: "Amplitude accepted the property replacement." },
+    { id: "providerRejected", description: "Amplitude conclusively rejected the property update.", optional: true },
+    { id: "defect", description: "The user, property, or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for identifyUser. */
+export const IdentifyUserMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for searchUsers. */
 export const SearchUsersBranch = {

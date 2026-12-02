@@ -1,22 +1,78 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Amplitude user Queries for Dex Flows."""
+"""Amplitude Dashboard and ingestion operations for Dex Flows."""
 
-from .client import Client, Config, Credentials, SearchUsersOperation
+from .client import (
+    Client,
+    Config,
+    Credentials,
+    GetActiveUserCountsOperation,
+    GetUserActivityOperation,
+    IdentifyUserOperation,
+    QueryChartOperation,
+    SearchUsersOperation,
+    TrackEventOperation,
+    UnsetUserPropertyOperation,
+)
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import SearchUsersInput, UserSearchPage
-from .steps import new_search_users_step
+from .models import (
+    ActiveUserCounts,
+    ActiveUserCountsInput,
+    ChartResult,
+    GetUserActivityInput,
+    IdentifiedUser,
+    IdentifyUserInput,
+    QueryChartInput,
+    SearchUsersInput,
+    TrackedEvent,
+    TrackEventInput,
+    UnsetUserPropertyInput,
+    UserActivity,
+    UserSearchPage,
+)
+from .steps import (
+    new_get_active_user_counts_step,
+    new_get_user_activity_step,
+    new_identify_user_step,
+    new_query_chart_step,
+    new_search_users_step,
+    new_track_event_step,
+    new_unset_user_property_step,
+)
 
 __all__ = [
-    "UserSearchPage",
+    "ActiveUserCounts",
+    "ActiveUserCountsInput",
+    "ChartResult",
     "Client",
     "Config",
     "Connection",
     "Credentials",
+    "GetActiveUserCountsOperation",
+    "GetUserActivityInput",
+    "GetUserActivityOperation",
+    "IdentifiedUser",
+    "IdentifyUserInput",
+    "IdentifyUserOperation",
+    "QueryChartInput",
+    "QueryChartOperation",
     "SearchUsersInput",
     "SearchUsersOperation",
+    "TrackEventInput",
+    "TrackEventOperation",
+    "TrackedEvent",
+    "UnsetUserPropertyInput",
+    "UnsetUserPropertyOperation",
+    "UserActivity",
+    "UserSearchPage",
     "new_connection",
     "new_connection_with_operations",
-    "new_search_users_step",
+    "new_get_active_user_counts_step",
+    "new_get_user_activity_step",
+    "new_identify_user_step",
     "new_project_connection",
+    "new_query_chart_step",
+    "new_search_users_step",
+    "new_track_event_step",
+    "new_unset_user_property_step",
 ]

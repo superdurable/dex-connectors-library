@@ -2,13 +2,25 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { SearchUsersInput, UserSearchPage } from './models.js';
+import type { QueryChartInput, ChartResult, ActiveUserCountsInput, ActiveUserCounts, GetUserActivityInput, UserActivity, UnsetUserPropertyInput, IdentifiedUser, TrackEventInput, TrackedEvent, IdentifyUserInput, SearchUsersInput, UserSearchPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke queryChart through this connection. */
+  queryChart(): Query<QueryChartInput, ChartResult>;
+  /** Invoke getActiveUserCounts through this connection. */
+  getActiveUserCounts(): Query<ActiveUserCountsInput, ActiveUserCounts>;
+  /** Invoke getUserActivity through this connection. */
+  getUserActivity(): Query<GetUserActivityInput, UserActivity>;
+  /** Invoke unsetUserProperty through this connection. */
+  unsetUserProperty(): Mutation<UnsetUserPropertyInput, IdentifiedUser>;
+  /** Invoke trackEvent through this connection. */
+  trackEvent(): Mutation<TrackEventInput, TrackedEvent>;
+  /** Invoke identifyUser through this connection. */
+  identifyUser(): Mutation<IdentifyUserInput, IdentifiedUser>;
   /** Invoke searchUsers through this connection. */
   searchUsers(): Query<SearchUsersInput, UserSearchPage>;
 }

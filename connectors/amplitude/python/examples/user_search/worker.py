@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Worker entrypoint for the Amplitude user search Flow."""
+"""Worker entrypoint for the Amplitude example Flows."""
 
 import asyncio
 import os
@@ -13,16 +13,35 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.amplitude import new_project_connection
 
 from .flow import CONNECTION_NAME, UserSearchFlow
+from .operations import (
+    GetActiveUserCountsFlow,
+    GetUserActivityFlow,
+    IdentifyUserFlow,
+    QueryChartFlow,
+    TrackEventFlow,
+    UnsetUserPropertyFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Amplitude reads."""
+    """Load the named Dex Web connection and serve the Amplitude example Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([UserSearchFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                UserSearchFlow(connection),
+                QueryChartFlow(connection),
+                GetActiveUserCountsFlow(connection),
+                GetUserActivityFlow(connection),
+                TrackEventFlow(connection),
+                IdentifyUserFlow(connection),
+                UnsetUserPropertyFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-amplitude-worker-inspection-blobs"),
