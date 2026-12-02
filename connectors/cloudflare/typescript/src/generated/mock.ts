@@ -2,13 +2,31 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListZonesInput, Zone, ZonesPage, PurgeCacheByURLsInput, CachePurgeResult, CachePurge } from './models.js';
-import { ListZonesInputSchema, ZoneSchema, ZonesPageSchema, PurgeCacheByURLsInputSchema, CachePurgeResultSchema, CachePurgeSchema } from './models.js';
-import { ProviderID, ListZonesDefinition, PurgeCacheByURLsDefinition } from './definitions.js';
+import type { CreateDNSRecordInput, DNSRecord, ListZonesInput, Zone, ZonesPage, PurgeCacheByURLsInput, CachePurgeResult, CachePurge, PurgeEntireCacheInput, ListDNSRecordsInput, DNSRecordsPage, GetDNSRecordInput, UpdateDNSRecordInput, DeleteDNSRecordInput, DeletedDNSRecord } from './models.js';
+import { CreateDNSRecordInputSchema, DNSRecordSchema, ListZonesInputSchema, ZoneSchema, ZonesPageSchema, PurgeCacheByURLsInputSchema, CachePurgeResultSchema, CachePurgeSchema, PurgeEntireCacheInputSchema, ListDNSRecordsInputSchema, DNSRecordsPageSchema, GetDNSRecordInputSchema, UpdateDNSRecordInputSchema, DeleteDNSRecordInputSchema, DeletedDNSRecordSchema } from './models.js';
+import { ProviderID, CreateDNSRecordDefinition, ListZonesDefinition, PurgeCacheByURLsDefinition, PurgeEntireCacheDefinition, ListDNSRecordsDefinition, GetDNSRecordDefinition, UpdateDNSRecordDefinition, DeleteDNSRecordDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for CreateDNSRecordInput in scripted cases. */
+export const emptyCreateDNSRecordInput: CreateDNSRecordInput = CreateDNSRecordInputSchema.parse({
+  "zoneId": '',
+  "type": '',
+  "name": '',
+  "content": '',
+  "ttl": 0,
+  "proxied": false,
+});
+/** Go zero value for DNSRecord in scripted cases. */
+export const emptyDNSRecord: DNSRecord = DNSRecordSchema.parse({
+  "id": '',
+  "type": '',
+  "name": '',
+  "content": '',
+  "ttl": 0,
+  "proxied": false,
+});
 /** Go zero value for ListZonesInput in scripted cases. */
 export const emptyListZonesInput: ListZonesInput = ListZonesInputSchema.parse({
 });
@@ -37,6 +55,62 @@ export const emptyCachePurge: CachePurge = CachePurgeSchema.parse({
   "success": false,
   "result": emptyCachePurgeResult,
 });
+/** Go zero value for PurgeEntireCacheInput in scripted cases. */
+export const emptyPurgeEntireCacheInput: PurgeEntireCacheInput = PurgeEntireCacheInputSchema.parse({
+  "zoneId": '',
+});
+/** Go zero value for ListDNSRecordsInput in scripted cases. */
+export const emptyListDNSRecordsInput: ListDNSRecordsInput = ListDNSRecordsInputSchema.parse({
+  "zoneId": '',
+});
+/** Go zero value for DNSRecordsPage in scripted cases. */
+export const emptyDNSRecordsPage: DNSRecordsPage = DNSRecordsPageSchema.parse({
+  "records": [],
+  "page": 0,
+  "totalPages": 0,
+});
+/** Go zero value for GetDNSRecordInput in scripted cases. */
+export const emptyGetDNSRecordInput: GetDNSRecordInput = GetDNSRecordInputSchema.parse({
+  "zoneId": '',
+  "recordId": '',
+});
+/** Go zero value for UpdateDNSRecordInput in scripted cases. */
+export const emptyUpdateDNSRecordInput: UpdateDNSRecordInput = UpdateDNSRecordInputSchema.parse({
+  "zoneId": '',
+  "recordId": '',
+  "type": '',
+  "name": '',
+  "content": '',
+  "ttl": 0,
+  "proxied": false,
+});
+/** Go zero value for DeleteDNSRecordInput in scripted cases. */
+export const emptyDeleteDNSRecordInput: DeleteDNSRecordInput = DeleteDNSRecordInputSchema.parse({
+  "zoneId": '',
+  "recordId": '',
+});
+/** Go zero value for DeletedDNSRecord in scripted cases. */
+export const emptyDeletedDNSRecord: DeletedDNSRecord = DeletedDNSRecordSchema.parse({
+  "id": '',
+});
+
+/** Script the created branch. */
+export function createDNSRecordCreated(value: DNSRecord, failure?: Failure): Case<DNSRecord> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createDNSRecordProviderRejected(value: DNSRecord, failure?: Failure): Case<DNSRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createDNSRecordDefect(value: DNSRecord, failure?: Failure): Case<DNSRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createDNSRecord. */
+export function createDNSRecordRetry(failure: Failure, retryAfterMs = 0): Case<DNSRecord> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createDNSRecord attempt. */
+export function createDNSRecordUncertain(value: DNSRecord, failure: Failure): Case<DNSRecord> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createDNSRecord. */
+export function createDNSRecordCreatedDefault(): Case<DNSRecord> {
+  const value = DNSRecordSchema.parse({"content":"192.0.2.30","id":"dns-created-meridian","name":"new.meridian.example","proxied":false,"ttl":3600,"type":"A"});
+  return branchCase("created", value);
+}
+/** Default createDNSRecord scenario. */
+export function createDNSRecordDefault(): Case<DNSRecord> { return createDNSRecordCreatedDefault(); }
 
 /** Script the listed branch. */
 export function listZonesListed(value: ZonesPage, failure?: Failure): Case<ZonesPage> { return branchCase("listed", value, failure); }
@@ -76,23 +150,147 @@ export function purgeCacheByURLsPurgedDefault(): Case<CachePurge> {
 /** Default purgeCacheByURLs scenario. */
 export function purgeCacheByURLsDefault(): Case<CachePurge> { return purgeCacheByURLsPurgedDefault(); }
 
+/** Script the purged branch. */
+export function purgeEntireCachePurged(value: CachePurge, failure?: Failure): Case<CachePurge> { return branchCase("purged", value, failure); }
+/** Script the notFound branch. */
+export function purgeEntireCacheNotFound(value: CachePurge, failure?: Failure): Case<CachePurge> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function purgeEntireCacheProviderRejected(value: CachePurge, failure?: Failure): Case<CachePurge> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function purgeEntireCacheInvalidResponse(value: CachePurge, failure?: Failure): Case<CachePurge> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function purgeEntireCacheDefect(value: CachePurge, failure?: Failure): Case<CachePurge> { return branchCase("defect", value, failure); }
+/** Script a safe retry of purgeEntireCache. */
+export function purgeEntireCacheRetry(failure: Failure, retryAfterMs = 0): Case<CachePurge> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario purgedDefault for purgeEntireCache. */
+export function purgeEntireCachePurgedDefault(): Case<CachePurge> {
+  const value = CachePurgeSchema.parse({"result":{"id":"purge-meridian"},"success":true});
+  return branchCase("purged", value);
+}
+/** Default purgeEntireCache scenario. */
+export function purgeEntireCacheDefault(): Case<CachePurge> { return purgeEntireCachePurgedDefault(); }
+
+/** Script the listed branch. */
+export function listDNSRecordsListed(value: DNSRecordsPage, failure?: Failure): Case<DNSRecordsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listDNSRecordsNotFound(value: DNSRecordsPage, failure?: Failure): Case<DNSRecordsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listDNSRecordsProviderRejected(value: DNSRecordsPage, failure?: Failure): Case<DNSRecordsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listDNSRecordsInvalidResponse(value: DNSRecordsPage, failure?: Failure): Case<DNSRecordsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listDNSRecordsDefect(value: DNSRecordsPage, failure?: Failure): Case<DNSRecordsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listDNSRecords. */
+export function listDNSRecordsRetry(failure: Failure, retryAfterMs = 0): Case<DNSRecordsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listDNSRecords. */
+export function listDNSRecordsListedDefault(): Case<DNSRecordsPage> {
+  const value = DNSRecordsPageSchema.parse({"page":1,"records":[{"content":"192.0.2.10","id":"dns-meridian","name":"meridian.example","proxied":false,"ttl":3600,"type":"A"}],"totalPages":1});
+  return branchCase("listed", value);
+}
+/** Default listDNSRecords scenario. */
+export function listDNSRecordsDefault(): Case<DNSRecordsPage> { return listDNSRecordsListedDefault(); }
+
+/** Script the found branch. */
+export function getDNSRecordFound(value: DNSRecord, failure?: Failure): Case<DNSRecord> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getDNSRecordNotFound(value: DNSRecord, failure?: Failure): Case<DNSRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getDNSRecordProviderRejected(value: DNSRecord, failure?: Failure): Case<DNSRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getDNSRecordInvalidResponse(value: DNSRecord, failure?: Failure): Case<DNSRecord> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getDNSRecordDefect(value: DNSRecord, failure?: Failure): Case<DNSRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getDNSRecord. */
+export function getDNSRecordRetry(failure: Failure, retryAfterMs = 0): Case<DNSRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getDNSRecord. */
+export function getDNSRecordFoundDefault(): Case<DNSRecord> {
+  const value = DNSRecordSchema.parse({"content":"192.0.2.10","id":"dns-meridian","name":"meridian.example","proxied":false,"ttl":3600,"type":"A"});
+  return branchCase("found", value);
+}
+/** Default getDNSRecord scenario. */
+export function getDNSRecordDefault(): Case<DNSRecord> { return getDNSRecordFoundDefault(); }
+
+/** Script the updated branch. */
+export function updateDNSRecordUpdated(value: DNSRecord, failure?: Failure): Case<DNSRecord> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateDNSRecordNotFound(value: DNSRecord, failure?: Failure): Case<DNSRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateDNSRecordProviderRejected(value: DNSRecord, failure?: Failure): Case<DNSRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateDNSRecordInvalidResponse(value: DNSRecord, failure?: Failure): Case<DNSRecord> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateDNSRecordDefect(value: DNSRecord, failure?: Failure): Case<DNSRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateDNSRecord. */
+export function updateDNSRecordRetry(failure: Failure, retryAfterMs = 0): Case<DNSRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateDNSRecord. */
+export function updateDNSRecordUpdatedDefault(): Case<DNSRecord> {
+  const value = DNSRecordSchema.parse({"content":"192.0.2.20","id":"dns-meridian","name":"meridian.example","proxied":false,"ttl":3600,"type":"A"});
+  return branchCase("updated", value);
+}
+/** Default updateDNSRecord scenario. */
+export function updateDNSRecordDefault(): Case<DNSRecord> { return updateDNSRecordUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteDNSRecordDeleted(value: DeletedDNSRecord, failure?: Failure): Case<DeletedDNSRecord> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteDNSRecordNotFound(value: DeletedDNSRecord, failure?: Failure): Case<DeletedDNSRecord> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteDNSRecordProviderRejected(value: DeletedDNSRecord, failure?: Failure): Case<DeletedDNSRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteDNSRecordInvalidResponse(value: DeletedDNSRecord, failure?: Failure): Case<DeletedDNSRecord> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteDNSRecordDefect(value: DeletedDNSRecord, failure?: Failure): Case<DeletedDNSRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteDNSRecord. */
+export function deleteDNSRecordRetry(failure: Failure, retryAfterMs = 0): Case<DeletedDNSRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteDNSRecord. */
+export function deleteDNSRecordDeletedDefault(): Case<DeletedDNSRecord> {
+  const value = DeletedDNSRecordSchema.parse({"id":"dns-meridian"});
+  return branchCase("deleted", value);
+}
+/** Default deleteDNSRecord scenario. */
+export function deleteDNSRecordDefault(): Case<DeletedDNSRecord> { return deleteDNSRecordDeletedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createDNSRecord: MockMutation<CreateDNSRecordInput, DNSRecord>;
   readonly #listZones: MockQuery<ListZonesInput, ZonesPage>;
   readonly #purgeCacheByURLs: MockMutation<PurgeCacheByURLsInput, CachePurge>;
+  readonly #purgeEntireCache: MockMutation<PurgeEntireCacheInput, CachePurge>;
+  readonly #listDNSRecords: MockQuery<ListDNSRecordsInput, DNSRecordsPage>;
+  readonly #getDNSRecord: MockQuery<GetDNSRecordInput, DNSRecord>;
+  readonly #updateDNSRecord: MockMutation<UpdateDNSRecordInput, DNSRecord>;
+  readonly #deleteDNSRecord: MockMutation<DeleteDNSRecordInput, DeletedDNSRecord>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createDNSRecord = newMutation<CreateDNSRecordInput, DNSRecord>(CreateDNSRecordDefinition).default(createDNSRecordDefault());
     this.#listZones = newQuery<ListZonesInput, ZonesPage>(ListZonesDefinition).default(listZonesDefault());
     this.#purgeCacheByURLs = newMutation<PurgeCacheByURLsInput, CachePurge>(PurgeCacheByURLsDefinition).default(purgeCacheByURLsDefault());
+    this.#purgeEntireCache = newMutation<PurgeEntireCacheInput, CachePurge>(PurgeEntireCacheDefinition).default(purgeEntireCacheDefault());
+    this.#listDNSRecords = newQuery<ListDNSRecordsInput, DNSRecordsPage>(ListDNSRecordsDefinition).default(listDNSRecordsDefault());
+    this.#getDNSRecord = newQuery<GetDNSRecordInput, DNSRecord>(GetDNSRecordDefinition).default(getDNSRecordDefault());
+    this.#updateDNSRecord = newMutation<UpdateDNSRecordInput, DNSRecord>(UpdateDNSRecordDefinition).default(updateDNSRecordDefault());
+    this.#deleteDNSRecord = newMutation<DeleteDNSRecordInput, DeletedDNSRecord>(DeleteDNSRecordDefinition).default(deleteDNSRecordDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createDNSRecord(): MockMutation<CreateDNSRecordInput, DNSRecord> { return this.#createDNSRecord; }
   listZones(): MockQuery<ListZonesInput, ZonesPage> { return this.#listZones; }
   purgeCacheByURLs(): MockMutation<PurgeCacheByURLsInput, CachePurge> { return this.#purgeCacheByURLs; }
+  purgeEntireCache(): MockMutation<PurgeEntireCacheInput, CachePurge> { return this.#purgeEntireCache; }
+  listDNSRecords(): MockQuery<ListDNSRecordsInput, DNSRecordsPage> { return this.#listDNSRecords; }
+  getDNSRecord(): MockQuery<GetDNSRecordInput, DNSRecord> { return this.#getDNSRecord; }
+  updateDNSRecord(): MockMutation<UpdateDNSRecordInput, DNSRecord> { return this.#updateDNSRecord; }
+  deleteDNSRecord(): MockMutation<DeleteDNSRecordInput, DeletedDNSRecord> { return this.#deleteDNSRecord; }
   assertNoFailures(): void {
+    this.#createDNSRecord.assertNoFailures();
     this.#listZones.assertNoFailures();
     this.#purgeCacheByURLs.assertNoFailures();
+    this.#purgeEntireCache.assertNoFailures();
+    this.#listDNSRecords.assertNoFailures();
+    this.#getDNSRecord.assertNoFailures();
+    this.#updateDNSRecord.assertNoFailures();
+    this.#deleteDNSRecord.assertNoFailures();
   }
 }

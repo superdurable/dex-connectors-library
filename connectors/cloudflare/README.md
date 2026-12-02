@@ -4,7 +4,7 @@ Install the Go module with `go get github.com/superdurable/dex-connectors-librar
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/cloudflare`.
 
-The `cloudflare` Go module exposes typed Dex Steps for Cloudflare. Its [runnable lookup Flow](go/examples/cloudflare-lookup/README.md) uses the static connection name `cloudflare`.
+The Go, Python, and TypeScript packages expose the same eight Cloudflare operations. Its [runnable lookup Flow](go/examples/cloudflare-lookup/README.md) uses the static connection name `cloudflare`.
 
 ## Operations
 
@@ -12,18 +12,18 @@ The `cloudflare` Go module exposes typed Dex Steps for Cloudflare. Its [runnable
 | --- | --- | --- | --- | --- | --- |
 | NewListZonesStep | GET /client/v4/zones | empty `ListZonesInput` | `ZonesPage.Result` and `Success` | `listed` | `providerRejected`, `invalidResponse`, `defect` |
 | NewPurgeCacheByURLsStep | POST /client/v4/zones/{zone_id}/purge_cache | `ZoneID` and 1 to 30 absolute HTTP(S) `URLs` | `CachePurge.Success` and purge request ID | `purged` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
-| NewPurgeEntireCacheStep (Go) | POST /client/v4/zones/{zone_id}/purge_cache | `ZoneID` | `CachePurge` | `purged` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
-| NewListDNSRecordsStep (Go) | GET /client/v4/zones/{zone_id}/dns_records | `ZoneID`, optional page and page size | `DNSRecordsPage` | `listed` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
-| NewGetDNSRecordStep (Go) | GET /client/v4/zones/{zone_id}/dns_records/{record_id} | zone and record IDs | `DNSRecord` | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
-| NewCreateDNSRecordStep (Go) | POST /client/v4/zones/{zone_id}/dns_records | zone ID, type, name, content, TTL, proxy flag | `DNSRecord` | `created` | `providerRejected`, `uncertain`, `defect` |
-| NewUpdateDNSRecordStep (Go) | PUT /client/v4/zones/{zone_id}/dns_records/{record_id} | zone and record IDs, type, name, content, TTL, proxy flag | `DNSRecord` | `updated` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
-| NewDeleteDNSRecordStep (Go) | DELETE /client/v4/zones/{zone_id}/dns_records/{record_id} | zone and record IDs | `DeletedDNSRecord` | `deleted` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| NewPurgeEntireCacheStep | POST /client/v4/zones/{zone_id}/purge_cache | `ZoneID` | `CachePurge` | `purged` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| NewListDNSRecordsStep | GET /client/v4/zones/{zone_id}/dns_records | `ZoneID`, optional page and page size | `DNSRecordsPage` | `listed` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| NewGetDNSRecordStep | GET /client/v4/zones/{zone_id}/dns_records/{record_id} | zone and record IDs | `DNSRecord` | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| NewCreateDNSRecordStep | POST /client/v4/zones/{zone_id}/dns_records | zone ID, type, name, content, TTL, proxy flag | `DNSRecord` | `created` | `providerRejected`, `uncertain`, `defect` |
+| NewUpdateDNSRecordStep | PUT /client/v4/zones/{zone_id}/dns_records/{record_id} | zone and record IDs, type, name, content, TTL, proxy flag | `DNSRecord` | `updated` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| NewDeleteDNSRecordStep | DELETE /client/v4/zones/{zone_id}/dns_records/{record_id} | zone and record IDs | `DeletedDNSRecord` | `deleted` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
 
 `purgeCacheByURLs` sends `{"files":[...]}`. `purgeEntireCache` sends `{"purge_everything":true}`. Repeating either purge removes the same cache entries, so retries are safe. Cloudflare confirms acceptance with HTTP 200 and `success: true`; it does not guarantee that content was cached or removed. `updateDNSRecord` overwrites an A, AAAA, CNAME, or TXT record with an absolute value; `deleteDNSRecord` removes one record. Both are repeat safe. `createDNSRecord` uses the `limited` tier with at most three possible sends. If an earlier response revealed a record ID, a later attempt reads it before resending. An unconfirmed create at the cap selects `uncertain`, so applications must reconcile possible duplicate records; Cloudflare documents no POST idempotency key.
 
 The Python package is [`dex-connector-cloudflare`](python/README.md), imported as
 `dex_connectors.cloudflare`. The [TypeScript package](typescript/README.md) is
-`@superdurable/connector-cloudflare`; its runnable example lists the first zone page.
+`@superdurable/connector-cloudflare`. Both Workers register the zone lookup Flow and six DNS and cache Flows.
 
 ## Authorization
 
@@ -36,11 +36,11 @@ Create a custom scoped token at [My Profile > API Tokens](https://dash.cloudflar
 | Response | Outcome |
 | --- | --- |
 | HTTP 200 with a valid provider result | Required success branch |
-| HTTP 200 with `success: false` | `providerRejected` |
-| HTTP 404 for a named resource | `notFound` when declared, otherwise `providerRejected` |
-| Other conclusive 4xx or redirects; for `purgeCacheByURLs` only HTTP 400, 401, 403, 411, 413, 414, 415, or 422 | `providerRejected` |
-| HTTP 408, 409, 429, 5xx, any other `purgeCacheByURLs` status, transport failure, or a transient credential failure such as an unavailable credential broker | Retry under the default one-hour policy |
-| Malformed or oversized `listZones` response; `purgeCacheByURLs` declares `repeatOnUnknown: safe` and retries it | `invalidResponse` |
+| HTTP 200 with `success: false` | Queries and URL purge select `providerRejected`. DNS creation can also select it on its first possible send. Other writes retry. |
+| HTTP 404 for a named resource | Queries and URL purge select `notFound` when declared. For the other repeat-safe writes, Cloudflare must also explicitly report failure on the first attempt. |
+| Conclusive HTTP rejection | Queries select `providerRejected`. Writes require a refusal status and `success: false`, with no earlier unconfirmed write. |
+| HTTP 408, 409, 429, 5xx, transport failure, or an unconfirmed write | Retry within the Step budget. Bounded DNS creation can select `uncertain` when confirmation fails at the send cap. |
+| Malformed or oversized success response | Queries select `invalidResponse`. Repeat-safe writes retry. |
 | Invalid local input or credentials, malformed stored credentials, a required reauthorization, a missing or unselected connection, or a credential broker refusal | `defect` before sending |
 
 HTTP redirects are not followed. Provider error bodies are never copied into failures. Unwired optional branches fail the Flow.

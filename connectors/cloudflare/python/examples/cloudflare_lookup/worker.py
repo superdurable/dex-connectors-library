@@ -13,6 +13,14 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.cloudflare import new_project_connection
 
 from .flow import CONNECTION_NAME, CloudflareLookupFlow
+from .operations import (
+    CreateDNSRecordFlow,
+    DeleteDNSRecordFlow,
+    GetDNSRecordFlow,
+    ListDNSRecordsFlow,
+    PurgeEntireCacheFlow,
+    UpdateDNSRecordFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +30,18 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([CloudflareLookupFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                CloudflareLookupFlow(connection),
+                CreateDNSRecordFlow(connection),
+                PurgeEntireCacheFlow(connection),
+                ListDNSRecordsFlow(connection),
+                GetDNSRecordFlow(connection),
+                UpdateDNSRecordFlow(connection),
+                DeleteDNSRecordFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-cloudflare-lookup-blobs")
         )

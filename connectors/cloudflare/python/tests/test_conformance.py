@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/cloudflare/scenarios.json")
-    if scenario["operation"] in ("listZones", "purgeCacheByURLs")
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/cloudflare/scenarios.json")
 CONNECTION = sdk.ConnectionRef("cloudflare", "cloudflare")
 ADAPTER = PythonOperationAdapter(
     "cloudflare",
@@ -38,6 +34,7 @@ ADAPTER = PythonOperationAdapter(
         client,
     ),
     operation_types={"purgeCacheByURLs": cloudflare.PurgeCacheByURLsOperation},
+    with_context=True,
 )
 
 

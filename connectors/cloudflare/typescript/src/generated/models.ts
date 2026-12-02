@@ -64,6 +64,36 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** CreateDNSRecordInput supplies a new DNS record and its zone. */
+export interface CreateDNSRecordInput {
+  /** ZoneID identifies the zone. */
+  "zoneId": string;
+  /** Type is A, AAAA, CNAME, or TXT. */
+  "type": string;
+  /** Name is the full DNS name. */
+  "name": string;
+  /** Content is the address, target, or text value. */
+  "content": string;
+  /** TTL is seconds, or one for Cloudflare automatic TTL. */
+  "ttl": number;
+  /** Proxied enables Cloudflare proxying for eligible records. */
+  "proxied": boolean;
+}
+/** DNSRecord is the public part of one Cloudflare DNS record. */
+export interface DNSRecord {
+  /** ID identifies the record within its zone. */
+  "id": string;
+  /** Type is the DNS record type. */
+  "type": string;
+  /** Name is the full DNS name. */
+  "name": string;
+  /** Content is the record value. */
+  "content": string;
+  /** TTL is the provider TTL in seconds; one means automatic. */
+  "ttl": number;
+  /** Proxied indicates whether Cloudflare proxies the record. */
+  "proxied": boolean;
+}
 /** ListZonesInput requests the default Cloudflare zone page. */
 export interface ListZonesInput {
 }
@@ -101,6 +131,85 @@ export interface CachePurge {
   /** Result contains Cloudflare's purge request ID. */
   "result": CachePurgeResult;
 }
+/** PurgeEntireCacheInput identifies one zone whose complete cache should be purged. */
+export interface PurgeEntireCacheInput {
+  /** ZoneID is the Cloudflare zone identifier. */
+  "zoneId": string;
+}
+/** ListDNSRecordsInput selects one bounded DNS record page. */
+export interface ListDNSRecordsInput {
+  /** ZoneID is the Cloudflare zone identifier. */
+  "zoneId": string;
+  /** Page is the one-based page number; zero selects the first page. */
+  "page"?: number | undefined;
+  /** PerPage limits records per page; zero uses 100. */
+  "perPage"?: number | undefined;
+}
+/** DNSRecordsPage contains a bounded record page and provider pagination. */
+export interface DNSRecordsPage {
+  /** Records contains the DNS records on this page. */
+  "records": Array<DNSRecord> | null;
+  /** Page is the one-based current page. */
+  "page": number;
+  /** TotalPages is the provider page count. */
+  "totalPages": number;
+}
+/** GetDNSRecordInput identifies one DNS record. */
+export interface GetDNSRecordInput {
+  /** ZoneID identifies the zone. */
+  "zoneId": string;
+  /** RecordID identifies the DNS record. */
+  "recordId": string;
+}
+/** UpdateDNSRecordInput overwrites one record with an absolute value. */
+export interface UpdateDNSRecordInput {
+  /** ZoneID identifies the zone. */
+  "zoneId": string;
+  /** RecordID identifies the DNS record. */
+  "recordId": string;
+  /** Type is A, AAAA, CNAME, or TXT. */
+  "type": string;
+  /** Name is the full DNS name. */
+  "name": string;
+  /** Content is the address, target, or text value. */
+  "content": string;
+  /** TTL is seconds, or one for Cloudflare automatic TTL. */
+  "ttl": number;
+  /** Proxied enables Cloudflare proxying for eligible records. */
+  "proxied": boolean;
+}
+/** DeleteDNSRecordInput identifies one record to remove. */
+export interface DeleteDNSRecordInput {
+  /** ZoneID identifies the zone. */
+  "zoneId": string;
+  /** RecordID identifies the DNS record. */
+  "recordId": string;
+}
+/** DeletedDNSRecord identifies the record Cloudflare deleted. */
+export interface DeletedDNSRecord {
+  /** ID is the deleted record identifier. */
+  "id": string;
+}
+
+/** Runtime validator for CreateDNSRecordInput. */
+export const CreateDNSRecordInputSchema = z.strictObject({
+  "zoneId": z.string(),
+  "type": z.string(),
+  "name": z.string(),
+  "content": z.string(),
+  "ttl": z.number().int(),
+  "proxied": z.boolean(),
+}) satisfies z.ZodType<CreateDNSRecordInput>;
+
+/** Runtime validator for DNSRecord. */
+export const DNSRecordSchema = z.strictObject({
+  "id": z.string(),
+  "type": z.string(),
+  "name": z.string(),
+  "content": z.string(),
+  "ttl": z.number().int(),
+  "proxied": z.boolean(),
+}) satisfies z.ZodType<DNSRecord>;
 
 /** Runtime validator for ListZonesInput. */
 export const ListZonesInputSchema = z.strictObject({
@@ -135,3 +244,50 @@ export const CachePurgeSchema = z.strictObject({
   "success": z.boolean(),
   "result": CachePurgeResultSchema,
 }) satisfies z.ZodType<CachePurge>;
+
+/** Runtime validator for PurgeEntireCacheInput. */
+export const PurgeEntireCacheInputSchema = z.strictObject({
+  "zoneId": z.string(),
+}) satisfies z.ZodType<PurgeEntireCacheInput>;
+
+/** Runtime validator for ListDNSRecordsInput. */
+export const ListDNSRecordsInputSchema = z.strictObject({
+  "zoneId": z.string(),
+  "page": z.number().int().optional(),
+  "perPage": z.number().int().optional(),
+}) satisfies z.ZodType<ListDNSRecordsInput>;
+
+/** Runtime validator for DNSRecordsPage. */
+export const DNSRecordsPageSchema = z.strictObject({
+  "records": z.array(DNSRecordSchema).nullable(),
+  "page": z.number().int(),
+  "totalPages": z.number().int(),
+}) satisfies z.ZodType<DNSRecordsPage>;
+
+/** Runtime validator for GetDNSRecordInput. */
+export const GetDNSRecordInputSchema = z.strictObject({
+  "zoneId": z.string(),
+  "recordId": z.string(),
+}) satisfies z.ZodType<GetDNSRecordInput>;
+
+/** Runtime validator for UpdateDNSRecordInput. */
+export const UpdateDNSRecordInputSchema = z.strictObject({
+  "zoneId": z.string(),
+  "recordId": z.string(),
+  "type": z.string(),
+  "name": z.string(),
+  "content": z.string(),
+  "ttl": z.number().int(),
+  "proxied": z.boolean(),
+}) satisfies z.ZodType<UpdateDNSRecordInput>;
+
+/** Runtime validator for DeleteDNSRecordInput. */
+export const DeleteDNSRecordInputSchema = z.strictObject({
+  "zoneId": z.string(),
+  "recordId": z.string(),
+}) satisfies z.ZodType<DeleteDNSRecordInput>;
+
+/** Runtime validator for DeletedDNSRecord. */
+export const DeletedDNSRecordSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeletedDNSRecord>;

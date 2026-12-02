@@ -74,6 +74,7 @@ async def test_purge_retries_unknown_outcomes(response: httpx.Response) -> None:
     with pytest.raises(RetryError):
         await run_mutation(make_client(response).purge_cache_by_urls(), purge_call(), PURGE)
 
+
 CONNECTION = ConnectionRef("cloudflare", "cloudflare")
 TOKEN = "cloudflare-test-token"
 ZONES = {"success": True, "result": [{"id": "zone-meridian", "name": "meridian.example", "status": "active"}]}
@@ -210,9 +211,9 @@ async def test_invalid_purge_is_defect_without_request(value: PurgeCacheByURLsIn
     ("response", "branch", "kind"),
     [
         (httpx.Response(404), NOT_FOUND, FailureKind.NOT_FOUND),
-        (httpx.Response(400), PROVIDER_REJECTED, FailureKind.VALIDATION),
-        (httpx.Response(401), PROVIDER_REJECTED, FailureKind.AUTHENTICATION),
-        (httpx.Response(403), PROVIDER_REJECTED, FailureKind.AUTHORIZATION),
+        (httpx.Response(400, json={"success": False}), PROVIDER_REJECTED, FailureKind.VALIDATION),
+        (httpx.Response(401, json={"success": False}), PROVIDER_REJECTED, FailureKind.AUTHENTICATION),
+        (httpx.Response(403, json={"success": False}), PROVIDER_REJECTED, FailureKind.AUTHORIZATION),
         (
             httpx.Response(200, json={"success": False, "errors": []}),
             PROVIDER_REJECTED,
