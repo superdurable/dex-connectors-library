@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListSheetsInput, SheetPage, GetSheetInput, Sheet, GetRowInput, SheetRow, ListColumnsInput, ColumnPage, GetColumnInput, ColumnSummary, GetFolderInput, FolderSummary, ListWorkspacesInput, WorkspacePage, GetWorkspaceInput, WorkspaceSummary } from './models.js';
+import type { ListSheetsInput, SheetPage, GetSheetInput, Sheet, GetRowInput, SheetRow, AddRowInput, UpdateRowInput, DeleteRowInput, DeleteRowOutput, CreateSheetInWorkspaceInput, SheetSummary, CreateSheetInFolderInput, UpdateSheetInput, DeleteSheetInput, DeleteSheetOutput, ListColumnsInput, ColumnPage, GetColumnInput, ColumnSummary, AddColumnInput, UpdateColumnInput, DeleteColumnInput, DeleteColumnOutput, GetFolderInput, FolderSummary, CreateFolderInWorkspaceInput, CreateFolderInFolderInput, UpdateFolderInput, DeleteFolderInput, DeleteFolderOutput, ListWorkspacesInput, WorkspacePage, GetWorkspaceInput, WorkspaceSummary, CreateWorkspaceInput, UpdateWorkspaceInput, DeleteWorkspaceInput, DeleteWorkspaceOutput } from './models.js';
 
 /** Configuration for the listSheets connector Step. */
 export interface ListSheetsStepConfig<StepInput, OperationInput = ListSheetsInput, OperationOutput = SheetPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -97,6 +97,226 @@ export function newGetRowStep<StepInput, OperationInput = GetRowInput, Operation
   ] });
 }
 
+/** Configuration for the addRow connector Step. */
+export interface AddRowStepConfig<StepInput, OperationInput = AddRowInput, OperationOutput = SheetRow> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ addRow(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet added the row. */
+  added: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet rejected the row. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The row create outcome cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Row input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the addRow Step from a named connection. */
+export function newAddRowStep<StepInput, OperationInput = AddRowInput, OperationOutput = SheetRow>(configuration: AddRowStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, added, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.addRow(), connection: connection.reference, branches: [
+    goToBranch("added", added),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateRow connector Step. */
+export interface UpdateRowStepConfig<StepInput, OperationInput = UpdateRowInput, OperationOutput = SheetRow> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateRow(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet updated the row. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet did not find the row. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet returned malformed row JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Row input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateRow Step from a named connection. */
+export function newUpdateRowStep<StepInput, OperationInput = UpdateRowInput, OperationOutput = SheetRow>(configuration: UpdateRowStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateRow(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteRow connector Step. */
+export interface DeleteRowStepConfig<StepInput, OperationInput = DeleteRowInput, OperationOutput = DeleteRowOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteRow(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet deleted the row. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet did not find the row. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet rejected the delete. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet returned malformed delete confirmation. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Row ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteRow Step from a named connection. */
+export function newDeleteRowStep<StepInput, OperationInput = DeleteRowInput, OperationOutput = DeleteRowOutput>(configuration: DeleteRowStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteRow(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createSheetInWorkspace connector Step. */
+export interface CreateSheetInWorkspaceStepConfig<StepInput, OperationInput = CreateSheetInWorkspaceInput, OperationOutput = SheetSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createSheetInWorkspace(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet created the sheet. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet providerRejected outcome for the sheet. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The sheet create outcome cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Sheet input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createSheetInWorkspace Step from a named connection. */
+export function newCreateSheetInWorkspaceStep<StepInput, OperationInput = CreateSheetInWorkspaceInput, OperationOutput = SheetSummary>(configuration: CreateSheetInWorkspaceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createSheetInWorkspace(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createSheetInFolder connector Step. */
+export interface CreateSheetInFolderStepConfig<StepInput, OperationInput = CreateSheetInFolderInput, OperationOutput = SheetSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createSheetInFolder(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet created the sheet. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet providerRejected outcome for the sheet. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The sheet create outcome cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Sheet input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createSheetInFolder Step from a named connection. */
+export function newCreateSheetInFolderStep<StepInput, OperationInput = CreateSheetInFolderInput, OperationOutput = SheetSummary>(configuration: CreateSheetInFolderStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createSheetInFolder(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateSheet connector Step. */
+export interface UpdateSheetStepConfig<StepInput, OperationInput = UpdateSheetInput, OperationOutput = SheetSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateSheet(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet updated the sheet. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet notFound outcome for the sheet. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet providerRejected outcome for the sheet. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet invalidResponse outcome for the sheet. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Sheet input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateSheet Step from a named connection. */
+export function newUpdateSheetStep<StepInput, OperationInput = UpdateSheetInput, OperationOutput = SheetSummary>(configuration: UpdateSheetStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateSheet(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteSheet connector Step. */
+export interface DeleteSheetStepConfig<StepInput, OperationInput = DeleteSheetInput, OperationOutput = DeleteSheetOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteSheet(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet deleted the sheet. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet notFound outcome for the sheet. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet providerRejected outcome for the sheet. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet invalidResponse outcome for the sheet. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Sheet input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteSheet Step from a named connection. */
+export function newDeleteSheetStep<StepInput, OperationInput = DeleteSheetInput, OperationOutput = DeleteSheetOutput>(configuration: DeleteSheetStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteSheet(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listColumns connector Step. */
 export interface ListColumnsStepConfig<StepInput, OperationInput = ListColumnsInput, OperationOutput = ColumnPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -156,6 +376,102 @@ export function newGetColumnStep<StepInput, OperationInput = GetColumnInput, Ope
   ] });
 }
 
+/** Configuration for the addColumn connector Step. */
+export interface AddColumnStepConfig<StepInput, OperationInput = AddColumnInput, OperationOutput = ColumnSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ addColumn(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet added the column. */
+  added: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet rejected the column. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Column creation cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Column input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the addColumn Step from a named connection. */
+export function newAddColumnStep<StepInput, OperationInput = AddColumnInput, OperationOutput = ColumnSummary>(configuration: AddColumnStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, added, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.addColumn(), connection: connection.reference, branches: [
+    goToBranch("added", added),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateColumn connector Step. */
+export interface UpdateColumnStepConfig<StepInput, OperationInput = UpdateColumnInput, OperationOutput = ColumnSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateColumn(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet renamed the column. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet did not find the column. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet rejected the rename. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet returned invalid column JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Column input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateColumn Step from a named connection. */
+export function newUpdateColumnStep<StepInput, OperationInput = UpdateColumnInput, OperationOutput = ColumnSummary>(configuration: UpdateColumnStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateColumn(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteColumn connector Step. */
+export interface DeleteColumnStepConfig<StepInput, OperationInput = DeleteColumnInput, OperationOutput = DeleteColumnOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteColumn(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet deleted the column. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet did not find the column. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet rejected the delete. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Smartsheet returned invalid delete confirmation. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Column ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteColumn Step from a named connection. */
+export function newDeleteColumnStep<StepInput, OperationInput = DeleteColumnInput, OperationOutput = DeleteColumnOutput>(configuration: DeleteColumnStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteColumn(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the getFolder connector Step. */
 export interface GetFolderStepConfig<StepInput, OperationInput = GetFolderInput, OperationOutput = FolderSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -180,6 +496,130 @@ export function newGetFolderStep<StepInput, OperationInput = GetFolderInput, Ope
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getFolder(), connection: connection.reference, branches: [
     goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createFolderInWorkspace connector Step. */
+export interface CreateFolderInWorkspaceStepConfig<StepInput, OperationInput = CreateFolderInWorkspaceInput, OperationOutput = FolderSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createFolderInWorkspace(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet created the folder. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Folder providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Folder uncertain outcome. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Folder defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createFolderInWorkspace Step from a named connection. */
+export function newCreateFolderInWorkspaceStep<StepInput, OperationInput = CreateFolderInWorkspaceInput, OperationOutput = FolderSummary>(configuration: CreateFolderInWorkspaceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createFolderInWorkspace(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createFolderInFolder connector Step. */
+export interface CreateFolderInFolderStepConfig<StepInput, OperationInput = CreateFolderInFolderInput, OperationOutput = FolderSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createFolderInFolder(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet created the folder. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Folder providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Folder uncertain outcome. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Folder defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createFolderInFolder Step from a named connection. */
+export function newCreateFolderInFolderStep<StepInput, OperationInput = CreateFolderInFolderInput, OperationOutput = FolderSummary>(configuration: CreateFolderInFolderStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createFolderInFolder(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateFolder connector Step. */
+export interface UpdateFolderStepConfig<StepInput, OperationInput = UpdateFolderInput, OperationOutput = FolderSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateFolder(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet updated the folder. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Folder notFound outcome. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Folder providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Folder invalidResponse outcome. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Folder defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateFolder Step from a named connection. */
+export function newUpdateFolderStep<StepInput, OperationInput = UpdateFolderInput, OperationOutput = FolderSummary>(configuration: UpdateFolderStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateFolder(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteFolder connector Step. */
+export interface DeleteFolderStepConfig<StepInput, OperationInput = DeleteFolderInput, OperationOutput = DeleteFolderOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteFolder(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet deleted the folder. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Folder notFound outcome. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Folder providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Folder invalidResponse outcome. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Folder defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteFolder Step from a named connection. */
+export function newDeleteFolderStep<StepInput, OperationInput = DeleteFolderInput, OperationOutput = DeleteFolderOutput>(configuration: DeleteFolderStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteFolder(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
@@ -239,6 +679,102 @@ export function newGetWorkspaceStep<StepInput, OperationInput = GetWorkspaceInpu
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getWorkspace(), connection: connection.reference, branches: [
     goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createWorkspace connector Step. */
+export interface CreateWorkspaceStepConfig<StepInput, OperationInput = CreateWorkspaceInput, OperationOutput = WorkspaceSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createWorkspace(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet created the workspace. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Workspace providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Workspace uncertain outcome. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Workspace defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createWorkspace Step from a named connection. */
+export function newCreateWorkspaceStep<StepInput, OperationInput = CreateWorkspaceInput, OperationOutput = WorkspaceSummary>(configuration: CreateWorkspaceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createWorkspace(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateWorkspace connector Step. */
+export interface UpdateWorkspaceStepConfig<StepInput, OperationInput = UpdateWorkspaceInput, OperationOutput = WorkspaceSummary> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateWorkspace(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet updated the workspace. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Workspace notFound outcome. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Workspace providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Workspace invalidResponse outcome. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Workspace defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateWorkspace Step from a named connection. */
+export function newUpdateWorkspaceStep<StepInput, OperationInput = UpdateWorkspaceInput, OperationOutput = WorkspaceSummary>(configuration: UpdateWorkspaceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateWorkspace(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteWorkspace connector Step. */
+export interface DeleteWorkspaceStepConfig<StepInput, OperationInput = DeleteWorkspaceInput, OperationOutput = DeleteWorkspaceOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteWorkspace(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet deleted the workspace. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Workspace notFound outcome. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Workspace providerRejected outcome. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Workspace invalidResponse outcome. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Workspace defect outcome. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteWorkspace Step from a named connection. */
+export function newDeleteWorkspaceStep<StepInput, OperationInput = DeleteWorkspaceInput, OperationOutput = DeleteWorkspaceOutput>(configuration: DeleteWorkspaceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteWorkspace(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),

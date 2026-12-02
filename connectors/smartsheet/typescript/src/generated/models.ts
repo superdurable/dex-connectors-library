@@ -10,9 +10,9 @@ import type { CredentialProvider } from '@superdurable/connectors-sdk';
 export interface Config {
   /** Public Smartsheet HTTPS API root; blank uses the displayed default. Override only for a trusted compatible gateway or loopback test server, and never include a key in the URL. */
   baseUrl?: string;
-  /** Maximum duration of one Smartsheet HTTP read, as a positive Go duration such as 15s or 1m. Blank uses the displayed default; raise it only for slow large reads. Runtime value in milliseconds. */
+  /** Maximum duration of one Smartsheet HTTP request, as a positive Go duration such as 15s or 1m. Blank uses the displayed default; raise it only for slow requests. Runtime value in milliseconds. */
   timeoutMs?: number;
-  /** Maximum bytes accepted from one Smartsheet JSON response, as a positive integer. Blank uses the displayed default; raise it for large pages or files. Oversized data selects invalidResponse. */
+  /** Maximum bytes accepted from one Smartsheet JSON response, as a positive integer. Blank uses the displayed default; raise it for large pages or files. Oversized reads select invalidResponse. Writes with incomplete confirmations follow the operation retry policy. */
   maxResponseBytes?: number;
 }
 
@@ -124,6 +124,76 @@ export interface GetRowInput {
   /** RowID is the positive decimal row ID returned by the API. */
   "rowId": number;
 }
+/** RowCellInput sets a text cell in a row. */
+export interface RowCellInput {
+  /** ColumnID is a column ID from getSheet. */
+  "columnId": number;
+  /** Value is the text value to write, at most 4000 characters. */
+  "value": string;
+}
+/** AddRowInput appends one row to a sheet. */
+export interface AddRowInput {
+  /** SheetID is the positive decimal sheet ID. */
+  "sheetId": number;
+  /** Cells are text values for distinct columns in that sheet. */
+  "cells": Array<RowCellInput> | null;
+}
+/** UpdateRowInput replaces text values in one row's cells. */
+export interface UpdateRowInput {
+  /** SheetID is the positive decimal sheet ID. */
+  "sheetId": number;
+  /** RowID is the positive decimal row ID. */
+  "rowId": number;
+  /** Cells are text values for distinct columns. */
+  "cells": Array<RowCellInput> | null;
+}
+/** DeleteRowInput identifies a row to remove. */
+export interface DeleteRowInput {
+  /** SheetID is the positive decimal sheet ID. */
+  "sheetId": number;
+  /** RowID is the positive decimal row ID. */
+  "rowId": number;
+}
+/** DeleteRowOutput confirms the removed row ID. */
+export interface DeleteRowOutput {
+  /** RowID is the removed row ID. */
+  "rowId": number;
+}
+/** CreateSheetInWorkspaceInput creates a sheet at a workspace's top level. */
+export interface CreateSheetInWorkspaceInput {
+  /** WorkspaceID is the positive decimal workspace ID from Smartsheet Home. */
+  "workspaceId": number;
+  /** Name is the new sheet's display name. */
+  "name": string;
+  /** PrimaryColumnTitle is the title of its required text primary column. */
+  "primaryColumnTitle": string;
+}
+/** CreateSheetInFolderInput creates a sheet within a folder. */
+export interface CreateSheetInFolderInput {
+  /** FolderID is the positive decimal folder ID from Smartsheet Home. */
+  "folderId": number;
+  /** Name is the new sheet's display name. */
+  "name": string;
+  /** PrimaryColumnTitle is the title of its required text primary column. */
+  "primaryColumnTitle": string;
+}
+/** UpdateSheetInput replaces a sheet's name. */
+export interface UpdateSheetInput {
+  /** SheetID is the positive decimal sheet ID. */
+  "sheetId": number;
+  /** Name is the replacement display name. */
+  "name": string;
+}
+/** DeleteSheetInput identifies a sheet to remove. */
+export interface DeleteSheetInput {
+  /** SheetID is the positive decimal sheet ID. */
+  "sheetId": number;
+}
+/** DeleteSheetOutput confirms the removed sheet ID. */
+export interface DeleteSheetOutput {
+  /** SheetID is the removed sheet ID. */
+  "sheetId": number;
+}
 /** ListColumnsInput selects one page of a sheet's columns. */
 export interface ListColumnsInput {
   /** SheetID is the positive sheet ID. */
@@ -156,6 +226,36 @@ export interface GetColumnInput {
   /** ColumnID is the positive column ID. */
   "columnId": number;
 }
+/** AddColumnInput adds a text/number column to a sheet. */
+export interface AddColumnInput {
+  /** SheetID is the positive sheet ID. */
+  "sheetId": number;
+  /** Title is the new column title, at most 50 characters. */
+  "title": string;
+  /** Index is the 0-based insertion position; zero inserts first. */
+  "index": number;
+}
+/** UpdateColumnInput renames a column. */
+export interface UpdateColumnInput {
+  /** SheetID is the positive sheet ID. */
+  "sheetId": number;
+  /** ColumnID is the positive column ID. */
+  "columnId": number;
+  /** Title is the replacement title. */
+  "title": string;
+}
+/** DeleteColumnInput identifies a column to remove. */
+export interface DeleteColumnInput {
+  /** SheetID is the positive sheet ID. */
+  "sheetId": number;
+  /** ColumnID is the positive column ID. */
+  "columnId": number;
+}
+/** DeleteColumnOutput confirms the deleted column ID. */
+export interface DeleteColumnOutput {
+  /** ColumnID is the deleted column ID. */
+  "columnId": number;
+}
 /** GetFolderInput identifies a folder. */
 export interface GetFolderInput {
   /** FolderID is the positive folder ID. */
@@ -167,6 +267,37 @@ export interface FolderSummary {
   "id": number;
   /** Name is the folder display name. */
   "name": string;
+}
+/** CreateFolderInWorkspaceInput creates a folder in a workspace. */
+export interface CreateFolderInWorkspaceInput {
+  /** WorkspaceID is the positive parent workspace ID. */
+  "workspaceId": number;
+  /** Name is the new folder name, at most 50 characters. */
+  "name": string;
+}
+/** CreateFolderInFolderInput creates a nested folder. */
+export interface CreateFolderInFolderInput {
+  /** FolderID is the positive parent folder ID. */
+  "folderId": number;
+  /** Name is the new folder name, at most 50 characters. */
+  "name": string;
+}
+/** UpdateFolderInput renames a folder. */
+export interface UpdateFolderInput {
+  /** FolderID is the positive folder ID. */
+  "folderId": number;
+  /** Name is the replacement name, at most 50 characters. */
+  "name": string;
+}
+/** DeleteFolderInput identifies a folder to remove. */
+export interface DeleteFolderInput {
+  /** FolderID is the positive folder ID. */
+  "folderId": number;
+}
+/** DeleteFolderOutput confirms the deleted folder ID. */
+export interface DeleteFolderOutput {
+  /** FolderID is the deleted folder ID. */
+  "folderId": number;
 }
 /** ListWorkspacesInput selects a workspace page. */
 export interface ListWorkspacesInput {
@@ -192,6 +323,28 @@ export interface WorkspacePage {
 /** GetWorkspaceInput identifies a workspace. */
 export interface GetWorkspaceInput {
   /** WorkspaceID is the positive workspace ID. */
+  "workspaceId": number;
+}
+/** CreateWorkspaceInput creates a workspace. */
+export interface CreateWorkspaceInput {
+  /** Name is the workspace display name, at most 255 characters. */
+  "name": string;
+}
+/** UpdateWorkspaceInput renames a workspace. */
+export interface UpdateWorkspaceInput {
+  /** WorkspaceID is the positive workspace ID. */
+  "workspaceId": number;
+  /** Name is the replacement workspace name. */
+  "name": string;
+}
+/** DeleteWorkspaceInput identifies a workspace to remove. */
+export interface DeleteWorkspaceInput {
+  /** WorkspaceID is the positive workspace ID. */
+  "workspaceId": number;
+}
+/** DeleteWorkspaceOutput confirms the deleted workspace ID. */
+export interface DeleteWorkspaceOutput {
+  /** WorkspaceID is the deleted workspace ID. */
   "workspaceId": number;
 }
 
@@ -245,6 +398,66 @@ export const GetRowInputSchema = z.strictObject({
   "rowId": z.number().int(),
 }) satisfies z.ZodType<GetRowInput>;
 
+/** Runtime validator for RowCellInput. */
+export const RowCellInputSchema = z.strictObject({
+  "columnId": z.number().int(),
+  "value": z.string(),
+}) satisfies z.ZodType<RowCellInput>;
+
+/** Runtime validator for AddRowInput. */
+export const AddRowInputSchema = z.strictObject({
+  "sheetId": z.number().int(),
+  "cells": z.array(RowCellInputSchema).nullable(),
+}) satisfies z.ZodType<AddRowInput>;
+
+/** Runtime validator for UpdateRowInput. */
+export const UpdateRowInputSchema = z.strictObject({
+  "sheetId": z.number().int(),
+  "rowId": z.number().int(),
+  "cells": z.array(RowCellInputSchema).nullable(),
+}) satisfies z.ZodType<UpdateRowInput>;
+
+/** Runtime validator for DeleteRowInput. */
+export const DeleteRowInputSchema = z.strictObject({
+  "sheetId": z.number().int(),
+  "rowId": z.number().int(),
+}) satisfies z.ZodType<DeleteRowInput>;
+
+/** Runtime validator for DeleteRowOutput. */
+export const DeleteRowOutputSchema = z.strictObject({
+  "rowId": z.number().int(),
+}) satisfies z.ZodType<DeleteRowOutput>;
+
+/** Runtime validator for CreateSheetInWorkspaceInput. */
+export const CreateSheetInWorkspaceInputSchema = z.strictObject({
+  "workspaceId": z.number().int(),
+  "name": z.string(),
+  "primaryColumnTitle": z.string(),
+}) satisfies z.ZodType<CreateSheetInWorkspaceInput>;
+
+/** Runtime validator for CreateSheetInFolderInput. */
+export const CreateSheetInFolderInputSchema = z.strictObject({
+  "folderId": z.number().int(),
+  "name": z.string(),
+  "primaryColumnTitle": z.string(),
+}) satisfies z.ZodType<CreateSheetInFolderInput>;
+
+/** Runtime validator for UpdateSheetInput. */
+export const UpdateSheetInputSchema = z.strictObject({
+  "sheetId": z.number().int(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateSheetInput>;
+
+/** Runtime validator for DeleteSheetInput. */
+export const DeleteSheetInputSchema = z.strictObject({
+  "sheetId": z.number().int(),
+}) satisfies z.ZodType<DeleteSheetInput>;
+
+/** Runtime validator for DeleteSheetOutput. */
+export const DeleteSheetOutputSchema = z.strictObject({
+  "sheetId": z.number().int(),
+}) satisfies z.ZodType<DeleteSheetOutput>;
+
 /** Runtime validator for ListColumnsInput. */
 export const ListColumnsInputSchema = z.strictObject({
   "sheetId": z.number().int(),
@@ -271,6 +484,31 @@ export const GetColumnInputSchema = z.strictObject({
   "columnId": z.number().int(),
 }) satisfies z.ZodType<GetColumnInput>;
 
+/** Runtime validator for AddColumnInput. */
+export const AddColumnInputSchema = z.strictObject({
+  "sheetId": z.number().int(),
+  "title": z.string(),
+  "index": z.number().int(),
+}) satisfies z.ZodType<AddColumnInput>;
+
+/** Runtime validator for UpdateColumnInput. */
+export const UpdateColumnInputSchema = z.strictObject({
+  "sheetId": z.number().int(),
+  "columnId": z.number().int(),
+  "title": z.string(),
+}) satisfies z.ZodType<UpdateColumnInput>;
+
+/** Runtime validator for DeleteColumnInput. */
+export const DeleteColumnInputSchema = z.strictObject({
+  "sheetId": z.number().int(),
+  "columnId": z.number().int(),
+}) satisfies z.ZodType<DeleteColumnInput>;
+
+/** Runtime validator for DeleteColumnOutput. */
+export const DeleteColumnOutputSchema = z.strictObject({
+  "columnId": z.number().int(),
+}) satisfies z.ZodType<DeleteColumnOutput>;
+
 /** Runtime validator for GetFolderInput. */
 export const GetFolderInputSchema = z.strictObject({
   "folderId": z.number().int(),
@@ -281,6 +519,34 @@ export const FolderSummarySchema = z.strictObject({
   "id": z.number().int(),
   "name": z.string(),
 }) satisfies z.ZodType<FolderSummary>;
+
+/** Runtime validator for CreateFolderInWorkspaceInput. */
+export const CreateFolderInWorkspaceInputSchema = z.strictObject({
+  "workspaceId": z.number().int(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateFolderInWorkspaceInput>;
+
+/** Runtime validator for CreateFolderInFolderInput. */
+export const CreateFolderInFolderInputSchema = z.strictObject({
+  "folderId": z.number().int(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateFolderInFolderInput>;
+
+/** Runtime validator for UpdateFolderInput. */
+export const UpdateFolderInputSchema = z.strictObject({
+  "folderId": z.number().int(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateFolderInput>;
+
+/** Runtime validator for DeleteFolderInput. */
+export const DeleteFolderInputSchema = z.strictObject({
+  "folderId": z.number().int(),
+}) satisfies z.ZodType<DeleteFolderInput>;
+
+/** Runtime validator for DeleteFolderOutput. */
+export const DeleteFolderOutputSchema = z.strictObject({
+  "folderId": z.number().int(),
+}) satisfies z.ZodType<DeleteFolderOutput>;
 
 /** Runtime validator for ListWorkspacesInput. */
 export const ListWorkspacesInputSchema = z.strictObject({
@@ -304,3 +570,24 @@ export const WorkspacePageSchema = z.strictObject({
 export const GetWorkspaceInputSchema = z.strictObject({
   "workspaceId": z.number().int(),
 }) satisfies z.ZodType<GetWorkspaceInput>;
+
+/** Runtime validator for CreateWorkspaceInput. */
+export const CreateWorkspaceInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CreateWorkspaceInput>;
+
+/** Runtime validator for UpdateWorkspaceInput. */
+export const UpdateWorkspaceInputSchema = z.strictObject({
+  "workspaceId": z.number().int(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateWorkspaceInput>;
+
+/** Runtime validator for DeleteWorkspaceInput. */
+export const DeleteWorkspaceInputSchema = z.strictObject({
+  "workspaceId": z.number().int(),
+}) satisfies z.ZodType<DeleteWorkspaceInput>;
+
+/** Runtime validator for DeleteWorkspaceOutput. */
+export const DeleteWorkspaceOutputSchema = z.strictObject({
+  "workspaceId": z.number().int(),
+}) satisfies z.ZodType<DeleteWorkspaceOutput>;

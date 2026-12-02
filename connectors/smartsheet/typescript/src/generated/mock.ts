@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListSheetsInput, SheetSummary, SheetPage, GetSheetInput, SheetColumn, SheetRow, Sheet, GetRowInput, ListColumnsInput, ColumnSummary, ColumnPage, GetColumnInput, GetFolderInput, FolderSummary, ListWorkspacesInput, WorkspaceSummary, WorkspacePage, GetWorkspaceInput } from './models.js';
-import { ListSheetsInputSchema, SheetSummarySchema, SheetPageSchema, GetSheetInputSchema, SheetColumnSchema, SheetRowSchema, SheetSchema, GetRowInputSchema, ListColumnsInputSchema, ColumnSummarySchema, ColumnPageSchema, GetColumnInputSchema, GetFolderInputSchema, FolderSummarySchema, ListWorkspacesInputSchema, WorkspaceSummarySchema, WorkspacePageSchema, GetWorkspaceInputSchema } from './models.js';
-import { ProviderID, ConnectorID, ListSheetsDefinition, GetSheetDefinition, GetRowDefinition, ListColumnsDefinition, GetColumnDefinition, GetFolderDefinition, ListWorkspacesDefinition, GetWorkspaceDefinition } from './definitions.js';
+import type { ListSheetsInput, SheetSummary, SheetPage, GetSheetInput, SheetColumn, SheetRow, Sheet, GetRowInput, RowCellInput, AddRowInput, UpdateRowInput, DeleteRowInput, DeleteRowOutput, CreateSheetInWorkspaceInput, CreateSheetInFolderInput, UpdateSheetInput, DeleteSheetInput, DeleteSheetOutput, ListColumnsInput, ColumnSummary, ColumnPage, GetColumnInput, AddColumnInput, UpdateColumnInput, DeleteColumnInput, DeleteColumnOutput, GetFolderInput, FolderSummary, CreateFolderInWorkspaceInput, CreateFolderInFolderInput, UpdateFolderInput, DeleteFolderInput, DeleteFolderOutput, ListWorkspacesInput, WorkspaceSummary, WorkspacePage, GetWorkspaceInput, CreateWorkspaceInput, UpdateWorkspaceInput, DeleteWorkspaceInput, DeleteWorkspaceOutput } from './models.js';
+import { ListSheetsInputSchema, SheetSummarySchema, SheetPageSchema, GetSheetInputSchema, SheetColumnSchema, SheetRowSchema, SheetSchema, GetRowInputSchema, RowCellInputSchema, AddRowInputSchema, UpdateRowInputSchema, DeleteRowInputSchema, DeleteRowOutputSchema, CreateSheetInWorkspaceInputSchema, CreateSheetInFolderInputSchema, UpdateSheetInputSchema, DeleteSheetInputSchema, DeleteSheetOutputSchema, ListColumnsInputSchema, ColumnSummarySchema, ColumnPageSchema, GetColumnInputSchema, AddColumnInputSchema, UpdateColumnInputSchema, DeleteColumnInputSchema, DeleteColumnOutputSchema, GetFolderInputSchema, FolderSummarySchema, CreateFolderInWorkspaceInputSchema, CreateFolderInFolderInputSchema, UpdateFolderInputSchema, DeleteFolderInputSchema, DeleteFolderOutputSchema, ListWorkspacesInputSchema, WorkspaceSummarySchema, WorkspacePageSchema, GetWorkspaceInputSchema, CreateWorkspaceInputSchema, UpdateWorkspaceInputSchema, DeleteWorkspaceInputSchema, DeleteWorkspaceOutputSchema } from './models.js';
+import { ProviderID, ConnectorID, ListSheetsDefinition, GetSheetDefinition, GetRowDefinition, AddRowDefinition, UpdateRowDefinition, DeleteRowDefinition, CreateSheetInWorkspaceDefinition, CreateSheetInFolderDefinition, UpdateSheetDefinition, DeleteSheetDefinition, ListColumnsDefinition, GetColumnDefinition, AddColumnDefinition, UpdateColumnDefinition, DeleteColumnDefinition, GetFolderDefinition, CreateFolderInWorkspaceDefinition, CreateFolderInFolderDefinition, UpdateFolderDefinition, DeleteFolderDefinition, ListWorkspacesDefinition, GetWorkspaceDefinition, CreateWorkspaceDefinition, UpdateWorkspaceDefinition, DeleteWorkspaceDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListSheetsInput in scripted cases. */
@@ -49,6 +49,56 @@ export const emptyGetRowInput: GetRowInput = GetRowInputSchema.parse({
   "sheetId": 0,
   "rowId": 0,
 });
+/** Go zero value for RowCellInput in scripted cases. */
+export const emptyRowCellInput: RowCellInput = RowCellInputSchema.parse({
+  "columnId": 0,
+  "value": '',
+});
+/** Go zero value for AddRowInput in scripted cases. */
+export const emptyAddRowInput: AddRowInput = AddRowInputSchema.parse({
+  "sheetId": 0,
+  "cells": [],
+});
+/** Go zero value for UpdateRowInput in scripted cases. */
+export const emptyUpdateRowInput: UpdateRowInput = UpdateRowInputSchema.parse({
+  "sheetId": 0,
+  "rowId": 0,
+  "cells": [],
+});
+/** Go zero value for DeleteRowInput in scripted cases. */
+export const emptyDeleteRowInput: DeleteRowInput = DeleteRowInputSchema.parse({
+  "sheetId": 0,
+  "rowId": 0,
+});
+/** Go zero value for DeleteRowOutput in scripted cases. */
+export const emptyDeleteRowOutput: DeleteRowOutput = DeleteRowOutputSchema.parse({
+  "rowId": 0,
+});
+/** Go zero value for CreateSheetInWorkspaceInput in scripted cases. */
+export const emptyCreateSheetInWorkspaceInput: CreateSheetInWorkspaceInput = CreateSheetInWorkspaceInputSchema.parse({
+  "workspaceId": 0,
+  "name": '',
+  "primaryColumnTitle": '',
+});
+/** Go zero value for CreateSheetInFolderInput in scripted cases. */
+export const emptyCreateSheetInFolderInput: CreateSheetInFolderInput = CreateSheetInFolderInputSchema.parse({
+  "folderId": 0,
+  "name": '',
+  "primaryColumnTitle": '',
+});
+/** Go zero value for UpdateSheetInput in scripted cases. */
+export const emptyUpdateSheetInput: UpdateSheetInput = UpdateSheetInputSchema.parse({
+  "sheetId": 0,
+  "name": '',
+});
+/** Go zero value for DeleteSheetInput in scripted cases. */
+export const emptyDeleteSheetInput: DeleteSheetInput = DeleteSheetInputSchema.parse({
+  "sheetId": 0,
+});
+/** Go zero value for DeleteSheetOutput in scripted cases. */
+export const emptyDeleteSheetOutput: DeleteSheetOutput = DeleteSheetOutputSchema.parse({
+  "sheetId": 0,
+});
 /** Go zero value for ListColumnsInput in scripted cases. */
 export const emptyListColumnsInput: ListColumnsInput = ListColumnsInputSchema.parse({
   "sheetId": 0,
@@ -70,6 +120,27 @@ export const emptyGetColumnInput: GetColumnInput = GetColumnInputSchema.parse({
   "sheetId": 0,
   "columnId": 0,
 });
+/** Go zero value for AddColumnInput in scripted cases. */
+export const emptyAddColumnInput: AddColumnInput = AddColumnInputSchema.parse({
+  "sheetId": 0,
+  "title": '',
+  "index": 0,
+});
+/** Go zero value for UpdateColumnInput in scripted cases. */
+export const emptyUpdateColumnInput: UpdateColumnInput = UpdateColumnInputSchema.parse({
+  "sheetId": 0,
+  "columnId": 0,
+  "title": '',
+});
+/** Go zero value for DeleteColumnInput in scripted cases. */
+export const emptyDeleteColumnInput: DeleteColumnInput = DeleteColumnInputSchema.parse({
+  "sheetId": 0,
+  "columnId": 0,
+});
+/** Go zero value for DeleteColumnOutput in scripted cases. */
+export const emptyDeleteColumnOutput: DeleteColumnOutput = DeleteColumnOutputSchema.parse({
+  "columnId": 0,
+});
 /** Go zero value for GetFolderInput in scripted cases. */
 export const emptyGetFolderInput: GetFolderInput = GetFolderInputSchema.parse({
   "folderId": 0,
@@ -78,6 +149,29 @@ export const emptyGetFolderInput: GetFolderInput = GetFolderInputSchema.parse({
 export const emptyFolderSummary: FolderSummary = FolderSummarySchema.parse({
   "id": 0,
   "name": '',
+});
+/** Go zero value for CreateFolderInWorkspaceInput in scripted cases. */
+export const emptyCreateFolderInWorkspaceInput: CreateFolderInWorkspaceInput = CreateFolderInWorkspaceInputSchema.parse({
+  "workspaceId": 0,
+  "name": '',
+});
+/** Go zero value for CreateFolderInFolderInput in scripted cases. */
+export const emptyCreateFolderInFolderInput: CreateFolderInFolderInput = CreateFolderInFolderInputSchema.parse({
+  "folderId": 0,
+  "name": '',
+});
+/** Go zero value for UpdateFolderInput in scripted cases. */
+export const emptyUpdateFolderInput: UpdateFolderInput = UpdateFolderInputSchema.parse({
+  "folderId": 0,
+  "name": '',
+});
+/** Go zero value for DeleteFolderInput in scripted cases. */
+export const emptyDeleteFolderInput: DeleteFolderInput = DeleteFolderInputSchema.parse({
+  "folderId": 0,
+});
+/** Go zero value for DeleteFolderOutput in scripted cases. */
+export const emptyDeleteFolderOutput: DeleteFolderOutput = DeleteFolderOutputSchema.parse({
+  "folderId": 0,
 });
 /** Go zero value for ListWorkspacesInput in scripted cases. */
 export const emptyListWorkspacesInput: ListWorkspacesInput = ListWorkspacesInputSchema.parse({
@@ -94,6 +188,23 @@ export const emptyWorkspacePage: WorkspacePage = WorkspacePageSchema.parse({
 });
 /** Go zero value for GetWorkspaceInput in scripted cases. */
 export const emptyGetWorkspaceInput: GetWorkspaceInput = GetWorkspaceInputSchema.parse({
+  "workspaceId": 0,
+});
+/** Go zero value for CreateWorkspaceInput in scripted cases. */
+export const emptyCreateWorkspaceInput: CreateWorkspaceInput = CreateWorkspaceInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for UpdateWorkspaceInput in scripted cases. */
+export const emptyUpdateWorkspaceInput: UpdateWorkspaceInput = UpdateWorkspaceInputSchema.parse({
+  "workspaceId": 0,
+  "name": '',
+});
+/** Go zero value for DeleteWorkspaceInput in scripted cases. */
+export const emptyDeleteWorkspaceInput: DeleteWorkspaceInput = DeleteWorkspaceInputSchema.parse({
+  "workspaceId": 0,
+});
+/** Go zero value for DeleteWorkspaceOutput in scripted cases. */
+export const emptyDeleteWorkspaceOutput: DeleteWorkspaceOutput = DeleteWorkspaceOutputSchema.parse({
   "workspaceId": 0,
 });
 
@@ -165,6 +276,140 @@ export function getRowFoundDefault(): Case<SheetRow> {
 /** Default getRow scenario. */
 export function getRowDefault(): Case<SheetRow> { return getRowFoundDefault(); }
 
+/** Script the added branch. */
+export function addRowAdded(value: SheetRow, failure?: Failure): Case<SheetRow> { return branchCase("added", value, failure); }
+/** Script the providerRejected branch. */
+export function addRowProviderRejected(value: SheetRow, failure?: Failure): Case<SheetRow> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function addRowDefect(value: SheetRow, failure?: Failure): Case<SheetRow> { return branchCase("defect", value, failure); }
+/** Script a safe retry of addRow. */
+export function addRowRetry(failure: Failure, retryAfterMs = 0): Case<SheetRow> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain addRow attempt. */
+export function addRowUncertain(value: SheetRow, failure: Failure): Case<SheetRow> { return uncertainCase(value, failure); }
+/** Manifest scenario addedDefault for addRow. */
+export function addRowAddedDefault(): Case<SheetRow> {
+  const value = SheetRowSchema.parse({"cells":["{\"columnId\":2001,\"value\":\"Planning\"}"],"id":3001});
+  return branchCase("added", value);
+}
+/** Default addRow scenario. */
+export function addRowDefault(): Case<SheetRow> { return addRowAddedDefault(); }
+
+/** Script the updated branch. */
+export function updateRowUpdated(value: SheetRow, failure?: Failure): Case<SheetRow> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateRowNotFound(value: SheetRow, failure?: Failure): Case<SheetRow> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateRowProviderRejected(value: SheetRow, failure?: Failure): Case<SheetRow> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateRowInvalidResponse(value: SheetRow, failure?: Failure): Case<SheetRow> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateRowDefect(value: SheetRow, failure?: Failure): Case<SheetRow> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateRow. */
+export function updateRowRetry(failure: Failure, retryAfterMs = 0): Case<SheetRow> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateRow. */
+export function updateRowUpdatedDefault(): Case<SheetRow> {
+  const value = SheetRowSchema.parse({"cells":["{\"columnId\":2001,\"value\":\"Planning\"}"],"id":3001});
+  return branchCase("updated", value);
+}
+/** Default updateRow scenario. */
+export function updateRowDefault(): Case<SheetRow> { return updateRowUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteRowDeleted(value: DeleteRowOutput, failure?: Failure): Case<DeleteRowOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteRowNotFound(value: DeleteRowOutput, failure?: Failure): Case<DeleteRowOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteRowProviderRejected(value: DeleteRowOutput, failure?: Failure): Case<DeleteRowOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteRowInvalidResponse(value: DeleteRowOutput, failure?: Failure): Case<DeleteRowOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteRowDefect(value: DeleteRowOutput, failure?: Failure): Case<DeleteRowOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteRow. */
+export function deleteRowRetry(failure: Failure, retryAfterMs = 0): Case<DeleteRowOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteRow. */
+export function deleteRowDeletedDefault(): Case<DeleteRowOutput> {
+  const value = DeleteRowOutputSchema.parse({"rowId":3001});
+  return branchCase("deleted", value);
+}
+/** Default deleteRow scenario. */
+export function deleteRowDefault(): Case<DeleteRowOutput> { return deleteRowDeletedDefault(); }
+
+/** Script the created branch. */
+export function createSheetInWorkspaceCreated(value: SheetSummary, failure?: Failure): Case<SheetSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createSheetInWorkspaceProviderRejected(value: SheetSummary, failure?: Failure): Case<SheetSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createSheetInWorkspaceDefect(value: SheetSummary, failure?: Failure): Case<SheetSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createSheetInWorkspace. */
+export function createSheetInWorkspaceRetry(failure: Failure, retryAfterMs = 0): Case<SheetSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createSheetInWorkspace attempt. */
+export function createSheetInWorkspaceUncertain(value: SheetSummary, failure: Failure): Case<SheetSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createSheetInWorkspace. */
+export function createSheetInWorkspaceCreatedDefault(): Case<SheetSummary> {
+  const value = SheetSummarySchema.parse({"id":1001,"name":"Meridian Planning"});
+  return branchCase("created", value);
+}
+/** Default createSheetInWorkspace scenario. */
+export function createSheetInWorkspaceDefault(): Case<SheetSummary> { return createSheetInWorkspaceCreatedDefault(); }
+
+/** Script the created branch. */
+export function createSheetInFolderCreated(value: SheetSummary, failure?: Failure): Case<SheetSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createSheetInFolderProviderRejected(value: SheetSummary, failure?: Failure): Case<SheetSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createSheetInFolderDefect(value: SheetSummary, failure?: Failure): Case<SheetSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createSheetInFolder. */
+export function createSheetInFolderRetry(failure: Failure, retryAfterMs = 0): Case<SheetSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createSheetInFolder attempt. */
+export function createSheetInFolderUncertain(value: SheetSummary, failure: Failure): Case<SheetSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createSheetInFolder. */
+export function createSheetInFolderCreatedDefault(): Case<SheetSummary> {
+  const value = SheetSummarySchema.parse({"id":1001,"name":"Meridian Planning"});
+  return branchCase("created", value);
+}
+/** Default createSheetInFolder scenario. */
+export function createSheetInFolderDefault(): Case<SheetSummary> { return createSheetInFolderCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateSheetUpdated(value: SheetSummary, failure?: Failure): Case<SheetSummary> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateSheetNotFound(value: SheetSummary, failure?: Failure): Case<SheetSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateSheetProviderRejected(value: SheetSummary, failure?: Failure): Case<SheetSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateSheetInvalidResponse(value: SheetSummary, failure?: Failure): Case<SheetSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateSheetDefect(value: SheetSummary, failure?: Failure): Case<SheetSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateSheet. */
+export function updateSheetRetry(failure: Failure, retryAfterMs = 0): Case<SheetSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateSheet. */
+export function updateSheetUpdatedDefault(): Case<SheetSummary> {
+  const value = SheetSummarySchema.parse({"id":1001,"name":"Meridian Planning"});
+  return branchCase("updated", value);
+}
+/** Default updateSheet scenario. */
+export function updateSheetDefault(): Case<SheetSummary> { return updateSheetUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteSheetDeleted(value: DeleteSheetOutput, failure?: Failure): Case<DeleteSheetOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteSheetNotFound(value: DeleteSheetOutput, failure?: Failure): Case<DeleteSheetOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteSheetProviderRejected(value: DeleteSheetOutput, failure?: Failure): Case<DeleteSheetOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteSheetInvalidResponse(value: DeleteSheetOutput, failure?: Failure): Case<DeleteSheetOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteSheetDefect(value: DeleteSheetOutput, failure?: Failure): Case<DeleteSheetOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteSheet. */
+export function deleteSheetRetry(failure: Failure, retryAfterMs = 0): Case<DeleteSheetOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteSheet. */
+export function deleteSheetDeletedDefault(): Case<DeleteSheetOutput> {
+  const value = DeleteSheetOutputSchema.parse({"sheetId":1001});
+  return branchCase("deleted", value);
+}
+/** Default deleteSheet scenario. */
+export function deleteSheetDefault(): Case<DeleteSheetOutput> { return deleteSheetDeletedDefault(); }
+
 /** Script the listed branch. */
 export function listColumnsListed(value: ColumnPage, failure?: Failure): Case<ColumnPage> { return branchCase("listed", value, failure); }
 /** Script the providerRejected branch. */
@@ -203,6 +448,64 @@ export function getColumnFoundDefault(): Case<ColumnSummary> {
 /** Default getColumn scenario. */
 export function getColumnDefault(): Case<ColumnSummary> { return getColumnFoundDefault(); }
 
+/** Script the added branch. */
+export function addColumnAdded(value: ColumnSummary, failure?: Failure): Case<ColumnSummary> { return branchCase("added", value, failure); }
+/** Script the providerRejected branch. */
+export function addColumnProviderRejected(value: ColumnSummary, failure?: Failure): Case<ColumnSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function addColumnDefect(value: ColumnSummary, failure?: Failure): Case<ColumnSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of addColumn. */
+export function addColumnRetry(failure: Failure, retryAfterMs = 0): Case<ColumnSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain addColumn attempt. */
+export function addColumnUncertain(value: ColumnSummary, failure: Failure): Case<ColumnSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario addedDefault for addColumn. */
+export function addColumnAddedDefault(): Case<ColumnSummary> {
+  const value = ColumnSummarySchema.parse({"id":2001,"title":"Task","type":"TEXT_NUMBER"});
+  return branchCase("added", value);
+}
+/** Default addColumn scenario. */
+export function addColumnDefault(): Case<ColumnSummary> { return addColumnAddedDefault(); }
+
+/** Script the updated branch. */
+export function updateColumnUpdated(value: ColumnSummary, failure?: Failure): Case<ColumnSummary> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateColumnNotFound(value: ColumnSummary, failure?: Failure): Case<ColumnSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateColumnProviderRejected(value: ColumnSummary, failure?: Failure): Case<ColumnSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateColumnInvalidResponse(value: ColumnSummary, failure?: Failure): Case<ColumnSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateColumnDefect(value: ColumnSummary, failure?: Failure): Case<ColumnSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateColumn. */
+export function updateColumnRetry(failure: Failure, retryAfterMs = 0): Case<ColumnSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateColumn. */
+export function updateColumnUpdatedDefault(): Case<ColumnSummary> {
+  const value = ColumnSummarySchema.parse({"id":2001,"title":"Task","type":"TEXT_NUMBER"});
+  return branchCase("updated", value);
+}
+/** Default updateColumn scenario. */
+export function updateColumnDefault(): Case<ColumnSummary> { return updateColumnUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteColumnDeleted(value: DeleteColumnOutput, failure?: Failure): Case<DeleteColumnOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteColumnNotFound(value: DeleteColumnOutput, failure?: Failure): Case<DeleteColumnOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteColumnProviderRejected(value: DeleteColumnOutput, failure?: Failure): Case<DeleteColumnOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteColumnInvalidResponse(value: DeleteColumnOutput, failure?: Failure): Case<DeleteColumnOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteColumnDefect(value: DeleteColumnOutput, failure?: Failure): Case<DeleteColumnOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteColumn. */
+export function deleteColumnRetry(failure: Failure, retryAfterMs = 0): Case<DeleteColumnOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteColumn. */
+export function deleteColumnDeletedDefault(): Case<DeleteColumnOutput> {
+  const value = DeleteColumnOutputSchema.parse({"columnId":2001});
+  return branchCase("deleted", value);
+}
+/** Default deleteColumn scenario. */
+export function deleteColumnDefault(): Case<DeleteColumnOutput> { return deleteColumnDeletedDefault(); }
+
 /** Script the found branch. */
 export function getFolderFound(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("found", value, failure); }
 /** Script the notFound branch. */
@@ -222,6 +525,82 @@ export function getFolderFoundDefault(): Case<FolderSummary> {
 }
 /** Default getFolder scenario. */
 export function getFolderDefault(): Case<FolderSummary> { return getFolderFoundDefault(); }
+
+/** Script the created branch. */
+export function createFolderInWorkspaceCreated(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createFolderInWorkspaceProviderRejected(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createFolderInWorkspaceDefect(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createFolderInWorkspace. */
+export function createFolderInWorkspaceRetry(failure: Failure, retryAfterMs = 0): Case<FolderSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createFolderInWorkspace attempt. */
+export function createFolderInWorkspaceUncertain(value: FolderSummary, failure: Failure): Case<FolderSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createFolderInWorkspace. */
+export function createFolderInWorkspaceCreatedDefault(): Case<FolderSummary> {
+  const value = FolderSummarySchema.parse({"id":5001,"name":"Meridian Folder"});
+  return branchCase("created", value);
+}
+/** Default createFolderInWorkspace scenario. */
+export function createFolderInWorkspaceDefault(): Case<FolderSummary> { return createFolderInWorkspaceCreatedDefault(); }
+
+/** Script the created branch. */
+export function createFolderInFolderCreated(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createFolderInFolderProviderRejected(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createFolderInFolderDefect(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createFolderInFolder. */
+export function createFolderInFolderRetry(failure: Failure, retryAfterMs = 0): Case<FolderSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createFolderInFolder attempt. */
+export function createFolderInFolderUncertain(value: FolderSummary, failure: Failure): Case<FolderSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createFolderInFolder. */
+export function createFolderInFolderCreatedDefault(): Case<FolderSummary> {
+  const value = FolderSummarySchema.parse({"id":5001,"name":"Meridian Folder"});
+  return branchCase("created", value);
+}
+/** Default createFolderInFolder scenario. */
+export function createFolderInFolderDefault(): Case<FolderSummary> { return createFolderInFolderCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateFolderUpdated(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateFolderNotFound(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateFolderProviderRejected(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateFolderInvalidResponse(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateFolderDefect(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateFolder. */
+export function updateFolderRetry(failure: Failure, retryAfterMs = 0): Case<FolderSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateFolder. */
+export function updateFolderUpdatedDefault(): Case<FolderSummary> {
+  const value = FolderSummarySchema.parse({"id":5001,"name":"Meridian Folder"});
+  return branchCase("updated", value);
+}
+/** Default updateFolder scenario. */
+export function updateFolderDefault(): Case<FolderSummary> { return updateFolderUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteFolderDeleted(value: DeleteFolderOutput, failure?: Failure): Case<DeleteFolderOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteFolderNotFound(value: DeleteFolderOutput, failure?: Failure): Case<DeleteFolderOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteFolderProviderRejected(value: DeleteFolderOutput, failure?: Failure): Case<DeleteFolderOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteFolderInvalidResponse(value: DeleteFolderOutput, failure?: Failure): Case<DeleteFolderOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteFolderDefect(value: DeleteFolderOutput, failure?: Failure): Case<DeleteFolderOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteFolder. */
+export function deleteFolderRetry(failure: Failure, retryAfterMs = 0): Case<DeleteFolderOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteFolder. */
+export function deleteFolderDeletedDefault(): Case<DeleteFolderOutput> {
+  const value = DeleteFolderOutputSchema.parse({"folderId":5001});
+  return branchCase("deleted", value);
+}
+/** Default deleteFolder scenario. */
+export function deleteFolderDefault(): Case<DeleteFolderOutput> { return deleteFolderDeletedDefault(); }
 
 /** Script the listed branch. */
 export function listWorkspacesListed(value: WorkspacePage, failure?: Failure): Case<WorkspacePage> { return branchCase("listed", value, failure); }
@@ -261,27 +640,119 @@ export function getWorkspaceFoundDefault(): Case<WorkspaceSummary> {
 /** Default getWorkspace scenario. */
 export function getWorkspaceDefault(): Case<WorkspaceSummary> { return getWorkspaceFoundDefault(); }
 
+/** Script the created branch. */
+export function createWorkspaceCreated(value: WorkspaceSummary, failure?: Failure): Case<WorkspaceSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createWorkspaceProviderRejected(value: WorkspaceSummary, failure?: Failure): Case<WorkspaceSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createWorkspaceDefect(value: WorkspaceSummary, failure?: Failure): Case<WorkspaceSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createWorkspace. */
+export function createWorkspaceRetry(failure: Failure, retryAfterMs = 0): Case<WorkspaceSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createWorkspace attempt. */
+export function createWorkspaceUncertain(value: WorkspaceSummary, failure: Failure): Case<WorkspaceSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createWorkspace. */
+export function createWorkspaceCreatedDefault(): Case<WorkspaceSummary> {
+  const value = WorkspaceSummarySchema.parse({"id":4001,"name":"Meridian Workspace"});
+  return branchCase("created", value);
+}
+/** Default createWorkspace scenario. */
+export function createWorkspaceDefault(): Case<WorkspaceSummary> { return createWorkspaceCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateWorkspaceUpdated(value: WorkspaceSummary, failure?: Failure): Case<WorkspaceSummary> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateWorkspaceNotFound(value: WorkspaceSummary, failure?: Failure): Case<WorkspaceSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateWorkspaceProviderRejected(value: WorkspaceSummary, failure?: Failure): Case<WorkspaceSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateWorkspaceInvalidResponse(value: WorkspaceSummary, failure?: Failure): Case<WorkspaceSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateWorkspaceDefect(value: WorkspaceSummary, failure?: Failure): Case<WorkspaceSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateWorkspace. */
+export function updateWorkspaceRetry(failure: Failure, retryAfterMs = 0): Case<WorkspaceSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateWorkspace. */
+export function updateWorkspaceUpdatedDefault(): Case<WorkspaceSummary> {
+  const value = WorkspaceSummarySchema.parse({"id":4001,"name":"Meridian Workspace"});
+  return branchCase("updated", value);
+}
+/** Default updateWorkspace scenario. */
+export function updateWorkspaceDefault(): Case<WorkspaceSummary> { return updateWorkspaceUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteWorkspaceDeleted(value: DeleteWorkspaceOutput, failure?: Failure): Case<DeleteWorkspaceOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteWorkspaceNotFound(value: DeleteWorkspaceOutput, failure?: Failure): Case<DeleteWorkspaceOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteWorkspaceProviderRejected(value: DeleteWorkspaceOutput, failure?: Failure): Case<DeleteWorkspaceOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteWorkspaceInvalidResponse(value: DeleteWorkspaceOutput, failure?: Failure): Case<DeleteWorkspaceOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteWorkspaceDefect(value: DeleteWorkspaceOutput, failure?: Failure): Case<DeleteWorkspaceOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteWorkspace. */
+export function deleteWorkspaceRetry(failure: Failure, retryAfterMs = 0): Case<DeleteWorkspaceOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteWorkspace. */
+export function deleteWorkspaceDeletedDefault(): Case<DeleteWorkspaceOutput> {
+  const value = DeleteWorkspaceOutputSchema.parse({"workspaceId":4001});
+  return branchCase("deleted", value);
+}
+/** Default deleteWorkspace scenario. */
+export function deleteWorkspaceDefault(): Case<DeleteWorkspaceOutput> { return deleteWorkspaceDeletedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listSheets: MockQuery<ListSheetsInput, SheetPage>;
   readonly #getSheet: MockQuery<GetSheetInput, Sheet>;
   readonly #getRow: MockQuery<GetRowInput, SheetRow>;
+  readonly #addRow: MockMutation<AddRowInput, SheetRow>;
+  readonly #updateRow: MockMutation<UpdateRowInput, SheetRow>;
+  readonly #deleteRow: MockMutation<DeleteRowInput, DeleteRowOutput>;
+  readonly #createSheetInWorkspace: MockMutation<CreateSheetInWorkspaceInput, SheetSummary>;
+  readonly #createSheetInFolder: MockMutation<CreateSheetInFolderInput, SheetSummary>;
+  readonly #updateSheet: MockMutation<UpdateSheetInput, SheetSummary>;
+  readonly #deleteSheet: MockMutation<DeleteSheetInput, DeleteSheetOutput>;
   readonly #listColumns: MockQuery<ListColumnsInput, ColumnPage>;
   readonly #getColumn: MockQuery<GetColumnInput, ColumnSummary>;
+  readonly #addColumn: MockMutation<AddColumnInput, ColumnSummary>;
+  readonly #updateColumn: MockMutation<UpdateColumnInput, ColumnSummary>;
+  readonly #deleteColumn: MockMutation<DeleteColumnInput, DeleteColumnOutput>;
   readonly #getFolder: MockQuery<GetFolderInput, FolderSummary>;
+  readonly #createFolderInWorkspace: MockMutation<CreateFolderInWorkspaceInput, FolderSummary>;
+  readonly #createFolderInFolder: MockMutation<CreateFolderInFolderInput, FolderSummary>;
+  readonly #updateFolder: MockMutation<UpdateFolderInput, FolderSummary>;
+  readonly #deleteFolder: MockMutation<DeleteFolderInput, DeleteFolderOutput>;
   readonly #listWorkspaces: MockQuery<ListWorkspacesInput, WorkspacePage>;
   readonly #getWorkspace: MockQuery<GetWorkspaceInput, WorkspaceSummary>;
+  readonly #createWorkspace: MockMutation<CreateWorkspaceInput, WorkspaceSummary>;
+  readonly #updateWorkspace: MockMutation<UpdateWorkspaceInput, WorkspaceSummary>;
+  readonly #deleteWorkspace: MockMutation<DeleteWorkspaceInput, DeleteWorkspaceOutput>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listSheets = newQuery<ListSheetsInput, SheetPage>(ListSheetsDefinition).default(listSheetsDefault());
     this.#getSheet = newQuery<GetSheetInput, Sheet>(GetSheetDefinition).default(getSheetDefault());
     this.#getRow = newQuery<GetRowInput, SheetRow>(GetRowDefinition).default(getRowDefault());
+    this.#addRow = newMutation<AddRowInput, SheetRow>(AddRowDefinition).default(addRowDefault());
+    this.#updateRow = newMutation<UpdateRowInput, SheetRow>(UpdateRowDefinition).default(updateRowDefault());
+    this.#deleteRow = newMutation<DeleteRowInput, DeleteRowOutput>(DeleteRowDefinition).default(deleteRowDefault());
+    this.#createSheetInWorkspace = newMutation<CreateSheetInWorkspaceInput, SheetSummary>(CreateSheetInWorkspaceDefinition).default(createSheetInWorkspaceDefault());
+    this.#createSheetInFolder = newMutation<CreateSheetInFolderInput, SheetSummary>(CreateSheetInFolderDefinition).default(createSheetInFolderDefault());
+    this.#updateSheet = newMutation<UpdateSheetInput, SheetSummary>(UpdateSheetDefinition).default(updateSheetDefault());
+    this.#deleteSheet = newMutation<DeleteSheetInput, DeleteSheetOutput>(DeleteSheetDefinition).default(deleteSheetDefault());
     this.#listColumns = newQuery<ListColumnsInput, ColumnPage>(ListColumnsDefinition).default(listColumnsDefault());
     this.#getColumn = newQuery<GetColumnInput, ColumnSummary>(GetColumnDefinition).default(getColumnDefault());
+    this.#addColumn = newMutation<AddColumnInput, ColumnSummary>(AddColumnDefinition).default(addColumnDefault());
+    this.#updateColumn = newMutation<UpdateColumnInput, ColumnSummary>(UpdateColumnDefinition).default(updateColumnDefault());
+    this.#deleteColumn = newMutation<DeleteColumnInput, DeleteColumnOutput>(DeleteColumnDefinition).default(deleteColumnDefault());
     this.#getFolder = newQuery<GetFolderInput, FolderSummary>(GetFolderDefinition).default(getFolderDefault());
+    this.#createFolderInWorkspace = newMutation<CreateFolderInWorkspaceInput, FolderSummary>(CreateFolderInWorkspaceDefinition).default(createFolderInWorkspaceDefault());
+    this.#createFolderInFolder = newMutation<CreateFolderInFolderInput, FolderSummary>(CreateFolderInFolderDefinition).default(createFolderInFolderDefault());
+    this.#updateFolder = newMutation<UpdateFolderInput, FolderSummary>(UpdateFolderDefinition).default(updateFolderDefault());
+    this.#deleteFolder = newMutation<DeleteFolderInput, DeleteFolderOutput>(DeleteFolderDefinition).default(deleteFolderDefault());
     this.#listWorkspaces = newQuery<ListWorkspacesInput, WorkspacePage>(ListWorkspacesDefinition).default(listWorkspacesDefault());
     this.#getWorkspace = newQuery<GetWorkspaceInput, WorkspaceSummary>(GetWorkspaceDefinition).default(getWorkspaceDefault());
+    this.#createWorkspace = newMutation<CreateWorkspaceInput, WorkspaceSummary>(CreateWorkspaceDefinition).default(createWorkspaceDefault());
+    this.#updateWorkspace = newMutation<UpdateWorkspaceInput, WorkspaceSummary>(UpdateWorkspaceDefinition).default(updateWorkspaceDefault());
+    this.#deleteWorkspace = newMutation<DeleteWorkspaceInput, DeleteWorkspaceOutput>(DeleteWorkspaceDefinition).default(deleteWorkspaceDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
@@ -289,19 +760,53 @@ export class GeneratedMock implements Operations {
   listSheets(): MockQuery<ListSheetsInput, SheetPage> { return this.#listSheets; }
   getSheet(): MockQuery<GetSheetInput, Sheet> { return this.#getSheet; }
   getRow(): MockQuery<GetRowInput, SheetRow> { return this.#getRow; }
+  addRow(): MockMutation<AddRowInput, SheetRow> { return this.#addRow; }
+  updateRow(): MockMutation<UpdateRowInput, SheetRow> { return this.#updateRow; }
+  deleteRow(): MockMutation<DeleteRowInput, DeleteRowOutput> { return this.#deleteRow; }
+  createSheetInWorkspace(): MockMutation<CreateSheetInWorkspaceInput, SheetSummary> { return this.#createSheetInWorkspace; }
+  createSheetInFolder(): MockMutation<CreateSheetInFolderInput, SheetSummary> { return this.#createSheetInFolder; }
+  updateSheet(): MockMutation<UpdateSheetInput, SheetSummary> { return this.#updateSheet; }
+  deleteSheet(): MockMutation<DeleteSheetInput, DeleteSheetOutput> { return this.#deleteSheet; }
   listColumns(): MockQuery<ListColumnsInput, ColumnPage> { return this.#listColumns; }
   getColumn(): MockQuery<GetColumnInput, ColumnSummary> { return this.#getColumn; }
+  addColumn(): MockMutation<AddColumnInput, ColumnSummary> { return this.#addColumn; }
+  updateColumn(): MockMutation<UpdateColumnInput, ColumnSummary> { return this.#updateColumn; }
+  deleteColumn(): MockMutation<DeleteColumnInput, DeleteColumnOutput> { return this.#deleteColumn; }
   getFolder(): MockQuery<GetFolderInput, FolderSummary> { return this.#getFolder; }
+  createFolderInWorkspace(): MockMutation<CreateFolderInWorkspaceInput, FolderSummary> { return this.#createFolderInWorkspace; }
+  createFolderInFolder(): MockMutation<CreateFolderInFolderInput, FolderSummary> { return this.#createFolderInFolder; }
+  updateFolder(): MockMutation<UpdateFolderInput, FolderSummary> { return this.#updateFolder; }
+  deleteFolder(): MockMutation<DeleteFolderInput, DeleteFolderOutput> { return this.#deleteFolder; }
   listWorkspaces(): MockQuery<ListWorkspacesInput, WorkspacePage> { return this.#listWorkspaces; }
   getWorkspace(): MockQuery<GetWorkspaceInput, WorkspaceSummary> { return this.#getWorkspace; }
+  createWorkspace(): MockMutation<CreateWorkspaceInput, WorkspaceSummary> { return this.#createWorkspace; }
+  updateWorkspace(): MockMutation<UpdateWorkspaceInput, WorkspaceSummary> { return this.#updateWorkspace; }
+  deleteWorkspace(): MockMutation<DeleteWorkspaceInput, DeleteWorkspaceOutput> { return this.#deleteWorkspace; }
   assertNoFailures(): void {
     this.#listSheets.assertNoFailures();
     this.#getSheet.assertNoFailures();
     this.#getRow.assertNoFailures();
+    this.#addRow.assertNoFailures();
+    this.#updateRow.assertNoFailures();
+    this.#deleteRow.assertNoFailures();
+    this.#createSheetInWorkspace.assertNoFailures();
+    this.#createSheetInFolder.assertNoFailures();
+    this.#updateSheet.assertNoFailures();
+    this.#deleteSheet.assertNoFailures();
     this.#listColumns.assertNoFailures();
     this.#getColumn.assertNoFailures();
+    this.#addColumn.assertNoFailures();
+    this.#updateColumn.assertNoFailures();
+    this.#deleteColumn.assertNoFailures();
     this.#getFolder.assertNoFailures();
+    this.#createFolderInWorkspace.assertNoFailures();
+    this.#createFolderInFolder.assertNoFailures();
+    this.#updateFolder.assertNoFailures();
+    this.#deleteFolder.assertNoFailures();
     this.#listWorkspaces.assertNoFailures();
     this.#getWorkspace.assertNoFailures();
+    this.#createWorkspace.assertNoFailures();
+    this.#updateWorkspace.assertNoFailures();
+    this.#deleteWorkspace.assertNoFailures();
   }
 }

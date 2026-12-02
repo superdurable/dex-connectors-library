@@ -8,8 +8,11 @@ import { GetSheetDefinition, ListSheetsDefinition } from './generated/definition
 
 import { GetRowOperation, ListColumnsOperation, GetColumnOperation, GetFolderOperation, ListWorkspacesOperation, GetWorkspaceOperation } from './queries.js';
 
+import { AddRowOperation, UpdateRowOperation, DeleteRowOperation, CreateSheetInWorkspaceOperation, CreateSheetInFolderOperation, UpdateSheetOperation, DeleteSheetOperation, AddColumnOperation, UpdateColumnOperation, DeleteColumnOperation, CreateFolderInWorkspaceOperation, CreateFolderInFolderOperation, UpdateFolderOperation, DeleteFolderOperation, CreateWorkspaceOperation, UpdateWorkspaceOperation, DeleteWorkspaceOperation } from './mutations.js';
+
 type Sender = (request: ProviderRequest) => Promise<ProviderResponse>;
-type Exchange = { status: number; headers: ProviderResponse['headers']; body: Uint8Array; tooLarge: boolean; interrupted?: boolean };
+/** Bounded provider response metadata. @internal */
+export type Exchange = { status: number; headers: ProviderResponse['headers']; body: Uint8Array; tooLarge: boolean; interrupted?: boolean };
 const emptyPage: SheetPage = { sheets: [], pageNumber: 0, totalCount: 0 };
 const emptySheet: Sheet = { id: 0, name: '', columns: [], rows: [] };
 
@@ -44,6 +47,24 @@ export class Client {
   /** Bind the listWorkspaces Query. */ listWorkspaces(): ListWorkspacesOperation { return new ListWorkspacesOperation(this); }
   /** Bind the getWorkspace Query. */ getWorkspace(): GetWorkspaceOperation { return new GetWorkspaceOperation(this); }
 
+  /** Bind the addRow Mutation. */ addRow(): AddRowOperation { return new AddRowOperation(this); }
+  /** Bind the updateRow Mutation. */ updateRow(): UpdateRowOperation { return new UpdateRowOperation(this); }
+  /** Bind the deleteRow Mutation. */ deleteRow(): DeleteRowOperation { return new DeleteRowOperation(this); }
+  /** Bind the createSheetInWorkspace Mutation. */ createSheetInWorkspace(): CreateSheetInWorkspaceOperation { return new CreateSheetInWorkspaceOperation(this); }
+  /** Bind the createSheetInFolder Mutation. */ createSheetInFolder(): CreateSheetInFolderOperation { return new CreateSheetInFolderOperation(this); }
+  /** Bind the updateSheet Mutation. */ updateSheet(): UpdateSheetOperation { return new UpdateSheetOperation(this); }
+  /** Bind the deleteSheet Mutation. */ deleteSheet(): DeleteSheetOperation { return new DeleteSheetOperation(this); }
+  /** Bind the addColumn Mutation. */ addColumn(): AddColumnOperation { return new AddColumnOperation(this); }
+  /** Bind the updateColumn Mutation. */ updateColumn(): UpdateColumnOperation { return new UpdateColumnOperation(this); }
+  /** Bind the deleteColumn Mutation. */ deleteColumn(): DeleteColumnOperation { return new DeleteColumnOperation(this); }
+  /** Bind the createFolderInWorkspace Mutation. */ createFolderInWorkspace(): CreateFolderInWorkspaceOperation { return new CreateFolderInWorkspaceOperation(this); }
+  /** Bind the createFolderInFolder Mutation. */ createFolderInFolder(): CreateFolderInFolderOperation { return new CreateFolderInFolderOperation(this); }
+  /** Bind the updateFolder Mutation. */ updateFolder(): UpdateFolderOperation { return new UpdateFolderOperation(this); }
+  /** Bind the deleteFolder Mutation. */ deleteFolder(): DeleteFolderOperation { return new DeleteFolderOperation(this); }
+  /** Bind the createWorkspace Mutation. */ createWorkspace(): CreateWorkspaceOperation { return new CreateWorkspaceOperation(this); }
+  /** Bind the updateWorkspace Mutation. */ updateWorkspace(): UpdateWorkspaceOperation { return new UpdateWorkspaceOperation(this); }
+  /** Bind the deleteWorkspace Mutation. */ deleteWorkspace(): DeleteWorkspaceOperation { return new DeleteWorkspaceOperation(this); }
+
   /** Read and classify a bounded Smartsheet JSON response. @internal */
   async invokeGet<T>(
     call: Call, path: string, empty: T, success: string, notFound: string, decode: (body: Uint8Array) => T,
@@ -58,17 +79,26 @@ export class Client {
   }
 
   /** Send one read and retain the status even when the body exceeds the limit. */
-  async exchange(call: Call, path: string): Promise<Exchange | { failure: Failure; branch: string; retryAfterMs: number }> {
+  async exchange(call: Call, path: string, method: 'GET' | 'PUT' | 'POST' | 'DELETE' = 'GET', payload?: object, signal = call.context.cancellationSignal): Promise<Exchange | { failure: Failure; branch: string; retryAfterMs: number }> {
     let key: string;
     try {
-      const resolved = await this.credentials.resolve(call, call.context.cancellationSignal);
+      const resolved = await this.credentials.resolve(call, signal);
       if (!(resolved.apiKey instanceof SecretString) || !isHeaderSafeCredential(resolved.apiKey.reveal())) throw new TypeError('invalid credential');
       key = resolved.apiKey.reveal();
     } catch {
       return { failure: failure(call, 'AUTHENTICATION', 'connection credentials are invalid'), branch: 'defect', retryAfterMs: 0 };
     }
     try {
-      const response = await this.send({ url: `${this.baseUrl}${path}`, method: 'GET', headers: { Accept: 'application/json', Authorization: `Bearer ${key}` }, maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs, addressPolicy: 'privateNetworkHTTP', signal: call.context.cancellationSignal });
+      const body = payload === undefined ? undefined : Buffer.from(JSON.stringify(payload));
+      const response = await this.send({
+        url: this.baseUrl + path, method,
+        headers: {
+          Accept: 'application/json', Authorization: `Bearer ${key}`,
+          ...(body === undefined ? {} : { 'Content-Type': 'application/json', 'Content-Length': String(body.byteLength) }),
+        },
+        ...(body === undefined ? {} : { body }),
+        maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs, addressPolicy: 'privateNetworkHTTP', signal,
+      });
       return { status: response.status, headers: response.headers, body: response.body, tooLarge: response.body.length > this.maxResponseBytes };
     } catch (error) {
       if (error instanceof BodyTooLargeError && error.status !== undefined) return { status: error.status, headers: error.headers ?? {}, body: new Uint8Array(), tooLarge: true };
@@ -109,14 +139,18 @@ export function branch<T>(call: Call, branchId: string, value: T, kind: Failure[
 function fromFailure<T>(result: { failure: Failure; branch: string; retryAfterMs: number }, zero: T): QueryAttempt<T> { return result.branch === 'retry' ? newQueryRetry(result.failure, result.retryAfterMs) : newQueryBranch(result.branch, zero, {}, result.failure); }
 function classifyStatus<T>(call: Call, result: Exchange, zero: T, notFoundBranch: string): QueryAttempt<T> {
   const status = result.status;
-  const retryHeader = result.headers['retry-after'];
-  const retryAfterMs = parseRetryAfter(Array.isArray(retryHeader) ? retryHeader[0] ?? '' : retryHeader ?? '');
+  const retryAfterMs = responseRetryAfter(result);
   if (status === 429) return newQueryRetry(failure(call, 'RATE_LIMIT', 'provider rate limit'), retryAfterMs);
   if (status === 408 || status === 409 || status >= 500) return newQueryRetry(failure(call, 'AVAILABILITY', 'provider temporarily unavailable'), retryAfterMs);
   if (status === 404 && notFoundBranch !== 'providerRejected') return branch(call, notFoundBranch, zero, 'NOT_FOUND', 'provider resource was not found');
   if (status === 401) return branch(call, 'providerRejected', zero, 'AUTHENTICATION', 'provider rejected the API key');
   if (status === 403) return branch(call, 'providerRejected', zero, 'AUTHORIZATION', 'provider denied the request');
   return branch(call, 'providerRejected', zero, 'PROVIDER_REJECTION', `provider rejected HTTP ${status}`);
+}
+/** Parse a provider Retry-After header as milliseconds. @internal */
+export function responseRetryAfter(result: Exchange): number {
+  const header = Object.entries(result.headers).find(([key]) => key.toLowerCase() === 'retry-after')?.[1];
+  return parseRetryAfter(Array.isArray(header) ? header[0] ?? '' : header ?? '');
 }
 /** Common Smartsheet response handling. @internal */
 export function object(value: unknown): Record<string, unknown> { if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('object expected'); return value as Record<string, unknown>; }

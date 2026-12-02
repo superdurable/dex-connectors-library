@@ -120,23 +120,27 @@ export class GetWorkspaceOperation extends ResourceQuery<models.GetWorkspaceInpu
   }
 }
 
-function isValidID(value: number): boolean { return Number.isSafeInteger(value) && value > 0; }
+/** Common Smartsheet resource projection. @internal */
+export function isValidID(value: number): boolean { return Number.isSafeInteger(value) && value > 0; }
 
-function decodeSheetRow(value: unknown): models.SheetRow {
+/** Common Smartsheet resource projection. @internal */
+export function decodeSheetRow(value: unknown): models.SheetRow {
   const row = object(value);
   const id = readInteger(row.id), cells = array(row.cells);
   if (!isValidID(id) || !cells) throw new TypeError('invalid Smartsheet row');
   return { id, cells };
 }
 
-function decodeColumn(value: unknown): models.ColumnSummary {
+/** Common Smartsheet resource projection. @internal */
+export function decodeColumn(value: unknown): models.ColumnSummary {
   const column = object(value);
   const id = readInteger(column.id), title = string(column.title), type = string(column.type);
   if (!isValidID(id) || !title || !type) throw new TypeError('invalid Smartsheet column');
   return { id, title, type };
 }
 
-function decodeNamedResource(value: unknown): { id: number; name: string } {
+/** Common Smartsheet resource projection. @internal */
+export function decodeNamedResource(value: unknown): { id: number; name: string } {
   const resource = object(value);
   const id = readInteger(resource.id), name = string(resource.name);
   if (!isValidID(id) || !name) throw new TypeError('invalid Smartsheet metadata');
@@ -149,7 +153,8 @@ function entries(page: Record<string, unknown>): unknown[] {
   return data;
 }
 
-function readInteger(value: unknown): number {
+/** Common Smartsheet resource projection. @internal */
+export function readInteger(value: unknown): number {
   if (value == null) return 0;
   const nativeJSON = JSON as typeof JSON & { isRawJSON(value: unknown): value is { rawJSON: string } };
   if (!nativeJSON.isRawJSON(value) || !/^-?(?:0|[1-9][0-9]*)$/.test(value.rawJSON)) throw new TypeError('integer expected');

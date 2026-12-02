@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListSheetsInput, SheetPage, GetSheetInput, Sheet, GetRowInput, SheetRow, ListColumnsInput, ColumnPage, GetColumnInput, ColumnSummary, GetFolderInput, FolderSummary, ListWorkspacesInput, WorkspacePage, GetWorkspaceInput, WorkspaceSummary } from './models.js';
+import type { ListSheetsInput, SheetPage, GetSheetInput, Sheet, GetRowInput, SheetRow, AddRowInput, UpdateRowInput, DeleteRowInput, DeleteRowOutput, CreateSheetInWorkspaceInput, SheetSummary, CreateSheetInFolderInput, UpdateSheetInput, DeleteSheetInput, DeleteSheetOutput, ListColumnsInput, ColumnPage, GetColumnInput, ColumnSummary, AddColumnInput, UpdateColumnInput, DeleteColumnInput, DeleteColumnOutput, GetFolderInput, FolderSummary, CreateFolderInWorkspaceInput, CreateFolderInFolderInput, UpdateFolderInput, DeleteFolderInput, DeleteFolderOutput, ListWorkspacesInput, WorkspacePage, GetWorkspaceInput, WorkspaceSummary, CreateWorkspaceInput, UpdateWorkspaceInput, DeleteWorkspaceInput, DeleteWorkspaceOutput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -15,16 +15,50 @@ export interface Operations {
   getSheet(): Query<GetSheetInput, Sheet>;
   /** Invoke getRow through this connection. */
   getRow(): Query<GetRowInput, SheetRow>;
+  /** Invoke addRow through this connection. */
+  addRow(): Mutation<AddRowInput, SheetRow>;
+  /** Invoke updateRow through this connection. */
+  updateRow(): Mutation<UpdateRowInput, SheetRow>;
+  /** Invoke deleteRow through this connection. */
+  deleteRow(): Mutation<DeleteRowInput, DeleteRowOutput>;
+  /** Invoke createSheetInWorkspace through this connection. */
+  createSheetInWorkspace(): Mutation<CreateSheetInWorkspaceInput, SheetSummary>;
+  /** Invoke createSheetInFolder through this connection. */
+  createSheetInFolder(): Mutation<CreateSheetInFolderInput, SheetSummary>;
+  /** Invoke updateSheet through this connection. */
+  updateSheet(): Mutation<UpdateSheetInput, SheetSummary>;
+  /** Invoke deleteSheet through this connection. */
+  deleteSheet(): Mutation<DeleteSheetInput, DeleteSheetOutput>;
   /** Invoke listColumns through this connection. */
   listColumns(): Query<ListColumnsInput, ColumnPage>;
   /** Invoke getColumn through this connection. */
   getColumn(): Query<GetColumnInput, ColumnSummary>;
+  /** Invoke addColumn through this connection. */
+  addColumn(): Mutation<AddColumnInput, ColumnSummary>;
+  /** Invoke updateColumn through this connection. */
+  updateColumn(): Mutation<UpdateColumnInput, ColumnSummary>;
+  /** Invoke deleteColumn through this connection. */
+  deleteColumn(): Mutation<DeleteColumnInput, DeleteColumnOutput>;
   /** Invoke getFolder through this connection. */
   getFolder(): Query<GetFolderInput, FolderSummary>;
+  /** Invoke createFolderInWorkspace through this connection. */
+  createFolderInWorkspace(): Mutation<CreateFolderInWorkspaceInput, FolderSummary>;
+  /** Invoke createFolderInFolder through this connection. */
+  createFolderInFolder(): Mutation<CreateFolderInFolderInput, FolderSummary>;
+  /** Invoke updateFolder through this connection. */
+  updateFolder(): Mutation<UpdateFolderInput, FolderSummary>;
+  /** Invoke deleteFolder through this connection. */
+  deleteFolder(): Mutation<DeleteFolderInput, DeleteFolderOutput>;
   /** Invoke listWorkspaces through this connection. */
   listWorkspaces(): Query<ListWorkspacesInput, WorkspacePage>;
   /** Invoke getWorkspace through this connection. */
   getWorkspace(): Query<GetWorkspaceInput, WorkspaceSummary>;
+  /** Invoke createWorkspace through this connection. */
+  createWorkspace(): Mutation<CreateWorkspaceInput, WorkspaceSummary>;
+  /** Invoke updateWorkspace through this connection. */
+  updateWorkspace(): Mutation<UpdateWorkspaceInput, WorkspaceSummary>;
+  /** Invoke deleteWorkspace through this connection. */
+  deleteWorkspace(): Mutation<DeleteWorkspaceInput, DeleteWorkspaceOutput>;
 }
 
 /** Named connector connection kept outside Flow state. */

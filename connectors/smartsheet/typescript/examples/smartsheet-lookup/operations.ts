@@ -28,17 +28,19 @@ import {
 import { parseProviderJSON } from '../../src/client.js';
 
 const ConnectionName = 'smartsheet';
-const jsonRowResult = jsonCodec<QueryResult<SheetRow>>();
-const rowResultCodec: Codec<QueryResult<SheetRow>> = {
-  ...jsonRowResult,
-  decode(input) {
-    const decoded = jsonRowResult.decode(input);
-    if (input.kind !== 'json') throw new TypeError('Smartsheet row result must be JSON');
-    const { value } = parseProviderJSON(input.data) as QueryResult<SheetRow>;
-    return { ...decoded, value: { ...decoded.value, cells: value.cells } };
-  },
-};
-
+/** Preserve raw cell numbers when a Dex Step receives a row result. */
+export function rowResultCodec<Result extends { value: SheetRow }>(): Codec<Result> {
+  const json = jsonCodec<Result>();
+  return {
+    ...json,
+    decode(input) {
+      const decoded = json.decode(input);
+      if (input.kind !== 'json') throw new TypeError('Smartsheet row result must be JSON');
+      const { value } = parseProviderJSON(input.data) as Result;
+      return { ...decoded, value: { ...decoded.value, cells: value.cells } };
+    },
+  };
+}
 
 
 /** Read one row and its cells from a sheet. */
@@ -65,7 +67,7 @@ export class GetRowFlow implements Flow<GetRowInput> {
 // dex:group group-id:smartsheet group-label:"Smartsheet"
 // dex:explanation text:"Return the successful result."
 class GetRowCompleted implements Step<QueryResult<SheetRow>> {
-  readonly inputCodec = rowResultCodec;
+  readonly inputCodec = rowResultCodec<QueryResult<SheetRow>>();
   getStepType(): string { return 'SmartsheetGetRowCompleted'; }
   execute(context: Context, result: QueryResult<SheetRow>): StepDecision {
     void context;

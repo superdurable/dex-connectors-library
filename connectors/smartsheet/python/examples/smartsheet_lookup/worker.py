@@ -12,7 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.smartsheet import new_project_connection
 
-from . import operations
+from . import operations, write_flows
 from .flow import CONNECTION_NAME, SmartsheetLookupFlow
 
 
@@ -32,6 +32,23 @@ async def run_worker() -> None:
                 operations.GetFolderFlow(connection),
                 operations.ListWorkspacesFlow(connection),
                 operations.GetWorkspaceFlow(connection),
+                write_flows.AddRowFlow(connection),
+                write_flows.UpdateRowFlow(connection),
+                write_flows.DeleteRowFlow(connection),
+                write_flows.CreateSheetInWorkspaceFlow(connection),
+                write_flows.CreateSheetInFolderFlow(connection),
+                write_flows.UpdateSheetFlow(connection),
+                write_flows.DeleteSheetFlow(connection),
+                write_flows.AddColumnFlow(connection),
+                write_flows.UpdateColumnFlow(connection),
+                write_flows.DeleteColumnFlow(connection),
+                write_flows.CreateFolderInWorkspaceFlow(connection),
+                write_flows.CreateFolderInFolderFlow(connection),
+                write_flows.UpdateFolderFlow(connection),
+                write_flows.DeleteFolderFlow(connection),
+                write_flows.CreateWorkspaceFlow(connection),
+                write_flows.UpdateWorkspaceFlow(connection),
+                write_flows.DeleteWorkspaceFlow(connection),
             ],
             allow_async_handlers=True,
         )

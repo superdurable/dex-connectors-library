@@ -1,6 +1,6 @@
 {
   "connectorId": "smartsheet",
-  "releaseTag": "connectors/smartsheet/go/v0.3.0",
+  "releaseTag": "connectors/smartsheet/go/v0.3.1",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-smartsheet",
@@ -171,6 +171,468 @@
       }
     },
     {
+      "name": "new_add_row_step",
+      "kind": "mutation",
+      "operationId": "addRow",
+      "inputType": "AddRowInput",
+      "description": "Append one text-cell row to a sheet.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "added",
+          "field": "added",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "RowCellInput": {
+            "additionalProperties": false,
+            "description": "RowCellInput sets a text cell in a row.",
+            "properties": {
+              "columnId": {
+                "description": "ColumnID is a column ID from getSheet.",
+                "type": "integer"
+              },
+              "value": {
+                "description": "Value is the text value to write, at most 4000 characters.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "columnId",
+              "value"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "AddRowInput appends one row to a sheet.",
+        "properties": {
+          "cells": {
+            "description": "Cells are text values for distinct columns in that sheet.",
+            "items": {
+              "$ref": "#/$defs/RowCellInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "sheetId": {
+            "description": "SheetID is the positive decimal sheet ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cells",
+          "sheetId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_row_step",
+      "kind": "mutation",
+      "operationId": "updateRow",
+      "inputType": "UpdateRowInput",
+      "description": "Replace text values in one row's cells.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "RowCellInput": {
+            "additionalProperties": false,
+            "description": "RowCellInput sets a text cell in a row.",
+            "properties": {
+              "columnId": {
+                "description": "ColumnID is a column ID from getSheet.",
+                "type": "integer"
+              },
+              "value": {
+                "description": "Value is the text value to write, at most 4000 characters.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "columnId",
+              "value"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UpdateRowInput replaces text values in one row's cells.",
+        "properties": {
+          "cells": {
+            "description": "Cells are text values for distinct columns.",
+            "items": {
+              "$ref": "#/$defs/RowCellInput"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "rowId": {
+            "description": "RowID is the positive decimal row ID.",
+            "type": "integer"
+          },
+          "sheetId": {
+            "description": "SheetID is the positive decimal sheet ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "cells",
+          "rowId",
+          "sheetId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_row_step",
+      "kind": "mutation",
+      "operationId": "deleteRow",
+      "inputType": "DeleteRowInput",
+      "description": "Remove one row from a sheet.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteRowInput identifies a row to remove.",
+        "properties": {
+          "rowId": {
+            "description": "RowID is the positive decimal row ID.",
+            "type": "integer"
+          },
+          "sheetId": {
+            "description": "SheetID is the positive decimal sheet ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "rowId",
+          "sheetId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_sheet_in_workspace_step",
+      "kind": "mutation",
+      "operationId": "createSheetInWorkspace",
+      "inputType": "CreateSheetInWorkspaceInput",
+      "description": "Create a sheet with one primary text column at a workspace top level.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateSheetInWorkspaceInput creates a sheet at a workspace's top level.",
+        "properties": {
+          "name": {
+            "description": "Name is the new sheet's display name.",
+            "type": "string"
+          },
+          "primaryColumnTitle": {
+            "description": "PrimaryColumnTitle is the title of its required text primary column.",
+            "type": "string"
+          },
+          "workspaceId": {
+            "description": "WorkspaceID is the positive decimal workspace ID from Smartsheet Home.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "primaryColumnTitle",
+          "workspaceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_sheet_in_folder_step",
+      "kind": "mutation",
+      "operationId": "createSheetInFolder",
+      "inputType": "CreateSheetInFolderInput",
+      "description": "Create a sheet with one primary text column in a folder.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateSheetInFolderInput creates a sheet within a folder.",
+        "properties": {
+          "folderId": {
+            "description": "FolderID is the positive decimal folder ID from Smartsheet Home.",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Name is the new sheet's display name.",
+            "type": "string"
+          },
+          "primaryColumnTitle": {
+            "description": "PrimaryColumnTitle is the title of its required text primary column.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "folderId",
+          "name",
+          "primaryColumnTitle"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_sheet_step",
+      "kind": "mutation",
+      "operationId": "updateSheet",
+      "inputType": "UpdateSheetInput",
+      "description": "Replace a sheet's display name.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateSheetInput replaces a sheet's name.",
+        "properties": {
+          "name": {
+            "description": "Name is the replacement display name.",
+            "type": "string"
+          },
+          "sheetId": {
+            "description": "SheetID is the positive decimal sheet ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "sheetId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_sheet_step",
+      "kind": "mutation",
+      "operationId": "deleteSheet",
+      "inputType": "DeleteSheetInput",
+      "description": "Delete one sheet by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSheetInput identifies a sheet to remove.",
+        "properties": {
+          "sheetId": {
+            "description": "SheetID is the positive decimal sheet ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sheetId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_columns_step",
       "kind": "query",
       "operationId": "listColumns",
@@ -283,6 +745,188 @@
       }
     },
     {
+      "name": "new_add_column_step",
+      "kind": "mutation",
+      "operationId": "addColumn",
+      "inputType": "AddColumnInput",
+      "description": "Add one text/number column to a sheet.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "added",
+          "field": "added",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "AddColumnInput adds a text/number column to a sheet.",
+        "properties": {
+          "index": {
+            "description": "Index is the 0-based insertion position; zero inserts first.",
+            "type": "integer"
+          },
+          "sheetId": {
+            "description": "SheetID is the positive sheet ID.",
+            "type": "integer"
+          },
+          "title": {
+            "description": "Title is the new column title, at most 50 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "index",
+          "sheetId",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_column_step",
+      "kind": "mutation",
+      "operationId": "updateColumn",
+      "inputType": "UpdateColumnInput",
+      "description": "Rename one column without changing its type.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateColumnInput renames a column.",
+        "properties": {
+          "columnId": {
+            "description": "ColumnID is the positive column ID.",
+            "type": "integer"
+          },
+          "sheetId": {
+            "description": "SheetID is the positive sheet ID.",
+            "type": "integer"
+          },
+          "title": {
+            "description": "Title is the replacement title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "columnId",
+          "sheetId",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_column_step",
+      "kind": "mutation",
+      "operationId": "deleteColumn",
+      "inputType": "DeleteColumnInput",
+      "description": "Delete one column from a sheet.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteColumnInput identifies a column to remove.",
+        "properties": {
+          "columnId": {
+            "description": "ColumnID is the positive column ID.",
+            "type": "integer"
+          },
+          "sheetId": {
+            "description": "SheetID is the positive sheet ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "columnId",
+          "sheetId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_get_folder_step",
       "kind": "query",
       "operationId": "getFolder",
@@ -324,6 +968,227 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "GetFolderInput identifies a folder.",
+        "properties": {
+          "folderId": {
+            "description": "FolderID is the positive folder ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "folderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_folder_in_workspace_step",
+      "kind": "mutation",
+      "operationId": "createFolderInWorkspace",
+      "inputType": "CreateFolderInWorkspaceInput",
+      "description": "Create one folder in a workspace.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateFolderInWorkspaceInput creates a folder in a workspace.",
+        "properties": {
+          "name": {
+            "description": "Name is the new folder name, at most 50 characters.",
+            "type": "string"
+          },
+          "workspaceId": {
+            "description": "WorkspaceID is the positive parent workspace ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "workspaceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_folder_in_folder_step",
+      "kind": "mutation",
+      "operationId": "createFolderInFolder",
+      "inputType": "CreateFolderInFolderInput",
+      "description": "Create one nested folder.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateFolderInFolderInput creates a nested folder.",
+        "properties": {
+          "folderId": {
+            "description": "FolderID is the positive parent folder ID.",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Name is the new folder name, at most 50 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "folderId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_folder_step",
+      "kind": "mutation",
+      "operationId": "updateFolder",
+      "inputType": "UpdateFolderInput",
+      "description": "Rename one folder.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateFolderInput renames a folder.",
+        "properties": {
+          "folderId": {
+            "description": "FolderID is the positive folder ID.",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Name is the replacement name, at most 50 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "folderId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_folder_step",
+      "kind": "mutation",
+      "operationId": "deleteFolder",
+      "inputType": "DeleteFolderInput",
+      "description": "Delete one folder.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteFolderInput identifies a folder to remove.",
         "properties": {
           "folderId": {
             "description": "FolderID is the positive folder ID.",
@@ -428,6 +1293,168 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "GetWorkspaceInput identifies a workspace.",
+        "properties": {
+          "workspaceId": {
+            "description": "WorkspaceID is the positive workspace ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "workspaceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_workspace_step",
+      "kind": "mutation",
+      "operationId": "createWorkspace",
+      "inputType": "CreateWorkspaceInput",
+      "description": "Create one workspace.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateWorkspaceInput creates a workspace.",
+        "properties": {
+          "name": {
+            "description": "Name is the workspace display name, at most 255 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_workspace_step",
+      "kind": "mutation",
+      "operationId": "updateWorkspace",
+      "inputType": "UpdateWorkspaceInput",
+      "description": "Rename one workspace.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateWorkspaceInput renames a workspace.",
+        "properties": {
+          "name": {
+            "description": "Name is the replacement workspace name.",
+            "type": "string"
+          },
+          "workspaceId": {
+            "description": "WorkspaceID is the positive workspace ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "name",
+          "workspaceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_workspace_step",
+      "kind": "mutation",
+      "operationId": "deleteWorkspace",
+      "inputType": "DeleteWorkspaceInput",
+      "description": "Delete one workspace.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteWorkspaceInput identifies a workspace to remove.",
         "properties": {
           "workspaceId": {
             "description": "WorkspaceID is the positive workspace ID.",

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "smartsheet";
@@ -104,6 +104,235 @@ export const GetRowDefinition: QueryDefinition = {
 /** Manifest metadata for getRow. */
 export const GetRowMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for addRow. */
+export const AddRowBranch = {
+  Added: "added",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Smartsheet added the row. */
+export const AddRowBranchAdded = AddRowBranch.Added;
+/** Smartsheet rejected the row. */
+export const AddRowBranchProviderRejected = AddRowBranch.ProviderRejected;
+/** The row create outcome cannot be confirmed. */
+export const AddRowBranchUncertain = AddRowBranch.Uncertain;
+/** Row input or credentials are invalid. */
+export const AddRowBranchDefect = AddRowBranch.Defect;
+/** Manifest definition for addRow. */
+export const AddRowDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "addRow" },
+  branches: [
+    { id: "added", description: "Smartsheet added the row." },
+    { id: "providerRejected", description: "Smartsheet rejected the row.", optional: true },
+    { id: "uncertain", description: "The row create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Row input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for addRow. */
+export const AddRowMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateRow. */
+export const UpdateRowBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Smartsheet updated the row. */
+export const UpdateRowBranchUpdated = UpdateRowBranch.Updated;
+/** Smartsheet did not find the row. */
+export const UpdateRowBranchNotFound = UpdateRowBranch.NotFound;
+/** Smartsheet rejected the update. */
+export const UpdateRowBranchProviderRejected = UpdateRowBranch.ProviderRejected;
+/** Smartsheet returned malformed row JSON. */
+export const UpdateRowBranchInvalidResponse = UpdateRowBranch.InvalidResponse;
+/** Row input or credentials are invalid. */
+export const UpdateRowBranchDefect = UpdateRowBranch.Defect;
+/** Manifest definition for updateRow. */
+export const UpdateRowDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateRow" },
+  branches: [
+    { id: "updated", description: "Smartsheet updated the row." },
+    { id: "notFound", description: "Smartsheet did not find the row.", optional: true },
+    { id: "providerRejected", description: "Smartsheet rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Smartsheet returned malformed row JSON.", optional: true },
+    { id: "defect", description: "Row input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateRow. */
+export const UpdateRowMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteRow. */
+export const DeleteRowBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Smartsheet deleted the row. */
+export const DeleteRowBranchDeleted = DeleteRowBranch.Deleted;
+/** Smartsheet did not find the row. */
+export const DeleteRowBranchNotFound = DeleteRowBranch.NotFound;
+/** Smartsheet rejected the delete. */
+export const DeleteRowBranchProviderRejected = DeleteRowBranch.ProviderRejected;
+/** Smartsheet returned malformed delete confirmation. */
+export const DeleteRowBranchInvalidResponse = DeleteRowBranch.InvalidResponse;
+/** Row ID or credentials are invalid. */
+export const DeleteRowBranchDefect = DeleteRowBranch.Defect;
+/** Manifest definition for deleteRow. */
+export const DeleteRowDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteRow" },
+  branches: [
+    { id: "deleted", description: "Smartsheet deleted the row." },
+    { id: "notFound", description: "Smartsheet did not find the row.", optional: true },
+    { id: "providerRejected", description: "Smartsheet rejected the delete.", optional: true },
+    { id: "invalidResponse", description: "Smartsheet returned malformed delete confirmation.", optional: true },
+    { id: "defect", description: "Row ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteRow. */
+export const DeleteRowMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createSheetInWorkspace. */
+export const CreateSheetInWorkspaceBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Smartsheet created the sheet. */
+export const CreateSheetInWorkspaceBranchCreated = CreateSheetInWorkspaceBranch.Created;
+/** Smartsheet providerRejected outcome for the sheet. */
+export const CreateSheetInWorkspaceBranchProviderRejected = CreateSheetInWorkspaceBranch.ProviderRejected;
+/** The sheet create outcome cannot be confirmed. */
+export const CreateSheetInWorkspaceBranchUncertain = CreateSheetInWorkspaceBranch.Uncertain;
+/** Sheet input or credentials are invalid. */
+export const CreateSheetInWorkspaceBranchDefect = CreateSheetInWorkspaceBranch.Defect;
+/** Manifest definition for createSheetInWorkspace. */
+export const CreateSheetInWorkspaceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createSheetInWorkspace" },
+  branches: [
+    { id: "created", description: "Smartsheet created the sheet." },
+    { id: "providerRejected", description: "Smartsheet providerRejected outcome for the sheet.", optional: true },
+    { id: "uncertain", description: "The sheet create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Sheet input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createSheetInWorkspace. */
+export const CreateSheetInWorkspaceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createSheetInFolder. */
+export const CreateSheetInFolderBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Smartsheet created the sheet. */
+export const CreateSheetInFolderBranchCreated = CreateSheetInFolderBranch.Created;
+/** Smartsheet providerRejected outcome for the sheet. */
+export const CreateSheetInFolderBranchProviderRejected = CreateSheetInFolderBranch.ProviderRejected;
+/** The sheet create outcome cannot be confirmed. */
+export const CreateSheetInFolderBranchUncertain = CreateSheetInFolderBranch.Uncertain;
+/** Sheet input or credentials are invalid. */
+export const CreateSheetInFolderBranchDefect = CreateSheetInFolderBranch.Defect;
+/** Manifest definition for createSheetInFolder. */
+export const CreateSheetInFolderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createSheetInFolder" },
+  branches: [
+    { id: "created", description: "Smartsheet created the sheet." },
+    { id: "providerRejected", description: "Smartsheet providerRejected outcome for the sheet.", optional: true },
+    { id: "uncertain", description: "The sheet create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Sheet input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createSheetInFolder. */
+export const CreateSheetInFolderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateSheet. */
+export const UpdateSheetBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Smartsheet updated the sheet. */
+export const UpdateSheetBranchUpdated = UpdateSheetBranch.Updated;
+/** Smartsheet notFound outcome for the sheet. */
+export const UpdateSheetBranchNotFound = UpdateSheetBranch.NotFound;
+/** Smartsheet providerRejected outcome for the sheet. */
+export const UpdateSheetBranchProviderRejected = UpdateSheetBranch.ProviderRejected;
+/** Smartsheet invalidResponse outcome for the sheet. */
+export const UpdateSheetBranchInvalidResponse = UpdateSheetBranch.InvalidResponse;
+/** Sheet input or credentials are invalid. */
+export const UpdateSheetBranchDefect = UpdateSheetBranch.Defect;
+/** Manifest definition for updateSheet. */
+export const UpdateSheetDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateSheet" },
+  branches: [
+    { id: "updated", description: "Smartsheet updated the sheet." },
+    { id: "notFound", description: "Smartsheet notFound outcome for the sheet.", optional: true },
+    { id: "providerRejected", description: "Smartsheet providerRejected outcome for the sheet.", optional: true },
+    { id: "invalidResponse", description: "Smartsheet invalidResponse outcome for the sheet.", optional: true },
+    { id: "defect", description: "Sheet input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateSheet. */
+export const UpdateSheetMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteSheet. */
+export const DeleteSheetBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Smartsheet deleted the sheet. */
+export const DeleteSheetBranchDeleted = DeleteSheetBranch.Deleted;
+/** Smartsheet notFound outcome for the sheet. */
+export const DeleteSheetBranchNotFound = DeleteSheetBranch.NotFound;
+/** Smartsheet providerRejected outcome for the sheet. */
+export const DeleteSheetBranchProviderRejected = DeleteSheetBranch.ProviderRejected;
+/** Smartsheet invalidResponse outcome for the sheet. */
+export const DeleteSheetBranchInvalidResponse = DeleteSheetBranch.InvalidResponse;
+/** Sheet input or credentials are invalid. */
+export const DeleteSheetBranchDefect = DeleteSheetBranch.Defect;
+/** Manifest definition for deleteSheet. */
+export const DeleteSheetDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteSheet" },
+  branches: [
+    { id: "deleted", description: "Smartsheet deleted the sheet." },
+    { id: "notFound", description: "Smartsheet notFound outcome for the sheet.", optional: true },
+    { id: "providerRejected", description: "Smartsheet providerRejected outcome for the sheet.", optional: true },
+    { id: "invalidResponse", description: "Smartsheet invalidResponse outcome for the sheet.", optional: true },
+    { id: "defect", description: "Sheet input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteSheet. */
+export const DeleteSheetMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listColumns. */
 export const ListColumnsBranch = {
   Listed: "listed",
@@ -166,6 +395,105 @@ export const GetColumnDefinition: QueryDefinition = {
 /** Manifest metadata for getColumn. */
 export const GetColumnMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for addColumn. */
+export const AddColumnBranch = {
+  Added: "added",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Smartsheet added the column. */
+export const AddColumnBranchAdded = AddColumnBranch.Added;
+/** Smartsheet rejected the column. */
+export const AddColumnBranchProviderRejected = AddColumnBranch.ProviderRejected;
+/** Column creation cannot be confirmed. */
+export const AddColumnBranchUncertain = AddColumnBranch.Uncertain;
+/** Column input or credentials are invalid. */
+export const AddColumnBranchDefect = AddColumnBranch.Defect;
+/** Manifest definition for addColumn. */
+export const AddColumnDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "addColumn" },
+  branches: [
+    { id: "added", description: "Smartsheet added the column." },
+    { id: "providerRejected", description: "Smartsheet rejected the column.", optional: true },
+    { id: "uncertain", description: "Column creation cannot be confirmed.", optional: true },
+    { id: "defect", description: "Column input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for addColumn. */
+export const AddColumnMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateColumn. */
+export const UpdateColumnBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Smartsheet renamed the column. */
+export const UpdateColumnBranchUpdated = UpdateColumnBranch.Updated;
+/** Smartsheet did not find the column. */
+export const UpdateColumnBranchNotFound = UpdateColumnBranch.NotFound;
+/** Smartsheet rejected the rename. */
+export const UpdateColumnBranchProviderRejected = UpdateColumnBranch.ProviderRejected;
+/** Smartsheet returned invalid column JSON. */
+export const UpdateColumnBranchInvalidResponse = UpdateColumnBranch.InvalidResponse;
+/** Column input or credentials are invalid. */
+export const UpdateColumnBranchDefect = UpdateColumnBranch.Defect;
+/** Manifest definition for updateColumn. */
+export const UpdateColumnDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateColumn" },
+  branches: [
+    { id: "updated", description: "Smartsheet renamed the column." },
+    { id: "notFound", description: "Smartsheet did not find the column.", optional: true },
+    { id: "providerRejected", description: "Smartsheet rejected the rename.", optional: true },
+    { id: "invalidResponse", description: "Smartsheet returned invalid column JSON.", optional: true },
+    { id: "defect", description: "Column input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateColumn. */
+export const UpdateColumnMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteColumn. */
+export const DeleteColumnBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Smartsheet deleted the column. */
+export const DeleteColumnBranchDeleted = DeleteColumnBranch.Deleted;
+/** Smartsheet did not find the column. */
+export const DeleteColumnBranchNotFound = DeleteColumnBranch.NotFound;
+/** Smartsheet rejected the delete. */
+export const DeleteColumnBranchProviderRejected = DeleteColumnBranch.ProviderRejected;
+/** Smartsheet returned invalid delete confirmation. */
+export const DeleteColumnBranchInvalidResponse = DeleteColumnBranch.InvalidResponse;
+/** Column ID or credentials are invalid. */
+export const DeleteColumnBranchDefect = DeleteColumnBranch.Defect;
+/** Manifest definition for deleteColumn. */
+export const DeleteColumnDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteColumn" },
+  branches: [
+    { id: "deleted", description: "Smartsheet deleted the column." },
+    { id: "notFound", description: "Smartsheet did not find the column.", optional: true },
+    { id: "providerRejected", description: "Smartsheet rejected the delete.", optional: true },
+    { id: "invalidResponse", description: "Smartsheet returned invalid delete confirmation.", optional: true },
+    { id: "defect", description: "Column ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteColumn. */
+export const DeleteColumnMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getFolder. */
 export const GetFolderBranch = {
   Found: "found",
@@ -198,6 +526,136 @@ export const GetFolderDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getFolder. */
 export const GetFolderMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createFolderInWorkspace. */
+export const CreateFolderInWorkspaceBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Smartsheet created the folder. */
+export const CreateFolderInWorkspaceBranchCreated = CreateFolderInWorkspaceBranch.Created;
+/** Folder providerRejected outcome. */
+export const CreateFolderInWorkspaceBranchProviderRejected = CreateFolderInWorkspaceBranch.ProviderRejected;
+/** Folder uncertain outcome. */
+export const CreateFolderInWorkspaceBranchUncertain = CreateFolderInWorkspaceBranch.Uncertain;
+/** Folder defect outcome. */
+export const CreateFolderInWorkspaceBranchDefect = CreateFolderInWorkspaceBranch.Defect;
+/** Manifest definition for createFolderInWorkspace. */
+export const CreateFolderInWorkspaceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createFolderInWorkspace" },
+  branches: [
+    { id: "created", description: "Smartsheet created the folder." },
+    { id: "providerRejected", description: "Folder providerRejected outcome.", optional: true },
+    { id: "uncertain", description: "Folder uncertain outcome.", optional: true },
+    { id: "defect", description: "Folder defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createFolderInWorkspace. */
+export const CreateFolderInWorkspaceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createFolderInFolder. */
+export const CreateFolderInFolderBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Smartsheet created the folder. */
+export const CreateFolderInFolderBranchCreated = CreateFolderInFolderBranch.Created;
+/** Folder providerRejected outcome. */
+export const CreateFolderInFolderBranchProviderRejected = CreateFolderInFolderBranch.ProviderRejected;
+/** Folder uncertain outcome. */
+export const CreateFolderInFolderBranchUncertain = CreateFolderInFolderBranch.Uncertain;
+/** Folder defect outcome. */
+export const CreateFolderInFolderBranchDefect = CreateFolderInFolderBranch.Defect;
+/** Manifest definition for createFolderInFolder. */
+export const CreateFolderInFolderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createFolderInFolder" },
+  branches: [
+    { id: "created", description: "Smartsheet created the folder." },
+    { id: "providerRejected", description: "Folder providerRejected outcome.", optional: true },
+    { id: "uncertain", description: "Folder uncertain outcome.", optional: true },
+    { id: "defect", description: "Folder defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createFolderInFolder. */
+export const CreateFolderInFolderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateFolder. */
+export const UpdateFolderBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Smartsheet updated the folder. */
+export const UpdateFolderBranchUpdated = UpdateFolderBranch.Updated;
+/** Folder notFound outcome. */
+export const UpdateFolderBranchNotFound = UpdateFolderBranch.NotFound;
+/** Folder providerRejected outcome. */
+export const UpdateFolderBranchProviderRejected = UpdateFolderBranch.ProviderRejected;
+/** Folder invalidResponse outcome. */
+export const UpdateFolderBranchInvalidResponse = UpdateFolderBranch.InvalidResponse;
+/** Folder defect outcome. */
+export const UpdateFolderBranchDefect = UpdateFolderBranch.Defect;
+/** Manifest definition for updateFolder. */
+export const UpdateFolderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateFolder" },
+  branches: [
+    { id: "updated", description: "Smartsheet updated the folder." },
+    { id: "notFound", description: "Folder notFound outcome.", optional: true },
+    { id: "providerRejected", description: "Folder providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "Folder invalidResponse outcome.", optional: true },
+    { id: "defect", description: "Folder defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateFolder. */
+export const UpdateFolderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteFolder. */
+export const DeleteFolderBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Smartsheet deleted the folder. */
+export const DeleteFolderBranchDeleted = DeleteFolderBranch.Deleted;
+/** Folder notFound outcome. */
+export const DeleteFolderBranchNotFound = DeleteFolderBranch.NotFound;
+/** Folder providerRejected outcome. */
+export const DeleteFolderBranchProviderRejected = DeleteFolderBranch.ProviderRejected;
+/** Folder invalidResponse outcome. */
+export const DeleteFolderBranchInvalidResponse = DeleteFolderBranch.InvalidResponse;
+/** Folder defect outcome. */
+export const DeleteFolderBranchDefect = DeleteFolderBranch.Defect;
+/** Manifest definition for deleteFolder. */
+export const DeleteFolderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteFolder" },
+  branches: [
+    { id: "deleted", description: "Smartsheet deleted the folder." },
+    { id: "notFound", description: "Folder notFound outcome.", optional: true },
+    { id: "providerRejected", description: "Folder providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "Folder invalidResponse outcome.", optional: true },
+    { id: "defect", description: "Folder defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteFolder. */
+export const DeleteFolderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listWorkspaces. */
 export const ListWorkspacesBranch = {
@@ -260,3 +718,102 @@ export const GetWorkspaceDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getWorkspace. */
 export const GetWorkspaceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createWorkspace. */
+export const CreateWorkspaceBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Smartsheet created the workspace. */
+export const CreateWorkspaceBranchCreated = CreateWorkspaceBranch.Created;
+/** Workspace providerRejected outcome. */
+export const CreateWorkspaceBranchProviderRejected = CreateWorkspaceBranch.ProviderRejected;
+/** Workspace uncertain outcome. */
+export const CreateWorkspaceBranchUncertain = CreateWorkspaceBranch.Uncertain;
+/** Workspace defect outcome. */
+export const CreateWorkspaceBranchDefect = CreateWorkspaceBranch.Defect;
+/** Manifest definition for createWorkspace. */
+export const CreateWorkspaceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createWorkspace" },
+  branches: [
+    { id: "created", description: "Smartsheet created the workspace." },
+    { id: "providerRejected", description: "Workspace providerRejected outcome.", optional: true },
+    { id: "uncertain", description: "Workspace uncertain outcome.", optional: true },
+    { id: "defect", description: "Workspace defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createWorkspace. */
+export const CreateWorkspaceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateWorkspace. */
+export const UpdateWorkspaceBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Smartsheet updated the workspace. */
+export const UpdateWorkspaceBranchUpdated = UpdateWorkspaceBranch.Updated;
+/** Workspace notFound outcome. */
+export const UpdateWorkspaceBranchNotFound = UpdateWorkspaceBranch.NotFound;
+/** Workspace providerRejected outcome. */
+export const UpdateWorkspaceBranchProviderRejected = UpdateWorkspaceBranch.ProviderRejected;
+/** Workspace invalidResponse outcome. */
+export const UpdateWorkspaceBranchInvalidResponse = UpdateWorkspaceBranch.InvalidResponse;
+/** Workspace defect outcome. */
+export const UpdateWorkspaceBranchDefect = UpdateWorkspaceBranch.Defect;
+/** Manifest definition for updateWorkspace. */
+export const UpdateWorkspaceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateWorkspace" },
+  branches: [
+    { id: "updated", description: "Smartsheet updated the workspace." },
+    { id: "notFound", description: "Workspace notFound outcome.", optional: true },
+    { id: "providerRejected", description: "Workspace providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "Workspace invalidResponse outcome.", optional: true },
+    { id: "defect", description: "Workspace defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateWorkspace. */
+export const UpdateWorkspaceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteWorkspace. */
+export const DeleteWorkspaceBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Smartsheet deleted the workspace. */
+export const DeleteWorkspaceBranchDeleted = DeleteWorkspaceBranch.Deleted;
+/** Workspace notFound outcome. */
+export const DeleteWorkspaceBranchNotFound = DeleteWorkspaceBranch.NotFound;
+/** Workspace providerRejected outcome. */
+export const DeleteWorkspaceBranchProviderRejected = DeleteWorkspaceBranch.ProviderRejected;
+/** Workspace invalidResponse outcome. */
+export const DeleteWorkspaceBranchInvalidResponse = DeleteWorkspaceBranch.InvalidResponse;
+/** Workspace defect outcome. */
+export const DeleteWorkspaceBranchDefect = DeleteWorkspaceBranch.Defect;
+/** Manifest definition for deleteWorkspace. */
+export const DeleteWorkspaceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteWorkspace" },
+  branches: [
+    { id: "deleted", description: "Smartsheet deleted the workspace." },
+    { id: "notFound", description: "Workspace notFound outcome.", optional: true },
+    { id: "providerRejected", description: "Workspace providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "Workspace invalidResponse outcome.", optional: true },
+    { id: "defect", description: "Workspace defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteWorkspace. */
+export const DeleteWorkspaceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

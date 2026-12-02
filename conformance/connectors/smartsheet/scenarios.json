@@ -1002,6 +1002,206 @@
       "callId": "ff1d5f4b-cfd2-50f2-8596-36d334b34613",
       "exchanges": [
         {
+          "body": "{\"id\":3001,\"cells\":[{\"columnId\":2001,\"value\":\"Planning\"},{\"columnId\":2001,\"value\":null}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/2.0/sheets/1001/rows/3001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "AVAILABILITY",
+        "output": {
+          "cells": [],
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "ff1d5f4b-cfd2-50f2-8596-36d334b34613",
+      "input": {
+        "cells": [
+          {
+            "columnId": 2001,
+            "value": "Planning"
+          }
+        ],
+        "sheetId": 1001
+      },
+      "name": "addRow-null-overwrites-read-back-cell",
+      "operation": "addRow",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "ff1d5f4b-cfd2-50f2-8596-36d334b34613",
+        "providerId": "3001",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "ff1d5f4b-cfd2-50f2-8596-36d334b34613",
+      "exchanges": [
+        {
+          "body": "{\"id\":3001,\"cells\":[{\"columnId\":2001,\"value\":\"Planning\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/2.0/sheets/1001/rows/3001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "added",
+        "failureKind": "",
+        "output": {
+          "cells": [
+            {
+              "columnId": 2001,
+              "value": "Planning"
+            }
+          ],
+          "id": 3001
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ff1d5f4b-cfd2-50f2-8596-36d334b34613",
+      "input": {
+        "cells": [
+          {
+            "columnId": 2001,
+            "value": "Planning"
+          }
+        ],
+        "sheetId": 1001
+      },
+      "name": "addRow-confirm-saved-id",
+      "operation": "addRow",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "ff1d5f4b-cfd2-50f2-8596-36d334b34613",
+        "providerId": "3001",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "ff1d5f4b-cfd2-50f2-8596-36d334b34613",
+      "exchanges": [
+        {
+          "body": "{\"errorCode\":1001,\"message\":\"Request rejected\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2.0/sheets/1001/rows",
+          "requestBody": [
+            {
+              "cells": [
+                {
+                  "columnId": 2001,
+                  "value": "Planning"
+                }
+              ]
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "ff1d5f4b-cfd2-50f2-8596-36d334b34613",
+          "state": "canResend"
+        },
+        "output": {
+          "cells": [],
+          "id": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ff1d5f4b-cfd2-50f2-8596-36d334b34613",
+      "input": {
+        "cells": [
+          {
+            "columnId": 2001,
+            "value": "Planning"
+          }
+        ],
+        "sheetId": 1001
+      },
+      "name": "addRow-definite-refusal",
+      "operation": "addRow"
+    },
+    {
+      "callId": "ff1d5f4b-cfd2-50f2-8596-36d334b34613",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "cells": [],
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ff1d5f4b-cfd2-50f2-8596-36d334b34613",
+      "input": {
+        "cells": [
+          {
+            "columnId": 2001,
+            "value": "Planning"
+          }
+        ],
+        "sheetId": 0
+      },
+      "name": "addRow-defect",
+      "operation": "addRow"
+    },
+    {
+      "callId": "ff1d5f4b-cfd2-50f2-8596-36d334b34613",
+      "exchanges": [
+        {
           "body": "",
           "headers": {},
           "keyMode": "absent",
@@ -1298,6 +1498,35 @@
         "sheetId": 1001
       },
       "name": "updateRow-updated",
+      "operation": "updateRow"
+    },
+    {
+      "callId": "f3ea240d-b1bf-5a64-a666-32c340957faa",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "cells": [],
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f3ea240d-b1bf-5a64-a666-32c340957faa",
+      "input": {
+        "cells": [
+          {
+            "columnId": 2001,
+            "value": "Planning"
+          }
+        ],
+        "rowId": 0,
+        "sheetId": 1001
+      },
+      "name": "updateRow-defect",
       "operation": "updateRow"
     },
     {
@@ -1688,6 +1917,28 @@
     },
     {
       "callId": "55fc69e3-d453-5f49-ae42-7423e37ba8c5",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "rowId": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "55fc69e3-d453-5f49-ae42-7423e37ba8c5",
+      "input": {
+        "rowId": 0,
+        "sheetId": 1001
+      },
+      "name": "deleteRow-defect",
+      "operation": "deleteRow"
+    },
+    {
+      "callId": "55fc69e3-d453-5f49-ae42-7423e37ba8c5",
       "exchanges": [
         {
           "body": "{\"errorCode\":1001,\"message\":\"Resource not found\"}",
@@ -2034,6 +2285,89 @@
       "callId": "6b3b3f4c-448c-50bb-9bfb-e71249263944",
       "exchanges": [
         {
+          "body": "{\"errorCode\":1001,\"message\":\"Request rejected\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2.0/workspaces/1002/sheets",
+          "requestBody": {
+            "columns": [
+              {
+                "primary": true,
+                "title": "Task",
+                "type": "TEXT_NUMBER"
+              }
+            ],
+            "name": "Meridian Planning"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "6b3b3f4c-448c-50bb-9bfb-e71249263944",
+          "state": "canResend"
+        },
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6b3b3f4c-448c-50bb-9bfb-e71249263944",
+      "input": {
+        "name": "Meridian Planning",
+        "primaryColumnTitle": "Task",
+        "workspaceId": 1002
+      },
+      "name": "createSheetInWorkspace-definite-refusal",
+      "operation": "createSheetInWorkspace"
+    },
+    {
+      "callId": "6b3b3f4c-448c-50bb-9bfb-e71249263944",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6b3b3f4c-448c-50bb-9bfb-e71249263944",
+      "input": {
+        "name": "Meridian Planning",
+        "primaryColumnTitle": "Task",
+        "workspaceId": 0
+      },
+      "name": "createSheetInWorkspace-defect",
+      "operation": "createSheetInWorkspace"
+    },
+    {
+      "callId": "6b3b3f4c-448c-50bb-9bfb-e71249263944",
+      "exchanges": [
+        {
           "body": "",
           "headers": {},
           "keyMode": "absent",
@@ -2316,6 +2650,89 @@
       "callId": "034d5b03-de1d-55f7-9805-5d180c33f3de",
       "exchanges": [
         {
+          "body": "{\"errorCode\":1001,\"message\":\"Request rejected\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2.0/folders/1003/sheets",
+          "requestBody": {
+            "columns": [
+              {
+                "primary": true,
+                "title": "Task",
+                "type": "TEXT_NUMBER"
+              }
+            ],
+            "name": "Meridian Planning"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "034d5b03-de1d-55f7-9805-5d180c33f3de",
+          "state": "canResend"
+        },
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "034d5b03-de1d-55f7-9805-5d180c33f3de",
+      "input": {
+        "folderId": 1003,
+        "name": "Meridian Planning",
+        "primaryColumnTitle": "Task"
+      },
+      "name": "createSheetInFolder-definite-refusal",
+      "operation": "createSheetInFolder"
+    },
+    {
+      "callId": "034d5b03-de1d-55f7-9805-5d180c33f3de",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "034d5b03-de1d-55f7-9805-5d180c33f3de",
+      "input": {
+        "folderId": 0,
+        "name": "Meridian Planning",
+        "primaryColumnTitle": "Task"
+      },
+      "name": "createSheetInFolder-defect",
+      "operation": "createSheetInFolder"
+    },
+    {
+      "callId": "034d5b03-de1d-55f7-9805-5d180c33f3de",
+      "exchanges": [
+        {
           "body": "",
           "headers": {},
           "keyMode": "absent",
@@ -2577,6 +2994,29 @@
         "sheetId": 1001
       },
       "name": "updateSheet-updated",
+      "operation": "updateSheet"
+    },
+    {
+      "callId": "3ade499e-d96c-5869-b621-04bb18aec558",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3ade499e-d96c-5869-b621-04bb18aec558",
+      "input": {
+        "name": "Meridian Planning",
+        "sheetId": 0
+      },
+      "name": "updateSheet-defect",
       "operation": "updateSheet"
     },
     {
@@ -2873,6 +3313,27 @@
         "sheetId": 1001
       },
       "name": "deleteSheet-deleted",
+      "operation": "deleteSheet"
+    },
+    {
+      "callId": "7814394e-1f36-5aa3-beaa-a41a00e535c2",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "sheetId": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7814394e-1f36-5aa3-beaa-a41a00e535c2",
+      "input": {
+        "sheetId": 0
+      },
+      "name": "deleteSheet-defect",
       "operation": "deleteSheet"
     },
     {
@@ -3778,6 +4239,63 @@
       "callId": "3d8c88cb-80c7-558e-850b-c5919e4f8fb5",
       "exchanges": [
         {
+          "body": "{\"errorCode\":1001,\"message\":\"Request rejected\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2.0/sheets/1001/columns",
+          "requestBody": [
+            {
+              "index": 1,
+              "title": "Task",
+              "type": "TEXT_NUMBER"
+            }
+          ],
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "3d8c88cb-80c7-558e-850b-c5919e4f8fb5",
+          "state": "canResend"
+        },
+        "output": {
+          "id": 0,
+          "title": "",
+          "type": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3d8c88cb-80c7-558e-850b-c5919e4f8fb5",
+      "input": {
+        "index": 1,
+        "sheetId": 1001,
+        "title": "Task"
+      },
+      "name": "addColumn-definite-refusal",
+      "operation": "addColumn"
+    },
+    {
+      "callId": "3d8c88cb-80c7-558e-850b-c5919e4f8fb5",
+      "exchanges": [
+        {
           "body": "{}",
           "headers": {},
           "keyMode": "absent",
@@ -4413,6 +4931,69 @@
         "sheetId": 1001
       },
       "name": "deleteColumn-deleted",
+      "operation": "deleteColumn"
+    },
+    {
+      "attempts": 2,
+      "callId": "55c29ddc-e827-57da-9fb7-55a674e7c742",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/2.0/sheets/1001/columns/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"errorCode\":1001,\"message\":\"Resource not found\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/2.0/sheets/1001/columns/2001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "columnId": 2001
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "55c29ddc-e827-57da-9fb7-55a674e7c742",
+      "input": {
+        "columnId": 2001,
+        "sheetId": 1001
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "deleteColumn-retry-confirmed-absent",
       "operation": "deleteColumn"
     },
     {
@@ -6811,6 +7392,259 @@
         "name": "Meridian Workspace"
       },
       "name": "createWorkspace-created",
+      "operation": "createWorkspace"
+    },
+    {
+      "callId": "d0b43270-9102-57d4-9a01-2ad4acf88ed7",
+      "exchanges": [
+        {
+          "body": "{\"id\":4001,\"name\":\"Meridian Workspace\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/2.0/workspaces/4001/metadata",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": 4001,
+          "name": "Meridian Workspace"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d0b43270-9102-57d4-9a01-2ad4acf88ed7",
+      "input": {
+        "name": "Meridian Workspace"
+      },
+      "name": "createWorkspace-confirm-saved-id",
+      "operation": "createWorkspace",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "callId": "d0b43270-9102-57d4-9a01-2ad4acf88ed7",
+        "providerId": "4001",
+        "sendCount": 1,
+        "state": "claimed"
+      }
+    },
+    {
+      "attempts": 3,
+      "callId": "d0b43270-9102-57d4-9a01-2ad4acf88ed7",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2.0/workspaces",
+          "requestBody": {
+            "name": "Meridian Workspace"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2.0/workspaces",
+          "requestBody": {
+            "name": "Meridian Workspace"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2.0/workspaces",
+          "requestBody": {
+            "name": "Meridian Workspace"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "AVAILABILITY",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "d0b43270-9102-57d4-9a01-2ad4acf88ed7",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "d0b43270-9102-57d4-9a01-2ad4acf88ed7",
+      "input": {
+        "name": "Meridian Workspace"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "d0b43270-9102-57d4-9a01-2ad4acf88ed7",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 2,
+            "callId": "d0b43270-9102-57d4-9a01-2ad4acf88ed7",
+            "sendCount": 2,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createWorkspace-send-cap",
+      "operation": "createWorkspace"
+    },
+    {
+      "attempts": 2,
+      "callId": "d0b43270-9102-57d4-9a01-2ad4acf88ed7",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2.0/workspaces",
+          "requestBody": {
+            "name": "Meridian Workspace"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"message\":\"SUCCESS\",\"resultCode\":0,\"result\":{\"id\":4001,\"name\":\"Meridian Workspace\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/2.0/workspaces",
+          "requestBody": {
+            "name": "Meridian Workspace"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "d0b43270-9102-57d4-9a01-2ad4acf88ed7",
+          "providerId": "4001",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": 4001,
+          "name": "Meridian Workspace"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d0b43270-9102-57d4-9a01-2ad4acf88ed7",
+      "input": {
+        "name": "Meridian Workspace"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "RATE_LIMIT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "d0b43270-9102-57d4-9a01-2ad4acf88ed7",
+            "state": "canResend"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createWorkspace-retry-503",
       "operation": "createWorkspace"
     },
     {

@@ -2,7 +2,7 @@
 
 Install with `pip install dex-connector-smartsheet==0.2.0`. The package
 requires `dex-connectors-sdk==0.12.0` and `dex-python-sdk>=1.28.0`. It
-implements all eight manifest Queries with the same branches, defaults, and
+implements all 25 manifest operations with the same branches, defaults, and
 failure classification as the Go module.
 
 ## Operations
@@ -37,15 +37,20 @@ of sheets and reads the first one. Run the Worker with
 `uv run python -m examples.smartsheet_lookup.worker` after `dexcli dev` has
 loaded a project containing the `smartsheet` connection. The same Worker
 registers the [row, column, folder, and workspace Flows](examples/smartsheet_lookup/operations.py).
-For workspace pagination, pass the returned `last_key` as the next Flow input.
+For workspace pagination, pass the returned token using the `lastKey` Flow input.
+The Worker also registers all 17 [write Flows](examples/smartsheet_lookup/write_flows.py).
+Repeated updates apply absolute values. Creates use bounded sends and return
+an uncertain outcome if Smartsheet never confirms the creation.
 
 ## Tests
 
-`smartsheetmock.Mock` scripts the Queries and defaults to the manifest answers.
+`smartsheetmock.Mock` scripts the operations and defaults to the manifest answers.
 Run `uv run pytest tests` for provider parity and manifest contract checks.
 With a local Dex stack, set `DEX_FLOW_SERVICE_ADDRESS` and run
 `uv run pytest examples/smartsheet_lookup/queries_integration_test.py` to verify
-the new read Flows against recorded provider responses.
+the read Flows against recorded provider responses. Run
+`uv run pytest examples/smartsheet_lookup/writes_integration_test.py` with the
+same server address for the mutations, including retries and the create send cap.
 
-In v0.2.0, custom connections must provide each declared Query. Connections
+In v0.2.0, custom connections must provide each declared operation. Connections
 created from a Smartsheet client or a Dex project bind them automatically.

@@ -131,6 +131,136 @@ class GetRowInput:
 setattr(GetRowInput, '__module__', 'dex_connectors.smartsheet.models')
 
 
+# RowCellInput sets a text cell in a row.
+@dataclass(frozen=True, slots=True)
+class RowCellInput:
+    # ColumnID is a column ID from getSheet.
+    column_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'columnId'})
+    # Value is the text value to write, at most 4000 characters.
+    value: str = ''
+
+
+setattr(RowCellInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# AddRowInput appends one row to a sheet.
+@dataclass(frozen=True, slots=True)
+class AddRowInput:
+    # SheetID is the positive decimal sheet ID.
+    sheet_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'sheetId'})
+    # Cells are text values for distinct columns in that sheet.
+    cells: tuple[RowCellInput, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'cells', _replace_nil_slices(self.cells, 1))
+
+
+AddRowInput.__annotations__['cells'] = tuple[RowCellInput, ...] | None
+AddRowInput.__dataclass_fields__['cells'].type = tuple[RowCellInput, ...] | None
+setattr(AddRowInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# UpdateRowInput replaces text values in one row's cells.
+@dataclass(frozen=True, slots=True)
+class UpdateRowInput:
+    # SheetID is the positive decimal sheet ID.
+    sheet_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'sheetId'})
+    # RowID is the positive decimal row ID.
+    row_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'rowId'})
+    # Cells are text values for distinct columns.
+    cells: tuple[RowCellInput, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'cells', _replace_nil_slices(self.cells, 1))
+
+
+UpdateRowInput.__annotations__['cells'] = tuple[RowCellInput, ...] | None
+UpdateRowInput.__dataclass_fields__['cells'].type = tuple[RowCellInput, ...] | None
+setattr(UpdateRowInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# DeleteRowInput identifies a row to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteRowInput:
+    # SheetID is the positive decimal sheet ID.
+    sheet_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'sheetId'})
+    # RowID is the positive decimal row ID.
+    row_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'rowId'})
+
+
+setattr(DeleteRowInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# DeleteRowOutput confirms the removed row ID.
+@dataclass(frozen=True, slots=True)
+class DeleteRowOutput:
+    # RowID is the removed row ID.
+    row_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'rowId'})
+
+
+setattr(DeleteRowOutput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# CreateSheetInWorkspaceInput creates a sheet at a workspace's top level.
+@dataclass(frozen=True, slots=True)
+class CreateSheetInWorkspaceInput:
+    # WorkspaceID is the positive decimal workspace ID from Smartsheet Home.
+    workspace_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'workspaceId'})
+    # Name is the new sheet's display name.
+    name: str = ''
+    # PrimaryColumnTitle is the title of its required text primary column.
+    primary_column_title: str = _dataclass_field(default='', metadata={'dex_json_name': 'primaryColumnTitle'})
+
+
+setattr(CreateSheetInWorkspaceInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# CreateSheetInFolderInput creates a sheet within a folder.
+@dataclass(frozen=True, slots=True)
+class CreateSheetInFolderInput:
+    # FolderID is the positive decimal folder ID from Smartsheet Home.
+    folder_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'folderId'})
+    # Name is the new sheet's display name.
+    name: str = ''
+    # PrimaryColumnTitle is the title of its required text primary column.
+    primary_column_title: str = _dataclass_field(default='', metadata={'dex_json_name': 'primaryColumnTitle'})
+
+
+setattr(CreateSheetInFolderInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# UpdateSheetInput replaces a sheet's name.
+@dataclass(frozen=True, slots=True)
+class UpdateSheetInput:
+    # SheetID is the positive decimal sheet ID.
+    sheet_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'sheetId'})
+    # Name is the replacement display name.
+    name: str = ''
+
+
+setattr(UpdateSheetInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# DeleteSheetInput identifies a sheet to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteSheetInput:
+    # SheetID is the positive decimal sheet ID.
+    sheet_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'sheetId'})
+
+
+setattr(DeleteSheetInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# DeleteSheetOutput confirms the removed sheet ID.
+@dataclass(frozen=True, slots=True)
+class DeleteSheetOutput:
+    # SheetID is the removed sheet ID.
+    sheet_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'sheetId'})
+
+
+setattr(DeleteSheetOutput, '__module__', 'dex_connectors.smartsheet.models')
+
+
 # ListColumnsInput selects one page of a sheet's columns.
 @dataclass(frozen=True, slots=True)
 class ListColumnsInput:
@@ -188,6 +318,56 @@ class GetColumnInput:
 setattr(GetColumnInput, '__module__', 'dex_connectors.smartsheet.models')
 
 
+# AddColumnInput adds a text/number column to a sheet.
+@dataclass(frozen=True, slots=True)
+class AddColumnInput:
+    # SheetID is the positive sheet ID.
+    sheet_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'sheetId'})
+    # Title is the new column title, at most 50 characters.
+    title: str = ''
+    # Index is the 0-based insertion position; zero inserts first.
+    index: int = 0
+
+
+setattr(AddColumnInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# UpdateColumnInput renames a column.
+@dataclass(frozen=True, slots=True)
+class UpdateColumnInput:
+    # SheetID is the positive sheet ID.
+    sheet_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'sheetId'})
+    # ColumnID is the positive column ID.
+    column_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'columnId'})
+    # Title is the replacement title.
+    title: str = ''
+
+
+setattr(UpdateColumnInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# DeleteColumnInput identifies a column to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteColumnInput:
+    # SheetID is the positive sheet ID.
+    sheet_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'sheetId'})
+    # ColumnID is the positive column ID.
+    column_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'columnId'})
+
+
+setattr(DeleteColumnInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# DeleteColumnOutput confirms the deleted column ID.
+@dataclass(frozen=True, slots=True)
+class DeleteColumnOutput:
+    # ColumnID is the deleted column ID.
+    column_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'columnId'})
+
+
+setattr(DeleteColumnOutput, '__module__', 'dex_connectors.smartsheet.models')
+
+
 # GetFolderInput identifies a folder.
 @dataclass(frozen=True, slots=True)
 class GetFolderInput:
@@ -208,6 +388,62 @@ class FolderSummary:
 
 
 setattr(FolderSummary, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# CreateFolderInWorkspaceInput creates a folder in a workspace.
+@dataclass(frozen=True, slots=True)
+class CreateFolderInWorkspaceInput:
+    # WorkspaceID is the positive parent workspace ID.
+    workspace_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'workspaceId'})
+    # Name is the new folder name, at most 50 characters.
+    name: str = ''
+
+
+setattr(CreateFolderInWorkspaceInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# CreateFolderInFolderInput creates a nested folder.
+@dataclass(frozen=True, slots=True)
+class CreateFolderInFolderInput:
+    # FolderID is the positive parent folder ID.
+    folder_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'folderId'})
+    # Name is the new folder name, at most 50 characters.
+    name: str = ''
+
+
+setattr(CreateFolderInFolderInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# UpdateFolderInput renames a folder.
+@dataclass(frozen=True, slots=True)
+class UpdateFolderInput:
+    # FolderID is the positive folder ID.
+    folder_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'folderId'})
+    # Name is the replacement name, at most 50 characters.
+    name: str = ''
+
+
+setattr(UpdateFolderInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# DeleteFolderInput identifies a folder to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteFolderInput:
+    # FolderID is the positive folder ID.
+    folder_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'folderId'})
+
+
+setattr(DeleteFolderInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# DeleteFolderOutput confirms the deleted folder ID.
+@dataclass(frozen=True, slots=True)
+class DeleteFolderOutput:
+    # FolderID is the deleted folder ID.
+    folder_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'folderId'})
+
+
+setattr(DeleteFolderOutput, '__module__', 'dex_connectors.smartsheet.models')
 
 
 # ListWorkspacesInput selects a workspace page.
@@ -259,3 +495,45 @@ class GetWorkspaceInput:
 
 
 setattr(GetWorkspaceInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# CreateWorkspaceInput creates a workspace.
+@dataclass(frozen=True, slots=True)
+class CreateWorkspaceInput:
+    # Name is the workspace display name, at most 255 characters.
+    name: str = ''
+
+
+setattr(CreateWorkspaceInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# UpdateWorkspaceInput renames a workspace.
+@dataclass(frozen=True, slots=True)
+class UpdateWorkspaceInput:
+    # WorkspaceID is the positive workspace ID.
+    workspace_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'workspaceId'})
+    # Name is the replacement workspace name.
+    name: str = ''
+
+
+setattr(UpdateWorkspaceInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# DeleteWorkspaceInput identifies a workspace to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteWorkspaceInput:
+    # WorkspaceID is the positive workspace ID.
+    workspace_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'workspaceId'})
+
+
+setattr(DeleteWorkspaceInput, '__module__', 'dex_connectors.smartsheet.models')
+
+
+# DeleteWorkspaceOutput confirms the deleted workspace ID.
+@dataclass(frozen=True, slots=True)
+class DeleteWorkspaceOutput:
+    # WorkspaceID is the deleted workspace ID.
+    workspace_id: int = _dataclass_field(default=0, metadata={'dex_json_name': 'workspaceId'})
+
+
+setattr(DeleteWorkspaceOutput, '__module__', 'dex_connectors.smartsheet.models')
