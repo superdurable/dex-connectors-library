@@ -4,13 +4,39 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListLeadStatusesInput, LeadStatusesList, GetLeadInput, LeadMetadata } from './models.js';
+import type { GetCompanyInput, CompanyMetadata, ListCompaniesInput, CompaniesPage, GetPersonInput, PersonMetadata, ListPeopleInput, PeoplePage, ListCustomerSourcesInput, CustomerSourcesList, ListLeadStatusesInput, LeadStatusesList, ListUsersInput, UsersPage, ListTasksInput, TasksPage, GetTaskInput, TaskMetadata, ListProjectsInput, ProjectsPage, GetProjectInput, ProjectMetadata, ListOpportunitiesInput, OpportunitiesPage, GetOpportunityInput, OpportunityMetadata, ListLeadsInput, LeadsPage, GetLeadInput, LeadMetadata } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getCompany through this connection. */
+  getCompany(): Query<GetCompanyInput, CompanyMetadata>;
+  /** Invoke listCompanies through this connection. */
+  listCompanies(): Query<ListCompaniesInput, CompaniesPage>;
+  /** Invoke getPerson through this connection. */
+  getPerson(): Query<GetPersonInput, PersonMetadata>;
+  /** Invoke listPeople through this connection. */
+  listPeople(): Query<ListPeopleInput, PeoplePage>;
+  /** Invoke listCustomerSources through this connection. */
+  listCustomerSources(): Query<ListCustomerSourcesInput, CustomerSourcesList>;
   /** Invoke listLeadStatuses through this connection. */
   listLeadStatuses(): Query<ListLeadStatusesInput, LeadStatusesList>;
+  /** Invoke listUsers through this connection. */
+  listUsers(): Query<ListUsersInput, UsersPage>;
+  /** Invoke listTasks through this connection. */
+  listTasks(): Query<ListTasksInput, TasksPage>;
+  /** Invoke getTask through this connection. */
+  getTask(): Query<GetTaskInput, TaskMetadata>;
+  /** Invoke listProjects through this connection. */
+  listProjects(): Query<ListProjectsInput, ProjectsPage>;
+  /** Invoke getProject through this connection. */
+  getProject(): Query<GetProjectInput, ProjectMetadata>;
+  /** Invoke listOpportunities through this connection. */
+  listOpportunities(): Query<ListOpportunitiesInput, OpportunitiesPage>;
+  /** Invoke getOpportunity through this connection. */
+  getOpportunity(): Query<GetOpportunityInput, OpportunityMetadata>;
+  /** Invoke listLeads through this connection. */
+  listLeads(): Query<ListLeadsInput, LeadsPage>;
   /** Invoke getLead through this connection. */
   getLead(): Query<GetLeadInput, LeadMetadata>;
 }

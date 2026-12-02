@@ -5,7 +5,153 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListLeadStatusesInput, LeadStatusesList, GetLeadInput, LeadMetadata } from './models.js';
+import type { GetCompanyInput, CompanyMetadata, ListCompaniesInput, CompaniesPage, GetPersonInput, PersonMetadata, ListPeopleInput, PeoplePage, ListCustomerSourcesInput, CustomerSourcesList, ListLeadStatusesInput, LeadStatusesList, ListUsersInput, UsersPage, ListTasksInput, TasksPage, GetTaskInput, TaskMetadata, ListProjectsInput, ProjectsPage, GetProjectInput, ProjectMetadata, ListOpportunitiesInput, OpportunitiesPage, GetOpportunityInput, OpportunityMetadata, ListLeadsInput, LeadsPage, GetLeadInput, LeadMetadata } from './models.js';
+
+/** Configuration for the getCompany connector Step. */
+export interface GetCompanyStepConfig<StepInput, OperationInput = GetCompanyInput, OperationOutput = CompanyMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCompany(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper returned the company. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No company matches the ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper rejected the lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper returned invalid company JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCompany Step from a named connection. */
+export function newGetCompanyStep<StepInput, OperationInput = GetCompanyInput, OperationOutput = CompanyMetadata>(configuration: GetCompanyStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCompany(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listCompanies connector Step. */
+export interface ListCompaniesStepConfig<StepInput, OperationInput = ListCompaniesInput, OperationOutput = CompaniesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCompanies(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper returned a page of companies. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper returned malformed or oversized companies JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCompanies Step from a named connection. */
+export function newListCompaniesStep<StepInput, OperationInput = ListCompaniesInput, OperationOutput = CompaniesPage>(configuration: ListCompaniesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCompanies(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getPerson connector Step. */
+export interface GetPersonStepConfig<StepInput, OperationInput = GetPersonInput, OperationOutput = PersonMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getPerson(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper returned the person. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No person matches the ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper rejected the lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper returned invalid person JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getPerson Step from a named connection. */
+export function newGetPersonStep<StepInput, OperationInput = GetPersonInput, OperationOutput = PersonMetadata>(configuration: GetPersonStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getPerson(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listPeople connector Step. */
+export interface ListPeopleStepConfig<StepInput, OperationInput = ListPeopleInput, OperationOutput = PeoplePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listPeople(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper returned a page of people. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper returned malformed or oversized people JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listPeople Step from a named connection. */
+export function newListPeopleStep<StepInput, OperationInput = ListPeopleInput, OperationOutput = PeoplePage>(configuration: ListPeopleStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listPeople(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listCustomerSources connector Step. */
+export interface ListCustomerSourcesStepConfig<StepInput, OperationInput = ListCustomerSourcesInput, OperationOutput = CustomerSourcesList> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCustomerSources(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper returned customer sources. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCustomerSources Step from a named connection. */
+export function newListCustomerSourcesStep<StepInput, OperationInput = ListCustomerSourcesInput, OperationOutput = CustomerSourcesList>(configuration: ListCustomerSourcesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCustomerSources(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listLeadStatuses connector Step. */
 export interface ListLeadStatusesStepConfig<StepInput, OperationInput = ListLeadStatusesInput, OperationOutput = LeadStatusesList> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -28,6 +174,239 @@ export function newListLeadStatusesStep<StepInput, OperationInput = ListLeadStat
   const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.listLeadStatuses(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listUsers connector Step. */
+export interface ListUsersStepConfig<StepInput, OperationInput = ListUsersInput, OperationOutput = UsersPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listUsers(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper returned a page of users. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper returned malformed or oversized users JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listUsers Step from a named connection. */
+export function newListUsersStep<StepInput, OperationInput = ListUsersInput, OperationOutput = UsersPage>(configuration: ListUsersStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listUsers(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listTasks connector Step. */
+export interface ListTasksStepConfig<StepInput, OperationInput = ListTasksInput, OperationOutput = TasksPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTasks(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper returned a page of tasks. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper returned malformed or oversized tasks JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTasks Step from a named connection. */
+export function newListTasksStep<StepInput, OperationInput = ListTasksInput, OperationOutput = TasksPage>(configuration: ListTasksStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTasks(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getTask connector Step. */
+export interface GetTaskStepConfig<StepInput, OperationInput = GetTaskInput, OperationOutput = TaskMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getTask(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper returned the selected task. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No task matches this ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid input or unavailable credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getTask Step from a named connection. */
+export function newGetTaskStep<StepInput, OperationInput = GetTaskInput, OperationOutput = TaskMetadata>(configuration: GetTaskStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTask(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listProjects connector Step. */
+export interface ListProjectsStepConfig<StepInput, OperationInput = ListProjectsInput, OperationOutput = ProjectsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listProjects(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper returned a page of projects. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper returned malformed or oversized projects JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listProjects Step from a named connection. */
+export function newListProjectsStep<StepInput, OperationInput = ListProjectsInput, OperationOutput = ProjectsPage>(configuration: ListProjectsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listProjects(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getProject connector Step. */
+export interface GetProjectStepConfig<StepInput, OperationInput = GetProjectInput, OperationOutput = ProjectMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getProject(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper returned the selected project. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No project matches this ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid input or unavailable credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getProject Step from a named connection. */
+export function newGetProjectStep<StepInput, OperationInput = GetProjectInput, OperationOutput = ProjectMetadata>(configuration: GetProjectStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getProject(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listOpportunities connector Step. */
+export interface ListOpportunitiesStepConfig<StepInput, OperationInput = ListOpportunitiesInput, OperationOutput = OpportunitiesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listOpportunities(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper returned a page of opportunities. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper returned malformed or oversized opportunities JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listOpportunities Step from a named connection. */
+export function newListOpportunitiesStep<StepInput, OperationInput = ListOpportunitiesInput, OperationOutput = OpportunitiesPage>(configuration: ListOpportunitiesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listOpportunities(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getOpportunity connector Step. */
+export interface GetOpportunityStepConfig<StepInput, OperationInput = GetOpportunityInput, OperationOutput = OpportunityMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getOpportunity(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper returned the selected opportunity. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** No opportunity matches this ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Invalid input or unavailable credentials. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getOpportunity Step from a named connection. */
+export function newGetOpportunityStep<StepInput, OperationInput = GetOpportunityInput, OperationOutput = OpportunityMetadata>(configuration: GetOpportunityStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getOpportunity(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listLeads connector Step. */
+export interface ListLeadsStepConfig<StepInput, OperationInput = ListLeadsInput, OperationOutput = LeadsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listLeads(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper returned a page of leads. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Copper returned malformed or oversized leads JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listLeads Step from a named connection. */
+export function newListLeadsStep<StepInput, OperationInput = ListLeadsInput, OperationOutput = LeadsPage>(configuration: ListLeadsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listLeads(), connection: connection.reference, branches: [
     goToBranch("listed", listed),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),

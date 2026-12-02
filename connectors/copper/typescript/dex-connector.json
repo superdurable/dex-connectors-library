@@ -1,12 +1,277 @@
 {
   "connectorId": "copper",
-  "releaseTag": "connectors/copper/go/v0.2.0",
+  "releaseTag": "connectors/copper/go/v0.2.1",
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-copper",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newGetCompanyStep",
+      "kind": "query",
+      "operationId": "getCompany",
+      "inputType": "GetCompanyInput",
+      "description": "Read a Copper company by numeric ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCompanyInput identifies a company by positive numeric ID.",
+        "properties": {
+          "companyId": {
+            "description": "CompanyID is a positive decimal Copper company ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "companyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCompaniesStep",
+      "kind": "query",
+      "operationId": "listCompanies",
+      "inputType": "ListCompaniesInput",
+      "description": "Search one bounded page of companies by name or email domain.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCompaniesInput selects one Copper search page with optional filters.",
+        "properties": {
+          "emailDomain": {
+            "description": "EmailDomain optionally matches a company's unique email domain.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name optionally matches a full company name.",
+            "type": "string"
+          },
+          "pageNumber": {
+            "description": "PageNumber starts at one; zero uses Copper's first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 200; zero uses Copper's default of 20.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetPersonStep",
+      "kind": "query",
+      "operationId": "getPerson",
+      "inputType": "GetPersonInput",
+      "description": "Read a Copper person by numeric ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPersonInput identifies a person by positive numeric ID.",
+        "properties": {
+          "personId": {
+            "description": "PersonID is a positive decimal Copper person ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "personId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListPeopleStep",
+      "kind": "query",
+      "operationId": "listPeople",
+      "inputType": "ListPeopleInput",
+      "description": "Search one bounded page of people by name or work email.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPeopleInput selects one Copper search page with optional filters.",
+        "properties": {
+          "email": {
+            "description": "Email optionally matches a work email address.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name optionally matches a full person name.",
+            "type": "string"
+          },
+          "pageNumber": {
+            "description": "PageNumber starts at one; zero uses Copper's first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 200; zero uses Copper's default of 20.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCustomerSourcesStep",
+      "kind": "query",
+      "operationId": "listCustomerSources",
+      "inputType": "ListCustomerSourcesInput",
+      "description": "List stable IDs and names of Copper customer sources.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCustomerSourcesInput requests the sources visible to this Copper user.",
+        "properties": {},
+        "type": "object"
+      }
+    },
     {
       "name": "newListLeadStatusesStep",
       "kind": "query",
@@ -45,6 +310,438 @@
         "additionalProperties": false,
         "description": "ListLeadStatusesInput selects lead statuses visible to the connected Copper user.",
         "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListUsersStep",
+      "kind": "query",
+      "operationId": "listUsers",
+      "inputType": "ListUsersInput",
+      "description": "List one bounded page of Copper users.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListUsersInput selects one Copper users page.",
+        "properties": {
+          "pageNumber": {
+            "description": "PageNumber starts at one; zero uses Copper's first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 200; zero uses Copper's default of 20.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListTasksStep",
+      "kind": "query",
+      "operationId": "listTasks",
+      "inputType": "ListTasksInput",
+      "description": "Search one bounded page of tasks by status.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTasksInput selects one Copper search page with optional filters.",
+        "properties": {
+          "pageNumber": {
+            "description": "PageNumber starts at one; zero uses Copper's first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 200; zero uses Copper's default of 20.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status optionally selects Open or Completed tasks.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetTaskStep",
+      "kind": "query",
+      "operationId": "getTask",
+      "inputType": "GetTaskInput",
+      "description": "Read a Copper task's ID, name, and status by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetTaskInput identifies one task by Copper ID.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID is a positive decimal identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListProjectsStep",
+      "kind": "query",
+      "operationId": "listProjects",
+      "inputType": "ListProjectsInput",
+      "description": "Search one bounded page of projects by name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProjectsInput selects one Copper search page with optional filters.",
+        "properties": {
+          "name": {
+            "description": "Name optionally matches a full project name.",
+            "type": "string"
+          },
+          "pageNumber": {
+            "description": "PageNumber starts at one; zero uses Copper's first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 200; zero uses Copper's default of 20.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetProjectStep",
+      "kind": "query",
+      "operationId": "getProject",
+      "inputType": "GetProjectInput",
+      "description": "Read a Copper project's ID, name, and status by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetProjectInput identifies one project by Copper ID.",
+        "properties": {
+          "projectId": {
+            "description": "ProjectID is a positive decimal identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListOpportunitiesStep",
+      "kind": "query",
+      "operationId": "listOpportunities",
+      "inputType": "ListOpportunitiesInput",
+      "description": "Search one bounded page of opportunities by name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListOpportunitiesInput selects one Copper search page with optional filters.",
+        "properties": {
+          "name": {
+            "description": "Name optionally matches a full opportunity name.",
+            "type": "string"
+          },
+          "pageNumber": {
+            "description": "PageNumber starts at one; zero uses Copper's first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 200; zero uses Copper's default of 20.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetOpportunityStep",
+      "kind": "query",
+      "operationId": "getOpportunity",
+      "inputType": "GetOpportunityInput",
+      "description": "Read a Copper opportunity's ID, name, and status by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetOpportunityInput identifies one opportunity by Copper ID.",
+        "properties": {
+          "opportunityId": {
+            "description": "OpportunityID is a positive decimal identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListLeadsStep",
+      "kind": "query",
+      "operationId": "listLeads",
+      "inputType": "ListLeadsInput",
+      "description": "Search one bounded page of leads by name or email.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListLeadsInput selects one Copper search page with optional filters.",
+        "properties": {
+          "email": {
+            "description": "Email optionally matches a lead's full email address.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name optionally matches a full lead name.",
+            "type": "string"
+          },
+          "pageNumber": {
+            "description": "PageNumber starts at one; zero uses Copper's first page.",
+            "type": "integer"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 200; zero uses Copper's default of 20.",
+            "type": "integer"
+          }
+        },
         "type": "object"
       }
     },

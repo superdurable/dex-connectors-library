@@ -12,17 +12,36 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.copper import new_project_connection
 
+from . import operations
 from .flow import CONNECTION_NAME, LeadStatusDiscoveryFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Copper reads."""
+    """Load the named Dex Web connection and serve Copper Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([LeadStatusDiscoveryFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                LeadStatusDiscoveryFlow(connection),
+                operations.GetCompanyFlow(connection),
+                operations.ListCompaniesFlow(connection),
+                operations.GetPersonFlow(connection),
+                operations.ListPeopleFlow(connection),
+                operations.ListCustomerSourcesFlow(connection),
+                operations.ListUsersFlow(connection),
+                operations.ListTasksFlow(connection),
+                operations.GetTaskFlow(connection),
+                operations.ListProjectsFlow(connection),
+                operations.GetProjectFlow(connection),
+                operations.ListOpportunitiesFlow(connection),
+                operations.GetOpportunityFlow(connection),
+                operations.ListLeadsFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-copper-lead-status-discovery-blobs"),

@@ -2,5 +2,18 @@
 # SPDX-License-Identifier: MIT
 """Operation-specific Copper Step factories."""
 
+from ._generated.steps import new_get_company_step as new_get_company_step
 from ._generated.steps import new_get_lead_step as new_get_lead_step
+from ._generated.steps import new_get_opportunity_step as new_get_opportunity_step
+from ._generated.steps import new_get_person_step as new_get_person_step
+from ._generated.steps import new_get_project_step as new_get_project_step
+from ._generated.steps import new_get_task_step as new_get_task_step
+from ._generated.steps import new_list_companies_step as new_list_companies_step
+from ._generated.steps import new_list_customer_sources_step as new_list_customer_sources_step
 from ._generated.steps import new_list_lead_statuses_step as new_list_lead_statuses_step
+from ._generated.steps import new_list_leads_step as new_list_leads_step
+from ._generated.steps import new_list_opportunities_step as new_list_opportunities_step
+from ._generated.steps import new_list_people_step as new_list_people_step
+from ._generated.steps import new_list_projects_step as new_list_projects_step
+from ._generated.steps import new_list_tasks_step as new_list_tasks_step
+from ._generated.steps import new_list_users_step as new_list_users_step

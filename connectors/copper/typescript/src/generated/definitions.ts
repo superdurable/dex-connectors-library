@@ -9,6 +9,159 @@ export const ConnectorID = "copper";
 /** Provider identity for named connections. */
 export const ProviderID = "copper";
 
+/** Branch IDs for getCompany. */
+export const GetCompanyBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Copper returned the company. */
+export const GetCompanyBranchFound = GetCompanyBranch.Found;
+/** No company matches the ID. */
+export const GetCompanyBranchNotFound = GetCompanyBranch.NotFound;
+/** Copper rejected the lookup. */
+export const GetCompanyBranchProviderRejected = GetCompanyBranch.ProviderRejected;
+/** Copper returned invalid company JSON. */
+export const GetCompanyBranchInvalidResponse = GetCompanyBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetCompanyBranchDefect = GetCompanyBranch.Defect;
+/** Manifest definition for getCompany. */
+export const GetCompanyDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCompany" },
+  branches: [
+    { id: "found", description: "Copper returned the company." },
+    { id: "notFound", description: "No company matches the ID.", optional: true },
+    { id: "providerRejected", description: "Copper rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Copper returned invalid company JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCompany. */
+export const GetCompanyMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listCompanies. */
+export const ListCompaniesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Copper returned a page of companies. */
+export const ListCompaniesBranchListed = ListCompaniesBranch.Listed;
+/** Copper rejected the search. */
+export const ListCompaniesBranchProviderRejected = ListCompaniesBranch.ProviderRejected;
+/** Copper returned malformed or oversized companies JSON. */
+export const ListCompaniesBranchInvalidResponse = ListCompaniesBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListCompaniesBranchDefect = ListCompaniesBranch.Defect;
+/** Manifest definition for listCompanies. */
+export const ListCompaniesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCompanies" },
+  branches: [
+    { id: "listed", description: "Copper returned a page of companies." },
+    { id: "providerRejected", description: "Copper rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Copper returned malformed or oversized companies JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCompanies. */
+export const ListCompaniesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getPerson. */
+export const GetPersonBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Copper returned the person. */
+export const GetPersonBranchFound = GetPersonBranch.Found;
+/** No person matches the ID. */
+export const GetPersonBranchNotFound = GetPersonBranch.NotFound;
+/** Copper rejected the lookup. */
+export const GetPersonBranchProviderRejected = GetPersonBranch.ProviderRejected;
+/** Copper returned invalid person JSON. */
+export const GetPersonBranchInvalidResponse = GetPersonBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetPersonBranchDefect = GetPersonBranch.Defect;
+/** Manifest definition for getPerson. */
+export const GetPersonDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPerson" },
+  branches: [
+    { id: "found", description: "Copper returned the person." },
+    { id: "notFound", description: "No person matches the ID.", optional: true },
+    { id: "providerRejected", description: "Copper rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Copper returned invalid person JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPerson. */
+export const GetPersonMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listPeople. */
+export const ListPeopleBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Copper returned a page of people. */
+export const ListPeopleBranchListed = ListPeopleBranch.Listed;
+/** Copper rejected the search. */
+export const ListPeopleBranchProviderRejected = ListPeopleBranch.ProviderRejected;
+/** Copper returned malformed or oversized people JSON. */
+export const ListPeopleBranchInvalidResponse = ListPeopleBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListPeopleBranchDefect = ListPeopleBranch.Defect;
+/** Manifest definition for listPeople. */
+export const ListPeopleDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPeople" },
+  branches: [
+    { id: "listed", description: "Copper returned a page of people." },
+    { id: "providerRejected", description: "Copper rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Copper returned malformed or oversized people JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPeople. */
+export const ListPeopleMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listCustomerSources. */
+export const ListCustomerSourcesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Copper returned customer sources. */
+export const ListCustomerSourcesBranchListed = ListCustomerSourcesBranch.Listed;
+/** Copper conclusively rejected the request. */
+export const ListCustomerSourcesBranchProviderRejected = ListCustomerSourcesBranch.ProviderRejected;
+/** Copper returned malformed or oversized JSON. */
+export const ListCustomerSourcesBranchInvalidResponse = ListCustomerSourcesBranch.InvalidResponse;
+/** Connection credentials are invalid. */
+export const ListCustomerSourcesBranchDefect = ListCustomerSourcesBranch.Defect;
+/** Manifest definition for listCustomerSources. */
+export const ListCustomerSourcesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCustomerSources" },
+  branches: [
+    { id: "listed", description: "Copper returned customer sources." },
+    { id: "providerRejected", description: "Copper conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Copper returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCustomerSources. */
+export const ListCustomerSourcesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listLeadStatuses. */
 export const ListLeadStatusesBranch = {
   Listed: "listed",
@@ -37,6 +190,250 @@ export const ListLeadStatusesDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listLeadStatuses. */
 export const ListLeadStatusesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listUsers. */
+export const ListUsersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Copper returned a page of users. */
+export const ListUsersBranchListed = ListUsersBranch.Listed;
+/** Copper rejected the search. */
+export const ListUsersBranchProviderRejected = ListUsersBranch.ProviderRejected;
+/** Copper returned malformed or oversized users JSON. */
+export const ListUsersBranchInvalidResponse = ListUsersBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListUsersBranchDefect = ListUsersBranch.Defect;
+/** Manifest definition for listUsers. */
+export const ListUsersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listUsers" },
+  branches: [
+    { id: "listed", description: "Copper returned a page of users." },
+    { id: "providerRejected", description: "Copper rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Copper returned malformed or oversized users JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listUsers. */
+export const ListUsersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTasks. */
+export const ListTasksBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Copper returned a page of tasks. */
+export const ListTasksBranchListed = ListTasksBranch.Listed;
+/** Copper rejected the search. */
+export const ListTasksBranchProviderRejected = ListTasksBranch.ProviderRejected;
+/** Copper returned malformed or oversized tasks JSON. */
+export const ListTasksBranchInvalidResponse = ListTasksBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListTasksBranchDefect = ListTasksBranch.Defect;
+/** Manifest definition for listTasks. */
+export const ListTasksDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTasks" },
+  branches: [
+    { id: "listed", description: "Copper returned a page of tasks." },
+    { id: "providerRejected", description: "Copper rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Copper returned malformed or oversized tasks JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTasks. */
+export const ListTasksMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTask. */
+export const GetTaskBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Copper returned the selected task. */
+export const GetTaskBranchFound = GetTaskBranch.Found;
+/** No task matches this ID. */
+export const GetTaskBranchNotFound = GetTaskBranch.NotFound;
+/** Copper conclusively rejected the request. */
+export const GetTaskBranchProviderRejected = GetTaskBranch.ProviderRejected;
+/** Copper returned malformed or oversized JSON. */
+export const GetTaskBranchInvalidResponse = GetTaskBranch.InvalidResponse;
+/** Invalid input or unavailable credentials. */
+export const GetTaskBranchDefect = GetTaskBranch.Defect;
+/** Manifest definition for getTask. */
+export const GetTaskDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTask" },
+  branches: [
+    { id: "found", description: "Copper returned the selected task." },
+    { id: "notFound", description: "No task matches this ID.", optional: true },
+    { id: "providerRejected", description: "Copper conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Copper returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Invalid input or unavailable credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTask. */
+export const GetTaskMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listProjects. */
+export const ListProjectsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Copper returned a page of projects. */
+export const ListProjectsBranchListed = ListProjectsBranch.Listed;
+/** Copper rejected the search. */
+export const ListProjectsBranchProviderRejected = ListProjectsBranch.ProviderRejected;
+/** Copper returned malformed or oversized projects JSON. */
+export const ListProjectsBranchInvalidResponse = ListProjectsBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListProjectsBranchDefect = ListProjectsBranch.Defect;
+/** Manifest definition for listProjects. */
+export const ListProjectsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProjects" },
+  branches: [
+    { id: "listed", description: "Copper returned a page of projects." },
+    { id: "providerRejected", description: "Copper rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Copper returned malformed or oversized projects JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProjects. */
+export const ListProjectsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getProject. */
+export const GetProjectBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Copper returned the selected project. */
+export const GetProjectBranchFound = GetProjectBranch.Found;
+/** No project matches this ID. */
+export const GetProjectBranchNotFound = GetProjectBranch.NotFound;
+/** Copper conclusively rejected the request. */
+export const GetProjectBranchProviderRejected = GetProjectBranch.ProviderRejected;
+/** Copper returned malformed or oversized JSON. */
+export const GetProjectBranchInvalidResponse = GetProjectBranch.InvalidResponse;
+/** Invalid input or unavailable credentials. */
+export const GetProjectBranchDefect = GetProjectBranch.Defect;
+/** Manifest definition for getProject. */
+export const GetProjectDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getProject" },
+  branches: [
+    { id: "found", description: "Copper returned the selected project." },
+    { id: "notFound", description: "No project matches this ID.", optional: true },
+    { id: "providerRejected", description: "Copper conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Copper returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Invalid input or unavailable credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getProject. */
+export const GetProjectMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listOpportunities. */
+export const ListOpportunitiesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Copper returned a page of opportunities. */
+export const ListOpportunitiesBranchListed = ListOpportunitiesBranch.Listed;
+/** Copper rejected the search. */
+export const ListOpportunitiesBranchProviderRejected = ListOpportunitiesBranch.ProviderRejected;
+/** Copper returned malformed or oversized opportunities JSON. */
+export const ListOpportunitiesBranchInvalidResponse = ListOpportunitiesBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListOpportunitiesBranchDefect = ListOpportunitiesBranch.Defect;
+/** Manifest definition for listOpportunities. */
+export const ListOpportunitiesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listOpportunities" },
+  branches: [
+    { id: "listed", description: "Copper returned a page of opportunities." },
+    { id: "providerRejected", description: "Copper rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Copper returned malformed or oversized opportunities JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listOpportunities. */
+export const ListOpportunitiesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getOpportunity. */
+export const GetOpportunityBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Copper returned the selected opportunity. */
+export const GetOpportunityBranchFound = GetOpportunityBranch.Found;
+/** No opportunity matches this ID. */
+export const GetOpportunityBranchNotFound = GetOpportunityBranch.NotFound;
+/** Copper conclusively rejected the request. */
+export const GetOpportunityBranchProviderRejected = GetOpportunityBranch.ProviderRejected;
+/** Copper returned malformed or oversized JSON. */
+export const GetOpportunityBranchInvalidResponse = GetOpportunityBranch.InvalidResponse;
+/** Invalid input or unavailable credentials. */
+export const GetOpportunityBranchDefect = GetOpportunityBranch.Defect;
+/** Manifest definition for getOpportunity. */
+export const GetOpportunityDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getOpportunity" },
+  branches: [
+    { id: "found", description: "Copper returned the selected opportunity." },
+    { id: "notFound", description: "No opportunity matches this ID.", optional: true },
+    { id: "providerRejected", description: "Copper conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Copper returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Invalid input or unavailable credentials.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getOpportunity. */
+export const GetOpportunityMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listLeads. */
+export const ListLeadsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Copper returned a page of leads. */
+export const ListLeadsBranchListed = ListLeadsBranch.Listed;
+/** Copper rejected the search. */
+export const ListLeadsBranchProviderRejected = ListLeadsBranch.ProviderRejected;
+/** Copper returned malformed or oversized leads JSON. */
+export const ListLeadsBranchInvalidResponse = ListLeadsBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListLeadsBranchDefect = ListLeadsBranch.Defect;
+/** Manifest definition for listLeads. */
+export const ListLeadsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listLeads" },
+  branches: [
+    { id: "listed", description: "Copper returned a page of leads." },
+    { id: "providerRejected", description: "Copper rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Copper returned malformed or oversized leads JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listLeads. */
+export const ListLeadsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
 /** Branch IDs for getLead. */
 export const GetLeadBranch = {

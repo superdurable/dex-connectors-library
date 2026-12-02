@@ -16,7 +16,20 @@ from dex_connectors.sdk import (
 
 CONNECTOR_ID = "copper"
 PROVIDER = "copper"
+GET_COMPANY_OPERATION_ID = "getCompany"
+LIST_COMPANIES_OPERATION_ID = "listCompanies"
+GET_PERSON_OPERATION_ID = "getPerson"
+LIST_PEOPLE_OPERATION_ID = "listPeople"
+LIST_CUSTOMER_SOURCES_OPERATION_ID = "listCustomerSources"
 LIST_LEAD_STATUSES_OPERATION_ID = "listLeadStatuses"
+LIST_USERS_OPERATION_ID = "listUsers"
+LIST_TASKS_OPERATION_ID = "listTasks"
+GET_TASK_OPERATION_ID = "getTask"
+LIST_PROJECTS_OPERATION_ID = "listProjects"
+GET_PROJECT_OPERATION_ID = "getProject"
+LIST_OPPORTUNITIES_OPERATION_ID = "listOpportunities"
+GET_OPPORTUNITY_OPERATION_ID = "getOpportunity"
+LIST_LEADS_OPERATION_ID = "listLeads"
 GET_LEAD_OPERATION_ID = "getLead"
 DEFECT = "defect"
 FOUND = "found"
@@ -25,6 +38,83 @@ LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
 
+GET_COMPANY_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_COMPANY_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Copper returned the company.", False),
+        BranchDefinition(NOT_FOUND, "No company matches the ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the lookup.", True),
+        BranchDefinition(INVALID_RESPONSE, "Copper returned invalid company JSON.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_COMPANIES_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_COMPANIES_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Copper returned a page of companies.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the search.", True),
+        BranchDefinition(INVALID_RESPONSE, "Copper returned malformed or oversized companies JSON.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_PERSON_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_PERSON_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Copper returned the person.", False),
+        BranchDefinition(NOT_FOUND, "No person matches the ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the lookup.", True),
+        BranchDefinition(INVALID_RESPONSE, "Copper returned invalid person JSON.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_PEOPLE_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_PEOPLE_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Copper returned a page of people.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the search.", True),
+        BranchDefinition(INVALID_RESPONSE, "Copper returned malformed or oversized people JSON.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_CUSTOMER_SOURCES_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_CUSTOMER_SOURCES_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Copper returned customer sources.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Copper conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Copper returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
 LIST_LEAD_STATUSES_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_LEAD_STATUSES_OPERATION_ID),
     (
@@ -32,6 +122,129 @@ LIST_LEAD_STATUSES_DEFINITION = QueryDefinition(
         BranchDefinition(PROVIDER_REJECTED, "Copper conclusively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "Copper returned malformed or oversized JSON.", True),
         BranchDefinition(DEFECT, "Connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_USERS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_USERS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Copper returned a page of users.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the search.", True),
+        BranchDefinition(INVALID_RESPONSE, "Copper returned malformed or oversized users JSON.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_TASKS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_TASKS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Copper returned a page of tasks.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the search.", True),
+        BranchDefinition(INVALID_RESPONSE, "Copper returned malformed or oversized tasks JSON.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_TASK_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_TASK_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Copper returned the selected task.", False),
+        BranchDefinition(NOT_FOUND, "No task matches this ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Copper returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Invalid input or unavailable credentials.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_PROJECTS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_PROJECTS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Copper returned a page of projects.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the search.", True),
+        BranchDefinition(INVALID_RESPONSE, "Copper returned malformed or oversized projects JSON.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_PROJECT_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_PROJECT_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Copper returned the selected project.", False),
+        BranchDefinition(NOT_FOUND, "No project matches this ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Copper returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Invalid input or unavailable credentials.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_OPPORTUNITIES_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_OPPORTUNITIES_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Copper returned a page of opportunities.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the search.", True),
+        BranchDefinition(INVALID_RESPONSE, "Copper returned malformed or oversized opportunities JSON.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_OPPORTUNITY_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_OPPORTUNITY_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "Copper returned the selected opportunity.", False),
+        BranchDefinition(NOT_FOUND, "No opportunity matches this ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Copper returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Invalid input or unavailable credentials.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_LEADS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_LEADS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "Copper returned a page of leads.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the search.", True),
+        BranchDefinition(INVALID_RESPONSE, "Copper returned malformed or oversized leads JSON.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
     ),
     StepDefaults(
         timedelta(seconds=30),

@@ -71,6 +71,126 @@
       "callId": "d01c15ac-7b66-5fb0-b04f-931443c1a079",
       "exchanges": [
         {
+          "body": "[{\"id\":123,\"name\":\"Example\",\"emails\":[{\"category\":\"work\",\"email\":\"person@example.com\"},{\"category\":\"home\",\"email\":1}]}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/people/search",
+          "requestBody": {
+            "emails": [
+              "sample@example.com"
+            ],
+            "name": "Sample Person",
+            "page_number": 2,
+            "page_size": 25
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "people": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "sample@example.com",
+        "name": "Sample Person",
+        "pageNumber": 2,
+        "pageSize": 25
+      },
+      "name": "listPeople-malformedEmailList",
+      "operation": "listPeople"
+    },
+    {
+      "callId": "d01c15ac-7b66-5fb0-b04f-931443c1a079",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/people/search",
+          "requestBody": {
+            "emails": [
+              "sample@example.com"
+            ],
+            "name": "Sample Person",
+            "page_number": 2,
+            "page_size": 25
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "people": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "email": "sample@example.com",
+        "name": "Sample Person",
+        "pageNumber": 2,
+        "pageSize": 25
+      },
+      "name": "listPeople-searchRequestTimeout",
+      "operation": "listPeople"
+    },
+    {
+      "callId": "d01c15ac-7b66-5fb0-b04f-931443c1a079",
+      "exchanges": [
+        {
           "body": "{\"error\":\"forbidden\"}",
           "headers": {},
           "keyMode": "absent",
@@ -1530,6 +1650,73 @@
         "personId": "26443553"
       },
       "name": "getPerson-success",
+      "operation": "getPerson"
+    },
+    {
+      "callId": "f323b1b9-9d6b-42f0-ac69-daf466d8a660",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "personId": "invalid"
+      },
+      "name": "getPerson-defect",
+      "operation": "getPerson"
+    },
+    {
+      "callId": "f323b1b9-9d6b-42f0-ac69-daf466d8a660",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/people/26443553",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 408
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "personId": "26443553"
+      },
+      "name": "getPerson-lookupRequestTimeout",
       "operation": "getPerson"
     },
     {
@@ -3261,6 +3448,27 @@
         "companyId": "26443553"
       },
       "name": "getCompany-success",
+      "operation": "getCompany"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000114",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "companyId": "9223372036854775808"
+      },
+      "name": "getCompany-defect",
       "operation": "getCompany"
     },
     {
@@ -11137,6 +11345,60 @@
         "pageSize": 25
       },
       "name": "listUsers-success",
+      "operation": "listUsers"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000400",
+      "exchanges": [
+        {
+          "body": "[{\"id\":137658,\"name\":\"John Doe\",\"email\":\"johndoe@copper.com\"}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/users/search",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "users": [
+            {
+              "email": "johndoe@copper.com",
+              "id": 137658,
+              "name": "John Doe"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listUsers-defaultPage",
       "operation": "listUsers"
     },
     {

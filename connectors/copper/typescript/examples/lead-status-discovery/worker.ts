@@ -6,13 +6,29 @@ import { join } from 'node:path';
 import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
+import * as operations from './operations.js';
 import { ConnectionName, LeadStatusDiscoveryFlow } from './flow.js';
 
 /** Run the Copper example with its static project connection. */
 export async function runCopperWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new LeadStatusDiscoveryFlow(connection)]);
+  const registry = new Registry([
+    new LeadStatusDiscoveryFlow(connection),
+    new operations.GetCompanyFlow(connection),
+    new operations.ListCompaniesFlow(connection),
+    new operations.GetPersonFlow(connection),
+    new operations.ListPeopleFlow(connection),
+    new operations.ListCustomerSourcesFlow(connection),
+    new operations.ListUsersFlow(connection),
+    new operations.ListTasksFlow(connection),
+    new operations.GetTaskFlow(connection),
+    new operations.ListProjectsFlow(connection),
+    new operations.GetProjectFlow(connection),
+    new operations.ListOpportunitiesFlow(connection),
+    new operations.GetOpportunityFlow(connection),
+    new operations.ListLeadsFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-copper-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

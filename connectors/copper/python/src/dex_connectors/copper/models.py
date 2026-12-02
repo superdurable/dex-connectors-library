@@ -2,8 +2,36 @@
 # SPDX-License-Identifier: MIT
 """Go-derived Copper input and output dataclasses."""
 
+from ._generated.models import CompaniesPage as CompaniesPage
+from ._generated.models import CompanyMetadata as CompanyMetadata
+from ._generated.models import CustomerSourceMetadata as CustomerSourceMetadata
+from ._generated.models import CustomerSourcesList as CustomerSourcesList
+from ._generated.models import GetCompanyInput as GetCompanyInput
 from ._generated.models import GetLeadInput as GetLeadInput
+from ._generated.models import GetOpportunityInput as GetOpportunityInput
+from ._generated.models import GetPersonInput as GetPersonInput
+from ._generated.models import GetProjectInput as GetProjectInput
+from ._generated.models import GetTaskInput as GetTaskInput
 from ._generated.models import LeadMetadata as LeadMetadata
+from ._generated.models import LeadsPage as LeadsPage
 from ._generated.models import LeadStatusesList as LeadStatusesList
 from ._generated.models import LeadStatusMetadata as LeadStatusMetadata
+from ._generated.models import ListCompaniesInput as ListCompaniesInput
+from ._generated.models import ListCustomerSourcesInput as ListCustomerSourcesInput
+from ._generated.models import ListLeadsInput as ListLeadsInput
 from ._generated.models import ListLeadStatusesInput as ListLeadStatusesInput
+from ._generated.models import ListOpportunitiesInput as ListOpportunitiesInput
+from ._generated.models import ListPeopleInput as ListPeopleInput
+from ._generated.models import ListProjectsInput as ListProjectsInput
+from ._generated.models import ListTasksInput as ListTasksInput
+from ._generated.models import ListUsersInput as ListUsersInput
+from ._generated.models import OpportunitiesPage as OpportunitiesPage
+from ._generated.models import OpportunityMetadata as OpportunityMetadata
+from ._generated.models import PeoplePage as PeoplePage
+from ._generated.models import PersonMetadata as PersonMetadata
+from ._generated.models import ProjectMetadata as ProjectMetadata
+from ._generated.models import ProjectsPage as ProjectsPage
+from ._generated.models import TaskMetadata as TaskMetadata
+from ._generated.models import TasksPage as TasksPage
+from ._generated.models import UserMetadata as UserMetadata
+from ._generated.models import UsersPage as UsersPage
