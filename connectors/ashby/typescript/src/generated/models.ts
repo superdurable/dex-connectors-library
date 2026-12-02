@@ -64,10 +64,257 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetCandidateInput selects a candidate by its non-secret Ashby ID. */
-export interface GetCandidateInput {
-  /** CandidateID is the ID shown in Ashby Candidates or returned by the API. */
+/** ListApplicationFeedbackInput selects feedback for an application. */
+export interface ListApplicationFeedbackInput {
+  /** ApplicationID is the application UUID. */
+  "applicationId": string;
+  /** Cursor is the opaque Ashby continuation cursor; blank starts the first page. */
+  "cursor"?: string | undefined;
+  /** Limit caps the page at 100 submissions; zero uses Ashby's default. */
+  "limit"?: number | undefined;
+}
+/** ApplicationFeedbackSummary exposes feedback identity without answers or users. */
+export interface ApplicationFeedbackSummary {
+  /** ID is the Ashby feedback UUID. */
+  "id": string;
+  /** ApplicationID is the associated application UUID. */
+  "applicationId": string;
+  /** InterviewID is the associated interview definition UUID. */
+  "interviewId": string;
+  /** InterviewEventID is the scheduled event UUID. */
+  "interviewEventId": string;
+  /** SubmittedAt is the Ashby submission timestamp. */
+  "submittedAt": string;
+}
+/** ApplicationFeedbackPage contains submission identities and continuation state. */
+export interface ApplicationFeedbackPage {
+  /** Feedback excludes answers, users, and form definitions. */
+  "feedback": Array<ApplicationFeedbackSummary> | null;
+  /** NextCursor is passed to the next request when MoreDataAvailable is true. */
+  "nextCursor"?: string | undefined;
+  /** MoreDataAvailable reports whether another page exists. */
+  "moreDataAvailable": boolean;
+}
+/** ListInterviewsInput selects a bounded interview page. */
+export interface ListInterviewsInput {
+  /** Cursor is an opaque Ashby page cursor; blank starts the first page. */
+  "cursor"?: string | undefined;
+  /** Limit caps the page at 100 interviews; zero uses Ashby's default. */
+  "limit"?: number | undefined;
+}
+/** InterviewSummary exposes a reusable interview's identity and type. */
+export interface InterviewSummary {
+  /** ID is the Ashby interview UUID. */
+  "id": string;
+  /** Title is the interview's internal title. */
+  "title": string;
+  /** Type distinguishes interviews, assessments, take-homes, and debriefs. */
+  "type": string;
+  /** JobID is the associated job UUID for local interviews; blank means shared. */
+  "jobId"?: string | undefined;
+}
+/** InterviewPage contains interview identities and continuation information. */
+export interface InterviewPage {
+  /** Interviews omits instructions and feedback form content. */
+  "interviews": Array<InterviewSummary> | null;
+  /** NextCursor is passed to the next request when MoreDataAvailable is true. */
+  "nextCursor"?: string | undefined;
+  /** MoreDataAvailable reports whether another page exists. */
+  "moreDataAvailable": boolean;
+}
+/** GetInterviewInput identifies one interview definition. */
+export interface GetInterviewInput {
+  /** InterviewID is the non-secret Ashby interview UUID. */
+  "interviewId": string;
+}
+/** ListInterviewSchedulesInput selects schedules for one application. */
+export interface ListInterviewSchedulesInput {
+  /** ApplicationID is the application UUID to filter by. */
+  "applicationId": string;
+  /** Cursor is an opaque Ashby page cursor; blank starts the first page. */
+  "cursor"?: string | undefined;
+  /** Limit caps a page at 100 schedules; zero uses Ashby's default. */
+  "limit"?: number | undefined;
+}
+/** InterviewScheduleSummary exposes schedule state without interviewer details. */
+export interface InterviewScheduleSummary {
+  /** ID is the Ashby schedule UUID. */
+  "id": string;
+  /** ApplicationID is the associated application UUID. */
+  "applicationId": string;
+  /** InterviewStageID is the application stage for this schedule. */
+  "interviewStageId": string;
+  /** Status is Ashby's current schedule status. */
+  "status": string;
+  /** CreatedAt is the schedule creation timestamp. */
+  "createdAt": string;
+  /** UpdatedAt is the schedule update timestamp. */
+  "updatedAt": string;
+}
+/** InterviewSchedulePage contains schedules and continuation information. */
+export interface InterviewSchedulePage {
+  /** Schedules omits meeting links and interviewer details. */
+  "schedules": Array<InterviewScheduleSummary> | null;
+  /** NextCursor is passed to the next request when MoreDataAvailable is true. */
+  "nextCursor"?: string | undefined;
+  /** MoreDataAvailable reports whether another page exists. */
+  "moreDataAvailable": boolean;
+}
+/** GetInterviewScheduleInput identifies one schedule. */
+export interface GetInterviewScheduleInput {
+  /** InterviewScheduleID is the non-secret Ashby schedule UUID. */
+  "interviewScheduleId": string;
+}
+/** ListApplicationsInput selects one bounded application page. */
+export interface ListApplicationsInput {
+  /** Cursor is an opaque Ashby page cursor; blank starts the first page. */
+  "cursor"?: string | undefined;
+  /** Limit caps a page at 100 applications; zero uses Ashby's default. */
+  "limit"?: number | undefined;
+}
+/** ApplicationSummary exposes only an application's IDs, status, and timestamps. */
+export interface ApplicationSummary {
+  /** ID is the Ashby application UUID. */
+  "id": string;
+  /** CandidateID is the associated candidate UUID. */
   "candidateId": string;
+  /** JobID is the associated job UUID. */
+  "jobId": string;
+  /** InterviewStageID is the current interview stage UUID. */
+  "interviewStageId": string;
+  /** Status is Lead, Active, Archived, or Hired. */
+  "status": string;
+  /** CreatedAt is the application creation timestamp. */
+  "createdAt": string;
+  /** UpdatedAt is the application update timestamp. */
+  "updatedAt": string;
+}
+/** ApplicationPage contains a bounded page and its continuation cursor. */
+export interface ApplicationPage {
+  /** Applications omits candidate contact details and form submissions. */
+  "applications": Array<ApplicationSummary> | null;
+  /** NextCursor is passed to the next request when MoreDataAvailable is true. */
+  "nextCursor"?: string | undefined;
+  /** MoreDataAvailable reports whether another page exists. */
+  "moreDataAvailable": boolean;
+}
+/** GetApplicationInput identifies one application. */
+export interface GetApplicationInput {
+  /** ApplicationID is a non-secret Ashby application UUID. */
+  "applicationId": string;
+}
+/** ListJobsInput selects one bounded page of jobs. */
+export interface ListJobsInput {
+  /** Cursor is an opaque Ashby page cursor; blank starts at the first page. */
+  "cursor"?: string | undefined;
+  /** Limit caps a page at 100 jobs; zero uses the provider default. */
+  "limit"?: number | undefined;
+}
+/** JobSummary exposes the job identity, title, status, and timestamps only. */
+export interface JobSummary {
+  /** ID is Ashby's job UUID. */
+  "id": string;
+  /** Title is the job's display title. */
+  "title": string;
+  /** Status is Draft, Open, Closed, or Archived. */
+  "status": string;
+  /** CreatedAt is Ashby's UTC creation timestamp. */
+  "createdAt": string;
+  /** UpdatedAt is Ashby's UTC update timestamp. */
+  "updatedAt": string;
+}
+/** JobPage carries job identities and an optional next cursor. */
+export interface JobPage {
+  /** Jobs contains only job identity fields. */
+  "jobs": Array<JobSummary> | null;
+  /** NextCursor is passed to the next request when MoreDataAvailable is true. */
+  "nextCursor"?: string | undefined;
+  /** MoreDataAvailable reports whether another page exists. */
+  "moreDataAvailable": boolean;
+}
+/** GetJobInput identifies the job to inspect. */
+export interface GetJobInput {
+  /** JobID is the non-secret Ashby job UUID. */
+  "jobId": string;
+}
+/** SearchJobsInput selects matching jobs by title, requisition ID, or both. */
+export interface SearchJobsInput {
+  /** Title is a title or substring, up to 512 bytes. */
+  "title"?: string | undefined;
+  /** RequisitionID is an optional custom requisition ID or substring, up to 256 bytes. */
+  "requisitionId"?: string | undefined;
+  /** Limit caps the search at 100 jobs; zero uses the provider default. */
+  "limit"?: number | undefined;
+}
+/** JobSearchResults contains matching job identities. */
+export interface JobSearchResults {
+  /** Jobs omits hiring-team and compensation details. */
+  "jobs": Array<JobSummary> | null;
+}
+/** ListCandidateNotesInput selects one page of a candidate's notes. */
+export interface ListCandidateNotesInput {
+  /** CandidateID is the non-secret UUID of the candidate whose notes are listed. */
+  "candidateId": string;
+  /** Cursor is Ashby's opaque pagination cursor; blank starts at the first page. */
+  "cursor"?: string | undefined;
+  /** Limit caps the page at 100 notes; zero uses Ashby's default. */
+  "limit"?: number | undefined;
+}
+/** CandidateNoteSummary identifies a note without its content or author. */
+export interface CandidateNoteSummary {
+  /** ID is the note's UUID. */
+  "id": string;
+  /** CreatedAt is Ashby's creation timestamp in UTC. */
+  "createdAt": string;
+  /** IsPrivate reports whether Ashby marks the note private. */
+  "isPrivate": boolean;
+}
+/** CandidateNotePage is a bounded page with the next cursor when present. */
+export interface CandidateNotePage {
+  /** Notes are the candidate's associated note identities. */
+  "notes": Array<CandidateNoteSummary> | null;
+  /** NextCursor is passed to the next call when MoreDataAvailable is true. */
+  "nextCursor"?: string | undefined;
+  /** MoreDataAvailable reports whether another page exists. */
+  "moreDataAvailable": boolean;
+}
+/** ListCandidateProjectsInput selects one page of a candidate's projects. */
+export interface ListCandidateProjectsInput {
+  /** CandidateID is the non-secret UUID of the candidate whose projects are listed. */
+  "candidateId": string;
+  /** Cursor is Ashby's opaque pagination cursor; blank starts at the first page. */
+  "cursor"?: string | undefined;
+  /** Limit caps the page at 100 projects; zero uses Ashby's default. */
+  "limit"?: number | undefined;
+}
+/** CandidateProjectSummary identifies a project without its description or members. */
+export interface CandidateProjectSummary {
+  /** ID is the project's UUID. */
+  "id": string;
+  /** Title is the project's name. */
+  "title": string;
+  /** CreatedAt is Ashby's creation timestamp in UTC. */
+  "createdAt": string;
+  /** IsArchived reports whether the project is archived. */
+  "isArchived": boolean;
+}
+/** CandidateProjectPage is a bounded page with the next cursor when present. */
+export interface CandidateProjectPage {
+  /** Projects are the candidate's associated project identities. */
+  "projects": Array<CandidateProjectSummary> | null;
+  /** NextCursor is passed to the next call when MoreDataAvailable is true. */
+  "nextCursor"?: string | undefined;
+  /** MoreDataAvailable reports whether another page exists. */
+  "moreDataAvailable": boolean;
+}
+/** SearchCandidatesInput selects candidate matches by name, email, or both. */
+export interface SearchCandidatesInput {
+  /** Name is an optional candidate name, up to 512 bytes; one of Name or Email is required. */
+  "name"?: string | undefined;
+  /** Email is an optional complete email address, up to 320 bytes. */
+  "email"?: string | undefined;
+  /** Limit caps the response at 100 candidates; zero uses Ashby's default of 100. */
+  "limit"?: number | undefined;
 }
 /** CandidateProfile excludes email, phone, files, and custom fields. */
 export interface CandidateProfile {
@@ -80,11 +327,230 @@ export interface CandidateProfile {
   /** UpdatedAt is Ashby's update timestamp. */
   "updatedAt": string;
 }
+/** CandidateSearchResults contains identity-only search matches. */
+export interface CandidateSearchResults {
+  /** Candidates omits contact details and all other sensitive profile fields. */
+  "candidates": Array<CandidateProfile> | null;
+}
+/** ListCandidatesInput selects one page of Ashby candidates. */
+export interface ListCandidatesInput {
+  /** Cursor is "start" for the first page or the previous nextCursor; blank starts at the first page. */
+  "cursor"?: string | undefined;
+  /** Limit caps the page at 100 candidates; zero uses Ashby's default. */
+  "limit"?: number | undefined;
+}
+/** CandidatePage exposes candidate identities and the cursor for the next page. */
+export interface CandidatePage {
+  /** Candidates omits contact details and other sensitive profile fields. */
+  "candidates": Array<CandidateProfile> | null;
+  /** NextCursor is the cursor to pass to a later call when moreDataAvailable is true. */
+  "nextCursor"?: string | undefined;
+  /** MoreDataAvailable reports whether another page exists. */
+  "moreDataAvailable": boolean;
+  /** SyncToken is supplied by Ashby on the last page for later incremental synchronization. */
+  "syncToken"?: string | undefined;
+}
+/** GetCandidateInput selects a candidate by its non-secret Ashby ID. */
+export interface GetCandidateInput {
+  /** CandidateID is the ID shown in Ashby Candidates or returned by the API. */
+  "candidateId": string;
+}
 
-/** Runtime validator for GetCandidateInput. */
-export const GetCandidateInputSchema = z.strictObject({
+/** Runtime validator for ListApplicationFeedbackInput. */
+export const ListApplicationFeedbackInputSchema = z.strictObject({
+  "applicationId": z.string(),
+  "cursor": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListApplicationFeedbackInput>;
+
+/** Runtime validator for ApplicationFeedbackSummary. */
+export const ApplicationFeedbackSummarySchema = z.strictObject({
+  "id": z.string(),
+  "applicationId": z.string(),
+  "interviewId": z.string(),
+  "interviewEventId": z.string(),
+  "submittedAt": z.string(),
+}) satisfies z.ZodType<ApplicationFeedbackSummary>;
+
+/** Runtime validator for ApplicationFeedbackPage. */
+export const ApplicationFeedbackPageSchema = z.strictObject({
+  "feedback": z.array(ApplicationFeedbackSummarySchema).nullable(),
+  "nextCursor": z.string().optional(),
+  "moreDataAvailable": z.boolean(),
+}) satisfies z.ZodType<ApplicationFeedbackPage>;
+
+/** Runtime validator for ListInterviewsInput. */
+export const ListInterviewsInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListInterviewsInput>;
+
+/** Runtime validator for InterviewSummary. */
+export const InterviewSummarySchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "type": z.string(),
+  "jobId": z.string().optional(),
+}) satisfies z.ZodType<InterviewSummary>;
+
+/** Runtime validator for InterviewPage. */
+export const InterviewPageSchema = z.strictObject({
+  "interviews": z.array(InterviewSummarySchema).nullable(),
+  "nextCursor": z.string().optional(),
+  "moreDataAvailable": z.boolean(),
+}) satisfies z.ZodType<InterviewPage>;
+
+/** Runtime validator for GetInterviewInput. */
+export const GetInterviewInputSchema = z.strictObject({
+  "interviewId": z.string(),
+}) satisfies z.ZodType<GetInterviewInput>;
+
+/** Runtime validator for ListInterviewSchedulesInput. */
+export const ListInterviewSchedulesInputSchema = z.strictObject({
+  "applicationId": z.string(),
+  "cursor": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListInterviewSchedulesInput>;
+
+/** Runtime validator for InterviewScheduleSummary. */
+export const InterviewScheduleSummarySchema = z.strictObject({
+  "id": z.string(),
+  "applicationId": z.string(),
+  "interviewStageId": z.string(),
+  "status": z.string(),
+  "createdAt": z.string(),
+  "updatedAt": z.string(),
+}) satisfies z.ZodType<InterviewScheduleSummary>;
+
+/** Runtime validator for InterviewSchedulePage. */
+export const InterviewSchedulePageSchema = z.strictObject({
+  "schedules": z.array(InterviewScheduleSummarySchema).nullable(),
+  "nextCursor": z.string().optional(),
+  "moreDataAvailable": z.boolean(),
+}) satisfies z.ZodType<InterviewSchedulePage>;
+
+/** Runtime validator for GetInterviewScheduleInput. */
+export const GetInterviewScheduleInputSchema = z.strictObject({
+  "interviewScheduleId": z.string(),
+}) satisfies z.ZodType<GetInterviewScheduleInput>;
+
+/** Runtime validator for ListApplicationsInput. */
+export const ListApplicationsInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListApplicationsInput>;
+
+/** Runtime validator for ApplicationSummary. */
+export const ApplicationSummarySchema = z.strictObject({
+  "id": z.string(),
   "candidateId": z.string(),
-}) satisfies z.ZodType<GetCandidateInput>;
+  "jobId": z.string(),
+  "interviewStageId": z.string(),
+  "status": z.string(),
+  "createdAt": z.string(),
+  "updatedAt": z.string(),
+}) satisfies z.ZodType<ApplicationSummary>;
+
+/** Runtime validator for ApplicationPage. */
+export const ApplicationPageSchema = z.strictObject({
+  "applications": z.array(ApplicationSummarySchema).nullable(),
+  "nextCursor": z.string().optional(),
+  "moreDataAvailable": z.boolean(),
+}) satisfies z.ZodType<ApplicationPage>;
+
+/** Runtime validator for GetApplicationInput. */
+export const GetApplicationInputSchema = z.strictObject({
+  "applicationId": z.string(),
+}) satisfies z.ZodType<GetApplicationInput>;
+
+/** Runtime validator for ListJobsInput. */
+export const ListJobsInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListJobsInput>;
+
+/** Runtime validator for JobSummary. */
+export const JobSummarySchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "status": z.string(),
+  "createdAt": z.string(),
+  "updatedAt": z.string(),
+}) satisfies z.ZodType<JobSummary>;
+
+/** Runtime validator for JobPage. */
+export const JobPageSchema = z.strictObject({
+  "jobs": z.array(JobSummarySchema).nullable(),
+  "nextCursor": z.string().optional(),
+  "moreDataAvailable": z.boolean(),
+}) satisfies z.ZodType<JobPage>;
+
+/** Runtime validator for GetJobInput. */
+export const GetJobInputSchema = z.strictObject({
+  "jobId": z.string(),
+}) satisfies z.ZodType<GetJobInput>;
+
+/** Runtime validator for SearchJobsInput. */
+export const SearchJobsInputSchema = z.strictObject({
+  "title": z.string().optional(),
+  "requisitionId": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<SearchJobsInput>;
+
+/** Runtime validator for JobSearchResults. */
+export const JobSearchResultsSchema = z.strictObject({
+  "jobs": z.array(JobSummarySchema).nullable(),
+}) satisfies z.ZodType<JobSearchResults>;
+
+/** Runtime validator for ListCandidateNotesInput. */
+export const ListCandidateNotesInputSchema = z.strictObject({
+  "candidateId": z.string(),
+  "cursor": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListCandidateNotesInput>;
+
+/** Runtime validator for CandidateNoteSummary. */
+export const CandidateNoteSummarySchema = z.strictObject({
+  "id": z.string(),
+  "createdAt": z.string(),
+  "isPrivate": z.boolean(),
+}) satisfies z.ZodType<CandidateNoteSummary>;
+
+/** Runtime validator for CandidateNotePage. */
+export const CandidateNotePageSchema = z.strictObject({
+  "notes": z.array(CandidateNoteSummarySchema).nullable(),
+  "nextCursor": z.string().optional(),
+  "moreDataAvailable": z.boolean(),
+}) satisfies z.ZodType<CandidateNotePage>;
+
+/** Runtime validator for ListCandidateProjectsInput. */
+export const ListCandidateProjectsInputSchema = z.strictObject({
+  "candidateId": z.string(),
+  "cursor": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListCandidateProjectsInput>;
+
+/** Runtime validator for CandidateProjectSummary. */
+export const CandidateProjectSummarySchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "createdAt": z.string(),
+  "isArchived": z.boolean(),
+}) satisfies z.ZodType<CandidateProjectSummary>;
+
+/** Runtime validator for CandidateProjectPage. */
+export const CandidateProjectPageSchema = z.strictObject({
+  "projects": z.array(CandidateProjectSummarySchema).nullable(),
+  "nextCursor": z.string().optional(),
+  "moreDataAvailable": z.boolean(),
+}) satisfies z.ZodType<CandidateProjectPage>;
+
+/** Runtime validator for SearchCandidatesInput. */
+export const SearchCandidatesInputSchema = z.strictObject({
+  "name": z.string().optional(),
+  "email": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<SearchCandidatesInput>;
 
 /** Runtime validator for CandidateProfile. */
 export const CandidateProfileSchema = z.strictObject({
@@ -93,3 +559,27 @@ export const CandidateProfileSchema = z.strictObject({
   "createdAt": z.string(),
   "updatedAt": z.string(),
 }) satisfies z.ZodType<CandidateProfile>;
+
+/** Runtime validator for CandidateSearchResults. */
+export const CandidateSearchResultsSchema = z.strictObject({
+  "candidates": z.array(CandidateProfileSchema).nullable(),
+}) satisfies z.ZodType<CandidateSearchResults>;
+
+/** Runtime validator for ListCandidatesInput. */
+export const ListCandidatesInputSchema = z.strictObject({
+  "cursor": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListCandidatesInput>;
+
+/** Runtime validator for CandidatePage. */
+export const CandidatePageSchema = z.strictObject({
+  "candidates": z.array(CandidateProfileSchema).nullable(),
+  "nextCursor": z.string().optional(),
+  "moreDataAvailable": z.boolean(),
+  "syncToken": z.string().optional(),
+}) satisfies z.ZodType<CandidatePage>;
+
+/** Runtime validator for GetCandidateInput. */
+export const GetCandidateInputSchema = z.strictObject({
+  "candidateId": z.string(),
+}) satisfies z.ZodType<GetCandidateInput>;

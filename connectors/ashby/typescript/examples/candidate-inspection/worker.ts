@@ -6,13 +6,30 @@ import { join } from 'node:path';
 import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
+import * as reads from './reads.js';
 import { ConnectionName, CandidateInspectionFlow } from './flow.js';
 
 /** Serve the candidate inspection Flow with its static project connection. */
 export async function runAshbyWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new CandidateInspectionFlow(connection)]);
+  const registry = new Registry([
+    new CandidateInspectionFlow(connection),
+    new reads.ListApplicationFeedbackFlow(connection),
+    new reads.ListInterviewsFlow(connection),
+    new reads.GetInterviewFlow(connection),
+    new reads.ListInterviewSchedulesFlow(connection),
+    new reads.GetInterviewScheduleFlow(connection),
+    new reads.ListApplicationsFlow(connection),
+    new reads.GetApplicationFlow(connection),
+    new reads.ListJobsFlow(connection),
+    new reads.GetJobFlow(connection),
+    new reads.SearchJobsFlow(connection),
+    new reads.ListCandidateNotesFlow(connection),
+    new reads.ListCandidateProjectsFlow(connection),
+    new reads.SearchCandidatesFlow(connection),
+    new reads.ListCandidatesFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-ashby-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

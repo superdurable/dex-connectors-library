@@ -4,9 +4,741 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-ashby",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newListApplicationFeedbackStep",
+      "kind": "query",
+      "operationId": "listApplicationFeedback",
+      "inputType": "ListApplicationFeedbackInput",
+      "description": "List feedback submission identities for one application.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListApplicationFeedbackInput selects feedback for an application.",
+        "properties": {
+          "applicationId": {
+            "description": "ApplicationID is the application UUID.",
+            "type": "string"
+          },
+          "cursor": {
+            "description": "Cursor is the opaque Ashby continuation cursor; blank starts the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps the page at 100 submissions; zero uses Ashby's default.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "applicationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListInterviewsStep",
+      "kind": "query",
+      "operationId": "listInterviews",
+      "inputType": "ListInterviewsInput",
+      "description": "List Ashby interview identities and types.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListInterviewsInput selects a bounded interview page.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is an opaque Ashby page cursor; blank starts the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps the page at 100 interviews; zero uses Ashby's default.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetInterviewStep",
+      "kind": "query",
+      "operationId": "getInterview",
+      "inputType": "GetInterviewInput",
+      "description": "Read one Ashby interview identity.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetInterviewInput identifies one interview definition.",
+        "properties": {
+          "interviewId": {
+            "description": "InterviewID is the non-secret Ashby interview UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "interviewId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListInterviewSchedulesStep",
+      "kind": "query",
+      "operationId": "listInterviewSchedules",
+      "inputType": "ListInterviewSchedulesInput",
+      "description": "List interview schedules for an application.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListInterviewSchedulesInput selects schedules for one application.",
+        "properties": {
+          "applicationId": {
+            "description": "ApplicationID is the application UUID to filter by.",
+            "type": "string"
+          },
+          "cursor": {
+            "description": "Cursor is an opaque Ashby page cursor; blank starts the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps a page at 100 schedules; zero uses Ashby's default.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "applicationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetInterviewScheduleStep",
+      "kind": "query",
+      "operationId": "getInterviewSchedule",
+      "inputType": "GetInterviewScheduleInput",
+      "description": "Read one Ashby interview schedule.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetInterviewScheduleInput identifies one schedule.",
+        "properties": {
+          "interviewScheduleId": {
+            "description": "InterviewScheduleID is the non-secret Ashby schedule UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "interviewScheduleId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListApplicationsStep",
+      "kind": "query",
+      "operationId": "listApplications",
+      "inputType": "ListApplicationsInput",
+      "description": "List a bounded page of Ashby application identities.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListApplicationsInput selects one bounded application page.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is an opaque Ashby page cursor; blank starts the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps a page at 100 applications; zero uses Ashby's default.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetApplicationStep",
+      "kind": "query",
+      "operationId": "getApplication",
+      "inputType": "GetApplicationInput",
+      "description": "Read one Ashby application identity and stage.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetApplicationInput identifies one application.",
+        "properties": {
+          "applicationId": {
+            "description": "ApplicationID is a non-secret Ashby application UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "applicationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListJobsStep",
+      "kind": "query",
+      "operationId": "listJobs",
+      "inputType": "ListJobsInput",
+      "description": "List a bounded page of Ashby job identities.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListJobsInput selects one bounded page of jobs.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is an opaque Ashby page cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps a page at 100 jobs; zero uses the provider default.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetJobStep",
+      "kind": "query",
+      "operationId": "getJob",
+      "inputType": "GetJobInput",
+      "description": "Read one Ashby job identity and status.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetJobInput identifies the job to inspect.",
+        "properties": {
+          "jobId": {
+            "description": "JobID is the non-secret Ashby job UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSearchJobsStep",
+      "kind": "query",
+      "operationId": "searchJobs",
+      "inputType": "SearchJobsInput",
+      "description": "Search Ashby jobs by title or requisition ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchJobsInput selects matching jobs by title, requisition ID, or both.",
+        "properties": {
+          "limit": {
+            "description": "Limit caps the search at 100 jobs; zero uses the provider default.",
+            "type": "integer"
+          },
+          "requisitionId": {
+            "description": "RequisitionID is an optional custom requisition ID or substring, up to 256 bytes.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is a title or substring, up to 512 bytes.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCandidateNotesStep",
+      "kind": "query",
+      "operationId": "listCandidateNotes",
+      "inputType": "ListCandidateNotesInput",
+      "description": "List note identities for a candidate without exposing content or author details.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCandidateNotesInput selects one page of a candidate's notes.",
+        "properties": {
+          "candidateId": {
+            "description": "CandidateID is the non-secret UUID of the candidate whose notes are listed.",
+            "type": "string"
+          },
+          "cursor": {
+            "description": "Cursor is Ashby's opaque pagination cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps the page at 100 notes; zero uses Ashby's default.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "candidateId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCandidateProjectsStep",
+      "kind": "query",
+      "operationId": "listCandidateProjects",
+      "inputType": "ListCandidateProjectsInput",
+      "description": "List a bounded page of projects associated with one candidate.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCandidateProjectsInput selects one page of a candidate's projects.",
+        "properties": {
+          "candidateId": {
+            "description": "CandidateID is the non-secret UUID of the candidate whose projects are listed.",
+            "type": "string"
+          },
+          "cursor": {
+            "description": "Cursor is Ashby's opaque pagination cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps the page at 100 projects; zero uses Ashby's default.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "candidateId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSearchCandidatesStep",
+      "kind": "query",
+      "operationId": "searchCandidates",
+      "inputType": "SearchCandidatesInput",
+      "description": "Search candidate identities by name or email, omitting contact information from results.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchCandidatesInput selects candidate matches by name, email, or both.",
+        "properties": {
+          "email": {
+            "description": "Email is an optional complete email address, up to 320 bytes.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps the response at 100 candidates; zero uses Ashby's default of 100.",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Name is an optional candidate name, up to 512 bytes; one of Name or Email is required.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCandidatesStep",
+      "kind": "query",
+      "operationId": "listCandidates",
+      "inputType": "ListCandidatesInput",
+      "description": "List a bounded page of candidate identities without contact information.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCandidatesInput selects one page of Ashby candidates.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is \"start\" for the first page or the previous nextCursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit caps the page at 100 candidates; zero uses Ashby's default.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
     {
       "name": "newGetCandidateStep",
       "kind": "query",

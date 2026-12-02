@@ -17,7 +17,7 @@ import connector_scenarios as conformance  # type: ignore[import-not-found]  # n
 SCENARIOS = [
     scenario
     for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/ashby/scenarios.json")
-    if scenario["operation"] == "getCandidate"
+    if scenario["operation"].startswith(("get", "list", "search"))
 ]
 CONNECTION = sdk.ConnectionRef("ashby", "ashby")
 TEST_CREDENTIALS = ashby.Credentials(sdk.SecretString("sample-ashby-api-key"))

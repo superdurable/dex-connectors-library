@@ -9,7 +9,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
 from dex_connectors.sdk import (
@@ -37,6 +37,9 @@ from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_CANDIDATE_DEFINITION
 from .models import CandidateProfile, GetCandidateInput
 
+if TYPE_CHECKING:
+    from . import queries
+
 
 @dataclass(frozen=True, slots=True)
 class _Exchange:
@@ -61,10 +64,14 @@ def _retry(kind: FailureKind, message: str, delay: float = 0) -> QueryAttempt[Ca
 
 
 def _valid_candidate_id(candidate_id: object) -> bool:
-    return isinstance(candidate_id, str) and re.fullmatch(
-        r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}",
-        candidate_id,
-    ) is not None
+    return (
+        isinstance(candidate_id, str)
+        and re.fullmatch(
+            r"[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}",
+            candidate_id,
+        )
+        is not None
+    )
 
 
 def _decode_candidate(body: bytes, requested_candidate_id: str) -> tuple[CandidateProfile, str]:
@@ -121,12 +128,96 @@ class Client:
         """Bind the getCandidate Query to this client."""
         return GetCandidateOperation(self)
 
+    def list_application_feedback(self) -> queries.ListApplicationFeedbackOperation:
+        """Bind the listApplicationFeedback Query."""
+        from .queries import ListApplicationFeedbackOperation
+
+        return ListApplicationFeedbackOperation(self)
+
+    def list_interviews(self) -> queries.ListInterviewsOperation:
+        """Bind the listInterviews Query."""
+        from .queries import ListInterviewsOperation
+
+        return ListInterviewsOperation(self)
+
+    def get_interview(self) -> queries.GetInterviewOperation:
+        """Bind the getInterview Query."""
+        from .queries import GetInterviewOperation
+
+        return GetInterviewOperation(self)
+
+    def list_interview_schedules(self) -> queries.ListInterviewSchedulesOperation:
+        """Bind the listInterviewSchedules Query."""
+        from .queries import ListInterviewSchedulesOperation
+
+        return ListInterviewSchedulesOperation(self)
+
+    def get_interview_schedule(self) -> queries.GetInterviewScheduleOperation:
+        """Bind the getInterviewSchedule Query."""
+        from .queries import GetInterviewScheduleOperation
+
+        return GetInterviewScheduleOperation(self)
+
+    def list_applications(self) -> queries.ListApplicationsOperation:
+        """Bind the listApplications Query."""
+        from .queries import ListApplicationsOperation
+
+        return ListApplicationsOperation(self)
+
+    def get_application(self) -> queries.GetApplicationOperation:
+        """Bind the getApplication Query."""
+        from .queries import GetApplicationOperation
+
+        return GetApplicationOperation(self)
+
+    def list_jobs(self) -> queries.ListJobsOperation:
+        """Bind the listJobs Query."""
+        from .queries import ListJobsOperation
+
+        return ListJobsOperation(self)
+
+    def get_job(self) -> queries.GetJobOperation:
+        """Bind the getJob Query."""
+        from .queries import GetJobOperation
+
+        return GetJobOperation(self)
+
+    def search_jobs(self) -> queries.SearchJobsOperation:
+        """Bind the searchJobs Query."""
+        from .queries import SearchJobsOperation
+
+        return SearchJobsOperation(self)
+
+    def list_candidate_notes(self) -> queries.ListCandidateNotesOperation:
+        """Bind the listCandidateNotes Query."""
+        from .queries import ListCandidateNotesOperation
+
+        return ListCandidateNotesOperation(self)
+
+    def list_candidate_projects(self) -> queries.ListCandidateProjectsOperation:
+        """Bind the listCandidateProjects Query."""
+        from .queries import ListCandidateProjectsOperation
+
+        return ListCandidateProjectsOperation(self)
+
+    def search_candidates(self) -> queries.SearchCandidatesOperation:
+        """Bind the searchCandidates Query."""
+        from .queries import SearchCandidatesOperation
+
+        return SearchCandidatesOperation(self)
+
+    def list_candidates(self) -> queries.ListCandidatesOperation:
+        """Bind the listCandidates Query."""
+        from .queries import ListCandidatesOperation
+
+        return ListCandidatesOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
-    async def _get(self, call: Call, candidate_id: str) -> _Exchange:
+    async def _post(self, call: Call, path: str, payload: dict[str, object]) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
@@ -137,8 +228,8 @@ class Client:
         try:
             request = self.http_client.build_request(
                 "POST",
-                self.base_url + "/candidate.info",
-                json={"id": candidate_id},
+                self.base_url + path,
+                json=payload,
                 headers={
                     "Accept": "application/json; version=1",
                     "Authorization": "Basic " + base64.b64encode((api_key + ":").encode()).decode(),
@@ -178,7 +269,7 @@ class GetCandidateOperation:
                 FailureKind.VALIDATION,
                 "candidate ID must be a UUID",
             )
-        exchange = await self.client._get(call, input.candidate_id)
+        exchange = await self.client._post(call, "/candidate.info", {"id": input.candidate_id})
         if exchange.error == "credential":
             return _branch(
                 "defect", FailureKind.AUTHENTICATION, "Ashby credentials are unavailable or invalid"
@@ -208,9 +299,7 @@ class GetCandidateOperation:
         try:
             candidate_profile, rejection_code = _decode_candidate(exchange.body, input.candidate_id)
         except (ValueError, TypeError, UnicodeDecodeError):
-            return _branch(
-                "invalidResponse", FailureKind.PROTOCOL, "Ashby returned invalid candidate JSON"
-            )
+            return _branch("invalidResponse", FailureKind.PROTOCOL, "Ashby returned invalid candidate JSON")
         if rejection_code == "candidate_not_found":
             return _branch("notFound", FailureKind.NOT_FOUND, "Ashby did not expose the candidate")
         if rejection_code:

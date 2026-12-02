@@ -4,11 +4,39 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetCandidateInput, CandidateProfile } from './models.js';
+import type { ListApplicationFeedbackInput, ApplicationFeedbackPage, ListInterviewsInput, InterviewPage, GetInterviewInput, InterviewSummary, ListInterviewSchedulesInput, InterviewSchedulePage, GetInterviewScheduleInput, InterviewScheduleSummary, ListApplicationsInput, ApplicationPage, GetApplicationInput, ApplicationSummary, ListJobsInput, JobPage, GetJobInput, JobSummary, SearchJobsInput, JobSearchResults, ListCandidateNotesInput, CandidateNotePage, ListCandidateProjectsInput, CandidateProjectPage, SearchCandidatesInput, CandidateSearchResults, ListCandidatesInput, CandidatePage, GetCandidateInput, CandidateProfile } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listApplicationFeedback through this connection. */
+  listApplicationFeedback(): Query<ListApplicationFeedbackInput, ApplicationFeedbackPage>;
+  /** Invoke listInterviews through this connection. */
+  listInterviews(): Query<ListInterviewsInput, InterviewPage>;
+  /** Invoke getInterview through this connection. */
+  getInterview(): Query<GetInterviewInput, InterviewSummary>;
+  /** Invoke listInterviewSchedules through this connection. */
+  listInterviewSchedules(): Query<ListInterviewSchedulesInput, InterviewSchedulePage>;
+  /** Invoke getInterviewSchedule through this connection. */
+  getInterviewSchedule(): Query<GetInterviewScheduleInput, InterviewScheduleSummary>;
+  /** Invoke listApplications through this connection. */
+  listApplications(): Query<ListApplicationsInput, ApplicationPage>;
+  /** Invoke getApplication through this connection. */
+  getApplication(): Query<GetApplicationInput, ApplicationSummary>;
+  /** Invoke listJobs through this connection. */
+  listJobs(): Query<ListJobsInput, JobPage>;
+  /** Invoke getJob through this connection. */
+  getJob(): Query<GetJobInput, JobSummary>;
+  /** Invoke searchJobs through this connection. */
+  searchJobs(): Query<SearchJobsInput, JobSearchResults>;
+  /** Invoke listCandidateNotes through this connection. */
+  listCandidateNotes(): Query<ListCandidateNotesInput, CandidateNotePage>;
+  /** Invoke listCandidateProjects through this connection. */
+  listCandidateProjects(): Query<ListCandidateProjectsInput, CandidateProjectPage>;
+  /** Invoke searchCandidates through this connection. */
+  searchCandidates(): Query<SearchCandidatesInput, CandidateSearchResults>;
+  /** Invoke listCandidates through this connection. */
+  listCandidates(): Query<ListCandidatesInput, CandidatePage>;
   /** Invoke getCandidate through this connection. */
   getCandidate(): Query<GetCandidateInput, CandidateProfile>;
 }

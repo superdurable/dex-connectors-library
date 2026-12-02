@@ -4,14 +4,150 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetCandidateInput, CandidateProfile } from './models.js';
-import { GetCandidateInputSchema, CandidateProfileSchema } from './models.js';
-import { ProviderID, GetCandidateDefinition } from './definitions.js';
+import type { ListApplicationFeedbackInput, ApplicationFeedbackSummary, ApplicationFeedbackPage, ListInterviewsInput, InterviewSummary, InterviewPage, GetInterviewInput, ListInterviewSchedulesInput, InterviewScheduleSummary, InterviewSchedulePage, GetInterviewScheduleInput, ListApplicationsInput, ApplicationSummary, ApplicationPage, GetApplicationInput, ListJobsInput, JobSummary, JobPage, GetJobInput, SearchJobsInput, JobSearchResults, ListCandidateNotesInput, CandidateNoteSummary, CandidateNotePage, ListCandidateProjectsInput, CandidateProjectSummary, CandidateProjectPage, SearchCandidatesInput, CandidateProfile, CandidateSearchResults, ListCandidatesInput, CandidatePage, GetCandidateInput } from './models.js';
+import { ListApplicationFeedbackInputSchema, ApplicationFeedbackSummarySchema, ApplicationFeedbackPageSchema, ListInterviewsInputSchema, InterviewSummarySchema, InterviewPageSchema, GetInterviewInputSchema, ListInterviewSchedulesInputSchema, InterviewScheduleSummarySchema, InterviewSchedulePageSchema, GetInterviewScheduleInputSchema, ListApplicationsInputSchema, ApplicationSummarySchema, ApplicationPageSchema, GetApplicationInputSchema, ListJobsInputSchema, JobSummarySchema, JobPageSchema, GetJobInputSchema, SearchJobsInputSchema, JobSearchResultsSchema, ListCandidateNotesInputSchema, CandidateNoteSummarySchema, CandidateNotePageSchema, ListCandidateProjectsInputSchema, CandidateProjectSummarySchema, CandidateProjectPageSchema, SearchCandidatesInputSchema, CandidateProfileSchema, CandidateSearchResultsSchema, ListCandidatesInputSchema, CandidatePageSchema, GetCandidateInputSchema } from './models.js';
+import { ProviderID, ListApplicationFeedbackDefinition, ListInterviewsDefinition, GetInterviewDefinition, ListInterviewSchedulesDefinition, GetInterviewScheduleDefinition, ListApplicationsDefinition, GetApplicationDefinition, ListJobsDefinition, GetJobDefinition, SearchJobsDefinition, ListCandidateNotesDefinition, ListCandidateProjectsDefinition, SearchCandidatesDefinition, ListCandidatesDefinition, GetCandidateDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetCandidateInput in scripted cases. */
-export const emptyGetCandidateInput: GetCandidateInput = GetCandidateInputSchema.parse({
+/** Go zero value for ListApplicationFeedbackInput in scripted cases. */
+export const emptyListApplicationFeedbackInput: ListApplicationFeedbackInput = ListApplicationFeedbackInputSchema.parse({
+  "applicationId": '',
+});
+/** Go zero value for ApplicationFeedbackSummary in scripted cases. */
+export const emptyApplicationFeedbackSummary: ApplicationFeedbackSummary = ApplicationFeedbackSummarySchema.parse({
+  "id": '',
+  "applicationId": '',
+  "interviewId": '',
+  "interviewEventId": '',
+  "submittedAt": '',
+});
+/** Go zero value for ApplicationFeedbackPage in scripted cases. */
+export const emptyApplicationFeedbackPage: ApplicationFeedbackPage = ApplicationFeedbackPageSchema.parse({
+  "feedback": [],
+  "moreDataAvailable": false,
+});
+/** Go zero value for ListInterviewsInput in scripted cases. */
+export const emptyListInterviewsInput: ListInterviewsInput = ListInterviewsInputSchema.parse({
+});
+/** Go zero value for InterviewSummary in scripted cases. */
+export const emptyInterviewSummary: InterviewSummary = InterviewSummarySchema.parse({
+  "id": '',
+  "title": '',
+  "type": '',
+});
+/** Go zero value for InterviewPage in scripted cases. */
+export const emptyInterviewPage: InterviewPage = InterviewPageSchema.parse({
+  "interviews": [],
+  "moreDataAvailable": false,
+});
+/** Go zero value for GetInterviewInput in scripted cases. */
+export const emptyGetInterviewInput: GetInterviewInput = GetInterviewInputSchema.parse({
+  "interviewId": '',
+});
+/** Go zero value for ListInterviewSchedulesInput in scripted cases. */
+export const emptyListInterviewSchedulesInput: ListInterviewSchedulesInput = ListInterviewSchedulesInputSchema.parse({
+  "applicationId": '',
+});
+/** Go zero value for InterviewScheduleSummary in scripted cases. */
+export const emptyInterviewScheduleSummary: InterviewScheduleSummary = InterviewScheduleSummarySchema.parse({
+  "id": '',
+  "applicationId": '',
+  "interviewStageId": '',
+  "status": '',
+  "createdAt": '',
+  "updatedAt": '',
+});
+/** Go zero value for InterviewSchedulePage in scripted cases. */
+export const emptyInterviewSchedulePage: InterviewSchedulePage = InterviewSchedulePageSchema.parse({
+  "schedules": [],
+  "moreDataAvailable": false,
+});
+/** Go zero value for GetInterviewScheduleInput in scripted cases. */
+export const emptyGetInterviewScheduleInput: GetInterviewScheduleInput = GetInterviewScheduleInputSchema.parse({
+  "interviewScheduleId": '',
+});
+/** Go zero value for ListApplicationsInput in scripted cases. */
+export const emptyListApplicationsInput: ListApplicationsInput = ListApplicationsInputSchema.parse({
+});
+/** Go zero value for ApplicationSummary in scripted cases. */
+export const emptyApplicationSummary: ApplicationSummary = ApplicationSummarySchema.parse({
+  "id": '',
   "candidateId": '',
+  "jobId": '',
+  "interviewStageId": '',
+  "status": '',
+  "createdAt": '',
+  "updatedAt": '',
+});
+/** Go zero value for ApplicationPage in scripted cases. */
+export const emptyApplicationPage: ApplicationPage = ApplicationPageSchema.parse({
+  "applications": [],
+  "moreDataAvailable": false,
+});
+/** Go zero value for GetApplicationInput in scripted cases. */
+export const emptyGetApplicationInput: GetApplicationInput = GetApplicationInputSchema.parse({
+  "applicationId": '',
+});
+/** Go zero value for ListJobsInput in scripted cases. */
+export const emptyListJobsInput: ListJobsInput = ListJobsInputSchema.parse({
+});
+/** Go zero value for JobSummary in scripted cases. */
+export const emptyJobSummary: JobSummary = JobSummarySchema.parse({
+  "id": '',
+  "title": '',
+  "status": '',
+  "createdAt": '',
+  "updatedAt": '',
+});
+/** Go zero value for JobPage in scripted cases. */
+export const emptyJobPage: JobPage = JobPageSchema.parse({
+  "jobs": [],
+  "moreDataAvailable": false,
+});
+/** Go zero value for GetJobInput in scripted cases. */
+export const emptyGetJobInput: GetJobInput = GetJobInputSchema.parse({
+  "jobId": '',
+});
+/** Go zero value for SearchJobsInput in scripted cases. */
+export const emptySearchJobsInput: SearchJobsInput = SearchJobsInputSchema.parse({
+});
+/** Go zero value for JobSearchResults in scripted cases. */
+export const emptyJobSearchResults: JobSearchResults = JobSearchResultsSchema.parse({
+  "jobs": [],
+});
+/** Go zero value for ListCandidateNotesInput in scripted cases. */
+export const emptyListCandidateNotesInput: ListCandidateNotesInput = ListCandidateNotesInputSchema.parse({
+  "candidateId": '',
+});
+/** Go zero value for CandidateNoteSummary in scripted cases. */
+export const emptyCandidateNoteSummary: CandidateNoteSummary = CandidateNoteSummarySchema.parse({
+  "id": '',
+  "createdAt": '',
+  "isPrivate": false,
+});
+/** Go zero value for CandidateNotePage in scripted cases. */
+export const emptyCandidateNotePage: CandidateNotePage = CandidateNotePageSchema.parse({
+  "notes": [],
+  "moreDataAvailable": false,
+});
+/** Go zero value for ListCandidateProjectsInput in scripted cases. */
+export const emptyListCandidateProjectsInput: ListCandidateProjectsInput = ListCandidateProjectsInputSchema.parse({
+  "candidateId": '',
+});
+/** Go zero value for CandidateProjectSummary in scripted cases. */
+export const emptyCandidateProjectSummary: CandidateProjectSummary = CandidateProjectSummarySchema.parse({
+  "id": '',
+  "title": '',
+  "createdAt": '',
+  "isArchived": false,
+});
+/** Go zero value for CandidateProjectPage in scripted cases. */
+export const emptyCandidateProjectPage: CandidateProjectPage = CandidateProjectPageSchema.parse({
+  "projects": [],
+  "moreDataAvailable": false,
+});
+/** Go zero value for SearchCandidatesInput in scripted cases. */
+export const emptySearchCandidatesInput: SearchCandidatesInput = SearchCandidatesInputSchema.parse({
 });
 /** Go zero value for CandidateProfile in scripted cases. */
 export const emptyCandidateProfile: CandidateProfile = CandidateProfileSchema.parse({
@@ -20,6 +156,274 @@ export const emptyCandidateProfile: CandidateProfile = CandidateProfileSchema.pa
   "createdAt": '',
   "updatedAt": '',
 });
+/** Go zero value for CandidateSearchResults in scripted cases. */
+export const emptyCandidateSearchResults: CandidateSearchResults = CandidateSearchResultsSchema.parse({
+  "candidates": [],
+});
+/** Go zero value for ListCandidatesInput in scripted cases. */
+export const emptyListCandidatesInput: ListCandidatesInput = ListCandidatesInputSchema.parse({
+});
+/** Go zero value for CandidatePage in scripted cases. */
+export const emptyCandidatePage: CandidatePage = CandidatePageSchema.parse({
+  "candidates": [],
+  "moreDataAvailable": false,
+});
+/** Go zero value for GetCandidateInput in scripted cases. */
+export const emptyGetCandidateInput: GetCandidateInput = GetCandidateInputSchema.parse({
+  "candidateId": '',
+});
+
+/** Script the listed branch. */
+export function listApplicationFeedbackListed(value: ApplicationFeedbackPage, failure?: Failure): Case<ApplicationFeedbackPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listApplicationFeedbackProviderRejected(value: ApplicationFeedbackPage, failure?: Failure): Case<ApplicationFeedbackPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listApplicationFeedbackInvalidResponse(value: ApplicationFeedbackPage, failure?: Failure): Case<ApplicationFeedbackPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listApplicationFeedbackDefect(value: ApplicationFeedbackPage, failure?: Failure): Case<ApplicationFeedbackPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listApplicationFeedback. */
+export function listApplicationFeedbackRetry(failure: Failure, retryAfterMs = 0): Case<ApplicationFeedbackPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listApplicationFeedback. */
+export function listApplicationFeedbackListedDefault(): Case<ApplicationFeedbackPage> {
+  const value = ApplicationFeedbackPageSchema.parse({"feedback":[{"applicationId":"6d724bc1-2587-4915-adb3-d70c1dd940db","id":"ba64ac47-0a10-4b67-a422-8aa031dd636c","interviewEventId":"0f2b7d01-a67a-4cef-a82c-cd8c3b0a232f","interviewId":"ac0b2c21-70a2-4c02-93ac-41d932b43af5","submittedAt":"2024-01-16T10:30:00.000Z"}],"moreDataAvailable":false});
+  return branchCase("listed", value);
+}
+/** Default listApplicationFeedback scenario. */
+export function listApplicationFeedbackDefault(): Case<ApplicationFeedbackPage> { return listApplicationFeedbackListedDefault(); }
+
+/** Script the listed branch. */
+export function listInterviewsListed(value: InterviewPage, failure?: Failure): Case<InterviewPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listInterviewsProviderRejected(value: InterviewPage, failure?: Failure): Case<InterviewPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listInterviewsInvalidResponse(value: InterviewPage, failure?: Failure): Case<InterviewPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listInterviewsDefect(value: InterviewPage, failure?: Failure): Case<InterviewPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listInterviews. */
+export function listInterviewsRetry(failure: Failure, retryAfterMs = 0): Case<InterviewPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listInterviews. */
+export function listInterviewsListedDefault(): Case<InterviewPage> {
+  const value = InterviewPageSchema.parse({"interviews":[{"id":"ac0b2c21-70a2-4c02-93ac-41d932b43af5","jobId":"1be42b8e-cafd-4beb-8121-f4981eb20f42","title":"Technical Interview","type":"Interview"}],"moreDataAvailable":false});
+  return branchCase("listed", value);
+}
+/** Default listInterviews scenario. */
+export function listInterviewsDefault(): Case<InterviewPage> { return listInterviewsListedDefault(); }
+
+/** Script the found branch. */
+export function getInterviewFound(value: InterviewSummary, failure?: Failure): Case<InterviewSummary> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getInterviewProviderRejected(value: InterviewSummary, failure?: Failure): Case<InterviewSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getInterviewInvalidResponse(value: InterviewSummary, failure?: Failure): Case<InterviewSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getInterviewDefect(value: InterviewSummary, failure?: Failure): Case<InterviewSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getInterview. */
+export function getInterviewRetry(failure: Failure, retryAfterMs = 0): Case<InterviewSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getInterview. */
+export function getInterviewFoundDefault(): Case<InterviewSummary> {
+  const value = InterviewSummarySchema.parse({"id":"ac0b2c21-70a2-4c02-93ac-41d932b43af5","jobId":"1be42b8e-cafd-4beb-8121-f4981eb20f42","title":"Technical Interview","type":"Interview"});
+  return branchCase("found", value);
+}
+/** Default getInterview scenario. */
+export function getInterviewDefault(): Case<InterviewSummary> { return getInterviewFoundDefault(); }
+
+/** Script the listed branch. */
+export function listInterviewSchedulesListed(value: InterviewSchedulePage, failure?: Failure): Case<InterviewSchedulePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listInterviewSchedulesProviderRejected(value: InterviewSchedulePage, failure?: Failure): Case<InterviewSchedulePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listInterviewSchedulesInvalidResponse(value: InterviewSchedulePage, failure?: Failure): Case<InterviewSchedulePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listInterviewSchedulesDefect(value: InterviewSchedulePage, failure?: Failure): Case<InterviewSchedulePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listInterviewSchedules. */
+export function listInterviewSchedulesRetry(failure: Failure, retryAfterMs = 0): Case<InterviewSchedulePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listInterviewSchedules. */
+export function listInterviewSchedulesListedDefault(): Case<InterviewSchedulePage> {
+  const value = InterviewSchedulePageSchema.parse({"moreDataAvailable":false,"schedules":[{"applicationId":"6d724bc1-2587-4915-adb3-d70c1dd940db","createdAt":"2024-01-15T10:30:00.000Z","id":"22d41b5a-f30f-4ec7-9a6c-e3b84be454ca","interviewStageId":"c153b3e9-8b97-4fc0-bad1-6c654122c1f8","status":"Scheduled","updatedAt":"2024-01-16T10:30:00.000Z"}]});
+  return branchCase("listed", value);
+}
+/** Default listInterviewSchedules scenario. */
+export function listInterviewSchedulesDefault(): Case<InterviewSchedulePage> { return listInterviewSchedulesListedDefault(); }
+
+/** Script the found branch. */
+export function getInterviewScheduleFound(value: InterviewScheduleSummary, failure?: Failure): Case<InterviewScheduleSummary> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getInterviewScheduleProviderRejected(value: InterviewScheduleSummary, failure?: Failure): Case<InterviewScheduleSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getInterviewScheduleInvalidResponse(value: InterviewScheduleSummary, failure?: Failure): Case<InterviewScheduleSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getInterviewScheduleDefect(value: InterviewScheduleSummary, failure?: Failure): Case<InterviewScheduleSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getInterviewSchedule. */
+export function getInterviewScheduleRetry(failure: Failure, retryAfterMs = 0): Case<InterviewScheduleSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getInterviewSchedule. */
+export function getInterviewScheduleFoundDefault(): Case<InterviewScheduleSummary> {
+  const value = InterviewScheduleSummarySchema.parse({"applicationId":"6d724bc1-2587-4915-adb3-d70c1dd940db","createdAt":"2024-01-15T10:30:00.000Z","id":"22d41b5a-f30f-4ec7-9a6c-e3b84be454ca","interviewStageId":"c153b3e9-8b97-4fc0-bad1-6c654122c1f8","status":"Scheduled","updatedAt":"2024-01-16T10:30:00.000Z"});
+  return branchCase("found", value);
+}
+/** Default getInterviewSchedule scenario. */
+export function getInterviewScheduleDefault(): Case<InterviewScheduleSummary> { return getInterviewScheduleFoundDefault(); }
+
+/** Script the listed branch. */
+export function listApplicationsListed(value: ApplicationPage, failure?: Failure): Case<ApplicationPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listApplicationsProviderRejected(value: ApplicationPage, failure?: Failure): Case<ApplicationPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listApplicationsInvalidResponse(value: ApplicationPage, failure?: Failure): Case<ApplicationPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listApplicationsDefect(value: ApplicationPage, failure?: Failure): Case<ApplicationPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listApplications. */
+export function listApplicationsRetry(failure: Failure, retryAfterMs = 0): Case<ApplicationPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listApplications. */
+export function listApplicationsListedDefault(): Case<ApplicationPage> {
+  const value = ApplicationPageSchema.parse({"applications":[{"candidateId":"e9ed20fd-d45f-4aad-8a00-a19bfba0083e","createdAt":"2024-01-15T10:30:00.000Z","id":"6d724bc1-2587-4915-adb3-d70c1dd940db","interviewStageId":"c153b3e9-8b97-4fc0-bad1-6c654122c1f8","jobId":"1be42b8e-cafd-4beb-8121-f4981eb20f42","status":"Active","updatedAt":"2024-01-16T10:30:00.000Z"}],"moreDataAvailable":false});
+  return branchCase("listed", value);
+}
+/** Default listApplications scenario. */
+export function listApplicationsDefault(): Case<ApplicationPage> { return listApplicationsListedDefault(); }
+
+/** Script the found branch. */
+export function getApplicationFound(value: ApplicationSummary, failure?: Failure): Case<ApplicationSummary> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getApplicationProviderRejected(value: ApplicationSummary, failure?: Failure): Case<ApplicationSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getApplicationInvalidResponse(value: ApplicationSummary, failure?: Failure): Case<ApplicationSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getApplicationDefect(value: ApplicationSummary, failure?: Failure): Case<ApplicationSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getApplication. */
+export function getApplicationRetry(failure: Failure, retryAfterMs = 0): Case<ApplicationSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getApplication. */
+export function getApplicationFoundDefault(): Case<ApplicationSummary> {
+  const value = ApplicationSummarySchema.parse({"candidateId":"e9ed20fd-d45f-4aad-8a00-a19bfba0083e","createdAt":"2024-01-15T10:30:00.000Z","id":"6d724bc1-2587-4915-adb3-d70c1dd940db","interviewStageId":"c153b3e9-8b97-4fc0-bad1-6c654122c1f8","jobId":"1be42b8e-cafd-4beb-8121-f4981eb20f42","status":"Active","updatedAt":"2024-01-16T10:30:00.000Z"});
+  return branchCase("found", value);
+}
+/** Default getApplication scenario. */
+export function getApplicationDefault(): Case<ApplicationSummary> { return getApplicationFoundDefault(); }
+
+/** Script the listed branch. */
+export function listJobsListed(value: JobPage, failure?: Failure): Case<JobPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listJobsProviderRejected(value: JobPage, failure?: Failure): Case<JobPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listJobsInvalidResponse(value: JobPage, failure?: Failure): Case<JobPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listJobsDefect(value: JobPage, failure?: Failure): Case<JobPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listJobs. */
+export function listJobsRetry(failure: Failure, retryAfterMs = 0): Case<JobPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listJobs. */
+export function listJobsListedDefault(): Case<JobPage> {
+  const value = JobPageSchema.parse({"jobs":[{"createdAt":"2024-01-01T00:00:00.000Z","id":"1be42b8e-cafd-4beb-8121-f4981eb20f42","status":"Draft","title":"Software Engineer","updatedAt":"2024-01-15T10:30:00.000Z"}],"moreDataAvailable":false});
+  return branchCase("listed", value);
+}
+/** Default listJobs scenario. */
+export function listJobsDefault(): Case<JobPage> { return listJobsListedDefault(); }
+
+/** Script the found branch. */
+export function getJobFound(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getJobProviderRejected(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getJobInvalidResponse(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getJobDefect(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getJob. */
+export function getJobRetry(failure: Failure, retryAfterMs = 0): Case<JobSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getJob. */
+export function getJobFoundDefault(): Case<JobSummary> {
+  const value = JobSummarySchema.parse({"createdAt":"2024-01-01T00:00:00.000Z","id":"1be42b8e-cafd-4beb-8121-f4981eb20f42","status":"Draft","title":"Software Engineer","updatedAt":"2024-01-15T10:30:00.000Z"});
+  return branchCase("found", value);
+}
+/** Default getJob scenario. */
+export function getJobDefault(): Case<JobSummary> { return getJobFoundDefault(); }
+
+/** Script the found branch. */
+export function searchJobsFound(value: JobSearchResults, failure?: Failure): Case<JobSearchResults> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function searchJobsProviderRejected(value: JobSearchResults, failure?: Failure): Case<JobSearchResults> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchJobsInvalidResponse(value: JobSearchResults, failure?: Failure): Case<JobSearchResults> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchJobsDefect(value: JobSearchResults, failure?: Failure): Case<JobSearchResults> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchJobs. */
+export function searchJobsRetry(failure: Failure, retryAfterMs = 0): Case<JobSearchResults> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for searchJobs. */
+export function searchJobsFoundDefault(): Case<JobSearchResults> {
+  const value = JobSearchResultsSchema.parse({"jobs":[{"createdAt":"2024-01-01T00:00:00.000Z","id":"1be42b8e-cafd-4beb-8121-f4981eb20f42","status":"Draft","title":"Software Engineer","updatedAt":"2024-01-15T10:30:00.000Z"}]});
+  return branchCase("found", value);
+}
+/** Default searchJobs scenario. */
+export function searchJobsDefault(): Case<JobSearchResults> { return searchJobsFoundDefault(); }
+
+/** Script the listed branch. */
+export function listCandidateNotesListed(value: CandidateNotePage, failure?: Failure): Case<CandidateNotePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCandidateNotesProviderRejected(value: CandidateNotePage, failure?: Failure): Case<CandidateNotePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCandidateNotesInvalidResponse(value: CandidateNotePage, failure?: Failure): Case<CandidateNotePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCandidateNotesDefect(value: CandidateNotePage, failure?: Failure): Case<CandidateNotePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCandidateNotes. */
+export function listCandidateNotesRetry(failure: Failure, retryAfterMs = 0): Case<CandidateNotePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCandidateNotes. */
+export function listCandidateNotesListedDefault(): Case<CandidateNotePage> {
+  const value = CandidateNotePageSchema.parse({"moreDataAvailable":false,"notes":[{"createdAt":"2024-01-15T10:30:00.000Z","id":"5fa61e0b-3c4d-4e5f-9a0b-1c2d3e4f5a6b","isPrivate":false}]});
+  return branchCase("listed", value);
+}
+/** Default listCandidateNotes scenario. */
+export function listCandidateNotesDefault(): Case<CandidateNotePage> { return listCandidateNotesListedDefault(); }
+
+/** Script the listed branch. */
+export function listCandidateProjectsListed(value: CandidateProjectPage, failure?: Failure): Case<CandidateProjectPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCandidateProjectsProviderRejected(value: CandidateProjectPage, failure?: Failure): Case<CandidateProjectPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCandidateProjectsInvalidResponse(value: CandidateProjectPage, failure?: Failure): Case<CandidateProjectPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCandidateProjectsDefect(value: CandidateProjectPage, failure?: Failure): Case<CandidateProjectPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCandidateProjects. */
+export function listCandidateProjectsRetry(failure: Failure, retryAfterMs = 0): Case<CandidateProjectPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCandidateProjects. */
+export function listCandidateProjectsListedDefault(): Case<CandidateProjectPage> {
+  const value = CandidateProjectPageSchema.parse({"moreDataAvailable":false,"projects":[{"createdAt":"2024-01-15T10:30:00.000Z","id":"bcffca12-5b09-4a76-acf2-00a8e267b222","isArchived":false,"title":"Senior Engineers"}]});
+  return branchCase("listed", value);
+}
+/** Default listCandidateProjects scenario. */
+export function listCandidateProjectsDefault(): Case<CandidateProjectPage> { return listCandidateProjectsListedDefault(); }
+
+/** Script the found branch. */
+export function searchCandidatesFound(value: CandidateSearchResults, failure?: Failure): Case<CandidateSearchResults> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function searchCandidatesProviderRejected(value: CandidateSearchResults, failure?: Failure): Case<CandidateSearchResults> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchCandidatesInvalidResponse(value: CandidateSearchResults, failure?: Failure): Case<CandidateSearchResults> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchCandidatesDefect(value: CandidateSearchResults, failure?: Failure): Case<CandidateSearchResults> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchCandidates. */
+export function searchCandidatesRetry(failure: Failure, retryAfterMs = 0): Case<CandidateSearchResults> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for searchCandidates. */
+export function searchCandidatesFoundDefault(): Case<CandidateSearchResults> {
+  const value = CandidateSearchResultsSchema.parse({"candidates":[{"createdAt":"2024-01-15T10:30:00.000Z","id":"e9ed20fd-d45f-4aad-8a00-a19bfba0083e","name":"Example Candidate","updatedAt":"2024-01-16T10:30:00.000Z"}]});
+  return branchCase("found", value);
+}
+/** Default searchCandidates scenario. */
+export function searchCandidatesDefault(): Case<CandidateSearchResults> { return searchCandidatesFoundDefault(); }
+
+/** Script the listed branch. */
+export function listCandidatesListed(value: CandidatePage, failure?: Failure): Case<CandidatePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCandidatesProviderRejected(value: CandidatePage, failure?: Failure): Case<CandidatePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCandidatesInvalidResponse(value: CandidatePage, failure?: Failure): Case<CandidatePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCandidatesDefect(value: CandidatePage, failure?: Failure): Case<CandidatePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCandidates. */
+export function listCandidatesRetry(failure: Failure, retryAfterMs = 0): Case<CandidatePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCandidates. */
+export function listCandidatesListedDefault(): Case<CandidatePage> {
+  const value = CandidatePageSchema.parse({"candidates":[{"createdAt":"2024-01-15T10:30:00.000Z","id":"e9ed20fd-d45f-4aad-8a00-a19bfba0083e","name":"Example Candidate","updatedAt":"2024-01-16T10:30:00.000Z"}],"moreDataAvailable":false});
+  return branchCase("listed", value);
+}
+/** Default listCandidates scenario. */
+export function listCandidatesDefault(): Case<CandidatePage> { return listCandidatesListedDefault(); }
 
 /** Script the found branch. */
 export function getCandidateFound(value: CandidateProfile, failure?: Failure): Case<CandidateProfile> { return branchCase("found", value, failure); }
@@ -43,17 +447,73 @@ export function getCandidateDefault(): Case<CandidateProfile> { return getCandid
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listApplicationFeedback: MockQuery<ListApplicationFeedbackInput, ApplicationFeedbackPage>;
+  readonly #listInterviews: MockQuery<ListInterviewsInput, InterviewPage>;
+  readonly #getInterview: MockQuery<GetInterviewInput, InterviewSummary>;
+  readonly #listInterviewSchedules: MockQuery<ListInterviewSchedulesInput, InterviewSchedulePage>;
+  readonly #getInterviewSchedule: MockQuery<GetInterviewScheduleInput, InterviewScheduleSummary>;
+  readonly #listApplications: MockQuery<ListApplicationsInput, ApplicationPage>;
+  readonly #getApplication: MockQuery<GetApplicationInput, ApplicationSummary>;
+  readonly #listJobs: MockQuery<ListJobsInput, JobPage>;
+  readonly #getJob: MockQuery<GetJobInput, JobSummary>;
+  readonly #searchJobs: MockQuery<SearchJobsInput, JobSearchResults>;
+  readonly #listCandidateNotes: MockQuery<ListCandidateNotesInput, CandidateNotePage>;
+  readonly #listCandidateProjects: MockQuery<ListCandidateProjectsInput, CandidateProjectPage>;
+  readonly #searchCandidates: MockQuery<SearchCandidatesInput, CandidateSearchResults>;
+  readonly #listCandidates: MockQuery<ListCandidatesInput, CandidatePage>;
   readonly #getCandidate: MockQuery<GetCandidateInput, CandidateProfile>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listApplicationFeedback = newQuery<ListApplicationFeedbackInput, ApplicationFeedbackPage>(ListApplicationFeedbackDefinition).default(listApplicationFeedbackDefault());
+    this.#listInterviews = newQuery<ListInterviewsInput, InterviewPage>(ListInterviewsDefinition).default(listInterviewsDefault());
+    this.#getInterview = newQuery<GetInterviewInput, InterviewSummary>(GetInterviewDefinition).default(getInterviewDefault());
+    this.#listInterviewSchedules = newQuery<ListInterviewSchedulesInput, InterviewSchedulePage>(ListInterviewSchedulesDefinition).default(listInterviewSchedulesDefault());
+    this.#getInterviewSchedule = newQuery<GetInterviewScheduleInput, InterviewScheduleSummary>(GetInterviewScheduleDefinition).default(getInterviewScheduleDefault());
+    this.#listApplications = newQuery<ListApplicationsInput, ApplicationPage>(ListApplicationsDefinition).default(listApplicationsDefault());
+    this.#getApplication = newQuery<GetApplicationInput, ApplicationSummary>(GetApplicationDefinition).default(getApplicationDefault());
+    this.#listJobs = newQuery<ListJobsInput, JobPage>(ListJobsDefinition).default(listJobsDefault());
+    this.#getJob = newQuery<GetJobInput, JobSummary>(GetJobDefinition).default(getJobDefault());
+    this.#searchJobs = newQuery<SearchJobsInput, JobSearchResults>(SearchJobsDefinition).default(searchJobsDefault());
+    this.#listCandidateNotes = newQuery<ListCandidateNotesInput, CandidateNotePage>(ListCandidateNotesDefinition).default(listCandidateNotesDefault());
+    this.#listCandidateProjects = newQuery<ListCandidateProjectsInput, CandidateProjectPage>(ListCandidateProjectsDefinition).default(listCandidateProjectsDefault());
+    this.#searchCandidates = newQuery<SearchCandidatesInput, CandidateSearchResults>(SearchCandidatesDefinition).default(searchCandidatesDefault());
+    this.#listCandidates = newQuery<ListCandidatesInput, CandidatePage>(ListCandidatesDefinition).default(listCandidatesDefault());
     this.#getCandidate = newQuery<GetCandidateInput, CandidateProfile>(GetCandidateDefinition).default(getCandidateDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listApplicationFeedback(): MockQuery<ListApplicationFeedbackInput, ApplicationFeedbackPage> { return this.#listApplicationFeedback; }
+  listInterviews(): MockQuery<ListInterviewsInput, InterviewPage> { return this.#listInterviews; }
+  getInterview(): MockQuery<GetInterviewInput, InterviewSummary> { return this.#getInterview; }
+  listInterviewSchedules(): MockQuery<ListInterviewSchedulesInput, InterviewSchedulePage> { return this.#listInterviewSchedules; }
+  getInterviewSchedule(): MockQuery<GetInterviewScheduleInput, InterviewScheduleSummary> { return this.#getInterviewSchedule; }
+  listApplications(): MockQuery<ListApplicationsInput, ApplicationPage> { return this.#listApplications; }
+  getApplication(): MockQuery<GetApplicationInput, ApplicationSummary> { return this.#getApplication; }
+  listJobs(): MockQuery<ListJobsInput, JobPage> { return this.#listJobs; }
+  getJob(): MockQuery<GetJobInput, JobSummary> { return this.#getJob; }
+  searchJobs(): MockQuery<SearchJobsInput, JobSearchResults> { return this.#searchJobs; }
+  listCandidateNotes(): MockQuery<ListCandidateNotesInput, CandidateNotePage> { return this.#listCandidateNotes; }
+  listCandidateProjects(): MockQuery<ListCandidateProjectsInput, CandidateProjectPage> { return this.#listCandidateProjects; }
+  searchCandidates(): MockQuery<SearchCandidatesInput, CandidateSearchResults> { return this.#searchCandidates; }
+  listCandidates(): MockQuery<ListCandidatesInput, CandidatePage> { return this.#listCandidates; }
   getCandidate(): MockQuery<GetCandidateInput, CandidateProfile> { return this.#getCandidate; }
   assertNoFailures(): void {
+    this.#listApplicationFeedback.assertNoFailures();
+    this.#listInterviews.assertNoFailures();
+    this.#getInterview.assertNoFailures();
+    this.#listInterviewSchedules.assertNoFailures();
+    this.#getInterviewSchedule.assertNoFailures();
+    this.#listApplications.assertNoFailures();
+    this.#getApplication.assertNoFailures();
+    this.#listJobs.assertNoFailures();
+    this.#getJob.assertNoFailures();
+    this.#searchJobs.assertNoFailures();
+    this.#listCandidateNotes.assertNoFailures();
+    this.#listCandidateProjects.assertNoFailures();
+    this.#searchCandidates.assertNoFailures();
+    this.#listCandidates.assertNoFailures();
     this.#getCandidate.assertNoFailures();
   }
 }

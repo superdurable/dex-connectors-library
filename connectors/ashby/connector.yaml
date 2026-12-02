@@ -11,14 +11,14 @@ spec:
   provider: ashby
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-ashby
-      operations: [getCandidate]
+      operations: [listApplicationFeedback, listInterviews, getInterview, listInterviewSchedules, getInterviewSchedule, listApplications, getApplication, listJobs, getJob, searchJobs, listCandidateNotes, listCandidateProjects, searchCandidates, listCandidates, getCandidate]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-ashby"
-      operations: [getCandidate]
+      operations: [listApplicationFeedback, listInterviews, getInterview, listInterviewSchedules, getInterviewSchedule, listApplications, getApplication, listJobs, getJob, searchJobs, listCandidateNotes, listCandidateProjects, searchCandidates, listCandidates, getCandidate]
       triggers: []
   codegen:
     go:

@@ -12,6 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.ashby import new_project_connection
 
+from . import reads
 from .flow import CONNECTION_NAME, CandidateInspectionFlow
 
 
@@ -22,7 +23,26 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([CandidateInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                CandidateInspectionFlow(connection),
+                reads.ListApplicationFeedbackFlow(connection),
+                reads.ListInterviewsFlow(connection),
+                reads.GetInterviewFlow(connection),
+                reads.ListInterviewSchedulesFlow(connection),
+                reads.GetInterviewScheduleFlow(connection),
+                reads.ListApplicationsFlow(connection),
+                reads.GetApplicationFlow(connection),
+                reads.ListJobsFlow(connection),
+                reads.GetJobFlow(connection),
+                reads.SearchJobsFlow(connection),
+                reads.ListCandidateNotesFlow(connection),
+                reads.ListCandidateProjectsFlow(connection),
+                reads.SearchCandidatesFlow(connection),
+                reads.ListCandidatesFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-ashby-candidate-inspection-blobs"),

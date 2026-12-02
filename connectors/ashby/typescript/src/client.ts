@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetCandidateDefinition } from './generated/definitions.js';
 import type { Config, Credentials, CandidateProfile, GetCandidateInput } from './generated/models.js';
+
+import * as queries from './queries.js';
 
 const defaultBaseURL = 'https://api.ashbyhq.com';
 const emptyCandidate = (): CandidateProfile => ({ id: '', name: '', createdAt: '', updatedAt: '' });
@@ -18,7 +20,7 @@ interface Exchange {
   status: number;
   body: Uint8Array;
   retryAfterMs: number;
-  error?: 'credential' | 'request' | 'tooLarge';
+  error?: 'credential' | 'request' | 'tooLarge' | 'interrupted';
 }
 
 /** Authenticated Ashby REST API client for candidate metadata. */
@@ -42,21 +44,41 @@ export class AshbyClient {
 
   /** Bind the getCandidate Query. */ getCandidate(): GetCandidateOperation { return new GetCandidateOperation(this); }
 
+  /** Bind the listApplicationFeedback Query. */ listApplicationFeedback(): queries.ListApplicationFeedbackOperation { return new queries.ListApplicationFeedbackOperation(this); }
+  /** Bind the listInterviews Query. */ listInterviews(): queries.ListInterviewsOperation { return new queries.ListInterviewsOperation(this); }
+  /** Bind the getInterview Query. */ getInterview(): queries.GetInterviewOperation { return new queries.GetInterviewOperation(this); }
+  /** Bind the listInterviewSchedules Query. */ listInterviewSchedules(): queries.ListInterviewSchedulesOperation { return new queries.ListInterviewSchedulesOperation(this); }
+  /** Bind the getInterviewSchedule Query. */ getInterviewSchedule(): queries.GetInterviewScheduleOperation { return new queries.GetInterviewScheduleOperation(this); }
+  /** Bind the listApplications Query. */ listApplications(): queries.ListApplicationsOperation { return new queries.ListApplicationsOperation(this); }
+  /** Bind the getApplication Query. */ getApplication(): queries.GetApplicationOperation { return new queries.GetApplicationOperation(this); }
+  /** Bind the listJobs Query. */ listJobs(): queries.ListJobsOperation { return new queries.ListJobsOperation(this); }
+  /** Bind the getJob Query. */ getJob(): queries.GetJobOperation { return new queries.GetJobOperation(this); }
+  /** Bind the searchJobs Query. */ searchJobs(): queries.SearchJobsOperation { return new queries.SearchJobsOperation(this); }
+  /** Bind the listCandidateNotes Query. */ listCandidateNotes(): queries.ListCandidateNotesOperation { return new queries.ListCandidateNotesOperation(this); }
+  /** Bind the listCandidateProjects Query. */ listCandidateProjects(): queries.ListCandidateProjectsOperation { return new queries.ListCandidateProjectsOperation(this); }
+  /** Bind the searchCandidates Query. */ searchCandidates(): queries.SearchCandidatesOperation { return new queries.SearchCandidatesOperation(this); }
+  /** Bind the listCandidates Query. */ listCandidates(): queries.ListCandidatesOperation { return new queries.ListCandidatesOperation(this); }
+
   /** Resolve the API key and send one bounded candidate lookup. */
   async get(call: Call, candidateID: string): Promise<Exchange> {
+    return this.post(call, '/candidate.info', { id: candidateID });
+  }
+
+  /** Resolve the API key and send one bounded provider POST. */
+  async post(call: Call, path: string, payload: Record<string, unknown>, signal = call.context.cancellationSignal): Promise<Exchange> {
     let apiKey: string;
     try {
-      const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
+      const credentials = await this.credentials.resolve(call, signal);
       apiKey = credentials.apiKey instanceof SecretString ? credentials.apiKey.reveal() : '';
     } catch { return emptyExchange('credential'); }
     if (!apiKey || !isHeaderSafeCredential(apiKey) || apiKey.includes(':')) return emptyExchange('credential');
     const request: ProviderRequest = {
-      url: `${this.baseURL}/candidate.info`, method: 'POST',
-      body: Buffer.from(JSON.stringify({ id: candidateID }), 'utf8'),
+      url: `${this.baseURL}${path}`, method: 'POST',
+      body: Buffer.from(JSON.stringify(payload), 'utf8'),
       headers: { Accept: 'application/json; version=1', 'Content-Type': 'application/json', Authorization: `Basic ${Buffer.from(apiKey + ':').toString('base64')}` },
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     let response: ProviderResponse;
     let isTooLarge = false;
@@ -65,6 +87,8 @@ export class AshbyClient {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
         isTooLarge = true;
+      } else if (error instanceof ProviderTransportError && error.status !== undefined) {
+        return { status: error.status, body: new Uint8Array(), retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')), error: 'interrupted' };
       } else return emptyExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
@@ -90,6 +114,7 @@ export class GetCandidateOperation implements Query<GetCandidateInput, Candidate
     if (exchange.status === 404) return terminal('notFound', 'NOT_FOUND', 'Ashby did not expose the candidate');
     if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Ashby rejected HTTP ${exchange.status}`);
     if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'Ashby response exceeded the configured limit');
+    if (exchange.error) return retry('TRANSPORT', 'Ashby response interrupted');
     const decoded = decodeCandidate(exchange.body, input.candidateId);
     if (!decoded) return terminal('invalidResponse', 'PROTOCOL', 'Ashby returned invalid candidate JSON');
     if ('errorCode' in decoded) return decoded.errorCode === 'candidate_not_found'
@@ -99,8 +124,8 @@ export class GetCandidateOperation implements Query<GetCandidateInput, Candidate
   }
 }
 
-function isValidCandidateID(value: unknown): value is string {
-  return typeof value === 'string' && /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/.test(value);
+export function isValidCandidateID(value: unknown): value is string {
+  return typeof value === 'string' && value.length === 36 && /^[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}$/.test(value);
 }
 function emptyExchange(error: NonNullable<Exchange['error']>): Exchange { return { status: 0, body: new Uint8Array(), retryAfterMs: 0, error }; }
 function failure(kind: Failure['kind'], message: string): Failure { return { provider: 'ashby', operation: 'getCandidate', kind, message }; }
