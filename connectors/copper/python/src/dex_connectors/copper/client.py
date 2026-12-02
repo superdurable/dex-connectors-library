@@ -37,7 +37,7 @@ from ._generated.definitions import GET_LEAD_DEFINITION, LIST_LEAD_STATUSES_DEFI
 from .models import GetLeadInput, LeadMetadata, LeadStatusesList, LeadStatusMetadata, ListLeadStatusesInput
 
 if TYPE_CHECKING:
-    from . import mutations, queries
+    from . import limited, mutations, queries
 
 Output = TypeVar("Output")
 USER_AGENT = "Dex Connector (https://superdurable.io)"
@@ -256,6 +256,42 @@ class Client:
 
         return DeleteLeadOperation(self)
 
+    def create_company(self) -> limited.CreateCompanyOperation:
+        """Bind the createCompany Mutation to this client."""
+        from .limited import CreateCompanyOperation
+
+        return CreateCompanyOperation(self)
+
+    def create_person(self) -> limited.CreatePersonOperation:
+        """Bind the createPerson Mutation to this client."""
+        from .limited import CreatePersonOperation
+
+        return CreatePersonOperation(self)
+
+    def create_task(self) -> limited.CreateTaskOperation:
+        """Bind the createTask Mutation to this client."""
+        from .limited import CreateTaskOperation
+
+        return CreateTaskOperation(self)
+
+    def create_project(self) -> limited.CreateProjectOperation:
+        """Bind the createProject Mutation to this client."""
+        from .limited import CreateProjectOperation
+
+        return CreateProjectOperation(self)
+
+    def create_opportunity(self) -> limited.CreateOpportunityOperation:
+        """Bind the createOpportunity Mutation to this client."""
+        from .limited import CreateOpportunityOperation
+
+        return CreateOpportunityOperation(self)
+
+    def create_lead(self) -> limited.CreateLeadOperation:
+        """Bind the createLead Mutation to this client."""
+        from .limited import CreateLeadOperation
+
+        return CreateLeadOperation(self)
+
     async def aclose(self) -> None:
         """Close the transport when this client created it."""
         if self._owns_client:
@@ -331,6 +367,8 @@ class Client:
         method: str,
         path: str,
         payload: dict[str, object] | None = None,
+        *,
+        write_credentials: bool = False,
     ) -> _ProviderResponse:
         try:
             credential = await self.credentials.resolve(call)
@@ -340,7 +378,7 @@ class Client:
                 not is_header_safe_credential(api_key)
                 or not is_header_safe_credential(user_email)
                 or "@" not in user_email
-                or (method == "GET" and user_email.strip() != user_email)
+                or (method == "GET" and not write_credentials and user_email.strip() != user_email)
             ):
                 return _ProviderResponse(error="credential")
         except (ValueError, LookupError, OSError, AttributeError):

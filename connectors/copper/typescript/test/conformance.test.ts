@@ -6,39 +6,9 @@ import { RetryError, runMutation, SecretString, StaticCredentialProvider, type C
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { CopperClient } from '../src/client.js';
 import * as models from '../src/generated/models.js';
-import { answerRecordedRequest, invokeProductionMutation, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
+import { answerRecordedRequest, invokeProductionMutation, loadScenarios, replay, scenarioCall, type ExchangeRecorder, type HeartbeatContext, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
-const operations = new Set([
-  'updateCompany',
-  'deleteCompany',
-  'updatePerson',
-  'deletePerson',
-  'updateTask',
-  'deleteTask',
-  'updateProject',
-  'deleteProject',
-  'updateOpportunity',
-  'deleteOpportunity',
-  'updateLead',
-  'deleteLead',
-
-  'getCompany',
-  'getLead',
-  'getOpportunity',
-  'getPerson',
-  'getProject',
-  'getTask',
-  'listCompanies',
-  'listCustomerSources',
-  'listLeadStatuses',
-  'listLeads',
-  'listOpportunities',
-  'listPeople',
-  'listProjects',
-  'listTasks',
-  'listUsers',
-]);
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/copper/scenarios.json', import.meta.url)).filter(scenario => operations.has(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/copper/scenarios.json', import.meta.url));
 const connection = { provider: 'copper', name: 'copper' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeCopper, '/developer_api/v1'));
 
@@ -47,16 +17,13 @@ function productionMutation<Input, Output>(operation: Mutation<Input, Output>, c
     recording => runMutation(recording as Mutation<Input, Output>, call, input), error => error instanceof RetryError);
 }
 
-async function invokeCopper(scenario: Scenario, recorder: ExchangeRecorder) {
+async function invokeCopper(scenario: Scenario, recorder: ExchangeRecorder, context: HeartbeatContext) {
   const credentials: Array<[typeof connection, { apiKey: SecretString; userEmail: SecretString }]> = scenario.expected.failureKind === 'AUTHENTICATION' ? [] : [[connection, { apiKey: new SecretString('test-token'), userEmail: new SecretString('user@example.com') }]];
   const client = new CopperClient({ baseUrl: 'http://127.0.0.1:12345/developer_api/v1' }, new StaticCredentialProvider(credentials), {
     send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
   });
-  const call: Call = {
-    context: { flowId: 'copper-conformance', cancellationSignal: new AbortController().signal } as Call['context'],
-    id: scenario.callId, connection, operation: { connectorId: 'copper', operationId: scenario.operation },
-    reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false,
-  };
+  const call = scenarioCall(scenario, connection, 'copper', context,
+    { reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false }) as Call;
   if (scenario.operation === 'listLeadStatuses') return client.listLeadStatuses().invoke(call, models.ListLeadStatusesInputSchema.parse(scenario.input));
   if (scenario.operation === 'getLead') return client.getLead().invoke(call, models.GetLeadInputSchema.parse(scenario.input));
   if (scenario.operation === 'getCompany') return client.getCompany().invoke(call, models.GetCompanyInputSchema.parse(scenario.input));
@@ -84,5 +51,11 @@ async function invokeCopper(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation === 'deleteOpportunity') return productionMutation(client.deleteOpportunity(), call, models.DeleteOpportunityInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'updateLead') return productionMutation(client.updateLead(), call, models.UpdateLeadInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'deleteLead') return productionMutation(client.deleteLead(), call, models.DeleteLeadInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createCompany') return productionMutation(client.createCompany(), call, models.CreateCompanyInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createPerson') return productionMutation(client.createPerson(), call, models.CreatePersonInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createTask') return productionMutation(client.createTask(), call, models.CreateTaskInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createProject') return productionMutation(client.createProject(), call, models.CreateProjectInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createOpportunity') return productionMutation(client.createOpportunity(), call, models.CreateOpportunityInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createLead') return productionMutation(client.createLead(), call, models.CreateLeadInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown Copper operation ${scenario.operation}`);
 }

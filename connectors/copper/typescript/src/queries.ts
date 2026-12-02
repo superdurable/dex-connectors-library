@@ -41,7 +41,8 @@ export function object(raw: unknown): Record<string, unknown> {
   return raw as Record<string, unknown>;
 }
 
-function text(item: Record<string, unknown>, key: string): string {
+/** Decode or validate the Copper provider wire format for text. */
+export function text(item: Record<string, unknown>, key: string): string {
   const value = item[key];
   if (value == null) return '';
   if (typeof value !== 'string') throw new TypeError('Copper returned a non-string field');
@@ -80,11 +81,13 @@ function pagePayload(pageNumber: number, pageSize: number): Record<string, unkno
 }
 
 function isValidName(value: string): boolean { return Buffer.byteLength(value) <= 255 && !/[\r\n]/.test(value); }
-function isValidDomain(value: string): boolean {
+/** Decode or validate the Copper provider wire format for isValidDomain. */
+export function isValidDomain(value: string): boolean {
   return Buffer.byteLength(value) <= 253 && value.includes('.') && !'@ /\\\r\n\t'.split('').some(c => value.includes(c))
     && value.trim() === value;
 }
-function isValidEmail(value: string): boolean {
+/** Decode or validate the Copper provider wire format for isValidEmail. */
+export function isValidEmail(value: string): boolean {
   const parts = value.split('@');
   return Buffer.byteLength(value) <= 254 && parts.length === 2 && !!parts[0] && !!parts[1]?.includes('.')
     && !' /\\\r\n\t'.split('').some(c => value.includes(c)) && value.trim() === value;

@@ -4,9 +4,23 @@
 
 from .client import Client, Config, Credentials, GetLeadOperation, ListLeadStatusesOperation
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
+from .limited import (
+    CreateCompanyOperation,
+    CreateLeadOperation,
+    CreateOpportunityOperation,
+    CreatePersonOperation,
+    CreateProjectOperation,
+    CreateTaskOperation,
+)
 from .models import (
     CompaniesPage,
     CompanyMetadata,
+    CreateCompanyInput,
+    CreateLeadInput,
+    CreateOpportunityInput,
+    CreatePersonInput,
+    CreateProjectInput,
+    CreateTaskInput,
     CustomerSourceMetadata,
     CustomerSourcesList,
     DeleteCompanyInput,
@@ -87,6 +101,12 @@ from .queries import (
     ListUsersOperation,
 )
 from .steps import (
+    new_create_company_step,
+    new_create_lead_step,
+    new_create_opportunity_step,
+    new_create_person_step,
+    new_create_project_step,
+    new_create_task_step,
     new_delete_company_step,
     new_delete_lead_step,
     new_delete_opportunity_step,
@@ -117,6 +137,24 @@ from .steps import (
 )
 
 __all__ = [
+    "CreateCompanyOperation",
+    "CreateLeadOperation",
+    "CreateOpportunityOperation",
+    "CreatePersonOperation",
+    "CreateProjectOperation",
+    "CreateTaskOperation",
+    "new_create_company_step",
+    "new_create_lead_step",
+    "new_create_opportunity_step",
+    "new_create_person_step",
+    "new_create_project_step",
+    "new_create_task_step",
+    "CreateCompanyInput",
+    "CreateLeadInput",
+    "CreateOpportunityInput",
+    "CreatePersonInput",
+    "CreateProjectInput",
+    "CreateTaskInput",
     "DeleteCompanyOperation",
     "DeleteLeadOperation",
     "DeleteOpportunityOperation",

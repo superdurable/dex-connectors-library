@@ -5,7 +5,35 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetCompanyInput, CompanyMetadata, ListCompaniesInput, CompaniesPage, UpdateCompanyInput, DeleteCompanyInput, DeleteCompanyOutput, GetPersonInput, PersonMetadata, ListPeopleInput, PeoplePage, UpdatePersonInput, DeletePersonInput, DeletePersonOutput, ListCustomerSourcesInput, CustomerSourcesList, ListLeadStatusesInput, LeadStatusesList, ListUsersInput, UsersPage, ListTasksInput, TasksPage, UpdateTaskInput, TaskMetadata, DeleteTaskInput, DeleteTaskOutput, GetTaskInput, ListProjectsInput, ProjectsPage, UpdateProjectInput, ProjectMetadata, DeleteProjectInput, DeleteProjectOutput, GetProjectInput, ListOpportunitiesInput, OpportunitiesPage, UpdateOpportunityInput, OpportunityMetadata, DeleteOpportunityInput, DeleteOpportunityOutput, GetOpportunityInput, ListLeadsInput, LeadsPage, UpdateLeadInput, LeadMetadata, DeleteLeadInput, DeleteLeadOutput, GetLeadInput } from './models.js';
+import type { CreateCompanyInput, CompanyMetadata, GetCompanyInput, ListCompaniesInput, CompaniesPage, UpdateCompanyInput, DeleteCompanyInput, DeleteCompanyOutput, CreatePersonInput, PersonMetadata, GetPersonInput, ListPeopleInput, PeoplePage, UpdatePersonInput, DeletePersonInput, DeletePersonOutput, ListCustomerSourcesInput, CustomerSourcesList, ListLeadStatusesInput, LeadStatusesList, ListUsersInput, UsersPage, CreateTaskInput, TaskMetadata, ListTasksInput, TasksPage, UpdateTaskInput, DeleteTaskInput, DeleteTaskOutput, GetTaskInput, CreateProjectInput, ProjectMetadata, ListProjectsInput, ProjectsPage, UpdateProjectInput, DeleteProjectInput, DeleteProjectOutput, GetProjectInput, CreateOpportunityInput, OpportunityMetadata, ListOpportunitiesInput, OpportunitiesPage, UpdateOpportunityInput, DeleteOpportunityInput, DeleteOpportunityOutput, GetOpportunityInput, CreateLeadInput, LeadMetadata, ListLeadsInput, LeadsPage, UpdateLeadInput, DeleteLeadInput, DeleteLeadOutput, GetLeadInput } from './models.js';
+
+/** Configuration for the createCompany connector Step. */
+export interface CreateCompanyStepConfig<StepInput, OperationInput = CreateCompanyInput, OperationOutput = CompanyMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createCompany(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper created the company. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Creation may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createCompany Step from a named connection. */
+export function newCreateCompanyStep<StepInput, OperationInput = CreateCompanyInput, OperationOutput = CompanyMetadata>(configuration: CreateCompanyStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createCompany(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getCompany connector Step. */
 export interface GetCompanyStepConfig<StepInput, OperationInput = GetCompanyInput, OperationOutput = CompanyMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -124,6 +152,34 @@ export function newDeleteCompanyStep<StepInput, OperationInput = DeleteCompanyIn
     goToBranch("deleted", deleted),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createPerson connector Step. */
+export interface CreatePersonStepConfig<StepInput, OperationInput = CreatePersonInput, OperationOutput = PersonMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createPerson(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper created the person. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Creation may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createPerson Step from a named connection. */
+export function newCreatePersonStep<StepInput, OperationInput = CreatePersonInput, OperationOutput = PersonMetadata>(configuration: CreatePersonStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createPerson(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }
@@ -333,6 +389,34 @@ export function newListUsersStep<StepInput, OperationInput = ListUsersInput, Ope
   ] });
 }
 
+/** Configuration for the createTask connector Step. */
+export interface CreateTaskStepConfig<StepInput, OperationInput = CreateTaskInput, OperationOutput = TaskMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createTask(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper created the task. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Creation may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createTask Step from a named connection. */
+export function newCreateTaskStep<StepInput, OperationInput = CreateTaskInput, OperationOutput = TaskMetadata>(configuration: CreateTaskStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createTask(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listTasks connector Step. */
 export interface ListTasksStepConfig<StepInput, OperationInput = ListTasksInput, OperationOutput = TasksPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -450,6 +534,34 @@ export function newGetTaskStep<StepInput, OperationInput = GetTaskInput, Operati
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createProject connector Step. */
+export interface CreateProjectStepConfig<StepInput, OperationInput = CreateProjectInput, OperationOutput = ProjectMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createProject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper created the project. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Creation may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createProject Step from a named connection. */
+export function newCreateProjectStep<StepInput, OperationInput = CreateProjectInput, OperationOutput = ProjectMetadata>(configuration: CreateProjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createProject(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }
@@ -575,6 +687,34 @@ export function newGetProjectStep<StepInput, OperationInput = GetProjectInput, O
   ] });
 }
 
+/** Configuration for the createOpportunity connector Step. */
+export interface CreateOpportunityStepConfig<StepInput, OperationInput = CreateOpportunityInput, OperationOutput = OpportunityMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createOpportunity(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper created the opportunity. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Creation may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createOpportunity Step from a named connection. */
+export function newCreateOpportunityStep<StepInput, OperationInput = CreateOpportunityInput, OperationOutput = OpportunityMetadata>(configuration: CreateOpportunityStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createOpportunity(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listOpportunities connector Step. */
 export interface ListOpportunitiesStepConfig<StepInput, OperationInput = ListOpportunitiesInput, OperationOutput = OpportunitiesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -692,6 +832,34 @@ export function newGetOpportunityStep<StepInput, OperationInput = GetOpportunity
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createLead connector Step. */
+export interface CreateLeadStepConfig<StepInput, OperationInput = CreateLeadInput, OperationOutput = LeadMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createLead(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper created the lead. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Creation may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createLead Step from a named connection. */
+export function newCreateLeadStep<StepInput, OperationInput = CreateLeadInput, OperationOutput = LeadMetadata>(configuration: CreateLeadStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createLead(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

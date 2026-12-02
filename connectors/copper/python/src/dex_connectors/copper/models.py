@@ -4,6 +4,12 @@
 
 from ._generated.models import CompaniesPage as CompaniesPage
 from ._generated.models import CompanyMetadata as CompanyMetadata
+from ._generated.models import CreateCompanyInput as CreateCompanyInput
+from ._generated.models import CreateLeadInput as CreateLeadInput
+from ._generated.models import CreateOpportunityInput as CreateOpportunityInput
+from ._generated.models import CreatePersonInput as CreatePersonInput
+from ._generated.models import CreateProjectInput as CreateProjectInput
+from ._generated.models import CreateTaskInput as CreateTaskInput
 from ._generated.models import CustomerSourceMetadata as CustomerSourceMetadata
 from ._generated.models import CustomerSourcesList as CustomerSourcesList
 from ._generated.models import DeleteCompanyInput as DeleteCompanyInput

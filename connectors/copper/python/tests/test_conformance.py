@@ -14,41 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-OPERATIONS = {
-    "updateCompany",
-    "deleteCompany",
-    "updatePerson",
-    "deletePerson",
-    "updateTask",
-    "deleteTask",
-    "updateProject",
-    "deleteProject",
-    "updateOpportunity",
-    "deleteOpportunity",
-    "updateLead",
-    "deleteLead",
-
-    "getCompany",
-    "getLead",
-    "getOpportunity",
-    "getPerson",
-    "getProject",
-    "getTask",
-    "listCompanies",
-    "listCustomerSources",
-    "listLeadStatuses",
-    "listLeads",
-    "listOpportunities",
-    "listPeople",
-    "listProjects",
-    "listTasks",
-    "listUsers",
-}
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/copper/scenarios.json")
-    if scenario["operation"] in OPERATIONS
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/copper/scenarios.json")
 CONNECTION = sdk.ConnectionRef("copper", "copper")
 TEST_CREDENTIALS = copper.Credentials(sdk.SecretString("test-token"), sdk.SecretString("user@example.com"))
 ADAPTER = conformance.PythonOperationAdapter(
@@ -62,6 +28,7 @@ ADAPTER = conformance.PythonOperationAdapter(
         else conformance.static_credentials(sdk.ConnectionRef("copper", "missing"), TEST_CREDENTIALS),
         http_client,
     ),
+    with_context=True,
     input_types={
         "getCompany": copper.GetCompanyInput,
         "getPerson": copper.GetPersonInput,

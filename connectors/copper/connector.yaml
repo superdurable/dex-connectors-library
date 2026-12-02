@@ -11,12 +11,12 @@ spec:
   languages:
     python:
       version: v0.2.0
-      operations: [getCompany, listCompanies, updateCompany, deleteCompany, getPerson, listPeople, updatePerson, deletePerson, listCustomerSources, listLeadStatuses, listUsers, listTasks, updateTask, deleteTask, getTask, listProjects, updateProject, deleteProject, getProject, listOpportunities, updateOpportunity, deleteOpportunity, getOpportunity, listLeads, updateLead, deleteLead, getLead]
+      operations: [createCompany, getCompany, listCompanies, updateCompany, deleteCompany, createPerson, getPerson, listPeople, updatePerson, deletePerson, listCustomerSources, listLeadStatuses, listUsers, createTask, listTasks, updateTask, deleteTask, getTask, createProject, listProjects, updateProject, deleteProject, getProject, createOpportunity, listOpportunities, updateOpportunity, deleteOpportunity, getOpportunity, createLead, listLeads, updateLead, deleteLead, getLead]
       triggers: []
     typescript:
       version: v0.2.0
       package: '@superdurable/connector-copper'
-      operations: [getCompany, listCompanies, updateCompany, deleteCompany, getPerson, listPeople, updatePerson, deletePerson, listCustomerSources, listLeadStatuses, listUsers, listTasks, updateTask, deleteTask, getTask, listProjects, updateProject, deleteProject, getProject, listOpportunities, updateOpportunity, deleteOpportunity, getOpportunity, listLeads, updateLead, deleteLead, getLead]
+      operations: [createCompany, getCompany, listCompanies, updateCompany, deleteCompany, createPerson, getPerson, listPeople, updatePerson, deletePerson, listCustomerSources, listLeadStatuses, listUsers, createTask, listTasks, updateTask, deleteTask, getTask, createProject, listProjects, updateProject, deleteProject, getProject, createOpportunity, listOpportunities, updateOpportunity, deleteOpportunity, getOpportunity, createLead, listLeads, updateLead, deleteLead, getLead]
       triggers: []
   provider: copper
   codegen:

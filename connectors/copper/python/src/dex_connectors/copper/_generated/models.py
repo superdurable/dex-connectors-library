@@ -13,14 +13,16 @@ def _replace_nil_slices(value: Any, depth: int) -> Any:
     return tuple(_replace_nil_slices(item, depth - 1) for item in value)
 
 
-# GetCompanyInput identifies a company by positive numeric ID.
+# CreateCompanyInput supplies the new company's name and unique email domain.
 @dataclass(frozen=True, slots=True)
-class GetCompanyInput:
-    # CompanyID is a positive decimal Copper company ID.
-    company_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'companyId'})
+class CreateCompanyInput:
+    # Name is the required display name.
+    name: str = ''
+    # EmailDomain is required to check a previous send by a unique provider field.
+    email_domain: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailDomain'})
 
 
-setattr(GetCompanyInput, '__module__', 'dex_connectors.copper.models')
+setattr(CreateCompanyInput, '__module__', 'dex_connectors.copper.models')
 
 
 # CompanyMetadata contains the public identity and details of a Copper company.
@@ -37,6 +39,16 @@ class CompanyMetadata:
 
 
 setattr(CompanyMetadata, '__module__', 'dex_connectors.copper.models')
+
+
+# GetCompanyInput identifies a company by positive numeric ID.
+@dataclass(frozen=True, slots=True)
+class GetCompanyInput:
+    # CompanyID is a positive decimal Copper company ID.
+    company_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'companyId'})
+
+
+setattr(GetCompanyInput, '__module__', 'dex_connectors.copper.models')
 
 
 # ListCompaniesInput selects one Copper search page with optional filters.
@@ -106,14 +118,16 @@ class DeleteCompanyOutput:
 setattr(DeleteCompanyOutput, '__module__', 'dex_connectors.copper.models')
 
 
-# GetPersonInput identifies a person by positive numeric ID.
+# CreatePersonInput supplies the new person's name and work email.
 @dataclass(frozen=True, slots=True)
-class GetPersonInput:
-    # PersonID is a positive decimal Copper person ID.
-    person_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'personId'})
+class CreatePersonInput:
+    # Name is the required display name.
+    name: str = ''
+    # Email is a required work email used to check a previous send.
+    email: str = ''
 
 
-setattr(GetPersonInput, '__module__', 'dex_connectors.copper.models')
+setattr(CreatePersonInput, '__module__', 'dex_connectors.copper.models')
 
 
 # PersonMetadata contains the public identity and details of a Copper person.
@@ -130,6 +144,16 @@ class PersonMetadata:
 
 
 setattr(PersonMetadata, '__module__', 'dex_connectors.copper.models')
+
+
+# GetPersonInput identifies a person by positive numeric ID.
+@dataclass(frozen=True, slots=True)
+class GetPersonInput:
+    # PersonID is a positive decimal Copper person ID.
+    person_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'personId'})
+
+
+setattr(GetPersonInput, '__module__', 'dex_connectors.copper.models')
 
 
 # ListPeopleInput selects one Copper search page with optional filters.
@@ -312,18 +336,14 @@ UsersPage.__dataclass_fields__['users'].type = tuple[UserMetadata, ...] | None
 setattr(UsersPage, '__module__', 'dex_connectors.copper.models')
 
 
-# ListTasksInput selects one Copper search page with optional filters.
+# CreateTaskInput supplies the new task's name.
 @dataclass(frozen=True, slots=True)
-class ListTasksInput:
-    # PageNumber starts at one; zero uses Copper's first page.
-    page_number: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageNumber', 'dex_json_omit_default': True})
-    # PageSize is 1 through 200; zero uses Copper's default of 20.
-    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
-    # Status optionally selects Open or Completed tasks.
-    status: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+class CreateTaskInput:
+    # Name is the required display name.
+    name: str = ''
 
 
-setattr(ListTasksInput, '__module__', 'dex_connectors.copper.models')
+setattr(CreateTaskInput, '__module__', 'dex_connectors.copper.models')
 
 
 # TaskMetadata contains the public identity and status of one Copper task.
@@ -338,6 +358,20 @@ class TaskMetadata:
 
 
 setattr(TaskMetadata, '__module__', 'dex_connectors.copper.models')
+
+
+# ListTasksInput selects one Copper search page with optional filters.
+@dataclass(frozen=True, slots=True)
+class ListTasksInput:
+    # PageNumber starts at one; zero uses Copper's first page.
+    page_number: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageNumber', 'dex_json_omit_default': True})
+    # PageSize is 1 through 200; zero uses Copper's default of 20.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # Status optionally selects Open or Completed tasks.
+    status: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListTasksInput, '__module__', 'dex_connectors.copper.models')
 
 
 # TasksPage contains one returned page of task summaries.
@@ -401,18 +435,14 @@ class GetTaskInput:
 setattr(GetTaskInput, '__module__', 'dex_connectors.copper.models')
 
 
-# ListProjectsInput selects one Copper search page with optional filters.
+# CreateProjectInput supplies the new project's name.
 @dataclass(frozen=True, slots=True)
-class ListProjectsInput:
-    # PageNumber starts at one; zero uses Copper's first page.
-    page_number: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageNumber', 'dex_json_omit_default': True})
-    # PageSize is 1 through 200; zero uses Copper's default of 20.
-    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
-    # Name optionally matches a full project name.
-    name: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+class CreateProjectInput:
+    # Name is the required display name.
+    name: str = ''
 
 
-setattr(ListProjectsInput, '__module__', 'dex_connectors.copper.models')
+setattr(CreateProjectInput, '__module__', 'dex_connectors.copper.models')
 
 
 # ProjectMetadata contains the public identity and status of one Copper project.
@@ -427,6 +457,20 @@ class ProjectMetadata:
 
 
 setattr(ProjectMetadata, '__module__', 'dex_connectors.copper.models')
+
+
+# ListProjectsInput selects one Copper search page with optional filters.
+@dataclass(frozen=True, slots=True)
+class ListProjectsInput:
+    # PageNumber starts at one; zero uses Copper's first page.
+    page_number: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageNumber', 'dex_json_omit_default': True})
+    # PageSize is 1 through 200; zero uses Copper's default of 20.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # Name optionally matches a full project name.
+    name: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListProjectsInput, '__module__', 'dex_connectors.copper.models')
 
 
 # ProjectsPage contains one returned page of project summaries.
@@ -490,18 +534,14 @@ class GetProjectInput:
 setattr(GetProjectInput, '__module__', 'dex_connectors.copper.models')
 
 
-# ListOpportunitiesInput selects one Copper search page with optional filters.
+# CreateOpportunityInput supplies the new opportunity's name.
 @dataclass(frozen=True, slots=True)
-class ListOpportunitiesInput:
-    # PageNumber starts at one; zero uses Copper's first page.
-    page_number: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageNumber', 'dex_json_omit_default': True})
-    # PageSize is 1 through 200; zero uses Copper's default of 20.
-    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
-    # Name optionally matches a full opportunity name.
-    name: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+class CreateOpportunityInput:
+    # Name is the required display name.
+    name: str = ''
 
 
-setattr(ListOpportunitiesInput, '__module__', 'dex_connectors.copper.models')
+setattr(CreateOpportunityInput, '__module__', 'dex_connectors.copper.models')
 
 
 # OpportunityMetadata contains the public identity and status of one Copper opportunity.
@@ -516,6 +556,20 @@ class OpportunityMetadata:
 
 
 setattr(OpportunityMetadata, '__module__', 'dex_connectors.copper.models')
+
+
+# ListOpportunitiesInput selects one Copper search page with optional filters.
+@dataclass(frozen=True, slots=True)
+class ListOpportunitiesInput:
+    # PageNumber starts at one; zero uses Copper's first page.
+    page_number: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageNumber', 'dex_json_omit_default': True})
+    # PageSize is 1 through 200; zero uses Copper's default of 20.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # Name optionally matches a full opportunity name.
+    name: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListOpportunitiesInput, '__module__', 'dex_connectors.copper.models')
 
 
 # OpportunitiesPage contains one returned page of opportunity summaries.
@@ -579,20 +633,16 @@ class GetOpportunityInput:
 setattr(GetOpportunityInput, '__module__', 'dex_connectors.copper.models')
 
 
-# ListLeadsInput selects one Copper search page with optional filters.
+# CreateLeadInput supplies the new lead's name and email for read-back.
 @dataclass(frozen=True, slots=True)
-class ListLeadsInput:
-    # PageNumber starts at one; zero uses Copper's first page.
-    page_number: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageNumber', 'dex_json_omit_default': True})
-    # PageSize is 1 through 200; zero uses Copper's default of 20.
-    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
-    # Name optionally matches a full lead name.
-    name: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
-    # Email optionally matches a lead's full email address.
-    email: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+class CreateLeadInput:
+    # Name is the required display name.
+    name: str = ''
+    # Email is required to search for a possibly created lead after an unknown outcome.
+    email: str = ''
 
 
-setattr(ListLeadsInput, '__module__', 'dex_connectors.copper.models')
+setattr(CreateLeadInput, '__module__', 'dex_connectors.copper.models')
 
 
 # LeadMetadata contains the lead's ID, name, status, and company name.
@@ -609,6 +659,22 @@ class LeadMetadata:
 
 
 setattr(LeadMetadata, '__module__', 'dex_connectors.copper.models')
+
+
+# ListLeadsInput selects one Copper search page with optional filters.
+@dataclass(frozen=True, slots=True)
+class ListLeadsInput:
+    # PageNumber starts at one; zero uses Copper's first page.
+    page_number: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageNumber', 'dex_json_omit_default': True})
+    # PageSize is 1 through 200; zero uses Copper's default of 20.
+    page_size: int = _dataclass_field(default=0, metadata={'dex_json_name': 'pageSize', 'dex_json_omit_default': True})
+    # Name optionally matches a full lead name.
+    name: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Email optionally matches a lead's full email address.
+    email: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(ListLeadsInput, '__module__', 'dex_connectors.copper.models')
 
 
 # LeadsPage contains one returned page of lead summaries.

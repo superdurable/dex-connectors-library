@@ -9,6 +9,37 @@ export const ConnectorID = "copper";
 /** Provider identity for named connections. */
 export const ProviderID = "copper";
 
+/** Branch IDs for createCompany. */
+export const CreateCompanyBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Copper created the company. */
+export const CreateCompanyBranchCreated = CreateCompanyBranch.Created;
+/** Copper rejected creation. */
+export const CreateCompanyBranchProviderRejected = CreateCompanyBranch.ProviderRejected;
+/** Creation may have succeeded but could not be confirmed. */
+export const CreateCompanyBranchUncertain = CreateCompanyBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateCompanyBranchDefect = CreateCompanyBranch.Defect;
+/** Manifest definition for createCompany. */
+export const CreateCompanyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCompany" },
+  branches: [
+    { id: "created", description: "Copper created the company." },
+    { id: "providerRejected", description: "Copper rejected creation.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded but could not be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCompany. */
+export const CreateCompanyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getCompany. */
 export const GetCompanyBranch = {
   Found: "found",
@@ -130,6 +161,37 @@ export const DeleteCompanyDefinition: MutationDefinition = {
 };
 /** Manifest metadata for deleteCompany. */
 export const DeleteCompanyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createPerson. */
+export const CreatePersonBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Copper created the person. */
+export const CreatePersonBranchCreated = CreatePersonBranch.Created;
+/** Copper rejected creation. */
+export const CreatePersonBranchProviderRejected = CreatePersonBranch.ProviderRejected;
+/** Creation may have succeeded but could not be confirmed. */
+export const CreatePersonBranchUncertain = CreatePersonBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreatePersonBranchDefect = CreatePersonBranch.Defect;
+/** Manifest definition for createPerson. */
+export const CreatePersonDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createPerson" },
+  branches: [
+    { id: "created", description: "Copper created the person." },
+    { id: "providerRejected", description: "Copper rejected creation.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded but could not be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createPerson. */
+export const CreatePersonMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getPerson. */
 export const GetPersonBranch = {
@@ -340,6 +402,37 @@ export const ListUsersDefinition: QueryDefinition = {
 /** Manifest metadata for listUsers. */
 export const ListUsersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createTask. */
+export const CreateTaskBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Copper created the task. */
+export const CreateTaskBranchCreated = CreateTaskBranch.Created;
+/** Copper rejected creation. */
+export const CreateTaskBranchProviderRejected = CreateTaskBranch.ProviderRejected;
+/** Creation may have succeeded but could not be confirmed. */
+export const CreateTaskBranchUncertain = CreateTaskBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateTaskBranchDefect = CreateTaskBranch.Defect;
+/** Manifest definition for createTask. */
+export const CreateTaskDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTask" },
+  branches: [
+    { id: "created", description: "Copper created the task." },
+    { id: "providerRejected", description: "Copper rejected creation.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded but could not be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTask. */
+export const CreateTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listTasks. */
 export const ListTasksBranch = {
   Listed: "listed",
@@ -461,6 +554,37 @@ export const GetTaskDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getTask. */
 export const GetTaskMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createProject. */
+export const CreateProjectBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Copper created the project. */
+export const CreateProjectBranchCreated = CreateProjectBranch.Created;
+/** Copper rejected creation. */
+export const CreateProjectBranchProviderRejected = CreateProjectBranch.ProviderRejected;
+/** Creation may have succeeded but could not be confirmed. */
+export const CreateProjectBranchUncertain = CreateProjectBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateProjectBranchDefect = CreateProjectBranch.Defect;
+/** Manifest definition for createProject. */
+export const CreateProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createProject" },
+  branches: [
+    { id: "created", description: "Copper created the project." },
+    { id: "providerRejected", description: "Copper rejected creation.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded but could not be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createProject. */
+export const CreateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listProjects. */
 export const ListProjectsBranch = {
@@ -584,6 +708,37 @@ export const GetProjectDefinition: QueryDefinition = {
 /** Manifest metadata for getProject. */
 export const GetProjectMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createOpportunity. */
+export const CreateOpportunityBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Copper created the opportunity. */
+export const CreateOpportunityBranchCreated = CreateOpportunityBranch.Created;
+/** Copper rejected creation. */
+export const CreateOpportunityBranchProviderRejected = CreateOpportunityBranch.ProviderRejected;
+/** Creation may have succeeded but could not be confirmed. */
+export const CreateOpportunityBranchUncertain = CreateOpportunityBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateOpportunityBranchDefect = CreateOpportunityBranch.Defect;
+/** Manifest definition for createOpportunity. */
+export const CreateOpportunityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createOpportunity" },
+  branches: [
+    { id: "created", description: "Copper created the opportunity." },
+    { id: "providerRejected", description: "Copper rejected creation.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded but could not be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createOpportunity. */
+export const CreateOpportunityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listOpportunities. */
 export const ListOpportunitiesBranch = {
   Listed: "listed",
@@ -705,6 +860,37 @@ export const GetOpportunityDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getOpportunity. */
 export const GetOpportunityMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createLead. */
+export const CreateLeadBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Copper created the lead. */
+export const CreateLeadBranchCreated = CreateLeadBranch.Created;
+/** Copper rejected creation. */
+export const CreateLeadBranchProviderRejected = CreateLeadBranch.ProviderRejected;
+/** Creation may have succeeded but could not be confirmed. */
+export const CreateLeadBranchUncertain = CreateLeadBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateLeadBranchDefect = CreateLeadBranch.Defect;
+/** Manifest definition for createLead. */
+export const CreateLeadDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createLead" },
+  branches: [
+    { id: "created", description: "Copper created the lead." },
+    { id: "providerRejected", description: "Copper rejected creation.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded but could not be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createLead. */
+export const CreateLeadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listLeads. */
 export const ListLeadsBranch = {

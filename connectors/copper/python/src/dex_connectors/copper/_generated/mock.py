@@ -8,8 +8,38 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import CompaniesPage, CompanyMetadata, CustomerSourceMetadata, CustomerSourcesList, DeleteCompanyInput, DeleteCompanyOutput, DeleteLeadInput, DeleteLeadOutput, DeleteOpportunityInput, DeleteOpportunityOutput, DeletePersonInput, DeletePersonOutput, DeleteProjectInput, DeleteProjectOutput, DeleteTaskInput, DeleteTaskOutput, GetCompanyInput, GetLeadInput, GetOpportunityInput, GetPersonInput, GetProjectInput, GetTaskInput, LeadMetadata, LeadStatusMetadata, LeadStatusesList, LeadsPage, ListCompaniesInput, ListCustomerSourcesInput, ListLeadStatusesInput, ListLeadsInput, ListOpportunitiesInput, ListPeopleInput, ListProjectsInput, ListTasksInput, ListUsersInput, OpportunitiesPage, OpportunityMetadata, PeoplePage, PersonMetadata, ProjectMetadata, ProjectsPage, TaskMetadata, TasksPage, UpdateCompanyInput, UpdateLeadInput, UpdateOpportunityInput, UpdatePersonInput, UpdateProjectInput, UpdateTaskInput, UserMetadata, UsersPage
-from .definitions import CONNECTOR_ID, DEFECT, DELETED, DELETE_COMPANY_DEFINITION, DELETE_LEAD_DEFINITION, DELETE_OPPORTUNITY_DEFINITION, DELETE_PERSON_DEFINITION, DELETE_PROJECT_DEFINITION, DELETE_TASK_DEFINITION, FOUND, GET_COMPANY_DEFINITION, GET_LEAD_DEFINITION, GET_OPPORTUNITY_DEFINITION, GET_PERSON_DEFINITION, GET_PROJECT_DEFINITION, GET_TASK_DEFINITION, INVALID_RESPONSE, LISTED, LIST_COMPANIES_DEFINITION, LIST_CUSTOMER_SOURCES_DEFINITION, LIST_LEADS_DEFINITION, LIST_LEAD_STATUSES_DEFINITION, LIST_OPPORTUNITIES_DEFINITION, LIST_PEOPLE_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_TASKS_DEFINITION, LIST_USERS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, UPDATED, UPDATE_COMPANY_DEFINITION, UPDATE_LEAD_DEFINITION, UPDATE_OPPORTUNITY_DEFINITION, UPDATE_PERSON_DEFINITION, UPDATE_PROJECT_DEFINITION, UPDATE_TASK_DEFINITION
+from ..models import CompaniesPage, CompanyMetadata, CreateCompanyInput, CreateLeadInput, CreateOpportunityInput, CreatePersonInput, CreateProjectInput, CreateTaskInput, CustomerSourceMetadata, CustomerSourcesList, DeleteCompanyInput, DeleteCompanyOutput, DeleteLeadInput, DeleteLeadOutput, DeleteOpportunityInput, DeleteOpportunityOutput, DeletePersonInput, DeletePersonOutput, DeleteProjectInput, DeleteProjectOutput, DeleteTaskInput, DeleteTaskOutput, GetCompanyInput, GetLeadInput, GetOpportunityInput, GetPersonInput, GetProjectInput, GetTaskInput, LeadMetadata, LeadStatusMetadata, LeadStatusesList, LeadsPage, ListCompaniesInput, ListCustomerSourcesInput, ListLeadStatusesInput, ListLeadsInput, ListOpportunitiesInput, ListPeopleInput, ListProjectsInput, ListTasksInput, ListUsersInput, OpportunitiesPage, OpportunityMetadata, PeoplePage, PersonMetadata, ProjectMetadata, ProjectsPage, TaskMetadata, TasksPage, UpdateCompanyInput, UpdateLeadInput, UpdateOpportunityInput, UpdatePersonInput, UpdateProjectInput, UpdateTaskInput, UserMetadata, UsersPage
+from .definitions import CONNECTOR_ID, CREATED, CREATE_COMPANY_DEFINITION, CREATE_LEAD_DEFINITION, CREATE_OPPORTUNITY_DEFINITION, CREATE_PERSON_DEFINITION, CREATE_PROJECT_DEFINITION, CREATE_TASK_DEFINITION, DEFECT, DELETED, DELETE_COMPANY_DEFINITION, DELETE_LEAD_DEFINITION, DELETE_OPPORTUNITY_DEFINITION, DELETE_PERSON_DEFINITION, DELETE_PROJECT_DEFINITION, DELETE_TASK_DEFINITION, FOUND, GET_COMPANY_DEFINITION, GET_LEAD_DEFINITION, GET_OPPORTUNITY_DEFINITION, GET_PERSON_DEFINITION, GET_PROJECT_DEFINITION, GET_TASK_DEFINITION, INVALID_RESPONSE, LISTED, LIST_COMPANIES_DEFINITION, LIST_CUSTOMER_SOURCES_DEFINITION, LIST_LEADS_DEFINITION, LIST_LEAD_STATUSES_DEFINITION, LIST_OPPORTUNITIES_DEFINITION, LIST_PEOPLE_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_TASKS_DEFINITION, LIST_USERS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, UNCERTAIN, UPDATED, UPDATE_COMPANY_DEFINITION, UPDATE_LEAD_DEFINITION, UPDATE_OPPORTUNITY_DEFINITION, UPDATE_PERSON_DEFINITION, UPDATE_PROJECT_DEFINITION, UPDATE_TASK_DEFINITION
+
+def create_company_created(value: CompanyMetadata, failure: Failure | None = None) -> Case[CompanyMetadata]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_company_created, '__module__', "dex_connectors.copper.coppermock")
+
+def create_company_provider_rejected(value: CompanyMetadata, failure: Failure | None = None) -> Case[CompanyMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_company_provider_rejected, '__module__', "dex_connectors.copper.coppermock")
+
+def create_company_uncertain(value: CompanyMetadata, failure: Failure) -> Case[CompanyMetadata]:
+    return Case.uncertain(value, failure)
+
+setattr(create_company_uncertain, '__module__', "dex_connectors.copper.coppermock")
+
+def create_company_defect(value: CompanyMetadata, failure: Failure | None = None) -> Case[CompanyMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_company_defect, '__module__', "dex_connectors.copper.coppermock")
+
+def create_company_retry(failure: Failure, after_seconds: float = 0) -> Case[CompanyMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_company_retry, '__module__', "dex_connectors.copper.coppermock")
+
+def create_company_created_default() -> Case[CompanyMetadata]:
+    return Case.branch_result(CREATED, CompanyMetadata(id=26443553, name='Sample Company', email_domain='example.com'))
+
+setattr(create_company_created_default, '__module__', "dex_connectors.copper.coppermock")
 
 def get_company_found(value: CompanyMetadata, failure: Failure | None = None) -> Case[CompanyMetadata]:
     return Case.branch_result(FOUND, value, failure)
@@ -135,6 +165,36 @@ def delete_company_deleted_default() -> Case[DeleteCompanyOutput]:
     return Case.branch_result(DELETED, DeleteCompanyOutput(id=26443553, deleted=True))
 
 setattr(delete_company_deleted_default, '__module__', "dex_connectors.copper.coppermock")
+
+def create_person_created(value: PersonMetadata, failure: Failure | None = None) -> Case[PersonMetadata]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_person_created, '__module__', "dex_connectors.copper.coppermock")
+
+def create_person_provider_rejected(value: PersonMetadata, failure: Failure | None = None) -> Case[PersonMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_person_provider_rejected, '__module__', "dex_connectors.copper.coppermock")
+
+def create_person_uncertain(value: PersonMetadata, failure: Failure) -> Case[PersonMetadata]:
+    return Case.uncertain(value, failure)
+
+setattr(create_person_uncertain, '__module__', "dex_connectors.copper.coppermock")
+
+def create_person_defect(value: PersonMetadata, failure: Failure | None = None) -> Case[PersonMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_person_defect, '__module__', "dex_connectors.copper.coppermock")
+
+def create_person_retry(failure: Failure, after_seconds: float = 0) -> Case[PersonMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_person_retry, '__module__', "dex_connectors.copper.coppermock")
+
+def create_person_created_default() -> Case[PersonMetadata]:
+    return Case.branch_result(CREATED, PersonMetadata(id=26443553, name='Sample Person', email='sample@example.com'))
+
+setattr(create_person_created_default, '__module__', "dex_connectors.copper.coppermock")
 
 def get_person_found(value: PersonMetadata, failure: Failure | None = None) -> Case[PersonMetadata]:
     return Case.branch_result(FOUND, value, failure)
@@ -351,6 +411,36 @@ def list_users_listed_default() -> Case[UsersPage]:
 
 setattr(list_users_listed_default, '__module__', "dex_connectors.copper.coppermock")
 
+def create_task_created(value: TaskMetadata, failure: Failure | None = None) -> Case[TaskMetadata]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_task_created, '__module__', "dex_connectors.copper.coppermock")
+
+def create_task_provider_rejected(value: TaskMetadata, failure: Failure | None = None) -> Case[TaskMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_task_provider_rejected, '__module__', "dex_connectors.copper.coppermock")
+
+def create_task_uncertain(value: TaskMetadata, failure: Failure) -> Case[TaskMetadata]:
+    return Case.uncertain(value, failure)
+
+setattr(create_task_uncertain, '__module__', "dex_connectors.copper.coppermock")
+
+def create_task_defect(value: TaskMetadata, failure: Failure | None = None) -> Case[TaskMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_task_defect, '__module__', "dex_connectors.copper.coppermock")
+
+def create_task_retry(failure: Failure, after_seconds: float = 0) -> Case[TaskMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_task_retry, '__module__', "dex_connectors.copper.coppermock")
+
+def create_task_created_default() -> Case[TaskMetadata]:
+    return Case.branch_result(CREATED, TaskMetadata(id=3726701, name='Sample Task', status='Open'))
+
+setattr(create_task_created_default, '__module__', "dex_connectors.copper.coppermock")
+
 def list_tasks_listed(value: TasksPage, failure: Failure | None = None) -> Case[TasksPage]:
     return Case.branch_result(LISTED, value, failure)
 
@@ -475,6 +565,36 @@ def get_task_found_default() -> Case[TaskMetadata]:
     return Case.branch_result(FOUND, TaskMetadata(id=3726701, name='Sample Task', status='Open'))
 
 setattr(get_task_found_default, '__module__', "dex_connectors.copper.coppermock")
+
+def create_project_created(value: ProjectMetadata, failure: Failure | None = None) -> Case[ProjectMetadata]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_project_created, '__module__', "dex_connectors.copper.coppermock")
+
+def create_project_provider_rejected(value: ProjectMetadata, failure: Failure | None = None) -> Case[ProjectMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_project_provider_rejected, '__module__', "dex_connectors.copper.coppermock")
+
+def create_project_uncertain(value: ProjectMetadata, failure: Failure) -> Case[ProjectMetadata]:
+    return Case.uncertain(value, failure)
+
+setattr(create_project_uncertain, '__module__', "dex_connectors.copper.coppermock")
+
+def create_project_defect(value: ProjectMetadata, failure: Failure | None = None) -> Case[ProjectMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_project_defect, '__module__', "dex_connectors.copper.coppermock")
+
+def create_project_retry(failure: Failure, after_seconds: float = 0) -> Case[ProjectMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_project_retry, '__module__', "dex_connectors.copper.coppermock")
+
+def create_project_created_default() -> Case[ProjectMetadata]:
+    return Case.branch_result(CREATED, ProjectMetadata(id=208105, name='Sample Project', status='Open'))
+
+setattr(create_project_created_default, '__module__', "dex_connectors.copper.coppermock")
 
 def list_projects_listed(value: ProjectsPage, failure: Failure | None = None) -> Case[ProjectsPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -601,6 +721,36 @@ def get_project_found_default() -> Case[ProjectMetadata]:
 
 setattr(get_project_found_default, '__module__', "dex_connectors.copper.coppermock")
 
+def create_opportunity_created(value: OpportunityMetadata, failure: Failure | None = None) -> Case[OpportunityMetadata]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_opportunity_created, '__module__', "dex_connectors.copper.coppermock")
+
+def create_opportunity_provider_rejected(value: OpportunityMetadata, failure: Failure | None = None) -> Case[OpportunityMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_opportunity_provider_rejected, '__module__', "dex_connectors.copper.coppermock")
+
+def create_opportunity_uncertain(value: OpportunityMetadata, failure: Failure) -> Case[OpportunityMetadata]:
+    return Case.uncertain(value, failure)
+
+setattr(create_opportunity_uncertain, '__module__', "dex_connectors.copper.coppermock")
+
+def create_opportunity_defect(value: OpportunityMetadata, failure: Failure | None = None) -> Case[OpportunityMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_opportunity_defect, '__module__', "dex_connectors.copper.coppermock")
+
+def create_opportunity_retry(failure: Failure, after_seconds: float = 0) -> Case[OpportunityMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_opportunity_retry, '__module__', "dex_connectors.copper.coppermock")
+
+def create_opportunity_created_default() -> Case[OpportunityMetadata]:
+    return Case.branch_result(CREATED, OpportunityMetadata(id=4956209, name='Sample Opportunity', status='Open'))
+
+setattr(create_opportunity_created_default, '__module__', "dex_connectors.copper.coppermock")
+
 def list_opportunities_listed(value: OpportunitiesPage, failure: Failure | None = None) -> Case[OpportunitiesPage]:
     return Case.branch_result(LISTED, value, failure)
 
@@ -725,6 +875,36 @@ def get_opportunity_found_default() -> Case[OpportunityMetadata]:
     return Case.branch_result(FOUND, OpportunityMetadata(id=4956209, name='Sample Opportunity', status='Open'))
 
 setattr(get_opportunity_found_default, '__module__', "dex_connectors.copper.coppermock")
+
+def create_lead_created(value: LeadMetadata, failure: Failure | None = None) -> Case[LeadMetadata]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_lead_created, '__module__', "dex_connectors.copper.coppermock")
+
+def create_lead_provider_rejected(value: LeadMetadata, failure: Failure | None = None) -> Case[LeadMetadata]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_lead_provider_rejected, '__module__', "dex_connectors.copper.coppermock")
+
+def create_lead_uncertain(value: LeadMetadata, failure: Failure) -> Case[LeadMetadata]:
+    return Case.uncertain(value, failure)
+
+setattr(create_lead_uncertain, '__module__', "dex_connectors.copper.coppermock")
+
+def create_lead_defect(value: LeadMetadata, failure: Failure | None = None) -> Case[LeadMetadata]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_lead_defect, '__module__', "dex_connectors.copper.coppermock")
+
+def create_lead_retry(failure: Failure, after_seconds: float = 0) -> Case[LeadMetadata]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_lead_retry, '__module__', "dex_connectors.copper.coppermock")
+
+def create_lead_created_default() -> Case[LeadMetadata]:
+    return Case.branch_result(CREATED, LeadMetadata(id=8894157, name='Sample Lead', status='New'))
+
+setattr(create_lead_created_default, '__module__', "dex_connectors.copper.coppermock")
 
 def list_leads_listed(value: LeadsPage, failure: Failure | None = None) -> Case[LeadsPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -855,6 +1035,8 @@ setattr(get_lead_found_default, '__module__', "dex_connectors.copper.coppermock"
 class Mock:
 
     def __init__(self, connection_name: str = "copper") -> None:
+        self.create_company_script: Mutation[CreateCompanyInput, CompanyMetadata] = Mutation(CREATE_COMPANY_DEFINITION)
+        self.create_company_script.default(create_company_created_default())
         self.get_company_script: Query[GetCompanyInput, CompanyMetadata] = Query(GET_COMPANY_DEFINITION)
         self.get_company_script.default(get_company_found_default())
         self.list_companies_script: Query[ListCompaniesInput, CompaniesPage] = Query(LIST_COMPANIES_DEFINITION)
@@ -863,6 +1045,8 @@ class Mock:
         self.update_company_script.default(update_company_updated_default())
         self.delete_company_script: Mutation[DeleteCompanyInput, DeleteCompanyOutput] = Mutation(DELETE_COMPANY_DEFINITION)
         self.delete_company_script.default(delete_company_deleted_default())
+        self.create_person_script: Mutation[CreatePersonInput, PersonMetadata] = Mutation(CREATE_PERSON_DEFINITION)
+        self.create_person_script.default(create_person_created_default())
         self.get_person_script: Query[GetPersonInput, PersonMetadata] = Query(GET_PERSON_DEFINITION)
         self.get_person_script.default(get_person_found_default())
         self.list_people_script: Query[ListPeopleInput, PeoplePage] = Query(LIST_PEOPLE_DEFINITION)
@@ -877,6 +1061,8 @@ class Mock:
         self.list_lead_statuses_script.default(list_lead_statuses_listed_default())
         self.list_users_script: Query[ListUsersInput, UsersPage] = Query(LIST_USERS_DEFINITION)
         self.list_users_script.default(list_users_listed_default())
+        self.create_task_script: Mutation[CreateTaskInput, TaskMetadata] = Mutation(CREATE_TASK_DEFINITION)
+        self.create_task_script.default(create_task_created_default())
         self.list_tasks_script: Query[ListTasksInput, TasksPage] = Query(LIST_TASKS_DEFINITION)
         self.list_tasks_script.default(list_tasks_listed_default())
         self.update_task_script: Mutation[UpdateTaskInput, TaskMetadata] = Mutation(UPDATE_TASK_DEFINITION)
@@ -885,6 +1071,8 @@ class Mock:
         self.delete_task_script.default(delete_task_deleted_default())
         self.get_task_script: Query[GetTaskInput, TaskMetadata] = Query(GET_TASK_DEFINITION)
         self.get_task_script.default(get_task_found_default())
+        self.create_project_script: Mutation[CreateProjectInput, ProjectMetadata] = Mutation(CREATE_PROJECT_DEFINITION)
+        self.create_project_script.default(create_project_created_default())
         self.list_projects_script: Query[ListProjectsInput, ProjectsPage] = Query(LIST_PROJECTS_DEFINITION)
         self.list_projects_script.default(list_projects_listed_default())
         self.update_project_script: Mutation[UpdateProjectInput, ProjectMetadata] = Mutation(UPDATE_PROJECT_DEFINITION)
@@ -893,6 +1081,8 @@ class Mock:
         self.delete_project_script.default(delete_project_deleted_default())
         self.get_project_script: Query[GetProjectInput, ProjectMetadata] = Query(GET_PROJECT_DEFINITION)
         self.get_project_script.default(get_project_found_default())
+        self.create_opportunity_script: Mutation[CreateOpportunityInput, OpportunityMetadata] = Mutation(CREATE_OPPORTUNITY_DEFINITION)
+        self.create_opportunity_script.default(create_opportunity_created_default())
         self.list_opportunities_script: Query[ListOpportunitiesInput, OpportunitiesPage] = Query(LIST_OPPORTUNITIES_DEFINITION)
         self.list_opportunities_script.default(list_opportunities_listed_default())
         self.update_opportunity_script: Mutation[UpdateOpportunityInput, OpportunityMetadata] = Mutation(UPDATE_OPPORTUNITY_DEFINITION)
@@ -901,6 +1091,8 @@ class Mock:
         self.delete_opportunity_script.default(delete_opportunity_deleted_default())
         self.get_opportunity_script: Query[GetOpportunityInput, OpportunityMetadata] = Query(GET_OPPORTUNITY_DEFINITION)
         self.get_opportunity_script.default(get_opportunity_found_default())
+        self.create_lead_script: Mutation[CreateLeadInput, LeadMetadata] = Mutation(CREATE_LEAD_DEFINITION)
+        self.create_lead_script.default(create_lead_created_default())
         self.list_leads_script: Query[ListLeadsInput, LeadsPage] = Query(LIST_LEADS_DEFINITION)
         self.list_leads_script.default(list_leads_listed_default())
         self.update_lead_script: Mutation[UpdateLeadInput, LeadMetadata] = Mutation(UPDATE_LEAD_DEFINITION)
@@ -910,10 +1102,12 @@ class Mock:
         self.get_lead_script: Query[GetLeadInput, LeadMetadata] = Query(GET_LEAD_DEFINITION)
         self.get_lead_script.default(get_lead_found_default())
         self._connection = new_connection_with_operations(
+            create_company=self.create_company_script,
             get_company=self.get_company_script,
             list_companies=self.list_companies_script,
             update_company=self.update_company_script,
             delete_company=self.delete_company_script,
+            create_person=self.create_person_script,
             get_person=self.get_person_script,
             list_people=self.list_people_script,
             update_person=self.update_person_script,
@@ -921,18 +1115,22 @@ class Mock:
             list_customer_sources=self.list_customer_sources_script,
             list_lead_statuses=self.list_lead_statuses_script,
             list_users=self.list_users_script,
+            create_task=self.create_task_script,
             list_tasks=self.list_tasks_script,
             update_task=self.update_task_script,
             delete_task=self.delete_task_script,
             get_task=self.get_task_script,
+            create_project=self.create_project_script,
             list_projects=self.list_projects_script,
             update_project=self.update_project_script,
             delete_project=self.delete_project_script,
             get_project=self.get_project_script,
+            create_opportunity=self.create_opportunity_script,
             list_opportunities=self.list_opportunities_script,
             update_opportunity=self.update_opportunity_script,
             delete_opportunity=self.delete_opportunity_script,
             get_opportunity=self.get_opportunity_script,
+            create_lead=self.create_lead_script,
             list_leads=self.list_leads_script,
             update_lead=self.update_lead_script,
             delete_lead=self.delete_lead_script,
@@ -947,6 +1145,12 @@ setattr(Mock, '__module__', "dex_connectors.copper.coppermock")
 
 __all__ = [
     "Mock",
+    "create_company_created",
+    "create_company_provider_rejected",
+    "create_company_uncertain",
+    "create_company_defect",
+    "create_company_retry",
+    "create_company_created_default",
     "get_company_found",
     "get_company_not_found",
     "get_company_provider_rejected",
@@ -972,6 +1176,12 @@ __all__ = [
     "delete_company_defect",
     "delete_company_retry",
     "delete_company_deleted_default",
+    "create_person_created",
+    "create_person_provider_rejected",
+    "create_person_uncertain",
+    "create_person_defect",
+    "create_person_retry",
+    "create_person_created_default",
     "get_person_found",
     "get_person_not_found",
     "get_person_provider_rejected",
@@ -1015,6 +1225,12 @@ __all__ = [
     "list_users_defect",
     "list_users_retry",
     "list_users_listed_default",
+    "create_task_created",
+    "create_task_provider_rejected",
+    "create_task_uncertain",
+    "create_task_defect",
+    "create_task_retry",
+    "create_task_created_default",
     "list_tasks_listed",
     "list_tasks_provider_rejected",
     "list_tasks_invalid_response",
@@ -1040,6 +1256,12 @@ __all__ = [
     "get_task_defect",
     "get_task_retry",
     "get_task_found_default",
+    "create_project_created",
+    "create_project_provider_rejected",
+    "create_project_uncertain",
+    "create_project_defect",
+    "create_project_retry",
+    "create_project_created_default",
     "list_projects_listed",
     "list_projects_provider_rejected",
     "list_projects_invalid_response",
@@ -1065,6 +1287,12 @@ __all__ = [
     "get_project_defect",
     "get_project_retry",
     "get_project_found_default",
+    "create_opportunity_created",
+    "create_opportunity_provider_rejected",
+    "create_opportunity_uncertain",
+    "create_opportunity_defect",
+    "create_opportunity_retry",
+    "create_opportunity_created_default",
     "list_opportunities_listed",
     "list_opportunities_provider_rejected",
     "list_opportunities_invalid_response",
@@ -1090,6 +1318,12 @@ __all__ = [
     "get_opportunity_defect",
     "get_opportunity_retry",
     "get_opportunity_found_default",
+    "create_lead_created",
+    "create_lead_provider_rejected",
+    "create_lead_uncertain",
+    "create_lead_defect",
+    "create_lead_retry",
+    "create_lead_created_default",
     "list_leads_listed",
     "list_leads_provider_rejected",
     "list_leads_invalid_response",

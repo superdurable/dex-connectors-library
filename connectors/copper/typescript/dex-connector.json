@@ -8,6 +8,60 @@
   },
   "factories": [
     {
+      "name": "newCreateCompanyStep",
+      "kind": "mutation",
+      "operationId": "createCompany",
+      "inputType": "CreateCompanyInput",
+      "description": "Create a Copper company with a unique email domain for read-back.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCompanyInput supplies the new company's name and unique email domain.",
+        "properties": {
+          "emailDomain": {
+            "description": "EmailDomain is required to check a previous send by a unique provider field.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the required display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailDomain",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetCompanyStep",
       "kind": "query",
       "operationId": "getCompany",
@@ -223,6 +277,60 @@
         },
         "required": [
           "companyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreatePersonStep",
+      "kind": "mutation",
+      "operationId": "createPerson",
+      "inputType": "CreatePersonInput",
+      "description": "Create a Copper person with a name and work email.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreatePersonInput supplies the new person's name and work email.",
+        "properties": {
+          "email": {
+            "description": "Email is a required work email used to check a previous send.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the required display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "name"
         ],
         "type": "object"
       }
@@ -580,6 +688,55 @@
       }
     },
     {
+      "name": "newCreateTaskStep",
+      "kind": "mutation",
+      "operationId": "createTask",
+      "inputType": "CreateTaskInput",
+      "description": "Create a Copper task with a name and bounded retry.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTaskInput supplies the new task's name.",
+        "properties": {
+          "name": {
+            "description": "Name is the required display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListTasksStep",
       "kind": "query",
       "operationId": "listTasks",
@@ -791,6 +948,55 @@
         },
         "required": [
           "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateProjectStep",
+      "kind": "mutation",
+      "operationId": "createProject",
+      "inputType": "CreateProjectInput",
+      "description": "Create a Copper project with a name and bounded retry.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateProjectInput supplies the new project's name.",
+        "properties": {
+          "name": {
+            "description": "Name is the required display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       }
@@ -1012,6 +1218,55 @@
       }
     },
     {
+      "name": "newCreateOpportunityStep",
+      "kind": "mutation",
+      "operationId": "createOpportunity",
+      "inputType": "CreateOpportunityInput",
+      "description": "Create a Copper opportunity with a name and bounded retry.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateOpportunityInput supplies the new opportunity's name.",
+        "properties": {
+          "name": {
+            "description": "Name is the required display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListOpportunitiesStep",
       "kind": "query",
       "operationId": "listOpportunities",
@@ -1223,6 +1478,60 @@
         },
         "required": [
           "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateLeadStep",
+      "kind": "mutation",
+      "operationId": "createLead",
+      "inputType": "CreateLeadInput",
+      "description": "Create a Copper lead with a name and email for read-back.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateLeadInput supplies the new lead's name and email for read-back.",
+        "properties": {
+          "email": {
+            "description": "Email is required to search for a possibly created lead after an unknown outcome.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the required display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "name"
         ],
         "type": "object"
       }

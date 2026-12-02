@@ -17,10 +17,12 @@ from dex_connectors.sdk import (
 
 CONNECTOR_ID = "copper"
 PROVIDER = "copper"
+CREATE_COMPANY_OPERATION_ID = "createCompany"
 GET_COMPANY_OPERATION_ID = "getCompany"
 LIST_COMPANIES_OPERATION_ID = "listCompanies"
 UPDATE_COMPANY_OPERATION_ID = "updateCompany"
 DELETE_COMPANY_OPERATION_ID = "deleteCompany"
+CREATE_PERSON_OPERATION_ID = "createPerson"
 GET_PERSON_OPERATION_ID = "getPerson"
 LIST_PEOPLE_OPERATION_ID = "listPeople"
 UPDATE_PERSON_OPERATION_ID = "updatePerson"
@@ -28,22 +30,27 @@ DELETE_PERSON_OPERATION_ID = "deletePerson"
 LIST_CUSTOMER_SOURCES_OPERATION_ID = "listCustomerSources"
 LIST_LEAD_STATUSES_OPERATION_ID = "listLeadStatuses"
 LIST_USERS_OPERATION_ID = "listUsers"
+CREATE_TASK_OPERATION_ID = "createTask"
 LIST_TASKS_OPERATION_ID = "listTasks"
 UPDATE_TASK_OPERATION_ID = "updateTask"
 DELETE_TASK_OPERATION_ID = "deleteTask"
 GET_TASK_OPERATION_ID = "getTask"
+CREATE_PROJECT_OPERATION_ID = "createProject"
 LIST_PROJECTS_OPERATION_ID = "listProjects"
 UPDATE_PROJECT_OPERATION_ID = "updateProject"
 DELETE_PROJECT_OPERATION_ID = "deleteProject"
 GET_PROJECT_OPERATION_ID = "getProject"
+CREATE_OPPORTUNITY_OPERATION_ID = "createOpportunity"
 LIST_OPPORTUNITIES_OPERATION_ID = "listOpportunities"
 UPDATE_OPPORTUNITY_OPERATION_ID = "updateOpportunity"
 DELETE_OPPORTUNITY_OPERATION_ID = "deleteOpportunity"
 GET_OPPORTUNITY_OPERATION_ID = "getOpportunity"
+CREATE_LEAD_OPERATION_ID = "createLead"
 LIST_LEADS_OPERATION_ID = "listLeads"
 UPDATE_LEAD_OPERATION_ID = "updateLead"
 DELETE_LEAD_OPERATION_ID = "deleteLead"
 GET_LEAD_OPERATION_ID = "getLead"
+CREATED = "created"
 DEFECT = "defect"
 DELETED = "deleted"
 FOUND = "found"
@@ -51,7 +58,25 @@ INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+UNCERTAIN = "uncertain"
 UPDATED = "updated"
+
+CREATE_COMPANY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_COMPANY_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Copper created the company.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected creation.", True),
+        BranchDefinition(UNCERTAIN, "Creation may have succeeded but could not be confirmed.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
 
 GET_COMPANY_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, GET_COMPANY_OPERATION_ID),
@@ -114,6 +139,23 @@ DELETE_COMPANY_DEFINITION = MutationDefinition(
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
     repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CREATE_PERSON_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_PERSON_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Copper created the person.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected creation.", True),
+        BranchDefinition(UNCERTAIN, "Creation may have succeeded but could not be confirmed.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 GET_PERSON_DEFINITION = QueryDefinition(
@@ -224,6 +266,23 @@ LIST_USERS_DEFINITION = QueryDefinition(
     ),
 )
 
+CREATE_TASK_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_TASK_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Copper created the task.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected creation.", True),
+        BranchDefinition(UNCERTAIN, "Creation may have succeeded but could not be confirmed.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
 LIST_TASKS_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_TASKS_OPERATION_ID),
     (
@@ -285,6 +344,23 @@ GET_TASK_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+CREATE_PROJECT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_PROJECT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Copper created the project.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected creation.", True),
+        BranchDefinition(UNCERTAIN, "Creation may have succeeded but could not be confirmed.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 LIST_PROJECTS_DEFINITION = QueryDefinition(
@@ -350,6 +426,23 @@ GET_PROJECT_DEFINITION = QueryDefinition(
     ),
 )
 
+CREATE_OPPORTUNITY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_OPPORTUNITY_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Copper created the opportunity.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected creation.", True),
+        BranchDefinition(UNCERTAIN, "Creation may have succeeded but could not be confirmed.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
 LIST_OPPORTUNITIES_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_OPPORTUNITIES_OPERATION_ID),
     (
@@ -411,6 +504,23 @@ GET_OPPORTUNITY_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+CREATE_LEAD_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_LEAD_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Copper created the lead.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected creation.", True),
+        BranchDefinition(UNCERTAIN, "Creation may have succeeded but could not be confirmed.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 LIST_LEADS_DEFINITION = QueryDefinition(

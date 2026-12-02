@@ -4,11 +4,13 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetCompanyInput, CompanyMetadata, ListCompaniesInput, CompaniesPage, UpdateCompanyInput, DeleteCompanyInput, DeleteCompanyOutput, GetPersonInput, PersonMetadata, ListPeopleInput, PeoplePage, UpdatePersonInput, DeletePersonInput, DeletePersonOutput, ListCustomerSourcesInput, CustomerSourcesList, ListLeadStatusesInput, LeadStatusesList, ListUsersInput, UsersPage, ListTasksInput, TasksPage, UpdateTaskInput, TaskMetadata, DeleteTaskInput, DeleteTaskOutput, GetTaskInput, ListProjectsInput, ProjectsPage, UpdateProjectInput, ProjectMetadata, DeleteProjectInput, DeleteProjectOutput, GetProjectInput, ListOpportunitiesInput, OpportunitiesPage, UpdateOpportunityInput, OpportunityMetadata, DeleteOpportunityInput, DeleteOpportunityOutput, GetOpportunityInput, ListLeadsInput, LeadsPage, UpdateLeadInput, LeadMetadata, DeleteLeadInput, DeleteLeadOutput, GetLeadInput } from './models.js';
+import type { CreateCompanyInput, CompanyMetadata, GetCompanyInput, ListCompaniesInput, CompaniesPage, UpdateCompanyInput, DeleteCompanyInput, DeleteCompanyOutput, CreatePersonInput, PersonMetadata, GetPersonInput, ListPeopleInput, PeoplePage, UpdatePersonInput, DeletePersonInput, DeletePersonOutput, ListCustomerSourcesInput, CustomerSourcesList, ListLeadStatusesInput, LeadStatusesList, ListUsersInput, UsersPage, CreateTaskInput, TaskMetadata, ListTasksInput, TasksPage, UpdateTaskInput, DeleteTaskInput, DeleteTaskOutput, GetTaskInput, CreateProjectInput, ProjectMetadata, ListProjectsInput, ProjectsPage, UpdateProjectInput, DeleteProjectInput, DeleteProjectOutput, GetProjectInput, CreateOpportunityInput, OpportunityMetadata, ListOpportunitiesInput, OpportunitiesPage, UpdateOpportunityInput, DeleteOpportunityInput, DeleteOpportunityOutput, GetOpportunityInput, CreateLeadInput, LeadMetadata, ListLeadsInput, LeadsPage, UpdateLeadInput, DeleteLeadInput, DeleteLeadOutput, GetLeadInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createCompany through this connection. */
+  createCompany(): Mutation<CreateCompanyInput, CompanyMetadata>;
   /** Invoke getCompany through this connection. */
   getCompany(): Query<GetCompanyInput, CompanyMetadata>;
   /** Invoke listCompanies through this connection. */
@@ -17,6 +19,8 @@ export interface Operations {
   updateCompany(): Mutation<UpdateCompanyInput, CompanyMetadata>;
   /** Invoke deleteCompany through this connection. */
   deleteCompany(): Mutation<DeleteCompanyInput, DeleteCompanyOutput>;
+  /** Invoke createPerson through this connection. */
+  createPerson(): Mutation<CreatePersonInput, PersonMetadata>;
   /** Invoke getPerson through this connection. */
   getPerson(): Query<GetPersonInput, PersonMetadata>;
   /** Invoke listPeople through this connection. */
@@ -31,6 +35,8 @@ export interface Operations {
   listLeadStatuses(): Query<ListLeadStatusesInput, LeadStatusesList>;
   /** Invoke listUsers through this connection. */
   listUsers(): Query<ListUsersInput, UsersPage>;
+  /** Invoke createTask through this connection. */
+  createTask(): Mutation<CreateTaskInput, TaskMetadata>;
   /** Invoke listTasks through this connection. */
   listTasks(): Query<ListTasksInput, TasksPage>;
   /** Invoke updateTask through this connection. */
@@ -39,6 +45,8 @@ export interface Operations {
   deleteTask(): Mutation<DeleteTaskInput, DeleteTaskOutput>;
   /** Invoke getTask through this connection. */
   getTask(): Query<GetTaskInput, TaskMetadata>;
+  /** Invoke createProject through this connection. */
+  createProject(): Mutation<CreateProjectInput, ProjectMetadata>;
   /** Invoke listProjects through this connection. */
   listProjects(): Query<ListProjectsInput, ProjectsPage>;
   /** Invoke updateProject through this connection. */
@@ -47,6 +55,8 @@ export interface Operations {
   deleteProject(): Mutation<DeleteProjectInput, DeleteProjectOutput>;
   /** Invoke getProject through this connection. */
   getProject(): Query<GetProjectInput, ProjectMetadata>;
+  /** Invoke createOpportunity through this connection. */
+  createOpportunity(): Mutation<CreateOpportunityInput, OpportunityMetadata>;
   /** Invoke listOpportunities through this connection. */
   listOpportunities(): Query<ListOpportunitiesInput, OpportunitiesPage>;
   /** Invoke updateOpportunity through this connection. */
@@ -55,6 +65,8 @@ export interface Operations {
   deleteOpportunity(): Mutation<DeleteOpportunityInput, DeleteOpportunityOutput>;
   /** Invoke getOpportunity through this connection. */
   getOpportunity(): Query<GetOpportunityInput, OpportunityMetadata>;
+  /** Invoke createLead through this connection. */
+  createLead(): Mutation<CreateLeadInput, LeadMetadata>;
   /** Invoke listLeads through this connection. */
   listLeads(): Query<ListLeadsInput, LeadsPage>;
   /** Invoke updateLead through this connection. */

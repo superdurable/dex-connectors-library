@@ -6,6 +6,7 @@ import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, pars
 import { GetLeadDefinition, ListLeadStatusesDefinition } from './generated/definitions.js';
 import type { Config, Credentials, GetLeadInput, LeadMetadata, LeadStatusMetadata, LeadStatusesList, ListLeadStatusesInput } from './generated/models.js';
 
+import * as limited from './limited.js';
 import * as mutations from './mutations.js';
 import * as queries from './queries.js';
 
@@ -84,6 +85,13 @@ export class CopperClient {
   /** Bind the updateLead Mutation. */ updateLead(): mutations.UpdateLeadOperation { return new mutations.UpdateLeadOperation(this); }
   /** Bind the deleteLead Mutation. */ deleteLead(): mutations.DeleteLeadOperation { return new mutations.DeleteLeadOperation(this); }
 
+  /** Bind the createCompany Mutation. */ createCompany(): limited.CreateCompanyOperation { return new limited.CreateCompanyOperation(this); }
+  /** Bind the createPerson Mutation. */ createPerson(): limited.CreatePersonOperation { return new limited.CreatePersonOperation(this); }
+  /** Bind the createTask Mutation. */ createTask(): limited.CreateTaskOperation { return new limited.CreateTaskOperation(this); }
+  /** Bind the createProject Mutation. */ createProject(): limited.CreateProjectOperation { return new limited.CreateProjectOperation(this); }
+  /** Bind the createOpportunity Mutation. */ createOpportunity(): limited.CreateOpportunityOperation { return new limited.CreateOpportunityOperation(this); }
+  /** Bind the createLead Mutation. */ createLead(): limited.CreateLeadOperation { return new limited.CreateLeadOperation(this); }
+
   /** Send one read and classify transport, HTTP, and response-size outcomes. */
   async exchange(call: Call, operation: string, path: string, hasNotFound: boolean, payload?: Record<string, unknown>): Promise<ProviderOutcome> {
     const isSearch = payload !== undefined;
@@ -104,7 +112,7 @@ export class CopperClient {
 
   /** Send a bounded request to a connector-owned endpoint. */
   async request(call: Call, method: ProviderMethod, path: string, payload?: Record<string, unknown>,
-    signal = call.context.cancellationSignal): Promise<RawResponse> {
+    signal = call.context.cancellationSignal, writeCredentials = false): Promise<RawResponse> {
     if (!path.startsWith('/')) return emptyResponse('request');
     let apiKey: string;
     let userEmail: string;
@@ -114,7 +122,7 @@ export class CopperClient {
       userEmail = credentials.userEmail instanceof SecretString ? credentials.userEmail.reveal() : '';
     } catch { return emptyResponse('credential'); }
     if (!isHeaderSafeCredential(apiKey) || !isHeaderSafeCredential(userEmail) || !userEmail.includes('@')
-      || (method === 'GET' && userEmail.trim() !== userEmail)) return emptyResponse('credential');
+      || (method === 'GET' && !writeCredentials && userEmail.trim() !== userEmail)) return emptyResponse('credential');
     const request: ProviderRequest = {
       url: `${this.baseUrl}${path}`, method,
       ...(payload === undefined ? {} : { body: Buffer.from(JSON.stringify(payload)) }),

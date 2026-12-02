@@ -7,6 +7,7 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import * as operations from './operations.js';
+import * as limitedFlows from './limited-flows.js';
 import * as safeFlows from './safe-flows.js';
 import { ConnectionName, LeadStatusDiscoveryFlow } from './flow.js';
 
@@ -41,6 +42,12 @@ export async function runCopperWorker(signal: AbortSignal): Promise<void> {
     new safeFlows.DeleteOpportunityFlow(connection),
     new safeFlows.UpdateLeadFlow(connection),
     new safeFlows.DeleteLeadFlow(connection),
+    new limitedFlows.CreateCompanyFlow(connection),
+    new limitedFlows.CreatePersonFlow(connection),
+    new limitedFlows.CreateTaskFlow(connection),
+    new limitedFlows.CreateProjectFlow(connection),
+    new limitedFlows.CreateOpportunityFlow(connection),
+    new limitedFlows.CreateLeadFlow(connection),
   ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-copper-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });

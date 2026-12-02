@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Run Copper repeat-safe writes through a real Dex Worker."""
+"""Run Copper writes through a real Dex Worker."""
 
 import asyncio
 import json
@@ -20,6 +20,12 @@ from dex_connectors.copper import (
     Client,
     CompanyMetadata,
     Config,
+    CreateCompanyInput,
+    CreateLeadInput,
+    CreateOpportunityInput,
+    CreatePersonInput,
+    CreateProjectInput,
+    CreateTaskInput,
     Credentials,
     DeleteCompanyInput,
     DeleteCompanyOutput,
@@ -47,7 +53,7 @@ from dex_connectors.copper import (
     new_connection,
 )
 
-from . import safe_flows
+from . import limited_flows, safe_flows
 from .flow import CONNECTION_NAME
 
 ROOT = Path(__file__).parents[5]
@@ -57,7 +63,7 @@ from connector_scenarios import ExchangeRecorder, load_scenarios  # type: ignore
 
 @pytest.mark.asyncio
 async def test_copper_mutation_flows(tmp_path: Path) -> None:
-    """Verify each repeat-safe mutation through a real Dex Worker."""
+    """Verify each Copper mutation through a real Dex Worker."""
     scenarios = {
         case["name"]: case for case in load_scenarios(ROOT / "conformance/connectors/copper/scenarios.json")
     }
@@ -78,6 +84,7 @@ async def test_copper_mutation_flows(tmp_path: Path) -> None:
         )
         connection = new_connection(provider, reference)
         update_task = safe_flows.UpdateTaskFlow(connection)
+        create_task = limited_flows.CreateTaskFlow(connection)
         flows: list[tuple[dex.Flow[Any], type[object], type[object], str]] = [
             (
                 safe_flows.UpdateCompanyFlow(connection),
@@ -151,9 +158,51 @@ async def test_copper_mutation_flows(tmp_path: Path) -> None:
                 DeleteLeadOutput,
                 "deleteLead-success",
             ),
+            (
+                limited_flows.CreateCompanyFlow(connection),
+                CreateCompanyInput,
+                CompanyMetadata,
+                "createCompany-success",
+            ),
+            (
+                limited_flows.CreatePersonFlow(connection),
+                CreatePersonInput,
+                PersonMetadata,
+                "createPerson-success",
+            ),
+            (
+                create_task,
+                CreateTaskInput,
+                TaskMetadata,
+                "createTask-success",
+            ),
+            (
+                limited_flows.CreateProjectFlow(connection),
+                CreateProjectInput,
+                ProjectMetadata,
+                "createProject-success",
+            ),
+            (
+                limited_flows.CreateOpportunityFlow(connection),
+                CreateOpportunityInput,
+                OpportunityMetadata,
+                "createOpportunity-success",
+            ),
+            (
+                limited_flows.CreateLeadFlow(connection),
+                CreateLeadInput,
+                LeadMetadata,
+                "createLead-success",
+            ),
         ]
         registry = dex.Registry([flow for flow, _, _, _ in flows], allow_async_handlers=True)
         flows.append((update_task, UpdateTaskInput, TaskMetadata, "updateTask-serverFailureThenSuccess"))
+        flows.extend(
+            [
+                (create_task, CreateTaskInput, TaskMetadata, "createTask-unavailableThenSuccess"),
+                (create_task, CreateTaskInput, TaskMetadata, "createTask-reaches-send-cap"),
+            ]
+        )
         cache = dex.open_blob_cache(dex.BlobCacheConfig(str(tmp_path / "blobs"), 1 << 24))
         worker = dex.AsyncWorker(registry, cache, dex.WorkerOptions(server_address=server_address))
         worker_task = asyncio.create_task(worker.start())
@@ -172,6 +221,10 @@ async def test_copper_mutation_flows(tmp_path: Path) -> None:
                     await client.start_flow(flow, flow_id, flow_input)
                     result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=30)), 40)
                     recorder.assert_complete()
+                    if case["expected"]["uncertain"]:
+                        assert result.status == dex.FlowStatus.FAILED
+                        assert "uncertain" in (result.error_message or "")
+                        continue
                     assert result.status == dex.FlowStatus.COMPLETED, f"{name}: {result.error_message}"
                     encoded = codecs.resolve(output_type).encode(result.single_output(output_type))
                     assert isinstance(encoded.data, (str, bytes))

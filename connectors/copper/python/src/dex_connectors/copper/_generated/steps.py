@@ -17,9 +17,61 @@ from dex_connectors.sdk import (
 )
 
 from ..connection import Connection
-from ..models import CompaniesPage, CompanyMetadata, CustomerSourcesList, DeleteCompanyInput, DeleteCompanyOutput, DeleteLeadInput, DeleteLeadOutput, DeleteOpportunityInput, DeleteOpportunityOutput, DeletePersonInput, DeletePersonOutput, DeleteProjectInput, DeleteProjectOutput, DeleteTaskInput, DeleteTaskOutput, GetCompanyInput, GetLeadInput, GetOpportunityInput, GetPersonInput, GetProjectInput, GetTaskInput, LeadMetadata, LeadStatusesList, LeadsPage, ListCompaniesInput, ListCustomerSourcesInput, ListLeadStatusesInput, ListLeadsInput, ListOpportunitiesInput, ListPeopleInput, ListProjectsInput, ListTasksInput, ListUsersInput, OpportunitiesPage, OpportunityMetadata, PeoplePage, PersonMetadata, ProjectMetadata, ProjectsPage, TaskMetadata, TasksPage, UpdateCompanyInput, UpdateLeadInput, UpdateOpportunityInput, UpdatePersonInput, UpdateProjectInput, UpdateTaskInput, UsersPage
+from ..models import CompaniesPage, CompanyMetadata, CreateCompanyInput, CreateLeadInput, CreateOpportunityInput, CreatePersonInput, CreateProjectInput, CreateTaskInput, CustomerSourcesList, DeleteCompanyInput, DeleteCompanyOutput, DeleteLeadInput, DeleteLeadOutput, DeleteOpportunityInput, DeleteOpportunityOutput, DeletePersonInput, DeletePersonOutput, DeleteProjectInput, DeleteProjectOutput, DeleteTaskInput, DeleteTaskOutput, GetCompanyInput, GetLeadInput, GetOpportunityInput, GetPersonInput, GetProjectInput, GetTaskInput, LeadMetadata, LeadStatusesList, LeadsPage, ListCompaniesInput, ListCustomerSourcesInput, ListLeadStatusesInput, ListLeadsInput, ListOpportunitiesInput, ListPeopleInput, ListProjectsInput, ListTasksInput, ListUsersInput, OpportunitiesPage, OpportunityMetadata, PeoplePage, PersonMetadata, ProjectMetadata, ProjectsPage, TaskMetadata, TasksPage, UpdateCompanyInput, UpdateLeadInput, UpdateOpportunityInput, UpdatePersonInput, UpdateProjectInput, UpdateTaskInput, UsersPage
 
 StepInput = TypeVar("StepInput")
+
+def new_create_company_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateCompanyInput],
+    created: dex.StepTarget[MutationResult[CompanyMetadata]],
+    provider_rejected: dex.StepTarget[MutationResult[CompanyMetadata]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[CompanyMetadata]] | None = None,
+    defect: dex.StepTarget[MutationResult[CompanyMetadata]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[CompanyMetadata]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateCompanyInput, CompanyMetadata]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Copper CRM Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Copper CRM Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Copper CRM Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_company"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_company_step, '__module__', 'dex_connectors.copper.steps')
 
 def new_get_company_step(
     *,
@@ -227,6 +279,58 @@ def new_delete_company_step(
     )
 
 setattr(new_delete_company_step, '__module__', 'dex_connectors.copper.steps')
+
+def new_create_person_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreatePersonInput],
+    created: dex.StepTarget[MutationResult[PersonMetadata]],
+    provider_rejected: dex.StepTarget[MutationResult[PersonMetadata]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[PersonMetadata]] | None = None,
+    defect: dex.StepTarget[MutationResult[PersonMetadata]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[PersonMetadata]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreatePersonInput, PersonMetadata]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Copper CRM Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Copper CRM Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Copper CRM Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_person"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_person_step, '__module__', 'dex_connectors.copper.steps')
 
 def new_get_person_step(
     *,
@@ -585,6 +689,58 @@ def new_list_users_step(
 
 setattr(new_list_users_step, '__module__', 'dex_connectors.copper.steps')
 
+def new_create_task_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateTaskInput],
+    created: dex.StepTarget[MutationResult[TaskMetadata]],
+    provider_rejected: dex.StepTarget[MutationResult[TaskMetadata]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[TaskMetadata]] | None = None,
+    defect: dex.StepTarget[MutationResult[TaskMetadata]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[TaskMetadata]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateTaskInput, TaskMetadata]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Copper CRM Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Copper CRM Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Copper CRM Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_task"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_task_step, '__module__', 'dex_connectors.copper.steps')
+
 def new_list_tasks_step(
     *,
     step_type: str,
@@ -791,6 +947,58 @@ def new_get_task_step(
     )
 
 setattr(new_get_task_step, '__module__', 'dex_connectors.copper.steps')
+
+def new_create_project_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateProjectInput],
+    created: dex.StepTarget[MutationResult[ProjectMetadata]],
+    provider_rejected: dex.StepTarget[MutationResult[ProjectMetadata]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[ProjectMetadata]] | None = None,
+    defect: dex.StepTarget[MutationResult[ProjectMetadata]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[ProjectMetadata]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateProjectInput, ProjectMetadata]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Copper CRM Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Copper CRM Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Copper CRM Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_project"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_project_step, '__module__', 'dex_connectors.copper.steps')
 
 def new_list_projects_step(
     *,
@@ -999,6 +1207,58 @@ def new_get_project_step(
 
 setattr(new_get_project_step, '__module__', 'dex_connectors.copper.steps')
 
+def new_create_opportunity_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateOpportunityInput],
+    created: dex.StepTarget[MutationResult[OpportunityMetadata]],
+    provider_rejected: dex.StepTarget[MutationResult[OpportunityMetadata]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[OpportunityMetadata]] | None = None,
+    defect: dex.StepTarget[MutationResult[OpportunityMetadata]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[OpportunityMetadata]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateOpportunityInput, OpportunityMetadata]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Copper CRM Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Copper CRM Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Copper CRM Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_opportunity"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_opportunity_step, '__module__', 'dex_connectors.copper.steps')
+
 def new_list_opportunities_step(
     *,
     step_type: str,
@@ -1205,6 +1465,58 @@ def new_get_opportunity_step(
     )
 
 setattr(new_get_opportunity_step, '__module__', 'dex_connectors.copper.steps')
+
+def new_create_lead_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateLeadInput],
+    created: dex.StepTarget[MutationResult[LeadMetadata]],
+    provider_rejected: dex.StepTarget[MutationResult[LeadMetadata]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[LeadMetadata]] | None = None,
+    defect: dex.StepTarget[MutationResult[LeadMetadata]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[LeadMetadata]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateLeadInput, LeadMetadata]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Copper CRM Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Copper CRM Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Copper CRM Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_lead"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_lead_step, '__module__', 'dex_connectors.copper.steps')
 
 def new_list_leads_step(
     *,
