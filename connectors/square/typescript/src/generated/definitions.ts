@@ -394,6 +394,100 @@ export const GetCustomerDefinition: QueryDefinition = {
 /** Manifest metadata for getCustomer. */
 export const GetCustomerMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createCustomer. */
+export const CreateCustomerBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Create a Square customer with a stable idempotency key. */
+export const CreateCustomerBranchCreated = CreateCustomerBranch.Created;
+/** Square conclusively rejected the request. */
+export const CreateCustomerBranchProviderRejected = CreateCustomerBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const CreateCustomerBranchInvalidResponse = CreateCustomerBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CreateCustomerBranchDefect = CreateCustomerBranch.Defect;
+/** Manifest definition for createCustomer. */
+export const CreateCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCustomer" },
+  branches: [
+    { id: "created", description: "Create a Square customer with a stable idempotency key." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createCustomer. */
+export const CreateCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCustomer. */
+export const UpdateCustomerBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Update a Square customer profile with absolute field values. */
+export const UpdateCustomerBranchUpdated = UpdateCustomerBranch.Updated;
+/** The customer was not found. */
+export const UpdateCustomerBranchNotFound = UpdateCustomerBranch.NotFound;
+/** Square conclusively rejected the request. */
+export const UpdateCustomerBranchProviderRejected = UpdateCustomerBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const UpdateCustomerBranchInvalidResponse = UpdateCustomerBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateCustomerBranchDefect = UpdateCustomerBranch.Defect;
+/** Manifest definition for updateCustomer. */
+export const UpdateCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCustomer" },
+  branches: [
+    { id: "updated", description: "Update a Square customer profile with absolute field values." },
+    { id: "notFound", description: "The customer was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCustomer. */
+export const UpdateCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteCustomer. */
+export const DeleteCustomerBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Delete a Square customer profile. */
+export const DeleteCustomerBranchDeleted = DeleteCustomerBranch.Deleted;
+/** The customer was not found. */
+export const DeleteCustomerBranchNotFound = DeleteCustomerBranch.NotFound;
+/** Square conclusively rejected the request. */
+export const DeleteCustomerBranchProviderRejected = DeleteCustomerBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const DeleteCustomerBranchDefect = DeleteCustomerBranch.Defect;
+/** Manifest definition for deleteCustomer. */
+export const DeleteCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteCustomer" },
+  branches: [
+    { id: "deleted", description: "Delete a Square customer profile." },
+    { id: "notFound", description: "The customer was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteCustomer. */
+export const DeleteCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for searchOrders. */
 export const SearchOrdersBranch = {
   Listed: "listed",
@@ -455,6 +549,70 @@ export const GetOrderDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getOrder. */
 export const GetOrderMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createOrder. */
+export const CreateOrderBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Create a Square order with a stable idempotency key. */
+export const CreateOrderBranchCreated = CreateOrderBranch.Created;
+/** Square conclusively rejected the request. */
+export const CreateOrderBranchProviderRejected = CreateOrderBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const CreateOrderBranchInvalidResponse = CreateOrderBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CreateOrderBranchDefect = CreateOrderBranch.Defect;
+/** Manifest definition for createOrder. */
+export const CreateOrderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createOrder" },
+  branches: [
+    { id: "created", description: "Create a Square order with a stable idempotency key." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createOrder. */
+export const CreateOrderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateOrder. */
+export const UpdateOrderBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Update an open Square order using its current version and a stable idempotency key. */
+export const UpdateOrderBranchUpdated = UpdateOrderBranch.Updated;
+/** The order was not found. */
+export const UpdateOrderBranchNotFound = UpdateOrderBranch.NotFound;
+/** Square conclusively rejected the request. */
+export const UpdateOrderBranchProviderRejected = UpdateOrderBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const UpdateOrderBranchInvalidResponse = UpdateOrderBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateOrderBranchDefect = UpdateOrderBranch.Defect;
+/** Manifest definition for updateOrder. */
+export const UpdateOrderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateOrder" },
+  branches: [
+    { id: "updated", description: "Update an open Square order using its current version and a stable idempotency key." },
+    { id: "notFound", description: "The order was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateOrder. */
+export const UpdateOrderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listCatalogObjects. */
 export const ListCatalogObjectsBranch = {
@@ -546,6 +704,70 @@ export const GetCatalogObjectDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getCatalogObject. */
 export const GetCatalogObjectMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for upsertCatalogObject. */
+export const UpsertCatalogObjectBranch = {
+  Upserted: "upserted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Create or fully replace one Square catalog item with a stable idempotency key. */
+export const UpsertCatalogObjectBranchUpserted = UpsertCatalogObjectBranch.Upserted;
+/** Square conclusively rejected the request. */
+export const UpsertCatalogObjectBranchProviderRejected = UpsertCatalogObjectBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const UpsertCatalogObjectBranchInvalidResponse = UpsertCatalogObjectBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpsertCatalogObjectBranchDefect = UpsertCatalogObjectBranch.Defect;
+/** Manifest definition for upsertCatalogObject. */
+export const UpsertCatalogObjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "upsertCatalogObject" },
+  branches: [
+    { id: "upserted", description: "Create or fully replace one Square catalog item with a stable idempotency key." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for upsertCatalogObject. */
+export const UpsertCatalogObjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteCatalogObject. */
+export const DeleteCatalogObjectBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Delete one Square catalog item and its dependent variations. */
+export const DeleteCatalogObjectBranchDeleted = DeleteCatalogObjectBranch.Deleted;
+/** The catalog object was not found. */
+export const DeleteCatalogObjectBranchNotFound = DeleteCatalogObjectBranch.NotFound;
+/** Square conclusively rejected the request. */
+export const DeleteCatalogObjectBranchProviderRejected = DeleteCatalogObjectBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const DeleteCatalogObjectBranchInvalidResponse = DeleteCatalogObjectBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteCatalogObjectBranchDefect = DeleteCatalogObjectBranch.Defect;
+/** Manifest definition for deleteCatalogObject. */
+export const DeleteCatalogObjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteCatalogObject" },
+  branches: [
+    { id: "deleted", description: "Delete one Square catalog item and its dependent variations." },
+    { id: "notFound", description: "The catalog object was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteCatalogObject. */
+export const DeleteCatalogObjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for retrieveInventoryCount. */
 export const RetrieveInventoryCountBranch = {
@@ -641,6 +863,190 @@ export const GetInvoiceDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getInvoice. */
 export const GetInvoiceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createInvoice. */
+export const CreateInvoiceBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Create a draft email invoice for an open order. */
+export const CreateInvoiceBranchCreated = CreateInvoiceBranch.Created;
+/** Square conclusively rejected the request. */
+export const CreateInvoiceBranchProviderRejected = CreateInvoiceBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const CreateInvoiceBranchInvalidResponse = CreateInvoiceBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CreateInvoiceBranchDefect = CreateInvoiceBranch.Defect;
+/** Manifest definition for createInvoice. */
+export const CreateInvoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createInvoice" },
+  branches: [
+    { id: "created", description: "Create a draft email invoice for an open order." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createInvoice. */
+export const CreateInvoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateInvoice. */
+export const UpdateInvoiceBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Update the description of a Square invoice by version. */
+export const UpdateInvoiceBranchUpdated = UpdateInvoiceBranch.Updated;
+/** Square conclusively rejected the request. */
+export const UpdateInvoiceBranchProviderRejected = UpdateInvoiceBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const UpdateInvoiceBranchInvalidResponse = UpdateInvoiceBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateInvoiceBranchDefect = UpdateInvoiceBranch.Defect;
+/** Manifest definition for updateInvoice. */
+export const UpdateInvoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateInvoice" },
+  branches: [
+    { id: "updated", description: "Update the description of a Square invoice by version." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateInvoice. */
+export const UpdateInvoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for publishInvoice. */
+export const PublishInvoiceBranch = {
+  Published: "published",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square published the invoice. */
+export const PublishInvoiceBranchPublished = PublishInvoiceBranch.Published;
+/** Square conclusively rejected the request. */
+export const PublishInvoiceBranchProviderRejected = PublishInvoiceBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const PublishInvoiceBranchInvalidResponse = PublishInvoiceBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const PublishInvoiceBranchDefect = PublishInvoiceBranch.Defect;
+/** Manifest definition for publishInvoice. */
+export const PublishInvoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "publishInvoice" },
+  branches: [
+    { id: "published", description: "Square published the invoice." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for publishInvoice. */
+export const PublishInvoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for cancelInvoice. */
+export const CancelInvoiceBranch = {
+  Canceled: "canceled",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square canceled the invoice. */
+export const CancelInvoiceBranchCanceled = CancelInvoiceBranch.Canceled;
+/** Square conclusively rejected the request. */
+export const CancelInvoiceBranchProviderRejected = CancelInvoiceBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const CancelInvoiceBranchInvalidResponse = CancelInvoiceBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CancelInvoiceBranchDefect = CancelInvoiceBranch.Defect;
+/** Manifest definition for cancelInvoice. */
+export const CancelInvoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelInvoice" },
+  branches: [
+    { id: "canceled", description: "Square canceled the invoice." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelInvoice. */
+export const CancelInvoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteInvoice. */
+export const DeleteInvoiceBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square deleted the invoice. */
+export const DeleteInvoiceBranchDeleted = DeleteInvoiceBranch.Deleted;
+/** The invoice was not found. */
+export const DeleteInvoiceBranchNotFound = DeleteInvoiceBranch.NotFound;
+/** Square conclusively rejected the request. */
+export const DeleteInvoiceBranchProviderRejected = DeleteInvoiceBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const DeleteInvoiceBranchInvalidResponse = DeleteInvoiceBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteInvoiceBranchDefect = DeleteInvoiceBranch.Defect;
+/** Manifest definition for deleteInvoice. */
+export const DeleteInvoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteInvoice" },
+  branches: [
+    { id: "deleted", description: "Square deleted the invoice." },
+    { id: "notFound", description: "The invoice was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteInvoice. */
+export const DeleteInvoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for setInventoryPhysicalCount. */
+export const SetInventoryPhysicalCountBranch = {
+  Reconciled: "reconciled",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square reconciled the physical count. */
+export const SetInventoryPhysicalCountBranchReconciled = SetInventoryPhysicalCountBranch.Reconciled;
+/** Square conclusively rejected the request. */
+export const SetInventoryPhysicalCountBranchProviderRejected = SetInventoryPhysicalCountBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const SetInventoryPhysicalCountBranchInvalidResponse = SetInventoryPhysicalCountBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const SetInventoryPhysicalCountBranchDefect = SetInventoryPhysicalCountBranch.Defect;
+/** Manifest definition for setInventoryPhysicalCount. */
+export const SetInventoryPhysicalCountDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "setInventoryPhysicalCount" },
+  branches: [
+    { id: "reconciled", description: "Square reconciled the physical count." },
+    { id: "providerRejected", description: "Square conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for setInventoryPhysicalCount. */
+export const SetInventoryPhysicalCountMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listLocations. */
 export const ListLocationsBranch = {

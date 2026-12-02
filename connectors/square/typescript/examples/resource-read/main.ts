@@ -6,6 +6,7 @@ import { newProjectConnection } from '@superdurable/connector-square';
 import { ConnectionName, ResourceReadFlow } from './flow/workflow.js';
 import * as paymentWrites from './payment-writes.js';
 import * as reads from './reads.js';
+import * as resourceWrites from './resource-writes.js';
 import { runResourceReadWorker } from './worker-runtime.js';
 
 const stop = new AbortController();
@@ -37,6 +38,19 @@ try {
     new paymentWrites.CancelPaymentFlow(connection),
     new paymentWrites.CompletePaymentFlow(connection),
     new paymentWrites.RefundPaymentFlow(connection),
+    new resourceWrites.CreateCustomerFlow(connection),
+    new resourceWrites.UpdateCustomerFlow(connection),
+    new resourceWrites.DeleteCustomerFlow(connection),
+    new resourceWrites.CreateOrderFlow(connection),
+    new resourceWrites.UpdateOrderFlow(connection),
+    new resourceWrites.UpsertCatalogObjectFlow(connection),
+    new resourceWrites.DeleteCatalogObjectFlow(connection),
+    new resourceWrites.CreateInvoiceFlow(connection),
+    new resourceWrites.UpdateInvoiceFlow(connection),
+    new resourceWrites.PublishInvoiceFlow(connection),
+    new resourceWrites.CancelInvoiceFlow(connection),
+    new resourceWrites.DeleteInvoiceFlow(connection),
+    new resourceWrites.SetInventoryPhysicalCountFlow(connection),
   ]);
 } catch {
   console.error('Square read Worker could not start or stopped with an error.');

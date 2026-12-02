@@ -73,6 +73,20 @@ export class Client {
   /** Bind the refundPayment Mutation. */ refundPayment(): mutations.RefundPaymentOperation { return new mutations.RefundPaymentOperation(this); }
 
 
+  /** Bind the createCustomer Mutation. */ createCustomer(): mutations.CreateCustomerOperation { return new mutations.CreateCustomerOperation(this); }
+  /** Bind the updateCustomer Mutation. */ updateCustomer(): mutations.UpdateCustomerOperation { return new mutations.UpdateCustomerOperation(this); }
+  /** Bind the deleteCustomer Mutation. */ deleteCustomer(): mutations.DeleteCustomerOperation { return new mutations.DeleteCustomerOperation(this); }
+  /** Bind the createOrder Mutation. */ createOrder(): mutations.CreateOrderOperation { return new mutations.CreateOrderOperation(this); }
+  /** Bind the updateOrder Mutation. */ updateOrder(): mutations.UpdateOrderOperation { return new mutations.UpdateOrderOperation(this); }
+  /** Bind the upsertCatalogObject Mutation. */ upsertCatalogObject(): mutations.UpsertCatalogObjectOperation { return new mutations.UpsertCatalogObjectOperation(this); }
+  /** Bind the deleteCatalogObject Mutation. */ deleteCatalogObject(): mutations.DeleteCatalogObjectOperation { return new mutations.DeleteCatalogObjectOperation(this); }
+  /** Bind the createInvoice Mutation. */ createInvoice(): mutations.CreateInvoiceOperation { return new mutations.CreateInvoiceOperation(this); }
+  /** Bind the updateInvoice Mutation. */ updateInvoice(): mutations.UpdateInvoiceOperation { return new mutations.UpdateInvoiceOperation(this); }
+  /** Bind the publishInvoice Mutation. */ publishInvoice(): mutations.PublishInvoiceOperation { return new mutations.PublishInvoiceOperation(this); }
+  /** Bind the cancelInvoice Mutation. */ cancelInvoice(): mutations.CancelInvoiceOperation { return new mutations.CancelInvoiceOperation(this); }
+  /** Bind the deleteInvoice Mutation. */ deleteInvoice(): mutations.DeleteInvoiceOperation { return new mutations.DeleteInvoiceOperation(this); }
+  /** Bind the setInventoryPhysicalCount Mutation. */ setInventoryPhysicalCount(): mutations.SetInventoryPhysicalCountOperation { return new mutations.SetInventoryPhysicalCountOperation(this); }
+
   /** Send one bounded, authenticated Square mutation request. */
   async writeExchange(call: Call, method: string, path: string, payload?: Record<string, unknown>): Promise<WriteExchange> {
     const empty = new Uint8Array();
@@ -80,7 +94,10 @@ export class Client {
     if (!token) return { status: 0, body: empty, retryAfterMs: 0, error: 'credential' };
 
     let body: Buffer | undefined;
-    try { body = payload === undefined ? undefined : Buffer.from(JSON.stringify(payload)); }
+    try { body = payload === undefined ? undefined : Buffer.from(JSON.stringify(payload, (_name, value: unknown) => {
+      if (typeof value === 'number' && !Number.isFinite(value)) throw new TypeError('non-finite Square input');
+      return value;
+    })); }
     catch { return { status: 0, body: empty, retryAfterMs: 0, error: 'construction' }; }
 
     let response: ProviderResponse;

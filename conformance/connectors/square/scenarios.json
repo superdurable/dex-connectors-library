@@ -5897,7 +5897,7 @@
       "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
       "exchanges": [
         {
-          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":1,\"reference_id\":\"web_101\"}}",
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":2,\"reference_id\":\"web_102\"}}",
           "headers": {},
           "keyMode": "absent",
           "method": "PUT",
@@ -5932,9 +5932,9 @@
         "output": {
           "id": "order_101",
           "location_id": "loc_101",
-          "reference_id": "web_101",
+          "reference_id": "web_102",
           "state": "OPEN",
-          "version": 1
+          "version": 2
         },
         "requestCount": 1,
         "retry": false,
@@ -19659,6 +19659,336 @@
       ],
       "name": "createPayment-unavailableThenCreated",
       "operation": "createPayment"
+    },
+    {
+      "attempts": 2,
+      "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
+      "exchanges": [
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":1,\"reference_id\":\"web_101\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"order\":{\"id\":\"order_101\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":2,\"reference_id\":\"web_102\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "order_101",
+          "location_id": "loc_101",
+          "reference_id": "web_102",
+          "state": "OPEN",
+          "version": 2
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+      "input": {
+        "orderId": "order_101",
+        "referenceId": "web_102",
+        "version": 1
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "PROTOCOL",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateOrder-staleThenConfirmed",
+      "operation": "updateOrder"
+    },
+    {
+      "callId": "798174b6-eb5e-5aa3-b0e4-56f69575703c",
+      "exchanges": [
+        {
+          "body": "{\"order\":{\"id\":\"order_unrelated\",\"location_id\":\"loc_101\",\"state\":\"OPEN\",\"version\":2,\"reference_id\":\"web_102\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/orders/order_101",
+          "requestBody": {
+            "idempotency_key": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+            "order": {
+              "reference_id": "web_102",
+              "version": 1
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-d82d49f3d4859c172484cd86086580b30cfd8a80",
+      "input": {
+        "orderId": "order_101",
+        "referenceId": "web_102",
+        "version": 1
+      },
+      "name": "updateOrder-wrongOrder",
+      "operation": "updateOrder"
+    },
+    {
+      "callId": "1a7c6cce-6059-57bd-9f5c-27600d6119cd",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "location_id": "",
+          "state": "",
+          "version": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-7270d8ac55b48e4c4cbc1b3f366e232abca62aea",
+      "input": {
+        "basePriceMoney": {
+          "amount": 500,
+          "currency": "USD"
+        },
+        "lineItemName": "Coffee",
+        "locationId": "loc_101",
+        "quantity": "0x1p1",
+        "referenceId": "web_101"
+      },
+      "name": "createOrder-nonDecimalQuantity",
+      "operation": "createOrder"
+    },
+    {
+      "callId": "1b92d31b-2241-5d08-b841-5778c8f09b9d",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/customers/customer_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "customerId": "customer_101"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-921033b3f468f14d47e0647d40b5e4041705191c",
+      "input": {
+        "customerId": "customer_101"
+      },
+      "name": "deleteCustomer-noContent",
+      "operation": "deleteCustomer"
+    },
+    {
+      "callId": "43978f51-6b07-5476-b6d0-ca580c2ccbd5",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/invoices/invoice_101",
+          "query": {
+            "version": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-562c84db9fe318cb232db22492f657bd40c37b5f",
+      "input": {
+        "invoiceId": "invoice_101",
+        "version": 1
+      },
+      "name": "deleteInvoice-nullAcknowledgement",
+      "operation": "deleteInvoice"
+    },
+    {
+      "callId": "4d1a2720-de2c-59fc-9411-8b3499bca318",
+      "exchanges": [
+        {
+          "body": "{\"counts\":[{\"catalog_object_id\":\"variation_101\",\"location_id\":\"loc_101\",\"state\":\"IN_STOCK\",\"quantity\":\"0\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/inventory/changes/batch-create",
+          "requestBody": {
+            "changes": [
+              {
+                "physical_count": {
+                  "catalog_object_id": "variation_101",
+                  "location_id": "loc_101",
+                  "occurred_at": "2026-11-17T12:00:00.012345678+02:30",
+                  "quantity": "0.000",
+                  "state": "IN_STOCK"
+                },
+                "type": "PHYSICAL_COUNT"
+              }
+            ],
+            "idempotency_key": "4d1a2720-de2c-59fc-9411-8b3499bca318"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "reconciled",
+        "failureKind": "",
+        "output": {
+          "counts": [
+            {
+              "catalog_object_id": "variation_101",
+              "location_id": "loc_101",
+              "quantity": "0",
+              "state": "IN_STOCK"
+            }
+          ],
+          "cursor": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4d1a2720-de2c-59fc-9411-8b3499bca318",
+      "input": {
+        "catalogObjectId": "variation_101",
+        "locationId": "loc_101",
+        "occurredAt": "2026-11-17T12:00:00.012345678+02:30",
+        "quantity": "0.000"
+      },
+      "name": "setInventoryPhysicalCount-zeroWithFractionalTime",
+      "operation": "setInventoryPhysicalCount"
     }
   ],
   "schemaVersion": 1

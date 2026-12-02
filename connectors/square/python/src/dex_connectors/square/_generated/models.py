@@ -254,6 +254,58 @@ class GetCustomerInput:
 setattr(GetCustomerInput, '__module__', 'dex_connectors.square.models')
 
 
+# CreateCustomerInput supplies public profile fields for a new Square customer.
+@dataclass(frozen=True, slots=True)
+class CreateCustomerInput:
+    # GivenName is the customer's first name; at least one name or email is required.
+    given_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'givenName', 'dex_json_omit_default': True})
+    # FamilyName is the customer's last name; at least one name or email is required.
+    family_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'familyName', 'dex_json_omit_default': True})
+    # EmailAddress is the customer's email address; at least one name or email is required.
+    email_address: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailAddress', 'dex_json_omit_default': True})
+    # ReferenceID is an optional external system reference, not an idempotency key.
+    reference_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'referenceId', 'dex_json_omit_default': True})
+
+
+setattr(CreateCustomerInput, '__module__', 'dex_connectors.square.models')
+
+
+# UpdateCustomerInput replaces selected public fields on an existing Square customer.
+@dataclass(frozen=True, slots=True)
+class UpdateCustomerInput:
+    # CustomerID is the Square customer ID.
+    customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId'})
+    # GivenName replaces the first name when nonblank.
+    given_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'givenName', 'dex_json_omit_default': True})
+    # FamilyName replaces the last name when nonblank.
+    family_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'familyName', 'dex_json_omit_default': True})
+    # EmailAddress replaces the email address when nonblank.
+    email_address: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailAddress', 'dex_json_omit_default': True})
+
+
+setattr(UpdateCustomerInput, '__module__', 'dex_connectors.square.models')
+
+
+# DeleteCustomerInput identifies a Square customer to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteCustomerInput:
+    # CustomerID is the Square customer ID.
+    customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId'})
+
+
+setattr(DeleteCustomerInput, '__module__', 'dex_connectors.square.models')
+
+
+# DeletedCustomer reports the deleted Square customer ID.
+@dataclass(frozen=True, slots=True)
+class DeletedCustomer:
+    # CustomerID is the deleted Square customer ID.
+    customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId'})
+
+
+setattr(DeletedCustomer, '__module__', 'dex_connectors.square.models')
+
+
 # SearchOrdersInput searches orders for one seller location.
 @dataclass(frozen=True, slots=True)
 class SearchOrdersInput:
@@ -309,6 +361,38 @@ class GetOrderInput:
 
 
 setattr(GetOrderInput, '__module__', 'dex_connectors.square.models')
+
+
+# CreateOrderInput creates a single custom line item order.
+@dataclass(frozen=True, slots=True)
+class CreateOrderInput:
+    # LocationID is the seller location that owns the order.
+    location_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'locationId'})
+    # LineItemName is the custom product or service name.
+    line_item_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'lineItemName'})
+    # Quantity is a positive decimal count formatted as a string, such as "1".
+    quantity: str = ''
+    # BasePriceMoney is the unit price in minor currency units.
+    base_price_money: Money = _dataclass_field(default_factory=Money, metadata={'dex_json_name': 'basePriceMoney'})
+    # ReferenceID is an optional external system reference.
+    reference_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'referenceId', 'dex_json_omit_default': True})
+
+
+setattr(CreateOrderInput, '__module__', 'dex_connectors.square.models')
+
+
+# UpdateOrderInput changes the external reference of an open Square order.
+@dataclass(frozen=True, slots=True)
+class UpdateOrderInput:
+    # OrderID is the Square order ID.
+    order_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'orderId'})
+    # Version is the current order version from GetOrder or SearchOrders.
+    version: int = 0
+    # ReferenceID is the new external system reference.
+    reference_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'referenceId'})
+
+
+setattr(UpdateOrderInput, '__module__', 'dex_connectors.square.models')
 
 
 # ListCatalogObjectsInput selects one catalog item page.
@@ -368,6 +452,41 @@ class CatalogObject:
 
 
 setattr(CatalogObject, '__module__', 'dex_connectors.square.models')
+
+
+# UpsertCatalogObjectInput supplies a complete Square ITEM object for creation or replacement.
+@dataclass(frozen=True, slots=True)
+class UpsertCatalogObjectInput:
+    # Object is the complete provider CatalogObject, including all fields and child variations to keep.
+    object: dict[str, Any] | None = None
+
+
+setattr(UpsertCatalogObjectInput, '__module__', 'dex_connectors.square.models')
+
+
+# DeleteCatalogObjectInput identifies one Square catalog object to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteCatalogObjectInput:
+    # ObjectID is the Square catalog object ID.
+    object_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'objectId'})
+
+
+setattr(DeleteCatalogObjectInput, '__module__', 'dex_connectors.square.models')
+
+
+# DeletedCatalogObjects reports every object ID removed by a cascading delete.
+@dataclass(frozen=True, slots=True)
+class DeletedCatalogObjects:
+    # DeletedObjectIDs includes the requested object and any dependent variations.
+    deleted_object_ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'deletedObjectIds'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'deleted_object_ids', _replace_nil_slices(self.deleted_object_ids, 1))
+
+
+DeletedCatalogObjects.__annotations__['deleted_object_ids'] = tuple[str, ...] | None
+DeletedCatalogObjects.__dataclass_fields__['deleted_object_ids'].type = tuple[str, ...] | None
+setattr(DeletedCatalogObjects, '__module__', 'dex_connectors.square.models')
 
 
 # RetrieveInventoryCountInput identifies one catalog variation and optional location.
@@ -464,6 +583,98 @@ class Invoice:
 
 
 setattr(Invoice, '__module__', 'dex_connectors.square.models')
+
+
+# CreateInvoiceInput creates a single-balance draft invoice delivered by email.
+@dataclass(frozen=True, slots=True)
+class CreateInvoiceInput:
+    # OrderID is an open Square order not already associated with an invoice.
+    order_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'orderId'})
+    # LocationID is the order's Square location ID.
+    location_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'locationId'})
+    # CustomerID is a Square customer with an email address.
+    customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId'})
+    # DueDate is the balance due date in YYYY-MM-DD format.
+    due_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'dueDate'})
+
+
+setattr(CreateInvoiceInput, '__module__', 'dex_connectors.square.models')
+
+
+# UpdateInvoiceInput changes an invoice description with optimistic version control.
+@dataclass(frozen=True, slots=True)
+class UpdateInvoiceInput:
+    # InvoiceID is the Square invoice ID.
+    invoice_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'invoiceId'})
+    # Version is the current Square invoice version, including zero for a new draft.
+    version: int = 0
+    # Description replaces the invoice description; blank clears it.
+    description: str = ''
+
+
+setattr(UpdateInvoiceInput, '__module__', 'dex_connectors.square.models')
+
+
+# PublishInvoiceInput publishes a draft invoice at its current version.
+@dataclass(frozen=True, slots=True)
+class PublishInvoiceInput:
+    # InvoiceID is the Square invoice ID.
+    invoice_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'invoiceId'})
+    # Version is the current Square invoice version.
+    version: int = 0
+
+
+setattr(PublishInvoiceInput, '__module__', 'dex_connectors.square.models')
+
+
+# CancelInvoiceInput cancels a published invoice at its current version.
+@dataclass(frozen=True, slots=True)
+class CancelInvoiceInput:
+    # InvoiceID is the Square invoice ID.
+    invoice_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'invoiceId'})
+    # Version is the current Square invoice version.
+    version: int = 0
+
+
+setattr(CancelInvoiceInput, '__module__', 'dex_connectors.square.models')
+
+
+# DeleteInvoiceInput deletes a draft invoice at its current version.
+@dataclass(frozen=True, slots=True)
+class DeleteInvoiceInput:
+    # InvoiceID is the Square invoice ID.
+    invoice_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'invoiceId'})
+    # Version is the current Square invoice version.
+    version: int = 0
+
+
+setattr(DeleteInvoiceInput, '__module__', 'dex_connectors.square.models')
+
+
+# DeletedInvoice confirms deletion of a draft invoice.
+@dataclass(frozen=True, slots=True)
+class DeletedInvoice:
+    # InvoiceID is the deleted Square invoice ID.
+    invoice_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'invoiceId'})
+
+
+setattr(DeletedInvoice, '__module__', 'dex_connectors.square.models')
+
+
+# SetInventoryPhysicalCountInput reconciles one observed physical quantity.
+@dataclass(frozen=True, slots=True)
+class SetInventoryPhysicalCountInput:
+    # CatalogObjectID is the Square ITEM_VARIATION ID.
+    catalog_object_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'catalogObjectId'})
+    # LocationID identifies the location where the stock was counted.
+    location_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'locationId'})
+    # Quantity is a nonnegative decimal quantity string.
+    quantity: str = ''
+    # OccurredAt is the observation time in RFC3339 format, retained across retries.
+    occurred_at: str = _dataclass_field(default='', metadata={'dex_json_name': 'occurredAt'})
+
+
+setattr(SetInventoryPhysicalCountInput, '__module__', 'dex_connectors.square.models')
 
 
 # ListLocationsInput selects the seller's locations without additional filters.

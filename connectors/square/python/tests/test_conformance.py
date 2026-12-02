@@ -14,30 +14,6 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SUPPORTED_OPERATIONS = {
-    "createPayment",
-    "updatePayment",
-    "cancelPayment",
-    "completePayment",
-    "refundPayment",
-    "getCatalogObject",
-    "getCustomer",
-    "getInvoice",
-    "getLocation",
-    "getOrder",
-    "getPayment",
-    "getRefund",
-    "listCatalogObjects",
-    "listCustomers",
-    "listInvoices",
-    "listLocations",
-    "listPayments",
-    "listRefunds",
-    "retrieveInventoryCount",
-    "searchCatalogObjects",
-    "searchCustomers",
-    "searchOrders",
-}
 MISSING_CREDENTIAL_CASES = {
     "listPayments-defect",
     "listRefunds-defect",
@@ -45,11 +21,7 @@ MISSING_CREDENTIAL_CASES = {
     "listCatalogObjects-defect",
     "listLocations-defect",
 }
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/square/scenarios.json")
-    if scenario["operation"] in SUPPORTED_OPERATIONS
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/square/scenarios.json")
 CONNECTION = sdk.ConnectionRef("square", "square")
 ADAPTER = conformance.PythonOperationAdapter(
     "square",

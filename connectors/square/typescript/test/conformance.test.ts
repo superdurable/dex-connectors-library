@@ -8,28 +8,6 @@ import { answerRecordedRequest, ExchangeRecorder, invokeProductionMutation, load
 import { Client } from '../src/client.js';
 import * as models from '../src/generated/models.js';
 
-const supportedOperations = new Set(['getPayment', 'listPayments',
-  'createPayment',
-  'updatePayment',
-  'cancelPayment',
-  'completePayment',
-  'refundPayment',
-  'listRefunds',
-  'getRefund',
-  'listCustomers',
-  'searchCustomers',
-  'getCustomer',
-  'searchOrders',
-  'getOrder',
-  'listCatalogObjects',
-  'searchCatalogObjects',
-  'getCatalogObject',
-  'retrieveInventoryCount',
-  'listInvoices',
-  'getInvoice',
-  'listLocations',
-  'getLocation',
-]);
 const missingCredentialCases = new Set([
   'listPayments-defect',
   'listRefunds-defect',
@@ -37,8 +15,7 @@ const missingCredentialCases = new Set([
   'listCatalogObjects-defect',
   'listLocations-defect',
 ]);
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/square/scenarios.json', import.meta.url))
-  .filter(scenario => supportedOperations.has(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/square/scenarios.json', import.meta.url));
 const connection = { provider: 'square', name: 'square' };
 
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeSquare));
@@ -78,5 +55,18 @@ async function invokeSquare(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation === 'cancelPayment') return productionMutation(client.cancelPayment(), call, models.CancelPaymentInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'completePayment') return productionMutation(client.completePayment(), call, models.CompletePaymentInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'refundPayment') return productionMutation(client.refundPayment(), call, models.RefundPaymentInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createCustomer') return productionMutation(client.createCustomer(), call, models.CreateCustomerInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateCustomer') return productionMutation(client.updateCustomer(), call, models.UpdateCustomerInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteCustomer') return productionMutation(client.deleteCustomer(), call, models.DeleteCustomerInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createOrder') return productionMutation(client.createOrder(), call, models.CreateOrderInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateOrder') return productionMutation(client.updateOrder(), call, models.UpdateOrderInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'upsertCatalogObject') return productionMutation(client.upsertCatalogObject(), call, models.UpsertCatalogObjectInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteCatalogObject') return productionMutation(client.deleteCatalogObject(), call, models.DeleteCatalogObjectInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createInvoice') return productionMutation(client.createInvoice(), call, models.CreateInvoiceInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateInvoice') return productionMutation(client.updateInvoice(), call, models.UpdateInvoiceInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'publishInvoice') return productionMutation(client.publishInvoice(), call, models.PublishInvoiceInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'cancelInvoice') return productionMutation(client.cancelInvoice(), call, models.CancelInvoiceInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteInvoice') return productionMutation(client.deleteInvoice(), call, models.DeleteInvoiceInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'setInventoryPhysicalCount') return productionMutation(client.setInventoryPhysicalCount(), call, models.SetInventoryPhysicalCountInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown Square operation ${scenario.operation}`);
 }

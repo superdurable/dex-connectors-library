@@ -12,7 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.square import new_project_connection
 
-from . import payment_writes, reads
+from . import payment_writes, reads, resource_writes
 from .flow import CONNECTION_NAME, ResourceReadFlow
 
 
@@ -46,6 +46,19 @@ async def run_worker() -> None:
                 payment_writes.CancelPaymentFlow(connection),
                 payment_writes.CompletePaymentFlow(connection),
                 payment_writes.RefundPaymentFlow(connection),
+                resource_writes.CreateCustomerFlow(connection),
+                resource_writes.UpdateCustomerFlow(connection),
+                resource_writes.DeleteCustomerFlow(connection),
+                resource_writes.CreateOrderFlow(connection),
+                resource_writes.UpdateOrderFlow(connection),
+                resource_writes.UpsertCatalogObjectFlow(connection),
+                resource_writes.DeleteCatalogObjectFlow(connection),
+                resource_writes.CreateInvoiceFlow(connection),
+                resource_writes.UpdateInvoiceFlow(connection),
+                resource_writes.PublishInvoiceFlow(connection),
+                resource_writes.CancelInvoiceFlow(connection),
+                resource_writes.DeleteInvoiceFlow(connection),
+                resource_writes.SetInventoryPhysicalCountFlow(connection),
             ],
             allow_async_handlers=True,
         )

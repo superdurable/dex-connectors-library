@@ -10,6 +10,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"regexp"
 	"strconv"
 	"strings"
 	"time"
@@ -226,6 +227,8 @@ func executeRead[T any](client *Client, call sdkgo.Call, operation, path string,
 	}
 	return sdkgo.NewQueryBranch(successBranch, value, nil, sdkgo.Receipt{})
 }
+
+var squareDecimalQuantity = regexp.MustCompile(`^[0-9]+(?:\.[0-9]+)?$`)
 
 func validPathSegment(value string) bool {
 	return value != "" && value != "." && value != ".." && !strings.ContainsAny(value, "/?#") && strings.IndexFunc(value, func(character rune) bool { return character < 32 }) < 0

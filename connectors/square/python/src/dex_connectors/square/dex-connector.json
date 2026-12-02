@@ -710,6 +710,179 @@
       }
     },
     {
+      "name": "new_create_customer_step",
+      "kind": "mutation",
+      "operationId": "createCustomer",
+      "inputType": "CreateCustomerInput",
+      "description": "Create a Square customer with a stable idempotency key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCustomerInput supplies public profile fields for a new Square customer.",
+        "properties": {
+          "emailAddress": {
+            "description": "EmailAddress is the customer's email address; at least one name or email is required.",
+            "type": "string"
+          },
+          "familyName": {
+            "description": "FamilyName is the customer's last name; at least one name or email is required.",
+            "type": "string"
+          },
+          "givenName": {
+            "description": "GivenName is the customer's first name; at least one name or email is required.",
+            "type": "string"
+          },
+          "referenceId": {
+            "description": "ReferenceID is an optional external system reference, not an idempotency key.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_customer_step",
+      "kind": "mutation",
+      "operationId": "updateCustomer",
+      "inputType": "UpdateCustomerInput",
+      "description": "Update a Square customer profile with absolute field values.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCustomerInput replaces selected public fields on an existing Square customer.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is the Square customer ID.",
+            "type": "string"
+          },
+          "emailAddress": {
+            "description": "EmailAddress replaces the email address when nonblank.",
+            "type": "string"
+          },
+          "familyName": {
+            "description": "FamilyName replaces the last name when nonblank.",
+            "type": "string"
+          },
+          "givenName": {
+            "description": "GivenName replaces the first name when nonblank.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_customer_step",
+      "kind": "mutation",
+      "operationId": "deleteCustomer",
+      "inputType": "DeleteCustomerInput",
+      "description": "Delete a Square customer profile.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteCustomerInput identifies a Square customer to delete.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is the Square customer ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_search_orders_step",
       "kind": "query",
       "operationId": "searchOrders",
@@ -812,6 +985,159 @@
         },
         "required": [
           "orderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_order_step",
+      "kind": "mutation",
+      "operationId": "createOrder",
+      "inputType": "CreateOrderInput",
+      "description": "Create a Square order with a stable idempotency key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "Money": {
+            "additionalProperties": false,
+            "description": "Money is a Square integer amount in the currency's smallest denomination.",
+            "properties": {
+              "amount": {
+                "description": "Amount is an integer count of the currency's smallest unit.",
+                "type": "integer"
+              },
+              "currency": {
+                "description": "Currency is the ISO currency code.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "amount",
+              "currency"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateOrderInput creates a single custom line item order.",
+        "properties": {
+          "basePriceMoney": {
+            "$ref": "#/$defs/Money",
+            "description": "BasePriceMoney is the unit price in minor currency units."
+          },
+          "lineItemName": {
+            "description": "LineItemName is the custom product or service name.",
+            "type": "string"
+          },
+          "locationId": {
+            "description": "LocationID is the seller location that owns the order.",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Quantity is a positive decimal count formatted as a string, such as \"1\".",
+            "type": "string"
+          },
+          "referenceId": {
+            "description": "ReferenceID is an optional external system reference.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "basePriceMoney",
+          "lineItemName",
+          "locationId",
+          "quantity"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_order_step",
+      "kind": "mutation",
+      "operationId": "updateOrder",
+      "inputType": "UpdateOrderInput",
+      "description": "Update an open Square order using its current version and a stable idempotency key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateOrderInput changes the external reference of an open Square order.",
+        "properties": {
+          "orderId": {
+            "description": "OrderID is the Square order ID.",
+            "type": "string"
+          },
+          "referenceId": {
+            "description": "ReferenceID is the new external system reference.",
+            "type": "string"
+          },
+          "version": {
+            "description": "Version is the current order version from GetOrder or SearchOrders.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "orderId",
+          "referenceId",
+          "version"
         ],
         "type": "object"
       }
@@ -957,6 +1283,113 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "GetCatalogObjectInput identifies one Square catalog object.",
+        "properties": {
+          "objectId": {
+            "description": "ObjectID is the Square catalog object ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "objectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_upsert_catalog_object_step",
+      "kind": "mutation",
+      "operationId": "upsertCatalogObject",
+      "inputType": "UpsertCatalogObjectInput",
+      "description": "Create or fully replace one Square catalog item with a stable idempotency key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "upserted",
+          "field": "upserted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpsertCatalogObjectInput supplies a complete Square ITEM object for creation or replacement.",
+        "properties": {
+          "object": {
+            "additionalProperties": {},
+            "description": "Object is the complete provider CatalogObject, including all fields and child variations to keep.",
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "object"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_catalog_object_step",
+      "kind": "mutation",
+      "operationId": "deleteCatalogObject",
+      "inputType": "DeleteCatalogObjectInput",
+      "description": "Delete one Square catalog item and its dependent variations.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteCatalogObjectInput identifies one Square catalog object to delete.",
         "properties": {
           "objectId": {
             "description": "ObjectID is the Square catalog object ID.",
@@ -1134,6 +1567,360 @@
         },
         "required": [
           "invoiceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_invoice_step",
+      "kind": "mutation",
+      "operationId": "createInvoice",
+      "inputType": "CreateInvoiceInput",
+      "description": "Create a draft email invoice for an open order.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateInvoiceInput creates a single-balance draft invoice delivered by email.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is a Square customer with an email address.",
+            "type": "string"
+          },
+          "dueDate": {
+            "description": "DueDate is the balance due date in YYYY-MM-DD format.",
+            "type": "string"
+          },
+          "locationId": {
+            "description": "LocationID is the order's Square location ID.",
+            "type": "string"
+          },
+          "orderId": {
+            "description": "OrderID is an open Square order not already associated with an invoice.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId",
+          "dueDate",
+          "locationId",
+          "orderId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_invoice_step",
+      "kind": "mutation",
+      "operationId": "updateInvoice",
+      "inputType": "UpdateInvoiceInput",
+      "description": "Update the description of a Square invoice by version.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateInvoiceInput changes an invoice description with optimistic version control.",
+        "properties": {
+          "description": {
+            "description": "Description replaces the invoice description; blank clears it.",
+            "type": "string"
+          },
+          "invoiceId": {
+            "description": "InvoiceID is the Square invoice ID.",
+            "type": "string"
+          },
+          "version": {
+            "description": "Version is the current Square invoice version, including zero for a new draft.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "description",
+          "invoiceId",
+          "version"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_publish_invoice_step",
+      "kind": "mutation",
+      "operationId": "publishInvoice",
+      "inputType": "PublishInvoiceInput",
+      "description": "Publish a draft Square invoice using a stable idempotency key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "published",
+          "field": "published",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PublishInvoiceInput publishes a draft invoice at its current version.",
+        "properties": {
+          "invoiceId": {
+            "description": "InvoiceID is the Square invoice ID.",
+            "type": "string"
+          },
+          "version": {
+            "description": "Version is the current Square invoice version.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "version"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_cancel_invoice_step",
+      "kind": "mutation",
+      "operationId": "cancelInvoice",
+      "inputType": "CancelInvoiceInput",
+      "description": "Cancel a published Square invoice.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "canceled",
+          "field": "canceled",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CancelInvoiceInput cancels a published invoice at its current version.",
+        "properties": {
+          "invoiceId": {
+            "description": "InvoiceID is the Square invoice ID.",
+            "type": "string"
+          },
+          "version": {
+            "description": "Version is the current Square invoice version.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "version"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_invoice_step",
+      "kind": "mutation",
+      "operationId": "deleteInvoice",
+      "inputType": "DeleteInvoiceInput",
+      "description": "Delete a draft Square invoice.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteInvoiceInput deletes a draft invoice at its current version.",
+        "properties": {
+          "invoiceId": {
+            "description": "InvoiceID is the Square invoice ID.",
+            "type": "string"
+          },
+          "version": {
+            "description": "Version is the current Square invoice version.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "invoiceId",
+          "version"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_set_inventory_physical_count_step",
+      "kind": "mutation",
+      "operationId": "setInventoryPhysicalCount",
+      "inputType": "SetInventoryPhysicalCountInput",
+      "description": "Reconcile one variation's physical count with a UUID idempotency key.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "reconciled",
+          "field": "reconciled",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetInventoryPhysicalCountInput reconciles one observed physical quantity.",
+        "properties": {
+          "catalogObjectId": {
+            "description": "CatalogObjectID is the Square ITEM_VARIATION ID.",
+            "type": "string"
+          },
+          "locationId": {
+            "description": "LocationID identifies the location where the stock was counted.",
+            "type": "string"
+          },
+          "occurredAt": {
+            "description": "OccurredAt is the observation time in RFC3339 format, retained across retries.",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Quantity is a nonnegative decimal quantity string.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "catalogObjectId",
+          "locationId",
+          "occurredAt",
+          "quantity"
         ],
         "type": "object"
       }

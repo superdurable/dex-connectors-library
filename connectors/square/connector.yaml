@@ -13,11 +13,11 @@ spec:
     typescript:
       version: v0.2.0
       package: "@superdurable/connector-square"
-      operations: [listPayments, getPayment, createPayment, updatePayment, cancelPayment, completePayment, listRefunds, getRefund, refundPayment, listCustomers, searchCustomers, getCustomer, searchOrders, getOrder, listCatalogObjects, searchCatalogObjects, getCatalogObject, retrieveInventoryCount, listInvoices, getInvoice, listLocations, getLocation]
+      operations: [listPayments, getPayment, createPayment, updatePayment, cancelPayment, completePayment, listRefunds, getRefund, refundPayment, listCustomers, searchCustomers, getCustomer, createCustomer, updateCustomer, deleteCustomer, searchOrders, getOrder, createOrder, updateOrder, listCatalogObjects, searchCatalogObjects, getCatalogObject, upsertCatalogObject, deleteCatalogObject, retrieveInventoryCount, listInvoices, getInvoice, createInvoice, updateInvoice, publishInvoice, cancelInvoice, deleteInvoice, setInventoryPhysicalCount, listLocations, getLocation]
       triggers: []
     python:
       version: v0.2.0
-      operations: [listPayments, getPayment, createPayment, updatePayment, cancelPayment, completePayment, listRefunds, getRefund, refundPayment, listCustomers, searchCustomers, getCustomer, searchOrders, getOrder, listCatalogObjects, searchCatalogObjects, getCatalogObject, retrieveInventoryCount, listInvoices, getInvoice, listLocations, getLocation]
+      operations: [listPayments, getPayment, createPayment, updatePayment, cancelPayment, completePayment, listRefunds, getRefund, refundPayment, listCustomers, searchCustomers, getCustomer, createCustomer, updateCustomer, deleteCustomer, searchOrders, getOrder, createOrder, updateOrder, listCatalogObjects, searchCatalogObjects, getCatalogObject, upsertCatalogObject, deleteCatalogObject, retrieveInventoryCount, listInvoices, getInvoice, createInvoice, updateInvoice, publishInvoice, cancelInvoice, deleteInvoice, setInventoryPhysicalCount, listLocations, getLocation]
       triggers: []
   codegen:
     go:

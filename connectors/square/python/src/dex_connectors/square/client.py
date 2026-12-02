@@ -254,6 +254,84 @@ class Client:
 
         return RefundPaymentOperation(self)
 
+    def create_customer(self) -> mutations.CreateCustomerOperation:
+        """Bind the createCustomer Mutation."""
+        from .mutations import CreateCustomerOperation
+
+        return CreateCustomerOperation(self)
+
+    def update_customer(self) -> mutations.UpdateCustomerOperation:
+        """Bind the updateCustomer Mutation."""
+        from .mutations import UpdateCustomerOperation
+
+        return UpdateCustomerOperation(self)
+
+    def delete_customer(self) -> mutations.DeleteCustomerOperation:
+        """Bind the deleteCustomer Mutation."""
+        from .mutations import DeleteCustomerOperation
+
+        return DeleteCustomerOperation(self)
+
+    def create_order(self) -> mutations.CreateOrderOperation:
+        """Bind the createOrder Mutation."""
+        from .mutations import CreateOrderOperation
+
+        return CreateOrderOperation(self)
+
+    def update_order(self) -> mutations.UpdateOrderOperation:
+        """Bind the updateOrder Mutation."""
+        from .mutations import UpdateOrderOperation
+
+        return UpdateOrderOperation(self)
+
+    def upsert_catalog_object(self) -> mutations.UpsertCatalogObjectOperation:
+        """Bind the upsertCatalogObject Mutation."""
+        from .mutations import UpsertCatalogObjectOperation
+
+        return UpsertCatalogObjectOperation(self)
+
+    def delete_catalog_object(self) -> mutations.DeleteCatalogObjectOperation:
+        """Bind the deleteCatalogObject Mutation."""
+        from .mutations import DeleteCatalogObjectOperation
+
+        return DeleteCatalogObjectOperation(self)
+
+    def create_invoice(self) -> mutations.CreateInvoiceOperation:
+        """Bind the createInvoice Mutation."""
+        from .mutations import CreateInvoiceOperation
+
+        return CreateInvoiceOperation(self)
+
+    def update_invoice(self) -> mutations.UpdateInvoiceOperation:
+        """Bind the updateInvoice Mutation."""
+        from .mutations import UpdateInvoiceOperation
+
+        return UpdateInvoiceOperation(self)
+
+    def publish_invoice(self) -> mutations.PublishInvoiceOperation:
+        """Bind the publishInvoice Mutation."""
+        from .mutations import PublishInvoiceOperation
+
+        return PublishInvoiceOperation(self)
+
+    def cancel_invoice(self) -> mutations.CancelInvoiceOperation:
+        """Bind the cancelInvoice Mutation."""
+        from .mutations import CancelInvoiceOperation
+
+        return CancelInvoiceOperation(self)
+
+    def delete_invoice(self) -> mutations.DeleteInvoiceOperation:
+        """Bind the deleteInvoice Mutation."""
+        from .mutations import DeleteInvoiceOperation
+
+        return DeleteInvoiceOperation(self)
+
+    def set_inventory_physical_count(self) -> mutations.SetInventoryPhysicalCountOperation:
+        """Bind the setInventoryPhysicalCount Mutation."""
+        from .mutations import SetInventoryPhysicalCountOperation
+
+        return SetInventoryPhysicalCountOperation(self)
+
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
         await self.http_client.aclose()

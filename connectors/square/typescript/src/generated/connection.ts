@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListPaymentsInput, PaymentPage, GetPaymentInput, Payment, CreatePaymentInput, UpdatePaymentInput, CancelPaymentInput, CompletePaymentInput, ListRefundsInput, RefundPage, GetRefundInput, Refund, RefundPaymentInput, ListCustomersInput, CustomerPage, SearchCustomersInput, GetCustomerInput, Customer, SearchOrdersInput, OrderPage, GetOrderInput, Order, ListCatalogObjectsInput, CatalogPage, SearchCatalogObjectsInput, GetCatalogObjectInput, CatalogObject, RetrieveInventoryCountInput, InventoryCounts, ListInvoicesInput, InvoicePage, GetInvoiceInput, Invoice, ListLocationsInput, LocationList, GetLocationInput, Location } from './models.js';
+import type { ListPaymentsInput, PaymentPage, GetPaymentInput, Payment, CreatePaymentInput, UpdatePaymentInput, CancelPaymentInput, CompletePaymentInput, ListRefundsInput, RefundPage, GetRefundInput, Refund, RefundPaymentInput, ListCustomersInput, CustomerPage, SearchCustomersInput, GetCustomerInput, Customer, CreateCustomerInput, UpdateCustomerInput, DeleteCustomerInput, DeletedCustomer, SearchOrdersInput, OrderPage, GetOrderInput, Order, CreateOrderInput, UpdateOrderInput, ListCatalogObjectsInput, CatalogPage, SearchCatalogObjectsInput, GetCatalogObjectInput, CatalogObject, UpsertCatalogObjectInput, DeleteCatalogObjectInput, DeletedCatalogObjects, RetrieveInventoryCountInput, InventoryCounts, ListInvoicesInput, InvoicePage, GetInvoiceInput, Invoice, CreateInvoiceInput, UpdateInvoiceInput, PublishInvoiceInput, CancelInvoiceInput, DeleteInvoiceInput, DeletedInvoice, SetInventoryPhysicalCountInput, ListLocationsInput, LocationList, GetLocationInput, Location } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -33,22 +33,48 @@ export interface Operations {
   searchCustomers(): Query<SearchCustomersInput, CustomerPage>;
   /** Invoke getCustomer through this connection. */
   getCustomer(): Query<GetCustomerInput, Customer>;
+  /** Invoke createCustomer through this connection. */
+  createCustomer(): Mutation<CreateCustomerInput, Customer>;
+  /** Invoke updateCustomer through this connection. */
+  updateCustomer(): Mutation<UpdateCustomerInput, Customer>;
+  /** Invoke deleteCustomer through this connection. */
+  deleteCustomer(): Mutation<DeleteCustomerInput, DeletedCustomer>;
   /** Invoke searchOrders through this connection. */
   searchOrders(): Query<SearchOrdersInput, OrderPage>;
   /** Invoke getOrder through this connection. */
   getOrder(): Query<GetOrderInput, Order>;
+  /** Invoke createOrder through this connection. */
+  createOrder(): Mutation<CreateOrderInput, Order>;
+  /** Invoke updateOrder through this connection. */
+  updateOrder(): Mutation<UpdateOrderInput, Order>;
   /** Invoke listCatalogObjects through this connection. */
   listCatalogObjects(): Query<ListCatalogObjectsInput, CatalogPage>;
   /** Invoke searchCatalogObjects through this connection. */
   searchCatalogObjects(): Query<SearchCatalogObjectsInput, CatalogPage>;
   /** Invoke getCatalogObject through this connection. */
   getCatalogObject(): Query<GetCatalogObjectInput, CatalogObject>;
+  /** Invoke upsertCatalogObject through this connection. */
+  upsertCatalogObject(): Mutation<UpsertCatalogObjectInput, CatalogObject>;
+  /** Invoke deleteCatalogObject through this connection. */
+  deleteCatalogObject(): Mutation<DeleteCatalogObjectInput, DeletedCatalogObjects>;
   /** Invoke retrieveInventoryCount through this connection. */
   retrieveInventoryCount(): Query<RetrieveInventoryCountInput, InventoryCounts>;
   /** Invoke listInvoices through this connection. */
   listInvoices(): Query<ListInvoicesInput, InvoicePage>;
   /** Invoke getInvoice through this connection. */
   getInvoice(): Query<GetInvoiceInput, Invoice>;
+  /** Invoke createInvoice through this connection. */
+  createInvoice(): Mutation<CreateInvoiceInput, Invoice>;
+  /** Invoke updateInvoice through this connection. */
+  updateInvoice(): Mutation<UpdateInvoiceInput, Invoice>;
+  /** Invoke publishInvoice through this connection. */
+  publishInvoice(): Mutation<PublishInvoiceInput, Invoice>;
+  /** Invoke cancelInvoice through this connection. */
+  cancelInvoice(): Mutation<CancelInvoiceInput, Invoice>;
+  /** Invoke deleteInvoice through this connection. */
+  deleteInvoice(): Mutation<DeleteInvoiceInput, DeletedInvoice>;
+  /** Invoke setInventoryPhysicalCount through this connection. */
+  setInventoryPhysicalCount(): Mutation<SetInventoryPhysicalCountInput, InventoryCounts>;
   /** Invoke listLocations through this connection. */
   listLocations(): Query<ListLocationsInput, LocationList>;
   /** Invoke getLocation through this connection. */

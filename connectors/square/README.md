@@ -11,10 +11,9 @@ The TypeScript package is [`@superdurable/connector-square`](typescript/README.m
 The Python package is [`dex-connector-square`](python/README.md), imported as
 `dex_connectors.square`.
 
-Go, Python, and TypeScript support all 17 Queries in the operation table,
-including refunds, customers, orders, catalog, inventory, invoices, and locations.
-The Python and TypeScript Workers include runnable resource queries, and their
-provider tests replay the Go recordings. All three languages also provide the five payment and refund Mutations.
+Go, Python, and TypeScript support every operation below. The Python and
+TypeScript Workers include runnable examples for the new resource queries and
+all writes. Their provider tests replay the Go recordings.
 
 ## Operations
 
@@ -56,13 +55,13 @@ provider tests replay the Go recordings. All three languages also provide the fi
 | `ListLocations` | `ListLocationsInput` | `LocationList` | `listed` |
 | `GetLocation` | `GetLocationInput` | `Location` | `found` |
 
-Each operation has optional `providerRejected`, `invalidResponse`, and `defect` branches; reads and payment actions also have optional `notFound` where applicable. Unwired optional branches fail the Flow. Reads and writes use async Execute durability and the default one-hour retry budget. All writes use the `safe` repeat tier. `CreatePayment`, `UpdatePayment`, and `RefundPayment` pass a stable Square idempotency key in the request body. `CancelPayment` and `CompletePayment` read the payment after an unavailable write response. Both require the requested payment ID and target status to confirm success.
+The manifest declares optional rejection, invalid-response, defect, and not-found branches for the applicable operations. Unwired optional branches fail the Flow. Reads and writes use async Execute durability and the default one-hour retry budget. All writes use the `safe` repeat tier. `CreatePayment`, `UpdatePayment`, and `RefundPayment` pass a stable Square idempotency key in the request body. `CancelPayment` and `CompletePayment` read the payment after an unavailable write response. Both require the requested payment ID and target status to confirm success.
 
 `CreatePaymentInput.SourceID` accepts `CASH` or `EXTERNAL` only. This records a payment received outside Square without persisting a payment token in Dex Flow input. Amounts are positive integers in the currency's minor unit, with an uppercase ISO currency code.
 
 Customer operations require `CUSTOMERS_READ` or `CUSTOMERS_WRITE` on the token as appropriate. `SearchCustomers` matches exact email and/or external reference, returning one page. `CreateCustomer` supplies a stable provider idempotency key. `UpdateCustomer` applies nonblank fields as absolute values; blank fields mean no change. `DeleteCustomer` takes a Square customer ID and reports it on success.
 
-Order operations require `ORDERS_READ` or `ORDERS_WRITE`. `SearchOrders` returns one page for a seller location. `CreateOrder` creates one custom-priced line item from a location ID, item name, positive decimal quantity, and minor-unit price. `UpdateOrder` changes the external reference of an open order using its current `version`. Both writes use Square's idempotency key in the request body.
+Order operations require `ORDERS_READ` or `ORDERS_WRITE`. `SearchOrders` returns one page for a seller location. `CreateOrder` creates one custom-priced line item from a location ID, item name, positive decimal quantity, and minor-unit price. `UpdateOrder` changes the external reference of an open order using its current `version`. Both writes use Square's idempotency key in the request body. Update confirms the requested order ID and new reference before completing.
 
 Catalog operations require `ITEMS_READ` or `ITEMS_WRITE`. List and text search return one page of `ITEM` objects. `GetCatalogObject` returns the complete provider object. `UpsertCatalogObject` creates or **fully replaces** an `ITEM`; its `Object` must include every field and child variation to retain. Retrieve the current object before an update, change the desired fields, and pass the complete object with its version. Square clears any omitted fields during replacement. The connector derives the provider idempotency key. `DeleteCatalogObject` deletes the item and dependent variations; the output lists every deleted object ID.
 

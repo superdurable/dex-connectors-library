@@ -44,7 +44,8 @@ function record(value: unknown): Record<string, unknown> {
   return value == null ? {} : object(value);
 }
 
-function identified(value: unknown, name: string): Record<string, unknown> {
+/** Require an ID on a complete Square provider object. */
+export function identified(value: unknown, name: string): Record<string, unknown> {
   const resource = object(object(value)[name]);
   if (resource.id == null) throw new TypeError('Square resource ID is missing');
   return resource;
@@ -68,7 +69,8 @@ export function refund(value: unknown): models.Refund {
   return { id: string(row.id), payment_id: string(row.payment_id), status: string(row.status), amount_money: money(row.amount_money) };
 }
 
-function customer(value: unknown): models.Customer {
+/** Decode the Square customer profile fields. */
+export function customer(value: unknown): models.Customer {
   const row = record(value);
   const givenName = string(row.given_name), familyName = string(row.family_name);
   const emailAddress = string(row.email_address), referenceID = string(row.reference_id);
@@ -77,7 +79,8 @@ function customer(value: unknown): models.Customer {
     ...(referenceID ? { reference_id: referenceID } : {}) };
 }
 
-function order(value: unknown): models.Order {
+/** Decode the Square summary for one order. */
+export function order(value: unknown): models.Order {
   const row = record(value);
   const referenceID = string(row.reference_id);
   return { id: string(row.id), location_id: string(row.location_id), state: string(row.state), version: integer(row.version),
@@ -115,7 +118,8 @@ function catalogPage(value: unknown): models.CatalogPage {
 }
 
 
-function inventoryCounts(value: unknown): models.InventoryCounts {
+/** Decode one Square inventory-count page. */
+export function inventoryCounts(value: unknown): models.InventoryCounts {
   const row = record(value);
   return { counts: items(row, 'counts', count), cursor: string(row.cursor) };
 }

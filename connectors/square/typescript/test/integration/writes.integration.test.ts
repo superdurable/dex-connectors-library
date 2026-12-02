@@ -13,8 +13,9 @@ import { answerRecordedRequest, ExchangeRecorder, loadScenarios, type Scenario }
 import * as square from '../../src/index.js';
 import { ConnectionName } from '../../examples/resource-read/flow/workflow.js';
 import * as flows from '../../examples/resource-read/payment-writes.js';
+import * as resourceWrites from '../../examples/resource-read/resource-writes.js';
 
-it('runs Square payment writes through a real Dex Worker', async () => {
+it('runs Square writes through a real Dex Worker', async () => {
   const serverAddress = process.env.DEX_FLOW_SERVICE_ADDRESS;
   if (!serverAddress) throw new Error('set DEX_FLOW_SERVICE_ADDRESS to a running dexcli dev server');
   const fixture = new URL('../../../../../conformance/connectors/square/scenarios.json', import.meta.url);
@@ -27,7 +28,8 @@ it('runs Square payment writes through a real Dex Worker', async () => {
     if (flowCallID === undefined) {
       flowCallID = call.id;
       const recorded = structuredClone(testcase);
-      const key = 'dex-' + createHash('sha256').update(flowCallID, 'utf8').digest('hex').slice(0, 40);
+      const key = testcase.operation === 'setInventoryPhysicalCount' ? flowCallID
+        : 'dex-' + createHash('sha256').update(flowCallID, 'utf8').digest('hex').slice(0, 40);
       for (const exchange of recorded.exchanges) {
         const payload = exchange.requestBody;
         if (payload && typeof payload === 'object' && 'idempotency_key' in payload)
@@ -46,14 +48,40 @@ it('runs Square payment writes through a real Dex Worker', async () => {
   const cancelPayment = new flows.CancelPaymentFlow(connection);
   const completePayment = new flows.CompletePaymentFlow(connection);
   const refundPayment = new flows.RefundPaymentFlow(connection);
+  const createCustomer = new resourceWrites.CreateCustomerFlow(connection);
+  const updateCustomer = new resourceWrites.UpdateCustomerFlow(connection);
+  const deleteCustomer = new resourceWrites.DeleteCustomerFlow(connection);
+  const createOrder = new resourceWrites.CreateOrderFlow(connection);
+  const updateOrder = new resourceWrites.UpdateOrderFlow(connection);
+  const upsertCatalogObject = new resourceWrites.UpsertCatalogObjectFlow(connection);
+  const deleteCatalogObject = new resourceWrites.DeleteCatalogObjectFlow(connection);
+  const createInvoice = new resourceWrites.CreateInvoiceFlow(connection);
+  const updateInvoice = new resourceWrites.UpdateInvoiceFlow(connection);
+  const publishInvoice = new resourceWrites.PublishInvoiceFlow(connection);
+  const cancelInvoice = new resourceWrites.CancelInvoiceFlow(connection);
+  const deleteInvoice = new resourceWrites.DeleteInvoiceFlow(connection);
+  const setInventoryPhysicalCount = new resourceWrites.SetInventoryPhysicalCountFlow(connection);
   const registry = new Registry([
     createPayment,
     updatePayment,
     cancelPayment,
     completePayment,
     refundPayment,
+    createCustomer,
+    updateCustomer,
+    deleteCustomer,
+    createOrder,
+    updateOrder,
+    upsertCatalogObject,
+    deleteCatalogObject,
+    createInvoice,
+    updateInvoice,
+    publishInvoice,
+    cancelInvoice,
+    deleteInvoice,
+    setInventoryPhysicalCount,
   ]);
-  const directory = await mkdtemp(join(tmpdir(), 'dex-square-payment-writes-'));
+  const directory = await mkdtemp(join(tmpdir(), 'dex-square-writes-'));
   const cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
   const worker = new Worker(registry, cache, { serverAddress });
   const client = new Client(registry, cache, { serverAddress });
@@ -68,6 +96,23 @@ it('runs Square payment writes through a real Dex Worker', async () => {
     await verify(createPayment, square.CreatePaymentInputSchema.parse, byName.get('createPayment-unavailableThenCreated')!);
     await verify(cancelPayment, square.CancelPaymentInputSchema.parse, byName.get('cancelPayment-lostReplyThenConfirmed')!);
     await verify(completePayment, square.CompletePaymentInputSchema.parse, byName.get('completePayment-lostReplyThenConfirmed')!);
+    await verify(createCustomer, square.CreateCustomerInputSchema.parse, byName.get('createCustomer-success')!);
+    await verify(updateCustomer, square.UpdateCustomerInputSchema.parse, byName.get('updateCustomer-success')!);
+    await verify(deleteCustomer, square.DeleteCustomerInputSchema.parse, byName.get('deleteCustomer-success')!);
+    await verify(createOrder, square.CreateOrderInputSchema.parse, byName.get('createOrder-success')!);
+    await verify(updateOrder, square.UpdateOrderInputSchema.parse, byName.get('updateOrder-success')!);
+    await verify(upsertCatalogObject, square.UpsertCatalogObjectInputSchema.parse, byName.get('upsertCatalogObject-success')!);
+    await verify(deleteCatalogObject, square.DeleteCatalogObjectInputSchema.parse, byName.get('deleteCatalogObject-success')!);
+    await verify(createInvoice, square.CreateInvoiceInputSchema.parse, byName.get('createInvoice-success')!);
+    await verify(updateInvoice, square.UpdateInvoiceInputSchema.parse, byName.get('updateInvoice-success')!);
+    await verify(publishInvoice, square.PublishInvoiceInputSchema.parse, byName.get('publishInvoice-success')!);
+    await verify(cancelInvoice, square.CancelInvoiceInputSchema.parse, byName.get('cancelInvoice-success')!);
+    await verify(deleteInvoice, square.DeleteInvoiceInputSchema.parse, byName.get('deleteInvoice-success')!);
+    await verify(setInventoryPhysicalCount, square.SetInventoryPhysicalCountInputSchema.parse, byName.get('setInventoryPhysicalCount-success')!);
+    await verify(updateOrder, square.UpdateOrderInputSchema.parse, byName.get('updateOrder-staleThenConfirmed')!);
+    await verify(setInventoryPhysicalCount, square.SetInventoryPhysicalCountInputSchema.parse,
+      byName.get('setInventoryPhysicalCount-zeroWithFractionalTime')!);
+    await verify(deleteCustomer, square.DeleteCustomerInputSchema.parse, byName.get('deleteCustomer-noContent')!);
   } finally {
     await client.close();
     await worker.close();
