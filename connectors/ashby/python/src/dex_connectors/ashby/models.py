@@ -19,9 +19,16 @@ from ._generated.models import CandidateProjectPage as CandidateProjectPage
 from ._generated.models import CandidateProjectSummary as CandidateProjectSummary
 from ._generated.models import CandidateSearchResults as CandidateSearchResults
 from ._generated.models import CandidateTagInput as CandidateTagInput
+from ._generated.models import ChangeApplicationStageInput as ChangeApplicationStageInput
+from ._generated.models import CreateApplicationInput as CreateApplicationInput
+from ._generated.models import CreateCandidateInput as CreateCandidateInput
+from ._generated.models import CreateCandidateNoteInput as CreateCandidateNoteInput
+from ._generated.models import CreateInterviewScheduleInput as CreateInterviewScheduleInput
+from ._generated.models import CreateJobInput as CreateJobInput
 from ._generated.models import DeleteApplicationInput as DeleteApplicationInput
 from ._generated.models import DeletedApplication as DeletedApplication
 from ._generated.models import FeedbackFieldSubmission as FeedbackFieldSubmission
+from ._generated.models import FeedbackRequestReceipt as FeedbackRequestReceipt
 from ._generated.models import FeedbackSubmissionReceipt as FeedbackSubmissionReceipt
 from ._generated.models import GetApplicationInput as GetApplicationInput
 from ._generated.models import GetCandidateInput as GetCandidateInput
@@ -29,6 +36,8 @@ from ._generated.models import GetInterviewInput as GetInterviewInput
 from ._generated.models import GetInterviewScheduleInput as GetInterviewScheduleInput
 from ._generated.models import GetJobInput as GetJobInput
 from ._generated.models import InterviewPage as InterviewPage
+from ._generated.models import InterviewScheduleEvent as InterviewScheduleEvent
+from ._generated.models import InterviewScheduleInterviewer as InterviewScheduleInterviewer
 from ._generated.models import InterviewSchedulePage as InterviewSchedulePage
 from ._generated.models import InterviewScheduleSummary as InterviewScheduleSummary
 from ._generated.models import InterviewSummary as InterviewSummary
@@ -43,6 +52,7 @@ from ._generated.models import ListCandidatesInput as ListCandidatesInput
 from ._generated.models import ListInterviewSchedulesInput as ListInterviewSchedulesInput
 from ._generated.models import ListInterviewsInput as ListInterviewsInput
 from ._generated.models import ListJobsInput as ListJobsInput
+from ._generated.models import RequestApplicationFeedbackInput as RequestApplicationFeedbackInput
 from ._generated.models import SearchCandidatesInput as SearchCandidatesInput
 from ._generated.models import SearchJobsInput as SearchJobsInput
 from ._generated.models import SetApplicationSourceInput as SetApplicationSourceInput

@@ -38,6 +38,37 @@ export const ListApplicationFeedbackDefinition: QueryDefinition = {
 /** Manifest metadata for listApplicationFeedback. */
 export const ListApplicationFeedbackMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for requestApplicationFeedback. */
+export const RequestApplicationFeedbackBranch = {
+  Requested: "requested",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Ashby returned the feedback result. */
+export const RequestApplicationFeedbackBranchRequested = RequestApplicationFeedbackBranch.Requested;
+/** Ashby conclusively rejected the feedback request. */
+export const RequestApplicationFeedbackBranchProviderRejected = RequestApplicationFeedbackBranch.ProviderRejected;
+/** The feedback request may have been created but the send cap was reached. */
+export const RequestApplicationFeedbackBranchUncertain = RequestApplicationFeedbackBranch.Uncertain;
+/** Local feedback input or credentials are invalid. */
+export const RequestApplicationFeedbackBranchDefect = RequestApplicationFeedbackBranch.Defect;
+/** Manifest definition for requestApplicationFeedback. */
+export const RequestApplicationFeedbackDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "requestApplicationFeedback" },
+  branches: [
+    { id: "requested", description: "Ashby returned the feedback result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the feedback request.", optional: true },
+    { id: "uncertain", description: "The feedback request may have been created but the send cap was reached.", optional: true },
+    { id: "defect", description: "Local feedback input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for requestApplicationFeedback. */
+export const RequestApplicationFeedbackMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for submitApplicationFeedback. */
 export const SubmitApplicationFeedbackBranch = {
   Submitted: "submitted",
@@ -184,6 +215,37 @@ export const GetInterviewScheduleDefinition: QueryDefinition = {
 /** Manifest metadata for getInterviewSchedule. */
 export const GetInterviewScheduleMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createInterviewSchedule. */
+export const CreateInterviewScheduleBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Ashby returned the interview result. */
+export const CreateInterviewScheduleBranchCreated = CreateInterviewScheduleBranch.Created;
+/** Ashby conclusively rejected the interview request. */
+export const CreateInterviewScheduleBranchProviderRejected = CreateInterviewScheduleBranch.ProviderRejected;
+/** The interview may have been scheduled but the send cap was reached. */
+export const CreateInterviewScheduleBranchUncertain = CreateInterviewScheduleBranch.Uncertain;
+/** Local interview input or credentials are invalid. */
+export const CreateInterviewScheduleBranchDefect = CreateInterviewScheduleBranch.Defect;
+/** Manifest definition for createInterviewSchedule. */
+export const CreateInterviewScheduleDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createInterviewSchedule" },
+  branches: [
+    { id: "created", description: "Ashby returned the interview result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the interview request.", optional: true },
+    { id: "uncertain", description: "The interview may have been scheduled but the send cap was reached.", optional: true },
+    { id: "defect", description: "Local interview input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createInterviewSchedule. */
+export const CreateInterviewScheduleMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for cancelInterviewSchedule. */
 export const CancelInterviewScheduleBranch = {
   Cancelled: "cancelled",
@@ -301,6 +363,68 @@ export const GetApplicationDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getApplication. */
 export const GetApplicationMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createApplication. */
+export const CreateApplicationBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Ashby returned the application result. */
+export const CreateApplicationBranchCreated = CreateApplicationBranch.Created;
+/** Ashby conclusively rejected the application request. */
+export const CreateApplicationBranchProviderRejected = CreateApplicationBranch.ProviderRejected;
+/** The application may have been created but the bounded send cap was reached. */
+export const CreateApplicationBranchUncertain = CreateApplicationBranch.Uncertain;
+/** Local application input or credentials are invalid. */
+export const CreateApplicationBranchDefect = CreateApplicationBranch.Defect;
+/** Manifest definition for createApplication. */
+export const CreateApplicationDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createApplication" },
+  branches: [
+    { id: "created", description: "Ashby returned the application result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the application request.", optional: true },
+    { id: "uncertain", description: "The application may have been created but the bounded send cap was reached.", optional: true },
+    { id: "defect", description: "Local application input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createApplication. */
+export const CreateApplicationMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for changeApplicationStage. */
+export const ChangeApplicationStageBranch = {
+  Changed: "changed",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Ashby returned the application result. */
+export const ChangeApplicationStageBranchChanged = ChangeApplicationStageBranch.Changed;
+/** Ashby conclusively rejected the application request. */
+export const ChangeApplicationStageBranchProviderRejected = ChangeApplicationStageBranch.ProviderRejected;
+/** A stage automation may have run but the application stage could not be confirmed. */
+export const ChangeApplicationStageBranchUncertain = ChangeApplicationStageBranch.Uncertain;
+/** Local application input or credentials are invalid. */
+export const ChangeApplicationStageBranchDefect = ChangeApplicationStageBranch.Defect;
+/** Manifest definition for changeApplicationStage. */
+export const ChangeApplicationStageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "changeApplicationStage" },
+  branches: [
+    { id: "changed", description: "Ashby returned the application result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the application request.", optional: true },
+    { id: "uncertain", description: "A stage automation may have run but the application stage could not be confirmed.", optional: true },
+    { id: "defect", description: "Local application input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for changeApplicationStage. */
+export const ChangeApplicationStageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for transferApplication. */
 export const TransferApplicationBranch = {
@@ -479,6 +603,37 @@ export const SearchJobsDefinition: QueryDefinition = {
 /** Manifest metadata for searchJobs. */
 export const SearchJobsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createJob. */
+export const CreateJobBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Ashby returned the job result. */
+export const CreateJobBranchCreated = CreateJobBranch.Created;
+/** Ashby conclusively rejected the job request. */
+export const CreateJobBranchProviderRejected = CreateJobBranch.ProviderRejected;
+/** The job may have been created but the bounded send cap was reached. */
+export const CreateJobBranchUncertain = CreateJobBranch.Uncertain;
+/** Local job input or credentials are invalid. */
+export const CreateJobBranchDefect = CreateJobBranch.Defect;
+/** Manifest definition for createJob. */
+export const CreateJobDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createJob" },
+  branches: [
+    { id: "created", description: "Ashby returned the job result." },
+    { id: "providerRejected", description: "Ashby conclusively rejected the job request.", optional: true },
+    { id: "uncertain", description: "The job may have been created but the bounded send cap was reached.", optional: true },
+    { id: "defect", description: "Local job input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createJob. */
+export const CreateJobMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for updateJobTitle. */
 export const UpdateJobTitleBranch = {
   Updated: "updated",
@@ -567,6 +722,37 @@ export const ListCandidateNotesDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listCandidateNotes. */
 export const ListCandidateNotesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createCandidateNote. */
+export const CreateCandidateNoteBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Ashby returned the new note identity. */
+export const CreateCandidateNoteBranchCreated = CreateCandidateNoteBranch.Created;
+/** Ashby definitively rejected the note. */
+export const CreateCandidateNoteBranchProviderRejected = CreateCandidateNoteBranch.ProviderRejected;
+/** The note may have been created but the bounded send cap was reached. */
+export const CreateCandidateNoteBranchUncertain = CreateCandidateNoteBranch.Uncertain;
+/** Candidate ID, note content, or credentials are invalid. */
+export const CreateCandidateNoteBranchDefect = CreateCandidateNoteBranch.Defect;
+/** Manifest definition for createCandidateNote. */
+export const CreateCandidateNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCandidateNote" },
+  branches: [
+    { id: "created", description: "Ashby returned the new note identity." },
+    { id: "providerRejected", description: "Ashby definitively rejected the note.", optional: true },
+    { id: "uncertain", description: "The note may have been created but the bounded send cap was reached.", optional: true },
+    { id: "defect", description: "Candidate ID, note content, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCandidateNote. */
+export const CreateCandidateNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listCandidateProjects. */
 export const ListCandidateProjectsBranch = {
@@ -685,6 +871,37 @@ export const SearchCandidatesDefinition: QueryDefinition = {
 };
 /** Manifest metadata for searchCandidates. */
 export const SearchCandidatesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createCandidate. */
+export const CreateCandidateBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Ashby returned the new candidate. */
+export const CreateCandidateBranchCreated = CreateCandidateBranch.Created;
+/** Ashby definitively rejected the create request. */
+export const CreateCandidateBranchProviderRejected = CreateCandidateBranch.ProviderRejected;
+/** Ashby may have created a candidate but the bounded send cap was reached. */
+export const CreateCandidateBranchUncertain = CreateCandidateBranch.Uncertain;
+/** Candidate name or credentials are invalid. */
+export const CreateCandidateBranchDefect = CreateCandidateBranch.Defect;
+/** Manifest definition for createCandidate. */
+export const CreateCandidateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCandidate" },
+  branches: [
+    { id: "created", description: "Ashby returned the new candidate." },
+    { id: "providerRejected", description: "Ashby definitively rejected the create request.", optional: true },
+    { id: "uncertain", description: "Ashby may have created a candidate but the bounded send cap was reached.", optional: true },
+    { id: "defect", description: "Candidate name or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCandidate. */
+export const CreateCandidateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for addCandidateTag. */
 export const AddCandidateTagBranch = {

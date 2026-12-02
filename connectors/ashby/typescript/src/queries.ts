@@ -89,7 +89,7 @@ function searchRequest(fields: Record<string, string>, limit = 0): Record<string
   return { ...Object.fromEntries(Object.entries(fields).filter(([, value]) => value !== '')), ...(limit ? { limit } : {}) };
 }
 
-function isValidEmail(value: string): boolean {
+export function isValidEmail(value: string): boolean {
   const at = value.indexOf('@');
   if (at < 1 || !dotAtom(value.slice(0, at))) return false;
   const domain = value.slice(at + 1);
@@ -215,7 +215,7 @@ export function job(raw: unknown): models.JobSummary {
 }
 
 
-function note(raw: unknown): models.CandidateNoteSummary {
+export function note(raw: unknown): models.CandidateNoteSummary {
   const row = object(raw);
   return {
     id: uuid(row, 'id'),

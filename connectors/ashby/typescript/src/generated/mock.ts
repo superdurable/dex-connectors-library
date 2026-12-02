@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListApplicationFeedbackInput, ApplicationFeedbackSummary, ApplicationFeedbackPage, FeedbackFieldSubmission, SubmitApplicationFeedbackInput, FeedbackSubmissionReceipt, ListInterviewsInput, InterviewSummary, InterviewPage, GetInterviewInput, ListInterviewSchedulesInput, InterviewScheduleSummary, InterviewSchedulePage, GetInterviewScheduleInput, CancelInterviewScheduleInput, CancelInterviewEventInput, ListApplicationsInput, ApplicationSummary, ApplicationPage, GetApplicationInput, TransferApplicationInput, SetApplicationSourceInput, DeleteApplicationInput, DeletedApplication, ListJobsInput, JobSummary, JobPage, GetJobInput, SearchJobsInput, JobSearchResults, UpdateJobTitleInput, SetJobStatusInput, ListCandidateNotesInput, CandidateNoteSummary, CandidateNotePage, ListCandidateProjectsInput, CandidateProjectSummary, CandidateProjectPage, CandidateProjectInput, CandidateProfile, SearchCandidatesInput, CandidateSearchResults, CandidateTagInput, ListCandidatesInput, CandidatePage, UpdateCandidateInput, GetCandidateInput } from './models.js';
-import { ListApplicationFeedbackInputSchema, ApplicationFeedbackSummarySchema, ApplicationFeedbackPageSchema, FeedbackFieldSubmissionSchema, SubmitApplicationFeedbackInputSchema, FeedbackSubmissionReceiptSchema, ListInterviewsInputSchema, InterviewSummarySchema, InterviewPageSchema, GetInterviewInputSchema, ListInterviewSchedulesInputSchema, InterviewScheduleSummarySchema, InterviewSchedulePageSchema, GetInterviewScheduleInputSchema, CancelInterviewScheduleInputSchema, CancelInterviewEventInputSchema, ListApplicationsInputSchema, ApplicationSummarySchema, ApplicationPageSchema, GetApplicationInputSchema, TransferApplicationInputSchema, SetApplicationSourceInputSchema, DeleteApplicationInputSchema, DeletedApplicationSchema, ListJobsInputSchema, JobSummarySchema, JobPageSchema, GetJobInputSchema, SearchJobsInputSchema, JobSearchResultsSchema, UpdateJobTitleInputSchema, SetJobStatusInputSchema, ListCandidateNotesInputSchema, CandidateNoteSummarySchema, CandidateNotePageSchema, ListCandidateProjectsInputSchema, CandidateProjectSummarySchema, CandidateProjectPageSchema, CandidateProjectInputSchema, CandidateProfileSchema, SearchCandidatesInputSchema, CandidateSearchResultsSchema, CandidateTagInputSchema, ListCandidatesInputSchema, CandidatePageSchema, UpdateCandidateInputSchema, GetCandidateInputSchema } from './models.js';
-import { ProviderID, ListApplicationFeedbackDefinition, SubmitApplicationFeedbackDefinition, ListInterviewsDefinition, GetInterviewDefinition, ListInterviewSchedulesDefinition, GetInterviewScheduleDefinition, CancelInterviewScheduleDefinition, CancelInterviewEventDefinition, ListApplicationsDefinition, GetApplicationDefinition, TransferApplicationDefinition, SetApplicationSourceDefinition, DeleteApplicationDefinition, ListJobsDefinition, GetJobDefinition, SearchJobsDefinition, UpdateJobTitleDefinition, SetJobStatusDefinition, ListCandidateNotesDefinition, ListCandidateProjectsDefinition, AddCandidateProjectDefinition, RemoveCandidateProjectDefinition, SearchCandidatesDefinition, AddCandidateTagDefinition, RemoveCandidateTagDefinition, ListCandidatesDefinition, UpdateCandidateDefinition, GetCandidateDefinition } from './definitions.js';
+import type { ListApplicationFeedbackInput, ApplicationFeedbackSummary, ApplicationFeedbackPage, RequestApplicationFeedbackInput, FeedbackRequestReceipt, FeedbackFieldSubmission, SubmitApplicationFeedbackInput, FeedbackSubmissionReceipt, ListInterviewsInput, InterviewSummary, InterviewPage, GetInterviewInput, ListInterviewSchedulesInput, InterviewScheduleSummary, InterviewSchedulePage, GetInterviewScheduleInput, InterviewScheduleInterviewer, InterviewScheduleEvent, CreateInterviewScheduleInput, CancelInterviewScheduleInput, CancelInterviewEventInput, ListApplicationsInput, ApplicationSummary, ApplicationPage, GetApplicationInput, CreateApplicationInput, ChangeApplicationStageInput, TransferApplicationInput, SetApplicationSourceInput, DeleteApplicationInput, DeletedApplication, ListJobsInput, JobSummary, JobPage, GetJobInput, SearchJobsInput, JobSearchResults, CreateJobInput, UpdateJobTitleInput, SetJobStatusInput, ListCandidateNotesInput, CandidateNoteSummary, CandidateNotePage, CreateCandidateNoteInput, ListCandidateProjectsInput, CandidateProjectSummary, CandidateProjectPage, CandidateProjectInput, CandidateProfile, SearchCandidatesInput, CandidateSearchResults, CreateCandidateInput, CandidateTagInput, ListCandidatesInput, CandidatePage, UpdateCandidateInput, GetCandidateInput } from './models.js';
+import { ListApplicationFeedbackInputSchema, ApplicationFeedbackSummarySchema, ApplicationFeedbackPageSchema, RequestApplicationFeedbackInputSchema, FeedbackRequestReceiptSchema, FeedbackFieldSubmissionSchema, SubmitApplicationFeedbackInputSchema, FeedbackSubmissionReceiptSchema, ListInterviewsInputSchema, InterviewSummarySchema, InterviewPageSchema, GetInterviewInputSchema, ListInterviewSchedulesInputSchema, InterviewScheduleSummarySchema, InterviewSchedulePageSchema, GetInterviewScheduleInputSchema, InterviewScheduleInterviewerSchema, InterviewScheduleEventSchema, CreateInterviewScheduleInputSchema, CancelInterviewScheduleInputSchema, CancelInterviewEventInputSchema, ListApplicationsInputSchema, ApplicationSummarySchema, ApplicationPageSchema, GetApplicationInputSchema, CreateApplicationInputSchema, ChangeApplicationStageInputSchema, TransferApplicationInputSchema, SetApplicationSourceInputSchema, DeleteApplicationInputSchema, DeletedApplicationSchema, ListJobsInputSchema, JobSummarySchema, JobPageSchema, GetJobInputSchema, SearchJobsInputSchema, JobSearchResultsSchema, CreateJobInputSchema, UpdateJobTitleInputSchema, SetJobStatusInputSchema, ListCandidateNotesInputSchema, CandidateNoteSummarySchema, CandidateNotePageSchema, CreateCandidateNoteInputSchema, ListCandidateProjectsInputSchema, CandidateProjectSummarySchema, CandidateProjectPageSchema, CandidateProjectInputSchema, CandidateProfileSchema, SearchCandidatesInputSchema, CandidateSearchResultsSchema, CreateCandidateInputSchema, CandidateTagInputSchema, ListCandidatesInputSchema, CandidatePageSchema, UpdateCandidateInputSchema, GetCandidateInputSchema } from './models.js';
+import { ProviderID, ListApplicationFeedbackDefinition, RequestApplicationFeedbackDefinition, SubmitApplicationFeedbackDefinition, ListInterviewsDefinition, GetInterviewDefinition, ListInterviewSchedulesDefinition, GetInterviewScheduleDefinition, CreateInterviewScheduleDefinition, CancelInterviewScheduleDefinition, CancelInterviewEventDefinition, ListApplicationsDefinition, GetApplicationDefinition, CreateApplicationDefinition, ChangeApplicationStageDefinition, TransferApplicationDefinition, SetApplicationSourceDefinition, DeleteApplicationDefinition, ListJobsDefinition, GetJobDefinition, SearchJobsDefinition, CreateJobDefinition, UpdateJobTitleDefinition, SetJobStatusDefinition, ListCandidateNotesDefinition, CreateCandidateNoteDefinition, ListCandidateProjectsDefinition, AddCandidateProjectDefinition, RemoveCandidateProjectDefinition, SearchCandidatesDefinition, CreateCandidateDefinition, AddCandidateTagDefinition, RemoveCandidateTagDefinition, ListCandidatesDefinition, UpdateCandidateDefinition, GetCandidateDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListApplicationFeedbackInput in scripted cases. */
@@ -25,6 +25,18 @@ export const emptyApplicationFeedbackSummary: ApplicationFeedbackSummary = Appli
 export const emptyApplicationFeedbackPage: ApplicationFeedbackPage = ApplicationFeedbackPageSchema.parse({
   "feedback": [],
   "moreDataAvailable": false,
+});
+/** Go zero value for RequestApplicationFeedbackInput in scripted cases. */
+export const emptyRequestApplicationFeedbackInput: RequestApplicationFeedbackInput = RequestApplicationFeedbackInputSchema.parse({
+  "applicationId": '',
+  "interviewId": '',
+  "interviewerUserId": '',
+});
+/** Go zero value for FeedbackRequestReceipt in scripted cases. */
+export const emptyFeedbackRequestReceipt: FeedbackRequestReceipt = FeedbackRequestReceiptSchema.parse({
+  "applicationId": '',
+  "interviewEventId": '',
+  "interviewerUserId": '',
 });
 /** Go zero value for FeedbackFieldSubmission in scripted cases. */
 export const emptyFeedbackFieldSubmission: FeedbackFieldSubmission = FeedbackFieldSubmissionSchema.parse({
@@ -83,6 +95,21 @@ export const emptyInterviewSchedulePage: InterviewSchedulePage = InterviewSchedu
 export const emptyGetInterviewScheduleInput: GetInterviewScheduleInput = GetInterviewScheduleInputSchema.parse({
   "interviewScheduleId": '',
 });
+/** Go zero value for InterviewScheduleInterviewer in scripted cases. */
+export const emptyInterviewScheduleInterviewer: InterviewScheduleInterviewer = InterviewScheduleInterviewerSchema.parse({
+  "email": '',
+});
+/** Go zero value for InterviewScheduleEvent in scripted cases. */
+export const emptyInterviewScheduleEvent: InterviewScheduleEvent = InterviewScheduleEventSchema.parse({
+  "startTime": '',
+  "endTime": '',
+  "interviewers": [],
+});
+/** Go zero value for CreateInterviewScheduleInput in scripted cases. */
+export const emptyCreateInterviewScheduleInput: CreateInterviewScheduleInput = CreateInterviewScheduleInputSchema.parse({
+  "applicationId": '',
+  "interviewEvents": [],
+});
 /** Go zero value for CancelInterviewScheduleInput in scripted cases. */
 export const emptyCancelInterviewScheduleInput: CancelInterviewScheduleInput = CancelInterviewScheduleInputSchema.parse({
   "interviewScheduleId": '',
@@ -113,6 +140,16 @@ export const emptyApplicationPage: ApplicationPage = ApplicationPageSchema.parse
 /** Go zero value for GetApplicationInput in scripted cases. */
 export const emptyGetApplicationInput: GetApplicationInput = GetApplicationInputSchema.parse({
   "applicationId": '',
+});
+/** Go zero value for CreateApplicationInput in scripted cases. */
+export const emptyCreateApplicationInput: CreateApplicationInput = CreateApplicationInputSchema.parse({
+  "candidateId": '',
+  "jobId": '',
+});
+/** Go zero value for ChangeApplicationStageInput in scripted cases. */
+export const emptyChangeApplicationStageInput: ChangeApplicationStageInput = ChangeApplicationStageInputSchema.parse({
+  "applicationId": '',
+  "interviewStageId": '',
 });
 /** Go zero value for TransferApplicationInput in scripted cases. */
 export const emptyTransferApplicationInput: TransferApplicationInput = TransferApplicationInputSchema.parse({
@@ -161,6 +198,12 @@ export const emptySearchJobsInput: SearchJobsInput = SearchJobsInputSchema.parse
 export const emptyJobSearchResults: JobSearchResults = JobSearchResultsSchema.parse({
   "jobs": [],
 });
+/** Go zero value for CreateJobInput in scripted cases. */
+export const emptyCreateJobInput: CreateJobInput = CreateJobInputSchema.parse({
+  "title": '',
+  "teamId": '',
+  "locationId": '',
+});
 /** Go zero value for UpdateJobTitleInput in scripted cases. */
 export const emptyUpdateJobTitleInput: UpdateJobTitleInput = UpdateJobTitleInputSchema.parse({
   "jobId": '',
@@ -185,6 +228,11 @@ export const emptyCandidateNoteSummary: CandidateNoteSummary = CandidateNoteSumm
 export const emptyCandidateNotePage: CandidateNotePage = CandidateNotePageSchema.parse({
   "notes": [],
   "moreDataAvailable": false,
+});
+/** Go zero value for CreateCandidateNoteInput in scripted cases. */
+export const emptyCreateCandidateNoteInput: CreateCandidateNoteInput = CreateCandidateNoteInputSchema.parse({
+  "candidateId": '',
+  "note": '',
 });
 /** Go zero value for ListCandidateProjectsInput in scripted cases. */
 export const emptyListCandidateProjectsInput: ListCandidateProjectsInput = ListCandidateProjectsInputSchema.parse({
@@ -220,6 +268,10 @@ export const emptySearchCandidatesInput: SearchCandidatesInput = SearchCandidate
 /** Go zero value for CandidateSearchResults in scripted cases. */
 export const emptyCandidateSearchResults: CandidateSearchResults = CandidateSearchResultsSchema.parse({
   "candidates": [],
+});
+/** Go zero value for CreateCandidateInput in scripted cases. */
+export const emptyCreateCandidateInput: CreateCandidateInput = CreateCandidateInputSchema.parse({
+  "name": '',
 });
 /** Go zero value for CandidateTagInput in scripted cases. */
 export const emptyCandidateTagInput: CandidateTagInput = CandidateTagInputSchema.parse({
@@ -261,6 +313,24 @@ export function listApplicationFeedbackListedDefault(): Case<ApplicationFeedback
 }
 /** Default listApplicationFeedback scenario. */
 export function listApplicationFeedbackDefault(): Case<ApplicationFeedbackPage> { return listApplicationFeedbackListedDefault(); }
+
+/** Script the requested branch. */
+export function requestApplicationFeedbackRequested(value: FeedbackRequestReceipt, failure?: Failure): Case<FeedbackRequestReceipt> { return branchCase("requested", value, failure); }
+/** Script the providerRejected branch. */
+export function requestApplicationFeedbackProviderRejected(value: FeedbackRequestReceipt, failure?: Failure): Case<FeedbackRequestReceipt> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function requestApplicationFeedbackDefect(value: FeedbackRequestReceipt, failure?: Failure): Case<FeedbackRequestReceipt> { return branchCase("defect", value, failure); }
+/** Script a safe retry of requestApplicationFeedback. */
+export function requestApplicationFeedbackRetry(failure: Failure, retryAfterMs = 0): Case<FeedbackRequestReceipt> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain requestApplicationFeedback attempt. */
+export function requestApplicationFeedbackUncertain(value: FeedbackRequestReceipt, failure: Failure): Case<FeedbackRequestReceipt> { return uncertainCase(value, failure); }
+/** Manifest scenario requestedDefault for requestApplicationFeedback. */
+export function requestApplicationFeedbackRequestedDefault(): Case<FeedbackRequestReceipt> {
+  const value = FeedbackRequestReceiptSchema.parse({"applicationId":"6d724bc1-2587-4915-adb3-d70c1dd940db","interviewEventId":"0f2b7d01-a67a-4cef-a82c-cd8c3b0a232f","interviewerUserId":"85b89d6e-02e5-4aca-bcc7-f4d2773a30df"});
+  return branchCase("requested", value);
+}
+/** Default requestApplicationFeedback scenario. */
+export function requestApplicationFeedbackDefault(): Case<FeedbackRequestReceipt> { return requestApplicationFeedbackRequestedDefault(); }
 
 /** Script the submitted branch. */
 export function submitApplicationFeedbackSubmitted(value: FeedbackSubmissionReceipt, failure?: Failure): Case<FeedbackSubmissionReceipt> { return branchCase("submitted", value, failure); }
@@ -352,6 +422,24 @@ export function getInterviewScheduleFoundDefault(): Case<InterviewScheduleSummar
 /** Default getInterviewSchedule scenario. */
 export function getInterviewScheduleDefault(): Case<InterviewScheduleSummary> { return getInterviewScheduleFoundDefault(); }
 
+/** Script the created branch. */
+export function createInterviewScheduleCreated(value: InterviewScheduleSummary, failure?: Failure): Case<InterviewScheduleSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createInterviewScheduleProviderRejected(value: InterviewScheduleSummary, failure?: Failure): Case<InterviewScheduleSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createInterviewScheduleDefect(value: InterviewScheduleSummary, failure?: Failure): Case<InterviewScheduleSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createInterviewSchedule. */
+export function createInterviewScheduleRetry(failure: Failure, retryAfterMs = 0): Case<InterviewScheduleSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createInterviewSchedule attempt. */
+export function createInterviewScheduleUncertain(value: InterviewScheduleSummary, failure: Failure): Case<InterviewScheduleSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createInterviewSchedule. */
+export function createInterviewScheduleCreatedDefault(): Case<InterviewScheduleSummary> {
+  const value = InterviewScheduleSummarySchema.parse({"applicationId":"6d724bc1-2587-4915-adb3-d70c1dd940db","createdAt":"2024-01-15T10:30:00.000Z","id":"22d41b5a-f30f-4ec7-9a6c-e3b84be454ca","interviewStageId":"c153b3e9-8b97-4fc0-bad1-6c654122c1f8","status":"Scheduled","updatedAt":"2024-01-16T10:30:00.000Z"});
+  return branchCase("created", value);
+}
+/** Default createInterviewSchedule scenario. */
+export function createInterviewScheduleDefault(): Case<InterviewScheduleSummary> { return createInterviewScheduleCreatedDefault(); }
+
 /** Script the cancelled branch. */
 export function cancelInterviewScheduleCancelled(value: InterviewScheduleSummary, failure?: Failure): Case<InterviewScheduleSummary> { return branchCase("cancelled", value, failure); }
 /** Script the providerRejected branch. */
@@ -423,6 +511,42 @@ export function getApplicationFoundDefault(): Case<ApplicationSummary> {
 }
 /** Default getApplication scenario. */
 export function getApplicationDefault(): Case<ApplicationSummary> { return getApplicationFoundDefault(); }
+
+/** Script the created branch. */
+export function createApplicationCreated(value: ApplicationSummary, failure?: Failure): Case<ApplicationSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createApplicationProviderRejected(value: ApplicationSummary, failure?: Failure): Case<ApplicationSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createApplicationDefect(value: ApplicationSummary, failure?: Failure): Case<ApplicationSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createApplication. */
+export function createApplicationRetry(failure: Failure, retryAfterMs = 0): Case<ApplicationSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createApplication attempt. */
+export function createApplicationUncertain(value: ApplicationSummary, failure: Failure): Case<ApplicationSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createApplication. */
+export function createApplicationCreatedDefault(): Case<ApplicationSummary> {
+  const value = ApplicationSummarySchema.parse({"candidateId":"e9ed20fd-d45f-4aad-8a00-a19bfba0083e","createdAt":"2024-01-15T10:30:00.000Z","id":"6d724bc1-2587-4915-adb3-d70c1dd940db","interviewStageId":"c153b3e9-8b97-4fc0-bad1-6c654122c1f8","jobId":"1be42b8e-cafd-4beb-8121-f4981eb20f42","status":"Lead","updatedAt":"2024-01-16T10:30:00.000Z"});
+  return branchCase("created", value);
+}
+/** Default createApplication scenario. */
+export function createApplicationDefault(): Case<ApplicationSummary> { return createApplicationCreatedDefault(); }
+
+/** Script the changed branch. */
+export function changeApplicationStageChanged(value: ApplicationSummary, failure?: Failure): Case<ApplicationSummary> { return branchCase("changed", value, failure); }
+/** Script the providerRejected branch. */
+export function changeApplicationStageProviderRejected(value: ApplicationSummary, failure?: Failure): Case<ApplicationSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function changeApplicationStageDefect(value: ApplicationSummary, failure?: Failure): Case<ApplicationSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of changeApplicationStage. */
+export function changeApplicationStageRetry(failure: Failure, retryAfterMs = 0): Case<ApplicationSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain changeApplicationStage attempt. */
+export function changeApplicationStageUncertain(value: ApplicationSummary, failure: Failure): Case<ApplicationSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario changedDefault for changeApplicationStage. */
+export function changeApplicationStageChangedDefault(): Case<ApplicationSummary> {
+  const value = ApplicationSummarySchema.parse({"candidateId":"e9ed20fd-d45f-4aad-8a00-a19bfba0083e","createdAt":"2024-01-15T10:30:00.000Z","id":"6d724bc1-2587-4915-adb3-d70c1dd940db","interviewStageId":"c153b3e9-8b97-4fc0-bad1-6c654122c1f8","jobId":"1be42b8e-cafd-4beb-8121-f4981eb20f42","status":"Active","updatedAt":"2024-01-16T10:30:00.000Z"});
+  return branchCase("changed", value);
+}
+/** Default changeApplicationStage scenario. */
+export function changeApplicationStageDefault(): Case<ApplicationSummary> { return changeApplicationStageChangedDefault(); }
 
 /** Script the transferred branch. */
 export function transferApplicationTransferred(value: ApplicationSummary, failure?: Failure): Case<ApplicationSummary> { return branchCase("transferred", value, failure); }
@@ -532,6 +656,24 @@ export function searchJobsFoundDefault(): Case<JobSearchResults> {
 /** Default searchJobs scenario. */
 export function searchJobsDefault(): Case<JobSearchResults> { return searchJobsFoundDefault(); }
 
+/** Script the created branch. */
+export function createJobCreated(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createJobProviderRejected(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createJobDefect(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createJob. */
+export function createJobRetry(failure: Failure, retryAfterMs = 0): Case<JobSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createJob attempt. */
+export function createJobUncertain(value: JobSummary, failure: Failure): Case<JobSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createJob. */
+export function createJobCreatedDefault(): Case<JobSummary> {
+  const value = JobSummarySchema.parse({"createdAt":"2024-01-01T00:00:00.000Z","id":"1be42b8e-cafd-4beb-8121-f4981eb20f42","status":"Draft","title":"Software Engineer","updatedAt":"2024-01-15T10:30:00.000Z"});
+  return branchCase("created", value);
+}
+/** Default createJob scenario. */
+export function createJobDefault(): Case<JobSummary> { return createJobCreatedDefault(); }
+
 /** Script the updated branch. */
 export function updateJobTitleUpdated(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("updated", value, failure); }
 /** Script the providerRejected branch. */
@@ -585,6 +727,24 @@ export function listCandidateNotesListedDefault(): Case<CandidateNotePage> {
 }
 /** Default listCandidateNotes scenario. */
 export function listCandidateNotesDefault(): Case<CandidateNotePage> { return listCandidateNotesListedDefault(); }
+
+/** Script the created branch. */
+export function createCandidateNoteCreated(value: CandidateNoteSummary, failure?: Failure): Case<CandidateNoteSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCandidateNoteProviderRejected(value: CandidateNoteSummary, failure?: Failure): Case<CandidateNoteSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createCandidateNoteDefect(value: CandidateNoteSummary, failure?: Failure): Case<CandidateNoteSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCandidateNote. */
+export function createCandidateNoteRetry(failure: Failure, retryAfterMs = 0): Case<CandidateNoteSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createCandidateNote attempt. */
+export function createCandidateNoteUncertain(value: CandidateNoteSummary, failure: Failure): Case<CandidateNoteSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createCandidateNote. */
+export function createCandidateNoteCreatedDefault(): Case<CandidateNoteSummary> {
+  const value = CandidateNoteSummarySchema.parse({"createdAt":"2024-01-15T10:30:00.000Z","id":"5fa61e0b-3c4d-4e5f-9a0b-1c2d3e4f5a6b","isPrivate":false});
+  return branchCase("created", value);
+}
+/** Default createCandidateNote scenario. */
+export function createCandidateNoteDefault(): Case<CandidateNoteSummary> { return createCandidateNoteCreatedDefault(); }
 
 /** Script the listed branch. */
 export function listCandidateProjectsListed(value: CandidateProjectPage, failure?: Failure): Case<CandidateProjectPage> { return branchCase("listed", value, failure); }
@@ -657,6 +817,24 @@ export function searchCandidatesFoundDefault(): Case<CandidateSearchResults> {
 }
 /** Default searchCandidates scenario. */
 export function searchCandidatesDefault(): Case<CandidateSearchResults> { return searchCandidatesFoundDefault(); }
+
+/** Script the created branch. */
+export function createCandidateCreated(value: CandidateProfile, failure?: Failure): Case<CandidateProfile> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCandidateProviderRejected(value: CandidateProfile, failure?: Failure): Case<CandidateProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createCandidateDefect(value: CandidateProfile, failure?: Failure): Case<CandidateProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCandidate. */
+export function createCandidateRetry(failure: Failure, retryAfterMs = 0): Case<CandidateProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createCandidate attempt. */
+export function createCandidateUncertain(value: CandidateProfile, failure: Failure): Case<CandidateProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createCandidate. */
+export function createCandidateCreatedDefault(): Case<CandidateProfile> {
+  const value = CandidateProfileSchema.parse({"createdAt":"2024-01-15T10:30:00.000Z","id":"e9ed20fd-d45f-4aad-8a00-a19bfba0083e","name":"Example Candidate","updatedAt":"2024-01-16T10:30:00.000Z"});
+  return branchCase("created", value);
+}
+/** Default createCandidate scenario. */
+export function createCandidateDefault(): Case<CandidateProfile> { return createCandidateCreatedDefault(); }
 
 /** Script the added branch. */
 export function addCandidateTagAdded(value: CandidateProfile, failure?: Failure): Case<CandidateProfile> { return branchCase("added", value, failure); }
@@ -755,28 +933,35 @@ export function getCandidateDefault(): Case<CandidateProfile> { return getCandid
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listApplicationFeedback: MockQuery<ListApplicationFeedbackInput, ApplicationFeedbackPage>;
+  readonly #requestApplicationFeedback: MockMutation<RequestApplicationFeedbackInput, FeedbackRequestReceipt>;
   readonly #submitApplicationFeedback: MockMutation<SubmitApplicationFeedbackInput, FeedbackSubmissionReceipt>;
   readonly #listInterviews: MockQuery<ListInterviewsInput, InterviewPage>;
   readonly #getInterview: MockQuery<GetInterviewInput, InterviewSummary>;
   readonly #listInterviewSchedules: MockQuery<ListInterviewSchedulesInput, InterviewSchedulePage>;
   readonly #getInterviewSchedule: MockQuery<GetInterviewScheduleInput, InterviewScheduleSummary>;
+  readonly #createInterviewSchedule: MockMutation<CreateInterviewScheduleInput, InterviewScheduleSummary>;
   readonly #cancelInterviewSchedule: MockMutation<CancelInterviewScheduleInput, InterviewScheduleSummary>;
   readonly #cancelInterviewEvent: MockMutation<CancelInterviewEventInput, InterviewScheduleSummary>;
   readonly #listApplications: MockQuery<ListApplicationsInput, ApplicationPage>;
   readonly #getApplication: MockQuery<GetApplicationInput, ApplicationSummary>;
+  readonly #createApplication: MockMutation<CreateApplicationInput, ApplicationSummary>;
+  readonly #changeApplicationStage: MockMutation<ChangeApplicationStageInput, ApplicationSummary>;
   readonly #transferApplication: MockMutation<TransferApplicationInput, ApplicationSummary>;
   readonly #setApplicationSource: MockMutation<SetApplicationSourceInput, ApplicationSummary>;
   readonly #deleteApplication: MockMutation<DeleteApplicationInput, DeletedApplication>;
   readonly #listJobs: MockQuery<ListJobsInput, JobPage>;
   readonly #getJob: MockQuery<GetJobInput, JobSummary>;
   readonly #searchJobs: MockQuery<SearchJobsInput, JobSearchResults>;
+  readonly #createJob: MockMutation<CreateJobInput, JobSummary>;
   readonly #updateJobTitle: MockMutation<UpdateJobTitleInput, JobSummary>;
   readonly #setJobStatus: MockMutation<SetJobStatusInput, JobSummary>;
   readonly #listCandidateNotes: MockQuery<ListCandidateNotesInput, CandidateNotePage>;
+  readonly #createCandidateNote: MockMutation<CreateCandidateNoteInput, CandidateNoteSummary>;
   readonly #listCandidateProjects: MockQuery<ListCandidateProjectsInput, CandidateProjectPage>;
   readonly #addCandidateProject: MockMutation<CandidateProjectInput, CandidateProfile>;
   readonly #removeCandidateProject: MockMutation<CandidateProjectInput, CandidateProfile>;
   readonly #searchCandidates: MockQuery<SearchCandidatesInput, CandidateSearchResults>;
+  readonly #createCandidate: MockMutation<CreateCandidateInput, CandidateProfile>;
   readonly #addCandidateTag: MockMutation<CandidateTagInput, CandidateProfile>;
   readonly #removeCandidateTag: MockMutation<CandidateTagInput, CandidateProfile>;
   readonly #listCandidates: MockQuery<ListCandidatesInput, CandidatePage>;
@@ -786,28 +971,35 @@ export class GeneratedMock implements Operations {
 
   constructor(connectionName: string) {
     this.#listApplicationFeedback = newQuery<ListApplicationFeedbackInput, ApplicationFeedbackPage>(ListApplicationFeedbackDefinition).default(listApplicationFeedbackDefault());
+    this.#requestApplicationFeedback = newMutation<RequestApplicationFeedbackInput, FeedbackRequestReceipt>(RequestApplicationFeedbackDefinition).default(requestApplicationFeedbackDefault());
     this.#submitApplicationFeedback = newMutation<SubmitApplicationFeedbackInput, FeedbackSubmissionReceipt>(SubmitApplicationFeedbackDefinition).default(submitApplicationFeedbackDefault());
     this.#listInterviews = newQuery<ListInterviewsInput, InterviewPage>(ListInterviewsDefinition).default(listInterviewsDefault());
     this.#getInterview = newQuery<GetInterviewInput, InterviewSummary>(GetInterviewDefinition).default(getInterviewDefault());
     this.#listInterviewSchedules = newQuery<ListInterviewSchedulesInput, InterviewSchedulePage>(ListInterviewSchedulesDefinition).default(listInterviewSchedulesDefault());
     this.#getInterviewSchedule = newQuery<GetInterviewScheduleInput, InterviewScheduleSummary>(GetInterviewScheduleDefinition).default(getInterviewScheduleDefault());
+    this.#createInterviewSchedule = newMutation<CreateInterviewScheduleInput, InterviewScheduleSummary>(CreateInterviewScheduleDefinition).default(createInterviewScheduleDefault());
     this.#cancelInterviewSchedule = newMutation<CancelInterviewScheduleInput, InterviewScheduleSummary>(CancelInterviewScheduleDefinition).default(cancelInterviewScheduleDefault());
     this.#cancelInterviewEvent = newMutation<CancelInterviewEventInput, InterviewScheduleSummary>(CancelInterviewEventDefinition).default(cancelInterviewEventDefault());
     this.#listApplications = newQuery<ListApplicationsInput, ApplicationPage>(ListApplicationsDefinition).default(listApplicationsDefault());
     this.#getApplication = newQuery<GetApplicationInput, ApplicationSummary>(GetApplicationDefinition).default(getApplicationDefault());
+    this.#createApplication = newMutation<CreateApplicationInput, ApplicationSummary>(CreateApplicationDefinition).default(createApplicationDefault());
+    this.#changeApplicationStage = newMutation<ChangeApplicationStageInput, ApplicationSummary>(ChangeApplicationStageDefinition).default(changeApplicationStageDefault());
     this.#transferApplication = newMutation<TransferApplicationInput, ApplicationSummary>(TransferApplicationDefinition).default(transferApplicationDefault());
     this.#setApplicationSource = newMutation<SetApplicationSourceInput, ApplicationSummary>(SetApplicationSourceDefinition).default(setApplicationSourceDefault());
     this.#deleteApplication = newMutation<DeleteApplicationInput, DeletedApplication>(DeleteApplicationDefinition).default(deleteApplicationDefault());
     this.#listJobs = newQuery<ListJobsInput, JobPage>(ListJobsDefinition).default(listJobsDefault());
     this.#getJob = newQuery<GetJobInput, JobSummary>(GetJobDefinition).default(getJobDefault());
     this.#searchJobs = newQuery<SearchJobsInput, JobSearchResults>(SearchJobsDefinition).default(searchJobsDefault());
+    this.#createJob = newMutation<CreateJobInput, JobSummary>(CreateJobDefinition).default(createJobDefault());
     this.#updateJobTitle = newMutation<UpdateJobTitleInput, JobSummary>(UpdateJobTitleDefinition).default(updateJobTitleDefault());
     this.#setJobStatus = newMutation<SetJobStatusInput, JobSummary>(SetJobStatusDefinition).default(setJobStatusDefault());
     this.#listCandidateNotes = newQuery<ListCandidateNotesInput, CandidateNotePage>(ListCandidateNotesDefinition).default(listCandidateNotesDefault());
+    this.#createCandidateNote = newMutation<CreateCandidateNoteInput, CandidateNoteSummary>(CreateCandidateNoteDefinition).default(createCandidateNoteDefault());
     this.#listCandidateProjects = newQuery<ListCandidateProjectsInput, CandidateProjectPage>(ListCandidateProjectsDefinition).default(listCandidateProjectsDefault());
     this.#addCandidateProject = newMutation<CandidateProjectInput, CandidateProfile>(AddCandidateProjectDefinition).default(addCandidateProjectDefault());
     this.#removeCandidateProject = newMutation<CandidateProjectInput, CandidateProfile>(RemoveCandidateProjectDefinition).default(removeCandidateProjectDefault());
     this.#searchCandidates = newQuery<SearchCandidatesInput, CandidateSearchResults>(SearchCandidatesDefinition).default(searchCandidatesDefault());
+    this.#createCandidate = newMutation<CreateCandidateInput, CandidateProfile>(CreateCandidateDefinition).default(createCandidateDefault());
     this.#addCandidateTag = newMutation<CandidateTagInput, CandidateProfile>(AddCandidateTagDefinition).default(addCandidateTagDefault());
     this.#removeCandidateTag = newMutation<CandidateTagInput, CandidateProfile>(RemoveCandidateTagDefinition).default(removeCandidateTagDefault());
     this.#listCandidates = newQuery<ListCandidatesInput, CandidatePage>(ListCandidatesDefinition).default(listCandidatesDefault());
@@ -818,28 +1010,35 @@ export class GeneratedMock implements Operations {
 
   connection(): Connection { return this.#connection; }
   listApplicationFeedback(): MockQuery<ListApplicationFeedbackInput, ApplicationFeedbackPage> { return this.#listApplicationFeedback; }
+  requestApplicationFeedback(): MockMutation<RequestApplicationFeedbackInput, FeedbackRequestReceipt> { return this.#requestApplicationFeedback; }
   submitApplicationFeedback(): MockMutation<SubmitApplicationFeedbackInput, FeedbackSubmissionReceipt> { return this.#submitApplicationFeedback; }
   listInterviews(): MockQuery<ListInterviewsInput, InterviewPage> { return this.#listInterviews; }
   getInterview(): MockQuery<GetInterviewInput, InterviewSummary> { return this.#getInterview; }
   listInterviewSchedules(): MockQuery<ListInterviewSchedulesInput, InterviewSchedulePage> { return this.#listInterviewSchedules; }
   getInterviewSchedule(): MockQuery<GetInterviewScheduleInput, InterviewScheduleSummary> { return this.#getInterviewSchedule; }
+  createInterviewSchedule(): MockMutation<CreateInterviewScheduleInput, InterviewScheduleSummary> { return this.#createInterviewSchedule; }
   cancelInterviewSchedule(): MockMutation<CancelInterviewScheduleInput, InterviewScheduleSummary> { return this.#cancelInterviewSchedule; }
   cancelInterviewEvent(): MockMutation<CancelInterviewEventInput, InterviewScheduleSummary> { return this.#cancelInterviewEvent; }
   listApplications(): MockQuery<ListApplicationsInput, ApplicationPage> { return this.#listApplications; }
   getApplication(): MockQuery<GetApplicationInput, ApplicationSummary> { return this.#getApplication; }
+  createApplication(): MockMutation<CreateApplicationInput, ApplicationSummary> { return this.#createApplication; }
+  changeApplicationStage(): MockMutation<ChangeApplicationStageInput, ApplicationSummary> { return this.#changeApplicationStage; }
   transferApplication(): MockMutation<TransferApplicationInput, ApplicationSummary> { return this.#transferApplication; }
   setApplicationSource(): MockMutation<SetApplicationSourceInput, ApplicationSummary> { return this.#setApplicationSource; }
   deleteApplication(): MockMutation<DeleteApplicationInput, DeletedApplication> { return this.#deleteApplication; }
   listJobs(): MockQuery<ListJobsInput, JobPage> { return this.#listJobs; }
   getJob(): MockQuery<GetJobInput, JobSummary> { return this.#getJob; }
   searchJobs(): MockQuery<SearchJobsInput, JobSearchResults> { return this.#searchJobs; }
+  createJob(): MockMutation<CreateJobInput, JobSummary> { return this.#createJob; }
   updateJobTitle(): MockMutation<UpdateJobTitleInput, JobSummary> { return this.#updateJobTitle; }
   setJobStatus(): MockMutation<SetJobStatusInput, JobSummary> { return this.#setJobStatus; }
   listCandidateNotes(): MockQuery<ListCandidateNotesInput, CandidateNotePage> { return this.#listCandidateNotes; }
+  createCandidateNote(): MockMutation<CreateCandidateNoteInput, CandidateNoteSummary> { return this.#createCandidateNote; }
   listCandidateProjects(): MockQuery<ListCandidateProjectsInput, CandidateProjectPage> { return this.#listCandidateProjects; }
   addCandidateProject(): MockMutation<CandidateProjectInput, CandidateProfile> { return this.#addCandidateProject; }
   removeCandidateProject(): MockMutation<CandidateProjectInput, CandidateProfile> { return this.#removeCandidateProject; }
   searchCandidates(): MockQuery<SearchCandidatesInput, CandidateSearchResults> { return this.#searchCandidates; }
+  createCandidate(): MockMutation<CreateCandidateInput, CandidateProfile> { return this.#createCandidate; }
   addCandidateTag(): MockMutation<CandidateTagInput, CandidateProfile> { return this.#addCandidateTag; }
   removeCandidateTag(): MockMutation<CandidateTagInput, CandidateProfile> { return this.#removeCandidateTag; }
   listCandidates(): MockQuery<ListCandidatesInput, CandidatePage> { return this.#listCandidates; }
@@ -847,28 +1046,35 @@ export class GeneratedMock implements Operations {
   getCandidate(): MockQuery<GetCandidateInput, CandidateProfile> { return this.#getCandidate; }
   assertNoFailures(): void {
     this.#listApplicationFeedback.assertNoFailures();
+    this.#requestApplicationFeedback.assertNoFailures();
     this.#submitApplicationFeedback.assertNoFailures();
     this.#listInterviews.assertNoFailures();
     this.#getInterview.assertNoFailures();
     this.#listInterviewSchedules.assertNoFailures();
     this.#getInterviewSchedule.assertNoFailures();
+    this.#createInterviewSchedule.assertNoFailures();
     this.#cancelInterviewSchedule.assertNoFailures();
     this.#cancelInterviewEvent.assertNoFailures();
     this.#listApplications.assertNoFailures();
     this.#getApplication.assertNoFailures();
+    this.#createApplication.assertNoFailures();
+    this.#changeApplicationStage.assertNoFailures();
     this.#transferApplication.assertNoFailures();
     this.#setApplicationSource.assertNoFailures();
     this.#deleteApplication.assertNoFailures();
     this.#listJobs.assertNoFailures();
     this.#getJob.assertNoFailures();
     this.#searchJobs.assertNoFailures();
+    this.#createJob.assertNoFailures();
     this.#updateJobTitle.assertNoFailures();
     this.#setJobStatus.assertNoFailures();
     this.#listCandidateNotes.assertNoFailures();
+    this.#createCandidateNote.assertNoFailures();
     this.#listCandidateProjects.assertNoFailures();
     this.#addCandidateProject.assertNoFailures();
     this.#removeCandidateProject.assertNoFailures();
     this.#searchCandidates.assertNoFailures();
+    this.#createCandidate.assertNoFailures();
     this.#addCandidateTag.assertNoFailures();
     this.#removeCandidateTag.assertNoFailures();
     this.#listCandidates.assertNoFailures();

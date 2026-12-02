@@ -8,8 +8,7 @@ import { AshbyClient } from '../src/client.js';
 import * as models from '../src/generated/models.js';
 import { answerRecordedRequest, invokeProductionMutation, loadScenarios, replay, scenarioCall, type ExchangeRecorder, type HeartbeatContext, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/ashby/scenarios.json', import.meta.url))
-  .filter(scenario => !/^(create|change|request)/.test(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/ashby/scenarios.json', import.meta.url));
 const connection = { provider: 'ashby', name: 'ashby' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeAshby, '/api'));
 
@@ -53,5 +52,12 @@ async function invokeAshby(scenario: Scenario, recorder: ExchangeRecorder, conte
   if (scenario.operation === 'addCandidateTag') return productionMutation(client.addCandidateTag(), call, models.CandidateTagInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'removeCandidateTag') return productionMutation(client.removeCandidateTag(), call, models.CandidateTagInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'updateCandidate') return productionMutation(client.updateCandidate(), call, models.UpdateCandidateInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'requestApplicationFeedback') return productionMutation(client.requestApplicationFeedback(), call, models.RequestApplicationFeedbackInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createInterviewSchedule') return productionMutation(client.createInterviewSchedule(), call, models.CreateInterviewScheduleInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createApplication') return productionMutation(client.createApplication(), call, models.CreateApplicationInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'changeApplicationStage') return productionMutation(client.changeApplicationStage(), call, models.ChangeApplicationStageInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createJob') return productionMutation(client.createJob(), call, models.CreateJobInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createCandidateNote') return productionMutation(client.createCandidateNote(), call, models.CreateCandidateNoteInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createCandidate') return productionMutation(client.createCandidate(), call, models.CreateCandidateInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown Ashby operation ${scenario.operation}`);
 }

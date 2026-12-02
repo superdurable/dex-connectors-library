@@ -65,6 +65,65 @@
       }
     },
     {
+      "name": "new_request_application_feedback_step",
+      "kind": "mutation",
+      "operationId": "requestApplicationFeedback",
+      "inputType": "RequestApplicationFeedbackInput",
+      "description": "Request feedback from an interviewer for one application.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "requested",
+          "field": "requested",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RequestApplicationFeedbackInput asks one Ashby user for feedback on an application.",
+        "properties": {
+          "applicationId": {
+            "description": "ApplicationID is the application UUID.",
+            "type": "string"
+          },
+          "interviewId": {
+            "description": "InterviewID is the interview definition UUID.",
+            "type": "string"
+          },
+          "interviewerUserId": {
+            "description": "InterviewerUserID is the Ashby user UUID receiving the request.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "applicationId",
+          "interviewId",
+          "interviewerUserId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_submit_application_feedback_step",
       "kind": "mutation",
       "operationId": "submitApplicationFeedback",
@@ -365,6 +424,120 @@
       }
     },
     {
+      "name": "new_create_interview_schedule_step",
+      "kind": "mutation",
+      "operationId": "createInterviewSchedule",
+      "inputType": "CreateInterviewScheduleInput",
+      "description": "Create a scheduled interview event for an application.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "InterviewScheduleEvent": {
+            "additionalProperties": false,
+            "description": "InterviewScheduleEvent supplies a time range and interviewers.",
+            "properties": {
+              "endTime": {
+                "description": "EndTime is an RFC3339 timestamp after StartTime.",
+                "type": "string"
+              },
+              "interviewId": {
+                "description": "InterviewID selects an interview definition; blank uses Ashby's default.",
+                "type": "string"
+              },
+              "interviewers": {
+                "description": "Interviewers are Ashby users who receive this interview.",
+                "items": {
+                  "$ref": "#/$defs/InterviewScheduleInterviewer"
+                },
+                "type": [
+                  "array",
+                  "null"
+                ]
+              },
+              "startTime": {
+                "description": "StartTime is an RFC3339 timestamp.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "endTime",
+              "interviewers",
+              "startTime"
+            ],
+            "type": "object"
+          },
+          "InterviewScheduleInterviewer": {
+            "additionalProperties": false,
+            "description": "InterviewScheduleInterviewer identifies an Ashby user by email.",
+            "properties": {
+              "email": {
+                "description": "Email is the interviewer's Ashby account email address.",
+                "type": "string"
+              },
+              "feedbackRequired": {
+                "description": "FeedbackRequired indicates whether this interviewer must submit feedback.",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "email"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreateInterviewScheduleInput creates a schedule for one application.",
+        "properties": {
+          "applicationId": {
+            "description": "ApplicationID is the application UUID.",
+            "type": "string"
+          },
+          "interviewEvents": {
+            "description": "InterviewEvents contains one to ten scheduled events.",
+            "items": {
+              "$ref": "#/$defs/InterviewScheduleEvent"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "applicationId",
+          "interviewEvents"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_cancel_interview_schedule_step",
       "kind": "mutation",
       "operationId": "cancelInterviewSchedule",
@@ -562,6 +735,118 @@
         },
         "required": [
           "applicationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_application_step",
+      "kind": "mutation",
+      "operationId": "createApplication",
+      "inputType": "CreateApplicationInput",
+      "description": "Consider an existing candidate for an Ashby job.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateApplicationInput considers an existing candidate for an existing job.",
+        "properties": {
+          "candidateId": {
+            "description": "CandidateID is the Ashby candidate UUID.",
+            "type": "string"
+          },
+          "jobId": {
+            "description": "JobID is the Ashby job UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidateId",
+          "jobId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_change_application_stage_step",
+      "kind": "mutation",
+      "operationId": "changeApplicationStage",
+      "inputType": "ChangeApplicationStageInput",
+      "description": "Move an Ashby application to an absolute interview stage.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "changed",
+          "field": "changed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ChangeApplicationStageInput selects one interview stage without an archive email.",
+        "properties": {
+          "applicationId": {
+            "description": "ApplicationID is the Ashby application UUID.",
+            "type": "string"
+          },
+          "archiveReasonId": {
+            "description": "ArchiveReasonID is required by Ashby when the target is an Archived stage.",
+            "type": "string"
+          },
+          "interviewStageId": {
+            "description": "InterviewStageID is the target stage UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "applicationId",
+          "interviewStageId"
         ],
         "type": "object"
       }
@@ -887,6 +1172,65 @@
       }
     },
     {
+      "name": "new_create_job_step",
+      "kind": "mutation",
+      "operationId": "createJob",
+      "inputType": "CreateJobInput",
+      "description": "Create an Ashby job with a title, team, and location.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateJobInput supplies Ashby's required job title, team, and location.",
+        "properties": {
+          "locationId": {
+            "description": "LocationID is the Ashby location UUID.",
+            "type": "string"
+          },
+          "teamId": {
+            "description": "TeamID is the Ashby team or department UUID.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the complete job title, up to 512 bytes.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "locationId",
+          "teamId",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_update_job_title_step",
       "kind": "mutation",
       "operationId": "updateJobTitle",
@@ -1051,6 +1395,60 @@
         },
         "required": [
           "candidateId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_candidate_note_step",
+      "kind": "mutation",
+      "operationId": "createCandidateNote",
+      "inputType": "CreateCandidateNoteInput",
+      "description": "Create a plaintext note on a candidate, omitting its content from the result.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCandidateNoteInput supplies a candidate ID and plaintext note.",
+        "properties": {
+          "candidateId": {
+            "description": "CandidateID is the non-secret UUID of the candidate.",
+            "type": "string"
+          },
+          "note": {
+            "description": "Note is plaintext content, up to 8192 bytes; do not include secrets.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidateId",
+          "note"
         ],
         "type": "object"
       }
@@ -1271,6 +1669,55 @@
             "type": "string"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_candidate_step",
+      "kind": "mutation",
+      "operationId": "createCandidate",
+      "inputType": "CreateCandidateInput",
+      "description": "Create a candidate with a display name; a duplicate after an ambiguous send may be acceptable.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCandidateInput supplies the candidate's complete display name.",
+        "properties": {
+          "name": {
+            "description": "Name is the first and last name, up to 512 bytes; blank is invalid.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
         "type": "object"
       }
     },

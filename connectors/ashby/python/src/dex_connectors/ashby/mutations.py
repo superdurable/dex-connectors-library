@@ -87,6 +87,8 @@ class _Mutation(Generic[_Input, _Output]):
         try:
             document = _object(json.loads(response.body))
             if document.get("success") is False:
+                if document.get("results") is not None:
+                    _object(document["results"])
                 code = _text(_object(document.get("errorInfo")), "code")
                 if not (code.strip() if candidate else code):
                     raise ValueError("Ashby write error code is missing")

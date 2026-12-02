@@ -64,6 +64,34 @@ ApplicationFeedbackPage.__dataclass_fields__['feedback'].type = tuple[Applicatio
 setattr(ApplicationFeedbackPage, '__module__', 'dex_connectors.ashby.models')
 
 
+# RequestApplicationFeedbackInput asks one Ashby user for feedback on an application.
+@dataclass(frozen=True, slots=True)
+class RequestApplicationFeedbackInput:
+    # ApplicationID is the application UUID.
+    application_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'applicationId'})
+    # InterviewID is the interview definition UUID.
+    interview_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'interviewId'})
+    # InterviewerUserID is the Ashby user UUID receiving the request.
+    interviewer_user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'interviewerUserId'})
+
+
+setattr(RequestApplicationFeedbackInput, '__module__', 'dex_connectors.ashby.models')
+
+
+# FeedbackRequestReceipt identifies the feedback request's interview event.
+@dataclass(frozen=True, slots=True)
+class FeedbackRequestReceipt:
+    # ApplicationID is the application UUID.
+    application_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'applicationId'})
+    # InterviewEventID is the new event UUID.
+    interview_event_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'interviewEventId'})
+    # InterviewerUserID is the requested user's UUID.
+    interviewer_user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'interviewerUserId'})
+
+
+setattr(FeedbackRequestReceipt, '__module__', 'dex_connectors.ashby.models')
+
+
 # FeedbackFieldSubmission supplies one answer using the Ashby form's field path.
 @dataclass(frozen=True, slots=True)
 class FeedbackFieldSubmission:
@@ -229,6 +257,56 @@ class GetInterviewScheduleInput:
 setattr(GetInterviewScheduleInput, '__module__', 'dex_connectors.ashby.models')
 
 
+# InterviewScheduleInterviewer identifies an Ashby user by email.
+@dataclass(frozen=True, slots=True)
+class InterviewScheduleInterviewer:
+    # Email is the interviewer's Ashby account email address.
+    email: str = ''
+    # FeedbackRequired indicates whether this interviewer must submit feedback.
+    feedback_required: bool | None = _dataclass_field(default=None, metadata={'dex_json_name': 'feedbackRequired', 'dex_json_omit_default': True})
+
+
+setattr(InterviewScheduleInterviewer, '__module__', 'dex_connectors.ashby.models')
+
+
+# InterviewScheduleEvent supplies a time range and interviewers.
+@dataclass(frozen=True, slots=True)
+class InterviewScheduleEvent:
+    # StartTime is an RFC3339 timestamp.
+    start_time: str = _dataclass_field(default='', metadata={'dex_json_name': 'startTime'})
+    # EndTime is an RFC3339 timestamp after StartTime.
+    end_time: str = _dataclass_field(default='', metadata={'dex_json_name': 'endTime'})
+    # Interviewers are Ashby users who receive this interview.
+    interviewers: tuple[InterviewScheduleInterviewer, ...] = ()
+    # InterviewID selects an interview definition; blank uses Ashby's default.
+    interview_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'interviewId', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'interviewers', _replace_nil_slices(self.interviewers, 1))
+
+
+InterviewScheduleEvent.__annotations__['interviewers'] = tuple[InterviewScheduleInterviewer, ...] | None
+InterviewScheduleEvent.__dataclass_fields__['interviewers'].type = tuple[InterviewScheduleInterviewer, ...] | None
+setattr(InterviewScheduleEvent, '__module__', 'dex_connectors.ashby.models')
+
+
+# CreateInterviewScheduleInput creates a schedule for one application.
+@dataclass(frozen=True, slots=True)
+class CreateInterviewScheduleInput:
+    # ApplicationID is the application UUID.
+    application_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'applicationId'})
+    # InterviewEvents contains one to ten scheduled events.
+    interview_events: tuple[InterviewScheduleEvent, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'interviewEvents'})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'interview_events', _replace_nil_slices(self.interview_events, 1))
+
+
+CreateInterviewScheduleInput.__annotations__['interview_events'] = tuple[InterviewScheduleEvent, ...] | None
+CreateInterviewScheduleInput.__dataclass_fields__['interview_events'].type = tuple[InterviewScheduleEvent, ...] | None
+setattr(CreateInterviewScheduleInput, '__module__', 'dex_connectors.ashby.models')
+
+
 # CancelInterviewScheduleInput identifies a schedule to cancel.
 @dataclass(frozen=True, slots=True)
 class CancelInterviewScheduleInput:
@@ -312,6 +390,32 @@ class GetApplicationInput:
 
 
 setattr(GetApplicationInput, '__module__', 'dex_connectors.ashby.models')
+
+
+# CreateApplicationInput considers an existing candidate for an existing job.
+@dataclass(frozen=True, slots=True)
+class CreateApplicationInput:
+    # CandidateID is the Ashby candidate UUID.
+    candidate_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'candidateId'})
+    # JobID is the Ashby job UUID.
+    job_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'jobId'})
+
+
+setattr(CreateApplicationInput, '__module__', 'dex_connectors.ashby.models')
+
+
+# ChangeApplicationStageInput selects one interview stage without an archive email.
+@dataclass(frozen=True, slots=True)
+class ChangeApplicationStageInput:
+    # ApplicationID is the Ashby application UUID.
+    application_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'applicationId'})
+    # InterviewStageID is the target stage UUID.
+    interview_stage_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'interviewStageId'})
+    # ArchiveReasonID is required by Ashby when the target is an Archived stage.
+    archive_reason_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'archiveReasonId', 'dex_json_omit_default': True})
+
+
+setattr(ChangeApplicationStageInput, '__module__', 'dex_connectors.ashby.models')
 
 
 # TransferApplicationInput selects an absolute target job, plan, and stage.
@@ -450,6 +554,20 @@ JobSearchResults.__dataclass_fields__['jobs'].type = tuple[JobSummary, ...] | No
 setattr(JobSearchResults, '__module__', 'dex_connectors.ashby.models')
 
 
+# CreateJobInput supplies Ashby's required job title, team, and location.
+@dataclass(frozen=True, slots=True)
+class CreateJobInput:
+    # Title is the complete job title, up to 512 bytes.
+    title: str = ''
+    # TeamID is the Ashby team or department UUID.
+    team_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'teamId'})
+    # LocationID is the Ashby location UUID.
+    location_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'locationId'})
+
+
+setattr(CreateJobInput, '__module__', 'dex_connectors.ashby.models')
+
+
 # UpdateJobTitleInput replaces a job title with one absolute value.
 @dataclass(frozen=True, slots=True)
 class UpdateJobTitleInput:
@@ -521,6 +639,18 @@ class CandidateNotePage:
 CandidateNotePage.__annotations__['notes'] = tuple[CandidateNoteSummary, ...] | None
 CandidateNotePage.__dataclass_fields__['notes'].type = tuple[CandidateNoteSummary, ...] | None
 setattr(CandidateNotePage, '__module__', 'dex_connectors.ashby.models')
+
+
+# CreateCandidateNoteInput supplies a candidate ID and plaintext note.
+@dataclass(frozen=True, slots=True)
+class CreateCandidateNoteInput:
+    # CandidateID is the non-secret UUID of the candidate.
+    candidate_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'candidateId'})
+    # Note is plaintext content, up to 8192 bytes; do not include secrets.
+    note: str = ''
+
+
+setattr(CreateCandidateNoteInput, '__module__', 'dex_connectors.ashby.models')
 
 
 # ListCandidateProjectsInput selects one page of a candidate's projects.
@@ -627,6 +757,16 @@ class CandidateSearchResults:
 CandidateSearchResults.__annotations__['candidates'] = tuple[CandidateProfile, ...] | None
 CandidateSearchResults.__dataclass_fields__['candidates'].type = tuple[CandidateProfile, ...] | None
 setattr(CandidateSearchResults, '__module__', 'dex_connectors.ashby.models')
+
+
+# CreateCandidateInput supplies the candidate's complete display name.
+@dataclass(frozen=True, slots=True)
+class CreateCandidateInput:
+    # Name is the first and last name, up to 512 bytes; blank is invalid.
+    name: str = ''
+
+
+setattr(CreateCandidateInput, '__module__', 'dex_connectors.ashby.models')
 
 
 # CandidateTagInput identifies the candidate and existing tag to associate or disassociate.

@@ -13,12 +13,12 @@ spec:
     python:
       version: v0.2.0
       package: dex-connector-ashby
-      operations: [listApplicationFeedback, submitApplicationFeedback, listInterviews, getInterview, listInterviewSchedules, getInterviewSchedule, cancelInterviewSchedule, cancelInterviewEvent, listApplications, getApplication, transferApplication, setApplicationSource, deleteApplication, listJobs, getJob, searchJobs, updateJobTitle, setJobStatus, listCandidateNotes, listCandidateProjects, addCandidateProject, removeCandidateProject, searchCandidates, addCandidateTag, removeCandidateTag, listCandidates, updateCandidate, getCandidate]
+      operations: [listApplicationFeedback, requestApplicationFeedback, submitApplicationFeedback, listInterviews, getInterview, listInterviewSchedules, getInterviewSchedule, createInterviewSchedule, cancelInterviewSchedule, cancelInterviewEvent, listApplications, getApplication, createApplication, changeApplicationStage, transferApplication, setApplicationSource, deleteApplication, listJobs, getJob, searchJobs, createJob, updateJobTitle, setJobStatus, listCandidateNotes, createCandidateNote, listCandidateProjects, addCandidateProject, removeCandidateProject, searchCandidates, createCandidate, addCandidateTag, removeCandidateTag, listCandidates, updateCandidate, getCandidate]
       triggers: []
     typescript:
       version: v0.2.0
       package: "@superdurable/connector-ashby"
-      operations: [listApplicationFeedback, submitApplicationFeedback, listInterviews, getInterview, listInterviewSchedules, getInterviewSchedule, cancelInterviewSchedule, cancelInterviewEvent, listApplications, getApplication, transferApplication, setApplicationSource, deleteApplication, listJobs, getJob, searchJobs, updateJobTitle, setJobStatus, listCandidateNotes, listCandidateProjects, addCandidateProject, removeCandidateProject, searchCandidates, addCandidateTag, removeCandidateTag, listCandidates, updateCandidate, getCandidate]
+      operations: [listApplicationFeedback, requestApplicationFeedback, submitApplicationFeedback, listInterviews, getInterview, listInterviewSchedules, getInterviewSchedule, createInterviewSchedule, cancelInterviewSchedule, cancelInterviewEvent, listApplications, getApplication, createApplication, changeApplicationStage, transferApplication, setApplicationSource, deleteApplication, listJobs, getJob, searchJobs, createJob, updateJobTitle, setJobStatus, listCandidateNotes, createCandidateNote, listCandidateProjects, addCandidateProject, removeCandidateProject, searchCandidates, createCandidate, addCandidateTag, removeCandidateTag, listCandidates, updateCandidate, getCandidate]
       triggers: []
   codegen:
     go:

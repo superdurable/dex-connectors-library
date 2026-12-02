@@ -95,6 +95,24 @@ export interface ApplicationFeedbackPage {
   /** MoreDataAvailable reports whether another page exists. */
   "moreDataAvailable": boolean;
 }
+/** RequestApplicationFeedbackInput asks one Ashby user for feedback on an application. */
+export interface RequestApplicationFeedbackInput {
+  /** ApplicationID is the application UUID. */
+  "applicationId": string;
+  /** InterviewID is the interview definition UUID. */
+  "interviewId": string;
+  /** InterviewerUserID is the Ashby user UUID receiving the request. */
+  "interviewerUserId": string;
+}
+/** FeedbackRequestReceipt identifies the feedback request's interview event. */
+export interface FeedbackRequestReceipt {
+  /** ApplicationID is the application UUID. */
+  "applicationId": string;
+  /** InterviewEventID is the new event UUID. */
+  "interviewEventId": string;
+  /** InterviewerUserID is the requested user's UUID. */
+  "interviewerUserId": string;
+}
 /** FeedbackFieldSubmission supplies one answer using the Ashby form's field path. */
 export interface FeedbackFieldSubmission {
   /** Path is the exact field path from feedbackFormDefinition.info. */
@@ -190,6 +208,31 @@ export interface GetInterviewScheduleInput {
   /** InterviewScheduleID is the non-secret Ashby schedule UUID. */
   "interviewScheduleId": string;
 }
+/** InterviewScheduleInterviewer identifies an Ashby user by email. */
+export interface InterviewScheduleInterviewer {
+  /** Email is the interviewer's Ashby account email address. */
+  "email": string;
+  /** FeedbackRequired indicates whether this interviewer must submit feedback. */
+  "feedbackRequired"?: boolean | undefined;
+}
+/** InterviewScheduleEvent supplies a time range and interviewers. */
+export interface InterviewScheduleEvent {
+  /** StartTime is an RFC3339 timestamp. */
+  "startTime": string;
+  /** EndTime is an RFC3339 timestamp after StartTime. */
+  "endTime": string;
+  /** Interviewers are Ashby users who receive this interview. */
+  "interviewers": Array<InterviewScheduleInterviewer> | null;
+  /** InterviewID selects an interview definition; blank uses Ashby's default. */
+  "interviewId"?: string | undefined;
+}
+/** CreateInterviewScheduleInput creates a schedule for one application. */
+export interface CreateInterviewScheduleInput {
+  /** ApplicationID is the application UUID. */
+  "applicationId": string;
+  /** InterviewEvents contains one to ten scheduled events. */
+  "interviewEvents": Array<InterviewScheduleEvent> | null;
+}
 /** CancelInterviewScheduleInput identifies a schedule to cancel. */
 export interface CancelInterviewScheduleInput {
   /** InterviewScheduleID is the schedule UUID. */
@@ -239,6 +282,22 @@ export interface ApplicationPage {
 export interface GetApplicationInput {
   /** ApplicationID is a non-secret Ashby application UUID. */
   "applicationId": string;
+}
+/** CreateApplicationInput considers an existing candidate for an existing job. */
+export interface CreateApplicationInput {
+  /** CandidateID is the Ashby candidate UUID. */
+  "candidateId": string;
+  /** JobID is the Ashby job UUID. */
+  "jobId": string;
+}
+/** ChangeApplicationStageInput selects one interview stage without an archive email. */
+export interface ChangeApplicationStageInput {
+  /** ApplicationID is the Ashby application UUID. */
+  "applicationId": string;
+  /** InterviewStageID is the target stage UUID. */
+  "interviewStageId": string;
+  /** ArchiveReasonID is required by Ashby when the target is an Archived stage. */
+  "archiveReasonId"?: string | undefined;
 }
 /** TransferApplicationInput selects an absolute target job, plan, and stage. */
 export interface TransferApplicationInput {
@@ -316,6 +375,15 @@ export interface JobSearchResults {
   /** Jobs omits hiring-team and compensation details. */
   "jobs": Array<JobSummary> | null;
 }
+/** CreateJobInput supplies Ashby's required job title, team, and location. */
+export interface CreateJobInput {
+  /** Title is the complete job title, up to 512 bytes. */
+  "title": string;
+  /** TeamID is the Ashby team or department UUID. */
+  "teamId": string;
+  /** LocationID is the Ashby location UUID. */
+  "locationId": string;
+}
 /** UpdateJobTitleInput replaces a job title with one absolute value. */
 export interface UpdateJobTitleInput {
   /** JobID is the non-secret Ashby job UUID. */
@@ -358,6 +426,13 @@ export interface CandidateNotePage {
   "nextCursor"?: string | undefined;
   /** MoreDataAvailable reports whether another page exists. */
   "moreDataAvailable": boolean;
+}
+/** CreateCandidateNoteInput supplies a candidate ID and plaintext note. */
+export interface CreateCandidateNoteInput {
+  /** CandidateID is the non-secret UUID of the candidate. */
+  "candidateId": string;
+  /** Note is plaintext content, up to 8192 bytes; do not include secrets. */
+  "note": string;
 }
 /** ListCandidateProjectsInput selects one page of a candidate's projects. */
 export interface ListCandidateProjectsInput {
@@ -420,6 +495,11 @@ export interface CandidateSearchResults {
   /** Candidates omits contact details and all other sensitive profile fields. */
   "candidates": Array<CandidateProfile> | null;
 }
+/** CreateCandidateInput supplies the candidate's complete display name. */
+export interface CreateCandidateInput {
+  /** Name is the first and last name, up to 512 bytes; blank is invalid. */
+  "name": string;
+}
 /** CandidateTagInput identifies the candidate and existing tag to associate or disassociate. */
 export interface CandidateTagInput {
   /** CandidateID is the candidate UUID from Ashby Candidates or candidate.list. */
@@ -480,6 +560,20 @@ export const ApplicationFeedbackPageSchema = z.strictObject({
   "nextCursor": z.string().optional(),
   "moreDataAvailable": z.boolean(),
 }) satisfies z.ZodType<ApplicationFeedbackPage>;
+
+/** Runtime validator for RequestApplicationFeedbackInput. */
+export const RequestApplicationFeedbackInputSchema = z.strictObject({
+  "applicationId": z.string(),
+  "interviewId": z.string(),
+  "interviewerUserId": z.string(),
+}) satisfies z.ZodType<RequestApplicationFeedbackInput>;
+
+/** Runtime validator for FeedbackRequestReceipt. */
+export const FeedbackRequestReceiptSchema = z.strictObject({
+  "applicationId": z.string(),
+  "interviewEventId": z.string(),
+  "interviewerUserId": z.string(),
+}) satisfies z.ZodType<FeedbackRequestReceipt>;
 
 /** Runtime validator for FeedbackFieldSubmission. */
 export const FeedbackFieldSubmissionSchema = z.strictObject({
@@ -556,6 +650,26 @@ export const GetInterviewScheduleInputSchema = z.strictObject({
   "interviewScheduleId": z.string(),
 }) satisfies z.ZodType<GetInterviewScheduleInput>;
 
+/** Runtime validator for InterviewScheduleInterviewer. */
+export const InterviewScheduleInterviewerSchema = z.strictObject({
+  "email": z.string(),
+  "feedbackRequired": z.boolean().optional(),
+}) satisfies z.ZodType<InterviewScheduleInterviewer>;
+
+/** Runtime validator for InterviewScheduleEvent. */
+export const InterviewScheduleEventSchema = z.strictObject({
+  "startTime": z.string(),
+  "endTime": z.string(),
+  "interviewers": z.array(InterviewScheduleInterviewerSchema).nullable(),
+  "interviewId": z.string().optional(),
+}) satisfies z.ZodType<InterviewScheduleEvent>;
+
+/** Runtime validator for CreateInterviewScheduleInput. */
+export const CreateInterviewScheduleInputSchema = z.strictObject({
+  "applicationId": z.string(),
+  "interviewEvents": z.array(InterviewScheduleEventSchema).nullable(),
+}) satisfies z.ZodType<CreateInterviewScheduleInput>;
+
 /** Runtime validator for CancelInterviewScheduleInput. */
 export const CancelInterviewScheduleInputSchema = z.strictObject({
   "interviewScheduleId": z.string(),
@@ -595,6 +709,19 @@ export const ApplicationPageSchema = z.strictObject({
 export const GetApplicationInputSchema = z.strictObject({
   "applicationId": z.string(),
 }) satisfies z.ZodType<GetApplicationInput>;
+
+/** Runtime validator for CreateApplicationInput. */
+export const CreateApplicationInputSchema = z.strictObject({
+  "candidateId": z.string(),
+  "jobId": z.string(),
+}) satisfies z.ZodType<CreateApplicationInput>;
+
+/** Runtime validator for ChangeApplicationStageInput. */
+export const ChangeApplicationStageInputSchema = z.strictObject({
+  "applicationId": z.string(),
+  "interviewStageId": z.string(),
+  "archiveReasonId": z.string().optional(),
+}) satisfies z.ZodType<ChangeApplicationStageInput>;
 
 /** Runtime validator for TransferApplicationInput. */
 export const TransferApplicationInputSchema = z.strictObject({
@@ -659,6 +786,13 @@ export const JobSearchResultsSchema = z.strictObject({
   "jobs": z.array(JobSummarySchema).nullable(),
 }) satisfies z.ZodType<JobSearchResults>;
 
+/** Runtime validator for CreateJobInput. */
+export const CreateJobInputSchema = z.strictObject({
+  "title": z.string(),
+  "teamId": z.string(),
+  "locationId": z.string(),
+}) satisfies z.ZodType<CreateJobInput>;
+
 /** Runtime validator for UpdateJobTitleInput. */
 export const UpdateJobTitleInputSchema = z.strictObject({
   "jobId": z.string(),
@@ -692,6 +826,12 @@ export const CandidateNotePageSchema = z.strictObject({
   "nextCursor": z.string().optional(),
   "moreDataAvailable": z.boolean(),
 }) satisfies z.ZodType<CandidateNotePage>;
+
+/** Runtime validator for CreateCandidateNoteInput. */
+export const CreateCandidateNoteInputSchema = z.strictObject({
+  "candidateId": z.string(),
+  "note": z.string(),
+}) satisfies z.ZodType<CreateCandidateNoteInput>;
 
 /** Runtime validator for ListCandidateProjectsInput. */
 export const ListCandidateProjectsInputSchema = z.strictObject({
@@ -740,6 +880,11 @@ export const SearchCandidatesInputSchema = z.strictObject({
 export const CandidateSearchResultsSchema = z.strictObject({
   "candidates": z.array(CandidateProfileSchema).nullable(),
 }) satisfies z.ZodType<CandidateSearchResults>;
+
+/** Runtime validator for CreateCandidateInput. */
+export const CreateCandidateInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CreateCandidateInput>;
 
 /** Runtime validator for CandidateTagInput. */
 export const CandidateTagInputSchema = z.strictObject({

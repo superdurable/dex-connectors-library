@@ -99,6 +99,9 @@ func (operation CreateJobOperation) Invoke(call sdkgo.Call, input CreateJobInput
 		return sdkgo.NewMutationRetry[JobSummary](jobFailure("createJob", sdkgo.FailureProtocol, "Ashby accepted job creation but returned an unusable response"), 0)
 	}
 	if rejectionCode != "" {
+		if !isDefiniteAshbyBusinessRefusal(response.body) {
+			return sdkgo.NewMutationRetry[JobSummary](jobFailure("createJob", sdkgo.FailureTransport, "Ashby write response does not prove refusal"), 0)
+		}
 		if decision.MaximumPriorSends > 0 {
 			return sdkgo.NewMutationRetry[JobSummary](jobFailure("createJob", sdkgo.FailureProviderRejection, "an earlier job create may have succeeded"), 0)
 		}

@@ -6,6 +6,7 @@ import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, pars
 import { GetCandidateDefinition } from './generated/definitions.js';
 import type { Config, Credentials, CandidateProfile, GetCandidateInput } from './generated/models.js';
 
+import * as limited from './limited.js';
 import * as mutations from './mutations.js';
 import * as queries from './queries.js';
 
@@ -73,6 +74,14 @@ export class AshbyClient {
   /** Bind the addCandidateTag Mutation. */ addCandidateTag(): mutations.AddCandidateTagOperation { return new mutations.AddCandidateTagOperation(this); }
   /** Bind the removeCandidateTag Mutation. */ removeCandidateTag(): mutations.RemoveCandidateTagOperation { return new mutations.RemoveCandidateTagOperation(this); }
   /** Bind the updateCandidate Mutation. */ updateCandidate(): mutations.UpdateCandidateOperation { return new mutations.UpdateCandidateOperation(this); }
+
+  /** Bind the requestApplicationFeedback Mutation. */ requestApplicationFeedback(): limited.RequestApplicationFeedbackOperation { return new limited.RequestApplicationFeedbackOperation(this); }
+  /** Bind the createInterviewSchedule Mutation. */ createInterviewSchedule(): limited.CreateInterviewScheduleOperation { return new limited.CreateInterviewScheduleOperation(this); }
+  /** Bind the createApplication Mutation. */ createApplication(): limited.CreateApplicationOperation { return new limited.CreateApplicationOperation(this); }
+  /** Bind the changeApplicationStage Mutation. */ changeApplicationStage(): limited.ChangeApplicationStageOperation { return new limited.ChangeApplicationStageOperation(this); }
+  /** Bind the createJob Mutation. */ createJob(): limited.CreateJobOperation { return new limited.CreateJobOperation(this); }
+  /** Bind the createCandidateNote Mutation. */ createCandidateNote(): limited.CreateCandidateNoteOperation { return new limited.CreateCandidateNoteOperation(this); }
+  /** Bind the createCandidate Mutation. */ createCandidate(): limited.CreateCandidateOperation { return new limited.CreateCandidateOperation(this); }
 
   /** Resolve the API key and send one bounded candidate lookup. */
   async get(call: Call, candidateID: string): Promise<Exchange> {

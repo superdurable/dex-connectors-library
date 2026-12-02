@@ -12,7 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.ashby import new_project_connection
 
-from . import reads, writes
+from . import bounded_writes, reads, writes
 from .flow import CONNECTION_NAME, CandidateInspectionFlow
 
 
@@ -53,6 +53,13 @@ async def run_worker() -> None:
                 writes.AddCandidateTagFlow(connection),
                 writes.RemoveCandidateTagFlow(connection),
                 writes.UpdateCandidateFlow(connection),
+                bounded_writes.RequestApplicationFeedbackFlow(connection),
+                bounded_writes.CreateInterviewScheduleFlow(connection),
+                bounded_writes.CreateApplicationFlow(connection),
+                bounded_writes.ChangeApplicationStageFlow(connection),
+                bounded_writes.CreateJobFlow(connection),
+                bounded_writes.CreateCandidateNoteFlow(connection),
+                bounded_writes.CreateCandidateFlow(connection),
             ],
             allow_async_handlers=True,
         )

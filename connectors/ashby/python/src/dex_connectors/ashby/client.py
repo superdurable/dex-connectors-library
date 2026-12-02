@@ -38,7 +38,7 @@ from ._generated.definitions import GET_CANDIDATE_DEFINITION
 from .models import CandidateProfile, GetCandidateInput
 
 if TYPE_CHECKING:
-    from . import mutations, queries
+    from . import limited, mutations, queries
 
 
 @dataclass(frozen=True, slots=True)
@@ -289,6 +289,48 @@ class Client:
         from .mutations import UpdateCandidateOperation
 
         return UpdateCandidateOperation(self)
+
+    def request_application_feedback(self) -> limited.RequestApplicationFeedbackOperation:
+        """Bind the requestApplicationFeedback Mutation."""
+        from .limited import RequestApplicationFeedbackOperation
+
+        return RequestApplicationFeedbackOperation(self)
+
+    def create_interview_schedule(self) -> limited.CreateInterviewScheduleOperation:
+        """Bind the createInterviewSchedule Mutation."""
+        from .limited import CreateInterviewScheduleOperation
+
+        return CreateInterviewScheduleOperation(self)
+
+    def create_application(self) -> limited.CreateApplicationOperation:
+        """Bind the createApplication Mutation."""
+        from .limited import CreateApplicationOperation
+
+        return CreateApplicationOperation(self)
+
+    def change_application_stage(self) -> limited.ChangeApplicationStageOperation:
+        """Bind the changeApplicationStage Mutation."""
+        from .limited import ChangeApplicationStageOperation
+
+        return ChangeApplicationStageOperation(self)
+
+    def create_job(self) -> limited.CreateJobOperation:
+        """Bind the createJob Mutation."""
+        from .limited import CreateJobOperation
+
+        return CreateJobOperation(self)
+
+    def create_candidate_note(self) -> limited.CreateCandidateNoteOperation:
+        """Bind the createCandidateNote Mutation."""
+        from .limited import CreateCandidateNoteOperation
+
+        return CreateCandidateNoteOperation(self)
+
+    def create_candidate(self) -> limited.CreateCandidateOperation:
+        """Bind the createCandidate Mutation."""
+        from .limited import CreateCandidateOperation
+
+        return CreateCandidateOperation(self)
 
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""

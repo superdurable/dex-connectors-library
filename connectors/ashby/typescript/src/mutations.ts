@@ -49,6 +49,7 @@ export abstract class AshbyMutation<Input, Output> implements Mutation<Input, Ou
     try {
       const document = object(JSON.parse(Buffer.from(response.body).toString('utf8')));
       if (document.success === false) {
+        if (document.results != null) object(document.results);
         const code = text(object(document.errorInfo), 'code');
         if (!(options.candidate ? code.trim() : code)) throw new TypeError('Ashby write error code is missing');
         if (isRetry || !isBusinessRefusal(document, code)) return this.retry('TRANSPORT', 'Earlier Ashby write remains unconfirmed');
@@ -101,11 +102,11 @@ export function isBusinessRefusal(document: Record<string, unknown>, code: strin
   return Boolean(code.trim()) && isEmptyResponseField(document.data) && isEmptyResponseField(document.results);
 }
 
-function validIDs(...values: string[]): boolean {
+export function validIDs(...values: string[]): boolean {
   return values.every(isValidCandidateID);
 }
 
-function confirmed<Output>(value: Output, matches: (value: Output) => boolean): Output {
+export function confirmed<Output>(value: Output, matches: (value: Output) => boolean): Output {
   if (!matches(value)) throw new TypeError('Ashby returned a different resource or outcome');
   return value;
 }

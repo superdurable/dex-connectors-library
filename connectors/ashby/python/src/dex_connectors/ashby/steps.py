@@ -6,6 +6,12 @@ from ._generated.steps import new_add_candidate_project_step as new_add_candidat
 from ._generated.steps import new_add_candidate_tag_step as new_add_candidate_tag_step
 from ._generated.steps import new_cancel_interview_event_step as new_cancel_interview_event_step
 from ._generated.steps import new_cancel_interview_schedule_step as new_cancel_interview_schedule_step
+from ._generated.steps import new_change_application_stage_step as new_change_application_stage_step
+from ._generated.steps import new_create_application_step as new_create_application_step
+from ._generated.steps import new_create_candidate_note_step as new_create_candidate_note_step
+from ._generated.steps import new_create_candidate_step as new_create_candidate_step
+from ._generated.steps import new_create_interview_schedule_step as new_create_interview_schedule_step
+from ._generated.steps import new_create_job_step as new_create_job_step
 from ._generated.steps import new_delete_application_step as new_delete_application_step
 from ._generated.steps import new_get_application_step as new_get_application_step
 from ._generated.steps import new_get_candidate_step as new_get_candidate_step
@@ -22,6 +28,7 @@ from ._generated.steps import new_list_interviews_step as new_list_interviews_st
 from ._generated.steps import new_list_jobs_step as new_list_jobs_step
 from ._generated.steps import new_remove_candidate_project_step as new_remove_candidate_project_step
 from ._generated.steps import new_remove_candidate_tag_step as new_remove_candidate_tag_step
+from ._generated.steps import new_request_application_feedback_step as new_request_application_feedback_step
 from ._generated.steps import new_search_candidates_step as new_search_candidates_step
 from ._generated.steps import new_search_jobs_step as new_search_jobs_step
 from ._generated.steps import new_set_application_source_step as new_set_application_source_step

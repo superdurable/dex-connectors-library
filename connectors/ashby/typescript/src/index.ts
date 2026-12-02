@@ -38,3 +38,12 @@ export {
   RemoveCandidateTagOperation,
   UpdateCandidateOperation,
 } from './mutations.js';
+export {
+  RequestApplicationFeedbackOperation,
+  CreateInterviewScheduleOperation,
+  CreateApplicationOperation,
+  ChangeApplicationStageOperation,
+  CreateJobOperation,
+  CreateCandidateNoteOperation,
+  CreateCandidateOperation,
+} from './limited.js';
