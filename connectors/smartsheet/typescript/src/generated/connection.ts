@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListSheetsInput, SheetPage, GetSheetInput, Sheet } from './models.js';
+import type { ListSheetsInput, SheetPage, GetSheetInput, Sheet, GetRowInput, SheetRow, ListColumnsInput, ColumnPage, GetColumnInput, ColumnSummary, GetFolderInput, FolderSummary, ListWorkspacesInput, WorkspacePage, GetWorkspaceInput, WorkspaceSummary } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,18 @@ export interface Operations {
   listSheets(): Query<ListSheetsInput, SheetPage>;
   /** Invoke getSheet through this connection. */
   getSheet(): Query<GetSheetInput, Sheet>;
+  /** Invoke getRow through this connection. */
+  getRow(): Query<GetRowInput, SheetRow>;
+  /** Invoke listColumns through this connection. */
+  listColumns(): Query<ListColumnsInput, ColumnPage>;
+  /** Invoke getColumn through this connection. */
+  getColumn(): Query<GetColumnInput, ColumnSummary>;
+  /** Invoke getFolder through this connection. */
+  getFolder(): Query<GetFolderInput, FolderSummary>;
+  /** Invoke listWorkspaces through this connection. */
+  listWorkspaces(): Query<ListWorkspacesInput, WorkspacePage>;
+  /** Invoke getWorkspace through this connection. */
+  getWorkspace(): Query<GetWorkspaceInput, WorkspaceSummary>;
 }
 
 /** Named connector connection kept outside Flow state. */

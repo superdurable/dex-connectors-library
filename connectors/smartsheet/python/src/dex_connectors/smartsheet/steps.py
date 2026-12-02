@@ -15,12 +15,18 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_get_column_step as new_get_column_step
+from ._generated.steps import new_get_folder_step as new_get_folder_step
+from ._generated.steps import new_get_row_step as new_get_row_step
 from ._generated.steps import (
     new_get_sheet_step as new_get_sheet_step,
 )
+from ._generated.steps import new_get_workspace_step as new_get_workspace_step
+from ._generated.steps import new_list_columns_step as new_list_columns_step
 from ._generated.steps import (
     new_list_sheets_step as new_list_sheets_step,
 )
+from ._generated.steps import new_list_workspaces_step as new_list_workspaces_step
 from .connection import Connection as Connection
 from .models import GetSheetInput as GetSheetInput
 from .models import ListSheetsInput as ListSheetsInput

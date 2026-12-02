@@ -70,3 +70,193 @@ export const GetSheetDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getSheet. */
 export const GetSheetMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getRow. */
+export const GetRowBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Smartsheet returned the row. */
+export const GetRowBranchFound = GetRowBranch.Found;
+/** Smartsheet did not find the row. */
+export const GetRowBranchNotFound = GetRowBranch.NotFound;
+/** Smartsheet rejected the read. */
+export const GetRowBranchProviderRejected = GetRowBranch.ProviderRejected;
+/** Smartsheet returned malformed row JSON. */
+export const GetRowBranchInvalidResponse = GetRowBranch.InvalidResponse;
+/** Row ID or credentials are invalid. */
+export const GetRowBranchDefect = GetRowBranch.Defect;
+/** Manifest definition for getRow. */
+export const GetRowDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getRow" },
+  branches: [
+    { id: "found", description: "Smartsheet returned the row." },
+    { id: "notFound", description: "Smartsheet did not find the row.", optional: true },
+    { id: "providerRejected", description: "Smartsheet rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Smartsheet returned malformed row JSON.", optional: true },
+    { id: "defect", description: "Row ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for getRow. */
+export const GetRowMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listColumns. */
+export const ListColumnsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Smartsheet returned the column page. */
+export const ListColumnsBranchListed = ListColumnsBranch.Listed;
+/** Smartsheet rejected the read. */
+export const ListColumnsBranchProviderRejected = ListColumnsBranch.ProviderRejected;
+/** Smartsheet returned invalid column JSON. */
+export const ListColumnsBranchInvalidResponse = ListColumnsBranch.InvalidResponse;
+/** Sheet ID or credentials are invalid. */
+export const ListColumnsBranchDefect = ListColumnsBranch.Defect;
+/** Manifest definition for listColumns. */
+export const ListColumnsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listColumns" },
+  branches: [
+    { id: "listed", description: "Smartsheet returned the column page." },
+    { id: "providerRejected", description: "Smartsheet rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Smartsheet returned invalid column JSON.", optional: true },
+    { id: "defect", description: "Sheet ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for listColumns. */
+export const ListColumnsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getColumn. */
+export const GetColumnBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Smartsheet returned the column. */
+export const GetColumnBranchFound = GetColumnBranch.Found;
+/** Smartsheet did not find the column. */
+export const GetColumnBranchNotFound = GetColumnBranch.NotFound;
+/** Smartsheet rejected the read. */
+export const GetColumnBranchProviderRejected = GetColumnBranch.ProviderRejected;
+/** Smartsheet returned invalid column JSON. */
+export const GetColumnBranchInvalidResponse = GetColumnBranch.InvalidResponse;
+/** Sheet or column ID is invalid. */
+export const GetColumnBranchDefect = GetColumnBranch.Defect;
+/** Manifest definition for getColumn. */
+export const GetColumnDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getColumn" },
+  branches: [
+    { id: "found", description: "Smartsheet returned the column." },
+    { id: "notFound", description: "Smartsheet did not find the column.", optional: true },
+    { id: "providerRejected", description: "Smartsheet rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Smartsheet returned invalid column JSON.", optional: true },
+    { id: "defect", description: "Sheet or column ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for getColumn. */
+export const GetColumnMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getFolder. */
+export const GetFolderBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Smartsheet found the folder. */
+export const GetFolderBranchFound = GetFolderBranch.Found;
+/** Folder notFound outcome. */
+export const GetFolderBranchNotFound = GetFolderBranch.NotFound;
+/** Folder providerRejected outcome. */
+export const GetFolderBranchProviderRejected = GetFolderBranch.ProviderRejected;
+/** Folder invalidResponse outcome. */
+export const GetFolderBranchInvalidResponse = GetFolderBranch.InvalidResponse;
+/** Folder defect outcome. */
+export const GetFolderBranchDefect = GetFolderBranch.Defect;
+/** Manifest definition for getFolder. */
+export const GetFolderDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getFolder" },
+  branches: [
+    { id: "found", description: "Smartsheet found the folder." },
+    { id: "notFound", description: "Folder notFound outcome.", optional: true },
+    { id: "providerRejected", description: "Folder providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "Folder invalidResponse outcome.", optional: true },
+    { id: "defect", description: "Folder defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for getFolder. */
+export const GetFolderMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listWorkspaces. */
+export const ListWorkspacesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Smartsheet listed the workspace. */
+export const ListWorkspacesBranchListed = ListWorkspacesBranch.Listed;
+/** Workspace providerRejected outcome. */
+export const ListWorkspacesBranchProviderRejected = ListWorkspacesBranch.ProviderRejected;
+/** Workspace invalidResponse outcome. */
+export const ListWorkspacesBranchInvalidResponse = ListWorkspacesBranch.InvalidResponse;
+/** Workspace defect outcome. */
+export const ListWorkspacesBranchDefect = ListWorkspacesBranch.Defect;
+/** Manifest definition for listWorkspaces. */
+export const ListWorkspacesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listWorkspaces" },
+  branches: [
+    { id: "listed", description: "Smartsheet listed the workspace." },
+    { id: "providerRejected", description: "Workspace providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "Workspace invalidResponse outcome.", optional: true },
+    { id: "defect", description: "Workspace defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for listWorkspaces. */
+export const ListWorkspacesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getWorkspace. */
+export const GetWorkspaceBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Smartsheet found the workspace. */
+export const GetWorkspaceBranchFound = GetWorkspaceBranch.Found;
+/** Workspace notFound outcome. */
+export const GetWorkspaceBranchNotFound = GetWorkspaceBranch.NotFound;
+/** Workspace providerRejected outcome. */
+export const GetWorkspaceBranchProviderRejected = GetWorkspaceBranch.ProviderRejected;
+/** Workspace invalidResponse outcome. */
+export const GetWorkspaceBranchInvalidResponse = GetWorkspaceBranch.InvalidResponse;
+/** Workspace defect outcome. */
+export const GetWorkspaceBranchDefect = GetWorkspaceBranch.Defect;
+/** Manifest definition for getWorkspace. */
+export const GetWorkspaceDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getWorkspace" },
+  branches: [
+    { id: "found", description: "Smartsheet found the workspace." },
+    { id: "notFound", description: "Workspace notFound outcome.", optional: true },
+    { id: "providerRejected", description: "Workspace providerRejected outcome.", optional: true },
+    { id: "invalidResponse", description: "Workspace invalidResponse outcome.", optional: true },
+    { id: "defect", description: "Workspace defect outcome.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 45000, executeDurability: "async" },
+};
+/** Manifest metadata for getWorkspace. */
+export const GetWorkspaceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

@@ -11,13 +11,13 @@ spec:
   provider: smartsheet
   languages:
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-smartsheet'
-      operations: [listSheets, getSheet]
+      operations: [listSheets, getSheet, getRow, listColumns, getColumn, getFolder, listWorkspaces, getWorkspace]
       triggers: []
     python:
-      version: v0.1.0
-      operations: [listSheets, getSheet]
+      version: v0.2.0
+      operations: [listSheets, getSheet, getRow, listColumns, getColumn, getFolder, listWorkspaces, getWorkspace]
       triggers: []
   codegen:
     go:

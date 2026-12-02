@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Smartsheet sheet Queries for Dex connector Steps."""
+"""Smartsheet Queries for Dex connector Steps."""
 
 from .client import (
     CONNECTOR_ID,
@@ -19,10 +19,69 @@ from .client import (
     ListSheetsOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import GetSheetInput, ListSheetsInput, Sheet, SheetColumn, SheetPage, SheetRow, SheetSummary
-from .steps import new_get_sheet_step, new_list_sheets_step
+from .models import (
+    ColumnPage,
+    ColumnSummary,
+    FolderSummary,
+    GetColumnInput,
+    GetFolderInput,
+    GetRowInput,
+    GetSheetInput,
+    GetWorkspaceInput,
+    ListColumnsInput,
+    ListSheetsInput,
+    ListWorkspacesInput,
+    Sheet,
+    SheetColumn,
+    SheetPage,
+    SheetRow,
+    SheetSummary,
+    WorkspacePage,
+    WorkspaceSummary,
+)
+from .queries import (
+    GetColumnOperation,
+    GetFolderOperation,
+    GetRowOperation,
+    GetWorkspaceOperation,
+    ListColumnsOperation,
+    ListWorkspacesOperation,
+)
+from .steps import (
+    new_get_column_step,
+    new_get_folder_step,
+    new_get_row_step,
+    new_get_sheet_step,
+    new_get_workspace_step,
+    new_list_columns_step,
+    new_list_sheets_step,
+    new_list_workspaces_step,
+)
 
 __all__ = [
+    "GetRowOperation",
+    "ListColumnsOperation",
+    "GetColumnOperation",
+    "GetFolderOperation",
+    "ListWorkspacesOperation",
+    "GetWorkspaceOperation",
+    "new_get_column_step",
+    "new_get_folder_step",
+    "new_get_row_step",
+    "new_get_workspace_step",
+    "new_list_columns_step",
+    "new_list_workspaces_step",
+    "ColumnPage",
+    "ColumnSummary",
+    "FolderSummary",
+    "GetColumnInput",
+    "GetFolderInput",
+    "GetRowInput",
+    "GetWorkspaceInput",
+    "ListColumnsInput",
+    "ListWorkspacesInput",
+    "WorkspacePage",
+    "WorkspaceSummary",
     "Client",
     "Config",
     "Connection",

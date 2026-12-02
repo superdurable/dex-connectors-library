@@ -17,7 +17,17 @@ import connector_scenarios as conformance  # noqa: E402
 SCENARIOS = [
     scenario
     for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/smartsheet/scenarios.json")
-    if scenario["operation"] in {"listSheets", "getSheet"}
+    if scenario["operation"]
+    in {
+        "listSheets",
+        "getSheet",
+        "getRow",
+        "listColumns",
+        "getColumn",
+        "getFolder",
+        "listWorkspaces",
+        "getWorkspace",
+    }
 ]
 CONNECTION = sdk.ConnectionRef("smartsheet", "smartsheet")
 ADAPTER = conformance.PythonOperationAdapter(

@@ -644,6 +644,72 @@
     },
     {
       "callId": "11111111-1111-4111-8111-111111111111",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "cells": [],
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "rowId": 0,
+        "sheetId": 1001
+      },
+      "name": "getRow-defect",
+      "operation": "getRow"
+    },
+    {
+      "callId": "11111111-1111-4111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "{\"id\":3001,\"cells\":[{\"columnId\":2001,\"value\":9007199254740993}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/2.0/sheets/1001/rows/3001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "cells": [
+            {
+              "columnId": 2001,
+              "value": 9007199254740993
+            }
+          ],
+          "id": 3001
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "rowId": 3001,
+        "sheetId": 1001
+      },
+      "name": "getRow-exact-cell-value",
+      "operation": "getRow"
+    },
+    {
+      "callId": "11111111-1111-4111-8111-111111111111",
       "exchanges": [
         {
           "body": "",
@@ -6107,6 +6173,61 @@
         "maxItems": 100
       },
       "name": "listWorkspaces-listed",
+      "operation": "listWorkspaces"
+    },
+    {
+      "callId": "11111111-1111-4111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "{\"data\":[{\"id\":4001,\"name\":\"Meridian Workspace\"}],\"lastKey\":\"after-token\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/2.0/workspaces",
+          "query": {
+            "lastKey": [
+              "next +/*頁~"
+            ],
+            "maxItems": [
+              "100"
+            ],
+            "paginationType": [
+              "token"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-secret-key"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "lastKey": "after-token",
+          "workspaces": [
+            {
+              "id": 4001,
+              "name": "Meridian Workspace"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "lastKey": "next +/*頁~",
+        "maxItems": 100
+      },
+      "name": "listWorkspaces-escaped-continuation",
       "operation": "listWorkspaces"
     },
     {

@@ -5,7 +5,7 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListSheetsInput, SheetPage, GetSheetInput, Sheet } from './models.js';
+import type { ListSheetsInput, SheetPage, GetSheetInput, Sheet, GetRowInput, SheetRow, ListColumnsInput, ColumnPage, GetColumnInput, ColumnSummary, GetFolderInput, FolderSummary, ListWorkspacesInput, WorkspacePage, GetWorkspaceInput, WorkspaceSummary } from './models.js';
 
 /** Configuration for the listSheets connector Step. */
 export interface ListSheetsStepConfig<StepInput, OperationInput = ListSheetsInput, OperationOutput = SheetPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -58,6 +58,186 @@ export function newGetSheetStep<StepInput, OperationInput = GetSheetInput, Opera
   const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSheet(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getRow connector Step. */
+export interface GetRowStepConfig<StepInput, OperationInput = GetRowInput, OperationOutput = SheetRow> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getRow(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet returned the row. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Smartsheet did not find the row. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Smartsheet rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Smartsheet returned malformed row JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Row ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getRow Step from a named connection. */
+export function newGetRowStep<StepInput, OperationInput = GetRowInput, OperationOutput = SheetRow>(configuration: GetRowStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getRow(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listColumns connector Step. */
+export interface ListColumnsStepConfig<StepInput, OperationInput = ListColumnsInput, OperationOutput = ColumnPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listColumns(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet returned the column page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Smartsheet rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Smartsheet returned invalid column JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Sheet ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listColumns Step from a named connection. */
+export function newListColumnsStep<StepInput, OperationInput = ListColumnsInput, OperationOutput = ColumnPage>(configuration: ListColumnsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listColumns(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getColumn connector Step. */
+export interface GetColumnStepConfig<StepInput, OperationInput = GetColumnInput, OperationOutput = ColumnSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getColumn(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet returned the column. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Smartsheet did not find the column. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Smartsheet rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Smartsheet returned invalid column JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Sheet or column ID is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getColumn Step from a named connection. */
+export function newGetColumnStep<StepInput, OperationInput = GetColumnInput, OperationOutput = ColumnSummary>(configuration: GetColumnStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getColumn(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getFolder connector Step. */
+export interface GetFolderStepConfig<StepInput, OperationInput = GetFolderInput, OperationOutput = FolderSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getFolder(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet found the folder. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Folder notFound outcome. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Folder providerRejected outcome. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Folder invalidResponse outcome. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Folder defect outcome. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getFolder Step from a named connection. */
+export function newGetFolderStep<StepInput, OperationInput = GetFolderInput, OperationOutput = FolderSummary>(configuration: GetFolderStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getFolder(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listWorkspaces connector Step. */
+export interface ListWorkspacesStepConfig<StepInput, OperationInput = ListWorkspacesInput, OperationOutput = WorkspacePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listWorkspaces(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet listed the workspace. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Workspace providerRejected outcome. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Workspace invalidResponse outcome. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Workspace defect outcome. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listWorkspaces Step from a named connection. */
+export function newListWorkspacesStep<StepInput, OperationInput = ListWorkspacesInput, OperationOutput = WorkspacePage>(configuration: ListWorkspacesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listWorkspaces(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getWorkspace connector Step. */
+export interface GetWorkspaceStepConfig<StepInput, OperationInput = GetWorkspaceInput, OperationOutput = WorkspaceSummary> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getWorkspace(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Smartsheet found the workspace. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Workspace notFound outcome. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Workspace providerRejected outcome. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Workspace invalidResponse outcome. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Workspace defect outcome. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getWorkspace Step from a named connection. */
+export function newGetWorkspaceStep<StepInput, OperationInput = GetWorkspaceInput, OperationOutput = WorkspaceSummary>(configuration: GetWorkspaceStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getWorkspace(), connection: connection.reference, branches: [
     goToBranch("found", found),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),

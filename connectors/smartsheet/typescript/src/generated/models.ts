@@ -117,6 +117,83 @@ export interface Sheet {
   /** Rows contains the sheet rows returned by the API. */
   "rows": Array<SheetRow> | null;
 }
+/** GetRowInput identifies a row within a sheet. */
+export interface GetRowInput {
+  /** SheetID is the positive decimal sheet ID from Sheet Actions > Properties. */
+  "sheetId": number;
+  /** RowID is the positive decimal row ID returned by the API. */
+  "rowId": number;
+}
+/** ListColumnsInput selects one page of a sheet's columns. */
+export interface ListColumnsInput {
+  /** SheetID is the positive sheet ID. */
+  "sheetId": number;
+  /** Page is 1-based; zero selects the first page. */
+  "page"?: number | undefined;
+}
+/** ColumnSummary identifies a column and its provider type. */
+export interface ColumnSummary {
+  /** ID is the provider-assigned column ID. */
+  "id": number;
+  /** Title is the column display name. */
+  "title": string;
+  /** Type is the Smartsheet column type. */
+  "type": string;
+}
+/** ColumnPage is one page of columns. */
+export interface ColumnPage {
+  /** Columns holds the returned column definitions. */
+  "columns": Array<ColumnSummary> | null;
+  /** PageNumber is the returned 1-based page number. */
+  "pageNumber": number;
+  /** TotalCount is the number of columns in the sheet. */
+  "totalCount": number;
+}
+/** GetColumnInput identifies one column. */
+export interface GetColumnInput {
+  /** SheetID is the positive sheet ID. */
+  "sheetId": number;
+  /** ColumnID is the positive column ID. */
+  "columnId": number;
+}
+/** GetFolderInput identifies a folder. */
+export interface GetFolderInput {
+  /** FolderID is the positive folder ID. */
+  "folderId": number;
+}
+/** FolderSummary identifies a Smartsheet folder. */
+export interface FolderSummary {
+  /** ID is the provider-assigned folder ID. */
+  "id": number;
+  /** Name is the folder display name. */
+  "name": string;
+}
+/** ListWorkspacesInput selects a workspace page. */
+export interface ListWorkspacesInput {
+  /** MaxItems is the page size, from 100 to 1000; zero uses 100. */
+  "maxItems"?: number | undefined;
+  /** LastKey is the opaque token returned by the preceding page. */
+  "lastKey"?: string | undefined;
+}
+/** WorkspaceSummary identifies a Smartsheet workspace. */
+export interface WorkspaceSummary {
+  /** ID is the provider-assigned workspace ID. */
+  "id": number;
+  /** Name is the workspace display name. */
+  "name": string;
+}
+/** WorkspacePage is one token-paginated workspace result. */
+export interface WorkspacePage {
+  /** Workspaces holds accessible workspace identities. */
+  "workspaces": Array<WorkspaceSummary> | null;
+  /** LastKey is the token for the next page; blank means there is no next page. */
+  "lastKey": string;
+}
+/** GetWorkspaceInput identifies a workspace. */
+export interface GetWorkspaceInput {
+  /** WorkspaceID is the positive workspace ID. */
+  "workspaceId": number;
+}
 
 /** Runtime validator for ListSheetsInput. */
 export const ListSheetsInputSchema = z.strictObject({
@@ -161,3 +238,69 @@ export const SheetSchema = z.strictObject({
   "columns": z.array(SheetColumnSchema).nullable(),
   "rows": z.array(SheetRowSchema).nullable(),
 }) satisfies z.ZodType<Sheet>;
+
+/** Runtime validator for GetRowInput. */
+export const GetRowInputSchema = z.strictObject({
+  "sheetId": z.number().int(),
+  "rowId": z.number().int(),
+}) satisfies z.ZodType<GetRowInput>;
+
+/** Runtime validator for ListColumnsInput. */
+export const ListColumnsInputSchema = z.strictObject({
+  "sheetId": z.number().int(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListColumnsInput>;
+
+/** Runtime validator for ColumnSummary. */
+export const ColumnSummarySchema = z.strictObject({
+  "id": z.number().int(),
+  "title": z.string(),
+  "type": z.string(),
+}) satisfies z.ZodType<ColumnSummary>;
+
+/** Runtime validator for ColumnPage. */
+export const ColumnPageSchema = z.strictObject({
+  "columns": z.array(ColumnSummarySchema).nullable(),
+  "pageNumber": z.number().int(),
+  "totalCount": z.number().int(),
+}) satisfies z.ZodType<ColumnPage>;
+
+/** Runtime validator for GetColumnInput. */
+export const GetColumnInputSchema = z.strictObject({
+  "sheetId": z.number().int(),
+  "columnId": z.number().int(),
+}) satisfies z.ZodType<GetColumnInput>;
+
+/** Runtime validator for GetFolderInput. */
+export const GetFolderInputSchema = z.strictObject({
+  "folderId": z.number().int(),
+}) satisfies z.ZodType<GetFolderInput>;
+
+/** Runtime validator for FolderSummary. */
+export const FolderSummarySchema = z.strictObject({
+  "id": z.number().int(),
+  "name": z.string(),
+}) satisfies z.ZodType<FolderSummary>;
+
+/** Runtime validator for ListWorkspacesInput. */
+export const ListWorkspacesInputSchema = z.strictObject({
+  "maxItems": z.number().int().optional(),
+  "lastKey": z.string().optional(),
+}) satisfies z.ZodType<ListWorkspacesInput>;
+
+/** Runtime validator for WorkspaceSummary. */
+export const WorkspaceSummarySchema = z.strictObject({
+  "id": z.number().int(),
+  "name": z.string(),
+}) satisfies z.ZodType<WorkspaceSummary>;
+
+/** Runtime validator for WorkspacePage. */
+export const WorkspacePageSchema = z.strictObject({
+  "workspaces": z.array(WorkspaceSummarySchema).nullable(),
+  "lastKey": z.string(),
+}) satisfies z.ZodType<WorkspacePage>;
+
+/** Runtime validator for GetWorkspaceInput. */
+export const GetWorkspaceInputSchema = z.strictObject({
+  "workspaceId": z.number().int(),
+}) satisfies z.ZodType<GetWorkspaceInput>;

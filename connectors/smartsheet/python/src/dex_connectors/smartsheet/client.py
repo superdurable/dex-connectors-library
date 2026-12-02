@@ -7,7 +7,7 @@ from collections.abc import Callable
 from dataclasses import dataclass as dataclass
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import httpx
 from dex_connectors.sdk import BranchDefinition as BranchDefinition
@@ -79,6 +79,16 @@ from ._generated.definitions import (
 )
 from .models import GetSheetInput, ListSheetsInput, Sheet, SheetColumn, SheetPage, SheetRow, SheetSummary
 
+if TYPE_CHECKING:
+    from .queries import (
+        GetColumnOperation,
+        GetFolderOperation,
+        GetRowOperation,
+        GetWorkspaceOperation,
+        ListColumnsOperation,
+        ListWorkspacesOperation,
+    )
+
 _DEFAULT_BASE_URL = "https://api.smartsheet.com/2.0"
 _DEFAULT_TIMEOUT_SECONDS = 30
 _DEFAULT_MAX_RESPONSE_BYTES = 4_194_304
@@ -115,6 +125,42 @@ class Client:
     def get_sheet(self) -> "GetSheetOperation":
         """Bind the sheet lookup Query to this client."""
         return GetSheetOperation(self)
+
+    def get_row(self) -> "GetRowOperation":
+        """Bind the getRow Query to this client."""
+        from .queries import GetRowOperation
+
+        return GetRowOperation(self)
+
+    def list_columns(self) -> "ListColumnsOperation":
+        """Bind the listColumns Query to this client."""
+        from .queries import ListColumnsOperation
+
+        return ListColumnsOperation(self)
+
+    def get_column(self) -> "GetColumnOperation":
+        """Bind the getColumn Query to this client."""
+        from .queries import GetColumnOperation
+
+        return GetColumnOperation(self)
+
+    def get_folder(self) -> "GetFolderOperation":
+        """Bind the getFolder Query to this client."""
+        from .queries import GetFolderOperation
+
+        return GetFolderOperation(self)
+
+    def list_workspaces(self) -> "ListWorkspacesOperation":
+        """Bind the listWorkspaces Query to this client."""
+        from .queries import ListWorkspacesOperation
+
+        return ListWorkspacesOperation(self)
+
+    def get_workspace(self) -> "GetWorkspaceOperation":
+        """Bind the getWorkspace Query to this client."""
+        from .queries import GetWorkspaceOperation
+
+        return GetWorkspaceOperation(self)
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""

@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListSheetsInput, SheetSummary, SheetPage, GetSheetInput, SheetColumn, SheetRow, Sheet } from './models.js';
-import { ListSheetsInputSchema, SheetSummarySchema, SheetPageSchema, GetSheetInputSchema, SheetColumnSchema, SheetRowSchema, SheetSchema } from './models.js';
-import { ProviderID, ConnectorID, ListSheetsDefinition, GetSheetDefinition } from './definitions.js';
+import type { ListSheetsInput, SheetSummary, SheetPage, GetSheetInput, SheetColumn, SheetRow, Sheet, GetRowInput, ListColumnsInput, ColumnSummary, ColumnPage, GetColumnInput, GetFolderInput, FolderSummary, ListWorkspacesInput, WorkspaceSummary, WorkspacePage, GetWorkspaceInput } from './models.js';
+import { ListSheetsInputSchema, SheetSummarySchema, SheetPageSchema, GetSheetInputSchema, SheetColumnSchema, SheetRowSchema, SheetSchema, GetRowInputSchema, ListColumnsInputSchema, ColumnSummarySchema, ColumnPageSchema, GetColumnInputSchema, GetFolderInputSchema, FolderSummarySchema, ListWorkspacesInputSchema, WorkspaceSummarySchema, WorkspacePageSchema, GetWorkspaceInputSchema } from './models.js';
+import { ProviderID, ConnectorID, ListSheetsDefinition, GetSheetDefinition, GetRowDefinition, ListColumnsDefinition, GetColumnDefinition, GetFolderDefinition, ListWorkspacesDefinition, GetWorkspaceDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListSheetsInput in scripted cases. */
@@ -43,6 +43,58 @@ export const emptySheet: Sheet = SheetSchema.parse({
   "name": '',
   "columns": [],
   "rows": [],
+});
+/** Go zero value for GetRowInput in scripted cases. */
+export const emptyGetRowInput: GetRowInput = GetRowInputSchema.parse({
+  "sheetId": 0,
+  "rowId": 0,
+});
+/** Go zero value for ListColumnsInput in scripted cases. */
+export const emptyListColumnsInput: ListColumnsInput = ListColumnsInputSchema.parse({
+  "sheetId": 0,
+});
+/** Go zero value for ColumnSummary in scripted cases. */
+export const emptyColumnSummary: ColumnSummary = ColumnSummarySchema.parse({
+  "id": 0,
+  "title": '',
+  "type": '',
+});
+/** Go zero value for ColumnPage in scripted cases. */
+export const emptyColumnPage: ColumnPage = ColumnPageSchema.parse({
+  "columns": [],
+  "pageNumber": 0,
+  "totalCount": 0,
+});
+/** Go zero value for GetColumnInput in scripted cases. */
+export const emptyGetColumnInput: GetColumnInput = GetColumnInputSchema.parse({
+  "sheetId": 0,
+  "columnId": 0,
+});
+/** Go zero value for GetFolderInput in scripted cases. */
+export const emptyGetFolderInput: GetFolderInput = GetFolderInputSchema.parse({
+  "folderId": 0,
+});
+/** Go zero value for FolderSummary in scripted cases. */
+export const emptyFolderSummary: FolderSummary = FolderSummarySchema.parse({
+  "id": 0,
+  "name": '',
+});
+/** Go zero value for ListWorkspacesInput in scripted cases. */
+export const emptyListWorkspacesInput: ListWorkspacesInput = ListWorkspacesInputSchema.parse({
+});
+/** Go zero value for WorkspaceSummary in scripted cases. */
+export const emptyWorkspaceSummary: WorkspaceSummary = WorkspaceSummarySchema.parse({
+  "id": 0,
+  "name": '',
+});
+/** Go zero value for WorkspacePage in scripted cases. */
+export const emptyWorkspacePage: WorkspacePage = WorkspacePageSchema.parse({
+  "workspaces": [],
+  "lastKey": '',
+});
+/** Go zero value for GetWorkspaceInput in scripted cases. */
+export const emptyGetWorkspaceInput: GetWorkspaceInput = GetWorkspaceInputSchema.parse({
+  "workspaceId": 0,
 });
 
 /** Script the listed branch. */
@@ -93,23 +145,163 @@ export function getSheetInvalidKey(): Case<Sheet> {
   return branchCase("providerRejected", value, { kind: "AUTHENTICATION", provider: ConnectorID, operation: "getSheet", message: "Smartsheet rejected the token." });
 }
 
+/** Script the found branch. */
+export function getRowFound(value: SheetRow, failure?: Failure): Case<SheetRow> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getRowNotFound(value: SheetRow, failure?: Failure): Case<SheetRow> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getRowProviderRejected(value: SheetRow, failure?: Failure): Case<SheetRow> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getRowInvalidResponse(value: SheetRow, failure?: Failure): Case<SheetRow> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getRowDefect(value: SheetRow, failure?: Failure): Case<SheetRow> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getRow. */
+export function getRowRetry(failure: Failure, retryAfterMs = 0): Case<SheetRow> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getRow. */
+export function getRowFoundDefault(): Case<SheetRow> {
+  const value = SheetRowSchema.parse({"cells":["{\"columnId\":2001,\"value\":\"Planning\"}"],"id":3001});
+  return branchCase("found", value);
+}
+/** Default getRow scenario. */
+export function getRowDefault(): Case<SheetRow> { return getRowFoundDefault(); }
+
+/** Script the listed branch. */
+export function listColumnsListed(value: ColumnPage, failure?: Failure): Case<ColumnPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listColumnsProviderRejected(value: ColumnPage, failure?: Failure): Case<ColumnPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listColumnsInvalidResponse(value: ColumnPage, failure?: Failure): Case<ColumnPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listColumnsDefect(value: ColumnPage, failure?: Failure): Case<ColumnPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listColumns. */
+export function listColumnsRetry(failure: Failure, retryAfterMs = 0): Case<ColumnPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listColumns. */
+export function listColumnsListedDefault(): Case<ColumnPage> {
+  const value = ColumnPageSchema.parse({"columns":[{"id":2001,"title":"Task","type":"TEXT_NUMBER"}],"pageNumber":1,"totalCount":1});
+  return branchCase("listed", value);
+}
+/** Default listColumns scenario. */
+export function listColumnsDefault(): Case<ColumnPage> { return listColumnsListedDefault(); }
+
+/** Script the found branch. */
+export function getColumnFound(value: ColumnSummary, failure?: Failure): Case<ColumnSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getColumnNotFound(value: ColumnSummary, failure?: Failure): Case<ColumnSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getColumnProviderRejected(value: ColumnSummary, failure?: Failure): Case<ColumnSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getColumnInvalidResponse(value: ColumnSummary, failure?: Failure): Case<ColumnSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getColumnDefect(value: ColumnSummary, failure?: Failure): Case<ColumnSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getColumn. */
+export function getColumnRetry(failure: Failure, retryAfterMs = 0): Case<ColumnSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getColumn. */
+export function getColumnFoundDefault(): Case<ColumnSummary> {
+  const value = ColumnSummarySchema.parse({"id":2001,"title":"Task","type":"TEXT_NUMBER"});
+  return branchCase("found", value);
+}
+/** Default getColumn scenario. */
+export function getColumnDefault(): Case<ColumnSummary> { return getColumnFoundDefault(); }
+
+/** Script the found branch. */
+export function getFolderFound(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getFolderNotFound(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getFolderProviderRejected(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getFolderInvalidResponse(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getFolderDefect(value: FolderSummary, failure?: Failure): Case<FolderSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getFolder. */
+export function getFolderRetry(failure: Failure, retryAfterMs = 0): Case<FolderSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getFolder. */
+export function getFolderFoundDefault(): Case<FolderSummary> {
+  const value = FolderSummarySchema.parse({"id":5001,"name":"Meridian Folder"});
+  return branchCase("found", value);
+}
+/** Default getFolder scenario. */
+export function getFolderDefault(): Case<FolderSummary> { return getFolderFoundDefault(); }
+
+/** Script the listed branch. */
+export function listWorkspacesListed(value: WorkspacePage, failure?: Failure): Case<WorkspacePage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listWorkspacesProviderRejected(value: WorkspacePage, failure?: Failure): Case<WorkspacePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listWorkspacesInvalidResponse(value: WorkspacePage, failure?: Failure): Case<WorkspacePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listWorkspacesDefect(value: WorkspacePage, failure?: Failure): Case<WorkspacePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listWorkspaces. */
+export function listWorkspacesRetry(failure: Failure, retryAfterMs = 0): Case<WorkspacePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listWorkspaces. */
+export function listWorkspacesListedDefault(): Case<WorkspacePage> {
+  const value = WorkspacePageSchema.parse({"lastKey":"","workspaces":[{"id":4001,"name":"Meridian Workspace"}]});
+  return branchCase("listed", value);
+}
+/** Default listWorkspaces scenario. */
+export function listWorkspacesDefault(): Case<WorkspacePage> { return listWorkspacesListedDefault(); }
+
+/** Script the found branch. */
+export function getWorkspaceFound(value: WorkspaceSummary, failure?: Failure): Case<WorkspaceSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getWorkspaceNotFound(value: WorkspaceSummary, failure?: Failure): Case<WorkspaceSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getWorkspaceProviderRejected(value: WorkspaceSummary, failure?: Failure): Case<WorkspaceSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getWorkspaceInvalidResponse(value: WorkspaceSummary, failure?: Failure): Case<WorkspaceSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getWorkspaceDefect(value: WorkspaceSummary, failure?: Failure): Case<WorkspaceSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getWorkspace. */
+export function getWorkspaceRetry(failure: Failure, retryAfterMs = 0): Case<WorkspaceSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getWorkspace. */
+export function getWorkspaceFoundDefault(): Case<WorkspaceSummary> {
+  const value = WorkspaceSummarySchema.parse({"id":4001,"name":"Meridian Workspace"});
+  return branchCase("found", value);
+}
+/** Default getWorkspace scenario. */
+export function getWorkspaceDefault(): Case<WorkspaceSummary> { return getWorkspaceFoundDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listSheets: MockQuery<ListSheetsInput, SheetPage>;
   readonly #getSheet: MockQuery<GetSheetInput, Sheet>;
+  readonly #getRow: MockQuery<GetRowInput, SheetRow>;
+  readonly #listColumns: MockQuery<ListColumnsInput, ColumnPage>;
+  readonly #getColumn: MockQuery<GetColumnInput, ColumnSummary>;
+  readonly #getFolder: MockQuery<GetFolderInput, FolderSummary>;
+  readonly #listWorkspaces: MockQuery<ListWorkspacesInput, WorkspacePage>;
+  readonly #getWorkspace: MockQuery<GetWorkspaceInput, WorkspaceSummary>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listSheets = newQuery<ListSheetsInput, SheetPage>(ListSheetsDefinition).default(listSheetsDefault());
     this.#getSheet = newQuery<GetSheetInput, Sheet>(GetSheetDefinition).default(getSheetDefault());
+    this.#getRow = newQuery<GetRowInput, SheetRow>(GetRowDefinition).default(getRowDefault());
+    this.#listColumns = newQuery<ListColumnsInput, ColumnPage>(ListColumnsDefinition).default(listColumnsDefault());
+    this.#getColumn = newQuery<GetColumnInput, ColumnSummary>(GetColumnDefinition).default(getColumnDefault());
+    this.#getFolder = newQuery<GetFolderInput, FolderSummary>(GetFolderDefinition).default(getFolderDefault());
+    this.#listWorkspaces = newQuery<ListWorkspacesInput, WorkspacePage>(ListWorkspacesDefinition).default(listWorkspacesDefault());
+    this.#getWorkspace = newQuery<GetWorkspaceInput, WorkspaceSummary>(GetWorkspaceDefinition).default(getWorkspaceDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   listSheets(): MockQuery<ListSheetsInput, SheetPage> { return this.#listSheets; }
   getSheet(): MockQuery<GetSheetInput, Sheet> { return this.#getSheet; }
+  getRow(): MockQuery<GetRowInput, SheetRow> { return this.#getRow; }
+  listColumns(): MockQuery<ListColumnsInput, ColumnPage> { return this.#listColumns; }
+  getColumn(): MockQuery<GetColumnInput, ColumnSummary> { return this.#getColumn; }
+  getFolder(): MockQuery<GetFolderInput, FolderSummary> { return this.#getFolder; }
+  listWorkspaces(): MockQuery<ListWorkspacesInput, WorkspacePage> { return this.#listWorkspaces; }
+  getWorkspace(): MockQuery<GetWorkspaceInput, WorkspaceSummary> { return this.#getWorkspace; }
   assertNoFailures(): void {
     this.#listSheets.assertNoFailures();
     this.#getSheet.assertNoFailures();
+    this.#getRow.assertNoFailures();
+    this.#listColumns.assertNoFailures();
+    this.#getColumn.assertNoFailures();
+    this.#getFolder.assertNoFailures();
+    this.#listWorkspaces.assertNoFailures();
+    this.#getWorkspace.assertNoFailures();
   }
 }

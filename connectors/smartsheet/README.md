@@ -62,10 +62,10 @@ The runnable [example](go/examples/smartsheet-lookup/README.md) registers a Work
 
 The API endpoint, authentication, fields, and HTTP statuses above were checked against the linked official docs. Provider authorization, account permissions, and live responses have not been exercised.
 
-## TypeScript
+## Python and TypeScript
 
-The `typescript/` package publishes `@superdurable/connector-smartsheet` v0.1.0
-with `listSheets` and `getSheet` Queries. Its runnable
-[Smartsheet lookup example](typescript/examples/smartsheet-lookup/flow.ts)
-uses the static `smartsheet` connection name and reads the first sheet returned
-by a page listing. The package README describes local verification.
+Both packages expose all eight Queries for sheets, rows, columns, folders,
+and workspaces. Their runnable Workers register the lookup Flow and typed
+Flows for each additional read. See the [Python package](python/README.md)
+and [TypeScript package](typescript/README.md) for the entrypoints and local
+verification commands.
