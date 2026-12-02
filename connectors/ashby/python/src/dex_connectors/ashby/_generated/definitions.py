@@ -9,6 +9,7 @@ from dex_connectors.sdk import (
     MutationDefinition,
     OperationRef,
     QueryDefinition,
+    RepeatOnUnknown,
     RetryPolicy,
     StepDefaults,
     default_connector_step_execute_retry_policy,
@@ -17,26 +18,47 @@ from dex_connectors.sdk import (
 CONNECTOR_ID = "ashby"
 PROVIDER = "ashby"
 LIST_APPLICATION_FEEDBACK_OPERATION_ID = "listApplicationFeedback"
+SUBMIT_APPLICATION_FEEDBACK_OPERATION_ID = "submitApplicationFeedback"
 LIST_INTERVIEWS_OPERATION_ID = "listInterviews"
 GET_INTERVIEW_OPERATION_ID = "getInterview"
 LIST_INTERVIEW_SCHEDULES_OPERATION_ID = "listInterviewSchedules"
 GET_INTERVIEW_SCHEDULE_OPERATION_ID = "getInterviewSchedule"
+CANCEL_INTERVIEW_SCHEDULE_OPERATION_ID = "cancelInterviewSchedule"
+CANCEL_INTERVIEW_EVENT_OPERATION_ID = "cancelInterviewEvent"
 LIST_APPLICATIONS_OPERATION_ID = "listApplications"
 GET_APPLICATION_OPERATION_ID = "getApplication"
+TRANSFER_APPLICATION_OPERATION_ID = "transferApplication"
+SET_APPLICATION_SOURCE_OPERATION_ID = "setApplicationSource"
+DELETE_APPLICATION_OPERATION_ID = "deleteApplication"
 LIST_JOBS_OPERATION_ID = "listJobs"
 GET_JOB_OPERATION_ID = "getJob"
 SEARCH_JOBS_OPERATION_ID = "searchJobs"
+UPDATE_JOB_TITLE_OPERATION_ID = "updateJobTitle"
+SET_JOB_STATUS_OPERATION_ID = "setJobStatus"
 LIST_CANDIDATE_NOTES_OPERATION_ID = "listCandidateNotes"
 LIST_CANDIDATE_PROJECTS_OPERATION_ID = "listCandidateProjects"
+ADD_CANDIDATE_PROJECT_OPERATION_ID = "addCandidateProject"
+REMOVE_CANDIDATE_PROJECT_OPERATION_ID = "removeCandidateProject"
 SEARCH_CANDIDATES_OPERATION_ID = "searchCandidates"
+ADD_CANDIDATE_TAG_OPERATION_ID = "addCandidateTag"
+REMOVE_CANDIDATE_TAG_OPERATION_ID = "removeCandidateTag"
 LIST_CANDIDATES_OPERATION_ID = "listCandidates"
+UPDATE_CANDIDATE_OPERATION_ID = "updateCandidate"
 GET_CANDIDATE_OPERATION_ID = "getCandidate"
+ADDED = "added"
+CANCELLED = "cancelled"
 DEFECT = "defect"
+DELETED = "deleted"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+REMOVED = "removed"
+SET = "set"
+SUBMITTED = "submitted"
+TRANSFERRED = "transferred"
+UPDATED = "updated"
 
 LIST_APPLICATION_FEEDBACK_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_APPLICATION_FEEDBACK_OPERATION_ID),
@@ -51,6 +73,22 @@ LIST_APPLICATION_FEEDBACK_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+SUBMIT_APPLICATION_FEEDBACK_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, SUBMIT_APPLICATION_FEEDBACK_OPERATION_ID),
+    (
+        BranchDefinition(SUBMITTED, "Ashby returned the feedback result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Ashby conclusively rejected the feedback request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Ashby returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local feedback input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 LIST_INTERVIEWS_DEFINITION = QueryDefinition(
@@ -113,6 +151,38 @@ GET_INTERVIEW_SCHEDULE_DEFINITION = QueryDefinition(
     ),
 )
 
+CANCEL_INTERVIEW_SCHEDULE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CANCEL_INTERVIEW_SCHEDULE_OPERATION_ID),
+    (
+        BranchDefinition(CANCELLED, "Ashby returned the interview result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Ashby conclusively rejected the interview request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Ashby returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local interview input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CANCEL_INTERVIEW_EVENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CANCEL_INTERVIEW_EVENT_OPERATION_ID),
+    (
+        BranchDefinition(CANCELLED, "Ashby returned the interview result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Ashby conclusively rejected the interview request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Ashby returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local interview input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
 LIST_APPLICATIONS_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_APPLICATIONS_OPERATION_ID),
     (
@@ -141,6 +211,54 @@ GET_APPLICATION_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+TRANSFER_APPLICATION_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, TRANSFER_APPLICATION_OPERATION_ID),
+    (
+        BranchDefinition(TRANSFERRED, "Ashby returned the application result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Ashby conclusively rejected the application request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Ashby returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local application input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+SET_APPLICATION_SOURCE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, SET_APPLICATION_SOURCE_OPERATION_ID),
+    (
+        BranchDefinition(SET, "Ashby returned the application result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Ashby conclusively rejected the application request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Ashby returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local application input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+DELETE_APPLICATION_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_APPLICATION_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Ashby returned the application result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Ashby conclusively rejected the application request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Ashby returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local application input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 LIST_JOBS_DEFINITION = QueryDefinition(
@@ -188,6 +306,38 @@ SEARCH_JOBS_DEFINITION = QueryDefinition(
     ),
 )
 
+UPDATE_JOB_TITLE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_JOB_TITLE_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Ashby returned the job result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Ashby conclusively rejected the job request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Ashby returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local job input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+SET_JOB_STATUS_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, SET_JOB_STATUS_OPERATION_ID),
+    (
+        BranchDefinition(SET, "Ashby returned the job result.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Ashby conclusively rejected the job request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Ashby returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local job input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
 LIST_CANDIDATE_NOTES_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_CANDIDATE_NOTES_OPERATION_ID),
     (
@@ -218,6 +368,38 @@ LIST_CANDIDATE_PROJECTS_DEFINITION = QueryDefinition(
     ),
 )
 
+ADD_CANDIDATE_PROJECT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, ADD_CANDIDATE_PROJECT_OPERATION_ID),
+    (
+        BranchDefinition(ADDED, "Ashby returned the candidate after project association.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Ashby definitively rejected the project association.", True),
+        BranchDefinition(INVALID_RESPONSE, "Ashby returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Candidate or project ID or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+REMOVE_CANDIDATE_PROJECT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, REMOVE_CANDIDATE_PROJECT_OPERATION_ID),
+    (
+        BranchDefinition(REMOVED, "Ashby returned the candidate after removal.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Ashby definitively rejected the project removal.", True),
+        BranchDefinition(INVALID_RESPONSE, "Ashby returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Candidate or project ID or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
 SEARCH_CANDIDATES_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, SEARCH_CANDIDATES_OPERATION_ID),
     (
@@ -233,6 +415,38 @@ SEARCH_CANDIDATES_DEFINITION = QueryDefinition(
     ),
 )
 
+ADD_CANDIDATE_TAG_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, ADD_CANDIDATE_TAG_OPERATION_ID),
+    (
+        BranchDefinition(ADDED, "Ashby returned the tagged candidate.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Ashby definitively rejected the tag addition.", True),
+        BranchDefinition(INVALID_RESPONSE, "Ashby returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Candidate or tag ID or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+REMOVE_CANDIDATE_TAG_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, REMOVE_CANDIDATE_TAG_OPERATION_ID),
+    (
+        BranchDefinition(REMOVED, "Ashby returned the untagged candidate.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Ashby definitively rejected the tag removal.", True),
+        BranchDefinition(INVALID_RESPONSE, "Ashby returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Candidate or tag ID or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
 LIST_CANDIDATES_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_CANDIDATES_OPERATION_ID),
     (
@@ -246,6 +460,23 @@ LIST_CANDIDATES_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+UPDATE_CANDIDATE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_CANDIDATE_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Ashby returned the updated candidate.", False),
+        BranchDefinition(NOT_FOUND, "Ashby did not expose the candidate.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Ashby conclusively rejected the update.", True),
+        BranchDefinition(INVALID_RESPONSE, "Ashby returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 GET_CANDIDATE_DEFINITION = QueryDefinition(

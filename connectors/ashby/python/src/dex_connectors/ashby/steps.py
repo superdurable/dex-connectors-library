@@ -2,6 +2,11 @@
 # SPDX-License-Identifier: MIT
 """Operation-specific Ashby Step factory."""
 
+from ._generated.steps import new_add_candidate_project_step as new_add_candidate_project_step
+from ._generated.steps import new_add_candidate_tag_step as new_add_candidate_tag_step
+from ._generated.steps import new_cancel_interview_event_step as new_cancel_interview_event_step
+from ._generated.steps import new_cancel_interview_schedule_step as new_cancel_interview_schedule_step
+from ._generated.steps import new_delete_application_step as new_delete_application_step
 from ._generated.steps import new_get_application_step as new_get_application_step
 from ._generated.steps import new_get_candidate_step as new_get_candidate_step
 from ._generated.steps import new_get_interview_schedule_step as new_get_interview_schedule_step
@@ -15,5 +20,13 @@ from ._generated.steps import new_list_candidates_step as new_list_candidates_st
 from ._generated.steps import new_list_interview_schedules_step as new_list_interview_schedules_step
 from ._generated.steps import new_list_interviews_step as new_list_interviews_step
 from ._generated.steps import new_list_jobs_step as new_list_jobs_step
+from ._generated.steps import new_remove_candidate_project_step as new_remove_candidate_project_step
+from ._generated.steps import new_remove_candidate_tag_step as new_remove_candidate_tag_step
 from ._generated.steps import new_search_candidates_step as new_search_candidates_step
 from ._generated.steps import new_search_jobs_step as new_search_jobs_step
+from ._generated.steps import new_set_application_source_step as new_set_application_source_step
+from ._generated.steps import new_set_job_status_step as new_set_job_status_step
+from ._generated.steps import new_submit_application_feedback_step as new_submit_application_feedback_step
+from ._generated.steps import new_transfer_application_step as new_transfer_application_step
+from ._generated.steps import new_update_candidate_step as new_update_candidate_step
+from ._generated.steps import new_update_job_title_step as new_update_job_title_step

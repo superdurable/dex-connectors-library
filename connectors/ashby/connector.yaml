@@ -6,19 +6,19 @@ metadata:
   description: Create and read candidates, jobs, applications, interview schedules, and feedback requests in Ashby.
   company: Ashby
   categories: [hr-recruiting]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: ashby
   languages:
     python:
       version: v0.2.0
       package: dex-connector-ashby
-      operations: [listApplicationFeedback, listInterviews, getInterview, listInterviewSchedules, getInterviewSchedule, listApplications, getApplication, listJobs, getJob, searchJobs, listCandidateNotes, listCandidateProjects, searchCandidates, listCandidates, getCandidate]
+      operations: [listApplicationFeedback, submitApplicationFeedback, listInterviews, getInterview, listInterviewSchedules, getInterviewSchedule, cancelInterviewSchedule, cancelInterviewEvent, listApplications, getApplication, transferApplication, setApplicationSource, deleteApplication, listJobs, getJob, searchJobs, updateJobTitle, setJobStatus, listCandidateNotes, listCandidateProjects, addCandidateProject, removeCandidateProject, searchCandidates, addCandidateTag, removeCandidateTag, listCandidates, updateCandidate, getCandidate]
       triggers: []
     typescript:
       version: v0.2.0
       package: "@superdurable/connector-ashby"
-      operations: [listApplicationFeedback, listInterviews, getInterview, listInterviewSchedules, getInterviewSchedule, listApplications, getApplication, listJobs, getJob, searchJobs, listCandidateNotes, listCandidateProjects, searchCandidates, listCandidates, getCandidate]
+      operations: [listApplicationFeedback, submitApplicationFeedback, listInterviews, getInterview, listInterviewSchedules, getInterviewSchedule, cancelInterviewSchedule, cancelInterviewEvent, listApplications, getApplication, transferApplication, setApplicationSource, deleteApplication, listJobs, getJob, searchJobs, updateJobTitle, setJobStatus, listCandidateNotes, listCandidateProjects, addCandidateProject, removeCandidateProject, searchCandidates, addCandidateTag, removeCandidateTag, listCandidates, updateCandidate, getCandidate]
       triggers: []
   codegen:
     go:

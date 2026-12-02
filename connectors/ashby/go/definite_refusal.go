@@ -24,14 +24,12 @@ func isDefiniteRefusalStatus(status int, body []byte) bool {
 			return false
 		}
 		for _, field := range []string{"data", "result", "results"} {
-			value := bytes.TrimSpace(rejection[field])
-			if len(value) > 0 && !bytes.Equal(value, []byte("null")) && !bytes.Equal(value, []byte("{}")) && !bytes.Equal(value, []byte("[]")) {
+			if !ashbyResponseFieldEmpty(rejection[field], false) {
 				return false
 			}
 		}
 		for _, field := range []string{"code", "message", "error", "errors", "errorInfo"} {
-			value := bytes.TrimSpace(rejection[field])
-			if len(value) > 0 && !bytes.Equal(value, []byte("null")) && !bytes.Equal(value, []byte(`""`)) && !bytes.Equal(value, []byte("[]")) && !bytes.Equal(value, []byte("{}")) {
+			if !ashbyResponseFieldEmpty(rejection[field], true) {
 				return true
 			}
 		}
@@ -52,10 +50,26 @@ func isDefiniteAshbyBusinessRefusal(body []byte) bool {
 		return false
 	}
 	for _, value := range []json.RawMessage{response.Results, response.Data} {
-		value = bytes.TrimSpace(value)
-		if len(value) > 0 && !bytes.Equal(value, []byte("null")) && !bytes.Equal(value, []byte("{}")) && !bytes.Equal(value, []byte("[]")) {
+		if !ashbyResponseFieldEmpty(value, false) {
 			return false
 		}
 	}
 	return true
+}
+
+func ashbyResponseFieldEmpty(value json.RawMessage, allowEmptyString bool) bool {
+	if len(value) == 0 {
+		return true
+	}
+	var compact bytes.Buffer
+	if err := json.Compact(&compact, value); err != nil {
+		return false
+	}
+	switch compact.String() {
+	case "null", "{}", "[]":
+		return true
+	case `""`:
+		return allowEmptyString
+	}
+	return false
 }

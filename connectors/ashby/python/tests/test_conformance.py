@@ -17,7 +17,7 @@ import connector_scenarios as conformance  # type: ignore[import-not-found]  # n
 SCENARIOS = [
     scenario
     for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/ashby/scenarios.json")
-    if scenario["operation"].startswith(("get", "list", "search"))
+    if not scenario["operation"].startswith(("create", "change", "request"))
 ]
 CONNECTION = sdk.ConnectionRef("ashby", "ashby")
 TEST_CREDENTIALS = ashby.Credentials(sdk.SecretString("sample-ashby-api-key"))
@@ -30,6 +30,14 @@ ADAPTER = conformance.PythonOperationAdapter(
         conformance.static_credentials(CONNECTION, TEST_CREDENTIALS),
         http_client,
     ),
+    input_types={
+        "addCandidateProject": ashby.CandidateProjectInput,
+        "removeCandidateProject": ashby.CandidateProjectInput,
+        "addCandidateTag": ashby.CandidateTagInput,
+        "removeCandidateTag": ashby.CandidateTagInput,
+    },
+    with_context=True,
+    decode_input_with_dex=True,
 )
 
 

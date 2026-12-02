@@ -12,12 +12,12 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.ashby import new_project_connection
 
-from . import reads
+from . import reads, writes
 from .flow import CONNECTION_NAME, CandidateInspectionFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Ashby reads."""
+    """Load the named Dex Web connection and serve Ashby operations."""
     project = await load_from_environment()
     connection = None
     cache = None
@@ -40,6 +40,19 @@ async def run_worker() -> None:
                 reads.ListCandidateProjectsFlow(connection),
                 reads.SearchCandidatesFlow(connection),
                 reads.ListCandidatesFlow(connection),
+                writes.SubmitApplicationFeedbackFlow(connection),
+                writes.CancelInterviewScheduleFlow(connection),
+                writes.CancelInterviewEventFlow(connection),
+                writes.TransferApplicationFlow(connection),
+                writes.SetApplicationSourceFlow(connection),
+                writes.DeleteApplicationFlow(connection),
+                writes.UpdateJobTitleFlow(connection),
+                writes.SetJobStatusFlow(connection),
+                writes.AddCandidateProjectFlow(connection),
+                writes.RemoveCandidateProjectFlow(connection),
+                writes.AddCandidateTagFlow(connection),
+                writes.RemoveCandidateTagFlow(connection),
+                writes.UpdateCandidateFlow(connection),
             ],
             allow_async_handlers=True,
         )

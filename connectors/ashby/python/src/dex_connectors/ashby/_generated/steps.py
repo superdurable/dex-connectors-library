@@ -7,6 +7,9 @@ from typing import Any, TypeVar
 
 import dex
 from dex_connectors.sdk import (
+    MutationResult,
+    MutationStep,
+    MutationStepConfig,
     QueryResult,
     QueryStep,
     QueryStepConfig,
@@ -14,7 +17,7 @@ from dex_connectors.sdk import (
 )
 
 from ..connection import Connection
-from ..models import ApplicationFeedbackPage, ApplicationPage, ApplicationSummary, CandidateNotePage, CandidatePage, CandidateProfile, CandidateProjectPage, CandidateSearchResults, GetApplicationInput, GetCandidateInput, GetInterviewInput, GetInterviewScheduleInput, GetJobInput, InterviewPage, InterviewSchedulePage, InterviewScheduleSummary, InterviewSummary, JobPage, JobSearchResults, JobSummary, ListApplicationFeedbackInput, ListApplicationsInput, ListCandidateNotesInput, ListCandidateProjectsInput, ListCandidatesInput, ListInterviewSchedulesInput, ListInterviewsInput, ListJobsInput, SearchCandidatesInput, SearchJobsInput
+from ..models import ApplicationFeedbackPage, ApplicationPage, ApplicationSummary, CancelInterviewEventInput, CancelInterviewScheduleInput, CandidateNotePage, CandidatePage, CandidateProfile, CandidateProjectInput, CandidateProjectPage, CandidateSearchResults, CandidateTagInput, DeleteApplicationInput, DeletedApplication, FeedbackSubmissionReceipt, GetApplicationInput, GetCandidateInput, GetInterviewInput, GetInterviewScheduleInput, GetJobInput, InterviewPage, InterviewSchedulePage, InterviewScheduleSummary, InterviewSummary, JobPage, JobSearchResults, JobSummary, ListApplicationFeedbackInput, ListApplicationsInput, ListCandidateNotesInput, ListCandidateProjectsInput, ListCandidatesInput, ListInterviewSchedulesInput, ListInterviewsInput, ListJobsInput, SearchCandidatesInput, SearchJobsInput, SetApplicationSourceInput, SetJobStatusInput, SubmitApplicationFeedbackInput, TransferApplicationInput, UpdateCandidateInput, UpdateJobTitleInput
 
 StepInput = TypeVar("StepInput")
 
@@ -67,6 +70,58 @@ def new_list_application_feedback_step(
     )
 
 setattr(new_list_application_feedback_step, '__module__', 'dex_connectors.ashby.steps')
+
+def new_submit_application_feedback_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], SubmitApplicationFeedbackInput],
+    submitted: dex.StepTarget[MutationResult[FeedbackSubmissionReceipt]],
+    provider_rejected: dex.StepTarget[MutationResult[FeedbackSubmissionReceipt]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[FeedbackSubmissionReceipt]] | None = None,
+    defect: dex.StepTarget[MutationResult[FeedbackSubmissionReceipt]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[FeedbackSubmissionReceipt]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, SubmitApplicationFeedbackInput, FeedbackSubmissionReceipt]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Ashby Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Ashby Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Ashby Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "submitted": submitted,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "submit_application_feedback"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_submit_application_feedback_step, '__module__', 'dex_connectors.ashby.steps')
 
 def new_list_interviews_step(
     *,
@@ -268,6 +323,110 @@ def new_get_interview_schedule_step(
 
 setattr(new_get_interview_schedule_step, '__module__', 'dex_connectors.ashby.steps')
 
+def new_cancel_interview_schedule_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CancelInterviewScheduleInput],
+    cancelled: dex.StepTarget[MutationResult[InterviewScheduleSummary]],
+    provider_rejected: dex.StepTarget[MutationResult[InterviewScheduleSummary]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[InterviewScheduleSummary]] | None = None,
+    defect: dex.StepTarget[MutationResult[InterviewScheduleSummary]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[InterviewScheduleSummary]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CancelInterviewScheduleInput, InterviewScheduleSummary]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Ashby Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Ashby Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Ashby Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "cancelled": cancelled,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "cancel_interview_schedule"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_cancel_interview_schedule_step, '__module__', 'dex_connectors.ashby.steps')
+
+def new_cancel_interview_event_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CancelInterviewEventInput],
+    cancelled: dex.StepTarget[MutationResult[InterviewScheduleSummary]],
+    provider_rejected: dex.StepTarget[MutationResult[InterviewScheduleSummary]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[InterviewScheduleSummary]] | None = None,
+    defect: dex.StepTarget[MutationResult[InterviewScheduleSummary]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[InterviewScheduleSummary]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CancelInterviewEventInput, InterviewScheduleSummary]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Ashby Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Ashby Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Ashby Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "cancelled": cancelled,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "cancel_interview_event"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_cancel_interview_event_step, '__module__', 'dex_connectors.ashby.steps')
+
 def new_list_applications_step(
     *,
     step_type: str,
@@ -367,6 +526,162 @@ def new_get_application_step(
     )
 
 setattr(new_get_application_step, '__module__', 'dex_connectors.ashby.steps')
+
+def new_transfer_application_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], TransferApplicationInput],
+    transferred: dex.StepTarget[MutationResult[ApplicationSummary]],
+    provider_rejected: dex.StepTarget[MutationResult[ApplicationSummary]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[ApplicationSummary]] | None = None,
+    defect: dex.StepTarget[MutationResult[ApplicationSummary]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[ApplicationSummary]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, TransferApplicationInput, ApplicationSummary]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Ashby Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Ashby Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Ashby Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "transferred": transferred,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "transfer_application"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_transfer_application_step, '__module__', 'dex_connectors.ashby.steps')
+
+def new_set_application_source_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], SetApplicationSourceInput],
+    set: dex.StepTarget[MutationResult[ApplicationSummary]],
+    provider_rejected: dex.StepTarget[MutationResult[ApplicationSummary]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[ApplicationSummary]] | None = None,
+    defect: dex.StepTarget[MutationResult[ApplicationSummary]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[ApplicationSummary]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, SetApplicationSourceInput, ApplicationSummary]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Ashby Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or {*annotations} != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Ashby Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Ashby Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "set": set,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "set_application_source"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_set_application_source_step, '__module__', 'dex_connectors.ashby.steps')
+
+def new_delete_application_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], DeleteApplicationInput],
+    deleted: dex.StepTarget[MutationResult[DeletedApplication]],
+    provider_rejected: dex.StepTarget[MutationResult[DeletedApplication]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[DeletedApplication]] | None = None,
+    defect: dex.StepTarget[MutationResult[DeletedApplication]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[DeletedApplication]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, DeleteApplicationInput, DeletedApplication]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Ashby Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Ashby Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Ashby Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "deleted": deleted,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "delete_application"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_delete_application_step, '__module__', 'dex_connectors.ashby.steps')
 
 def new_list_jobs_step(
     *,
@@ -518,6 +833,110 @@ def new_search_jobs_step(
 
 setattr(new_search_jobs_step, '__module__', 'dex_connectors.ashby.steps')
 
+def new_update_job_title_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], UpdateJobTitleInput],
+    updated: dex.StepTarget[MutationResult[JobSummary]],
+    provider_rejected: dex.StepTarget[MutationResult[JobSummary]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[JobSummary]] | None = None,
+    defect: dex.StepTarget[MutationResult[JobSummary]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[JobSummary]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, UpdateJobTitleInput, JobSummary]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Ashby Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Ashby Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Ashby Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "updated": updated,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "update_job_title"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_update_job_title_step, '__module__', 'dex_connectors.ashby.steps')
+
+def new_set_job_status_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], SetJobStatusInput],
+    set: dex.StepTarget[MutationResult[JobSummary]],
+    provider_rejected: dex.StepTarget[MutationResult[JobSummary]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[JobSummary]] | None = None,
+    defect: dex.StepTarget[MutationResult[JobSummary]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[JobSummary]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, SetJobStatusInput, JobSummary]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Ashby Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or {*annotations} != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Ashby Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Ashby Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "set": set,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "set_job_status"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_set_job_status_step, '__module__', 'dex_connectors.ashby.steps')
+
 def new_list_candidate_notes_step(
     *,
     step_type: str,
@@ -618,6 +1037,110 @@ def new_list_candidate_projects_step(
 
 setattr(new_list_candidate_projects_step, '__module__', 'dex_connectors.ashby.steps')
 
+def new_add_candidate_project_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CandidateProjectInput],
+    added: dex.StepTarget[MutationResult[CandidateProfile]],
+    provider_rejected: dex.StepTarget[MutationResult[CandidateProfile]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[CandidateProfile]] | None = None,
+    defect: dex.StepTarget[MutationResult[CandidateProfile]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[CandidateProfile]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CandidateProjectInput, CandidateProfile]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Ashby Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Ashby Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Ashby Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "added": added,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "add_candidate_project"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_add_candidate_project_step, '__module__', 'dex_connectors.ashby.steps')
+
+def new_remove_candidate_project_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CandidateProjectInput],
+    removed: dex.StepTarget[MutationResult[CandidateProfile]],
+    provider_rejected: dex.StepTarget[MutationResult[CandidateProfile]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[CandidateProfile]] | None = None,
+    defect: dex.StepTarget[MutationResult[CandidateProfile]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[CandidateProfile]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CandidateProjectInput, CandidateProfile]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Ashby Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Ashby Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Ashby Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "removed": removed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "remove_candidate_project"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_remove_candidate_project_step, '__module__', 'dex_connectors.ashby.steps')
+
 def new_search_candidates_step(
     *,
     step_type: str,
@@ -668,6 +1191,110 @@ def new_search_candidates_step(
 
 setattr(new_search_candidates_step, '__module__', 'dex_connectors.ashby.steps')
 
+def new_add_candidate_tag_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CandidateTagInput],
+    added: dex.StepTarget[MutationResult[CandidateProfile]],
+    provider_rejected: dex.StepTarget[MutationResult[CandidateProfile]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[CandidateProfile]] | None = None,
+    defect: dex.StepTarget[MutationResult[CandidateProfile]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[CandidateProfile]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CandidateTagInput, CandidateProfile]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Ashby Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Ashby Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Ashby Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "added": added,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "add_candidate_tag"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_add_candidate_tag_step, '__module__', 'dex_connectors.ashby.steps')
+
+def new_remove_candidate_tag_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CandidateTagInput],
+    removed: dex.StepTarget[MutationResult[CandidateProfile]],
+    provider_rejected: dex.StepTarget[MutationResult[CandidateProfile]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[CandidateProfile]] | None = None,
+    defect: dex.StepTarget[MutationResult[CandidateProfile]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[CandidateProfile]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CandidateTagInput, CandidateProfile]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Ashby Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Ashby Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Ashby Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "removed": removed,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "remove_candidate_tag"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_remove_candidate_tag_step, '__module__', 'dex_connectors.ashby.steps')
+
 def new_list_candidates_step(
     *,
     step_type: str,
@@ -717,6 +1344,61 @@ def new_list_candidates_step(
     )
 
 setattr(new_list_candidates_step, '__module__', 'dex_connectors.ashby.steps')
+
+def new_update_candidate_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], UpdateCandidateInput],
+    updated: dex.StepTarget[MutationResult[CandidateProfile]],
+    not_found: dex.StepTarget[MutationResult[CandidateProfile]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[CandidateProfile]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[CandidateProfile]] | None = None,
+    defect: dex.StepTarget[MutationResult[CandidateProfile]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[CandidateProfile]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, UpdateCandidateInput, CandidateProfile]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Ashby Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Ashby Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Ashby Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "updated": updated,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "update_candidate"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_update_candidate_step, '__module__', 'dex_connectors.ashby.steps')
 
 def new_get_candidate_step(
     *,

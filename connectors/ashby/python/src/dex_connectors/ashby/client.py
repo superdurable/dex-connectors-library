@@ -38,7 +38,7 @@ from ._generated.definitions import GET_CANDIDATE_DEFINITION
 from .models import CandidateProfile, GetCandidateInput
 
 if TYPE_CHECKING:
-    from . import queries
+    from . import mutations, queries
 
 
 @dataclass(frozen=True, slots=True)
@@ -211,6 +211,84 @@ class Client:
         from .queries import ListCandidatesOperation
 
         return ListCandidatesOperation(self)
+
+    def submit_application_feedback(self) -> mutations.SubmitApplicationFeedbackOperation:
+        """Bind the submitApplicationFeedback Mutation."""
+        from .mutations import SubmitApplicationFeedbackOperation
+
+        return SubmitApplicationFeedbackOperation(self)
+
+    def cancel_interview_schedule(self) -> mutations.CancelInterviewScheduleOperation:
+        """Bind the cancelInterviewSchedule Mutation."""
+        from .mutations import CancelInterviewScheduleOperation
+
+        return CancelInterviewScheduleOperation(self)
+
+    def cancel_interview_event(self) -> mutations.CancelInterviewEventOperation:
+        """Bind the cancelInterviewEvent Mutation."""
+        from .mutations import CancelInterviewEventOperation
+
+        return CancelInterviewEventOperation(self)
+
+    def transfer_application(self) -> mutations.TransferApplicationOperation:
+        """Bind the transferApplication Mutation."""
+        from .mutations import TransferApplicationOperation
+
+        return TransferApplicationOperation(self)
+
+    def set_application_source(self) -> mutations.SetApplicationSourceOperation:
+        """Bind the setApplicationSource Mutation."""
+        from .mutations import SetApplicationSourceOperation
+
+        return SetApplicationSourceOperation(self)
+
+    def delete_application(self) -> mutations.DeleteApplicationOperation:
+        """Bind the deleteApplication Mutation."""
+        from .mutations import DeleteApplicationOperation
+
+        return DeleteApplicationOperation(self)
+
+    def update_job_title(self) -> mutations.UpdateJobTitleOperation:
+        """Bind the updateJobTitle Mutation."""
+        from .mutations import UpdateJobTitleOperation
+
+        return UpdateJobTitleOperation(self)
+
+    def set_job_status(self) -> mutations.SetJobStatusOperation:
+        """Bind the setJobStatus Mutation."""
+        from .mutations import SetJobStatusOperation
+
+        return SetJobStatusOperation(self)
+
+    def add_candidate_project(self) -> mutations.AddCandidateProjectOperation:
+        """Bind the addCandidateProject Mutation."""
+        from .mutations import AddCandidateProjectOperation
+
+        return AddCandidateProjectOperation(self)
+
+    def remove_candidate_project(self) -> mutations.RemoveCandidateProjectOperation:
+        """Bind the removeCandidateProject Mutation."""
+        from .mutations import RemoveCandidateProjectOperation
+
+        return RemoveCandidateProjectOperation(self)
+
+    def add_candidate_tag(self) -> mutations.AddCandidateTagOperation:
+        """Bind the addCandidateTag Mutation."""
+        from .mutations import AddCandidateTagOperation
+
+        return AddCandidateTagOperation(self)
+
+    def remove_candidate_tag(self) -> mutations.RemoveCandidateTagOperation:
+        """Bind the removeCandidateTag Mutation."""
+        from .mutations import RemoveCandidateTagOperation
+
+        return RemoveCandidateTagOperation(self)
+
+    def update_candidate(self) -> mutations.UpdateCandidateOperation:
+        """Bind the updateCandidate Mutation."""
+        from .mutations import UpdateCandidateOperation
+
+        return UpdateCandidateOperation(self)
 
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""

@@ -6,6 +6,7 @@ import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, pars
 import { GetCandidateDefinition } from './generated/definitions.js';
 import type { Config, Credentials, CandidateProfile, GetCandidateInput } from './generated/models.js';
 
+import * as mutations from './mutations.js';
 import * as queries from './queries.js';
 
 const defaultBaseURL = 'https://api.ashbyhq.com';
@@ -58,6 +59,20 @@ export class AshbyClient {
   /** Bind the listCandidateProjects Query. */ listCandidateProjects(): queries.ListCandidateProjectsOperation { return new queries.ListCandidateProjectsOperation(this); }
   /** Bind the searchCandidates Query. */ searchCandidates(): queries.SearchCandidatesOperation { return new queries.SearchCandidatesOperation(this); }
   /** Bind the listCandidates Query. */ listCandidates(): queries.ListCandidatesOperation { return new queries.ListCandidatesOperation(this); }
+
+  /** Bind the submitApplicationFeedback Mutation. */ submitApplicationFeedback(): mutations.SubmitApplicationFeedbackOperation { return new mutations.SubmitApplicationFeedbackOperation(this); }
+  /** Bind the cancelInterviewSchedule Mutation. */ cancelInterviewSchedule(): mutations.CancelInterviewScheduleOperation { return new mutations.CancelInterviewScheduleOperation(this); }
+  /** Bind the cancelInterviewEvent Mutation. */ cancelInterviewEvent(): mutations.CancelInterviewEventOperation { return new mutations.CancelInterviewEventOperation(this); }
+  /** Bind the transferApplication Mutation. */ transferApplication(): mutations.TransferApplicationOperation { return new mutations.TransferApplicationOperation(this); }
+  /** Bind the setApplicationSource Mutation. */ setApplicationSource(): mutations.SetApplicationSourceOperation { return new mutations.SetApplicationSourceOperation(this); }
+  /** Bind the deleteApplication Mutation. */ deleteApplication(): mutations.DeleteApplicationOperation { return new mutations.DeleteApplicationOperation(this); }
+  /** Bind the updateJobTitle Mutation. */ updateJobTitle(): mutations.UpdateJobTitleOperation { return new mutations.UpdateJobTitleOperation(this); }
+  /** Bind the setJobStatus Mutation. */ setJobStatus(): mutations.SetJobStatusOperation { return new mutations.SetJobStatusOperation(this); }
+  /** Bind the addCandidateProject Mutation. */ addCandidateProject(): mutations.AddCandidateProjectOperation { return new mutations.AddCandidateProjectOperation(this); }
+  /** Bind the removeCandidateProject Mutation. */ removeCandidateProject(): mutations.RemoveCandidateProjectOperation { return new mutations.RemoveCandidateProjectOperation(this); }
+  /** Bind the addCandidateTag Mutation. */ addCandidateTag(): mutations.AddCandidateTagOperation { return new mutations.AddCandidateTagOperation(this); }
+  /** Bind the removeCandidateTag Mutation. */ removeCandidateTag(): mutations.RemoveCandidateTagOperation { return new mutations.RemoveCandidateTagOperation(this); }
+  /** Bind the updateCandidate Mutation. */ updateCandidate(): mutations.UpdateCandidateOperation { return new mutations.UpdateCandidateOperation(this); }
 
   /** Resolve the API key and send one bounded candidate lookup. */
   async get(call: Call, candidateID: string): Promise<Exchange> {

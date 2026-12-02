@@ -1,6 +1,6 @@
 {
   "connectorId": "ashby",
-  "releaseTag": "connectors/ashby/go/v0.2.0",
+  "releaseTag": "connectors/ashby/go/v0.2.1",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-ashby",
@@ -60,6 +60,101 @@
         },
         "required": [
           "applicationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_submit_application_feedback_step",
+      "kind": "mutation",
+      "operationId": "submitApplicationFeedback",
+      "inputType": "SubmitApplicationFeedbackInput",
+      "description": "Submit or replace feedback for an interview event and user.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "submitted",
+          "field": "submitted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "FeedbackFieldSubmission": {
+            "additionalProperties": false,
+            "description": "FeedbackFieldSubmission supplies one answer using the Ashby form's field path.",
+            "properties": {
+              "path": {
+                "description": "Path is the exact field path from feedbackFormDefinition.info.",
+                "type": "string"
+              },
+              "value": {
+                "description": "Value is JSON in the field's declared type; omit secrets."
+              }
+            },
+            "required": [
+              "path",
+              "value"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "SubmitApplicationFeedbackInput replaces feedback for one interviewer and event.",
+        "properties": {
+          "applicationId": {
+            "description": "ApplicationID is the application UUID.",
+            "type": "string"
+          },
+          "fieldSubmissions": {
+            "description": "FieldSubmissions are answers keyed by form field paths.",
+            "items": {
+              "$ref": "#/$defs/FeedbackFieldSubmission"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "formDefinitionId": {
+            "description": "FormDefinitionID is the interview's assigned feedback form UUID.",
+            "type": "string"
+          },
+          "interviewEventId": {
+            "description": "InterviewEventID is the event UUID; its presence makes repeat submissions replace existing feedback.",
+            "type": "string"
+          },
+          "userId": {
+            "description": "UserID is the interviewer UUID credited with the feedback.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "applicationId",
+          "fieldSubmissions",
+          "formDefinitionId",
+          "interviewEventId",
+          "userId"
         ],
         "type": "object"
       }
@@ -270,6 +365,109 @@
       }
     },
     {
+      "name": "new_cancel_interview_schedule_step",
+      "kind": "mutation",
+      "operationId": "cancelInterviewSchedule",
+      "inputType": "CancelInterviewScheduleInput",
+      "description": "Cancel an existing interview schedule.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "cancelled",
+          "field": "cancelled",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CancelInterviewScheduleInput identifies a schedule to cancel.",
+        "properties": {
+          "interviewScheduleId": {
+            "description": "InterviewScheduleID is the schedule UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "interviewScheduleId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_cancel_interview_event_step",
+      "kind": "mutation",
+      "operationId": "cancelInterviewEvent",
+      "inputType": "CancelInterviewEventInput",
+      "description": "Cancel one event on an API-created interview schedule.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "cancelled",
+          "field": "cancelled",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CancelInterviewEventInput identifies one event on an API-created schedule.",
+        "properties": {
+          "interviewEventId": {
+            "description": "InterviewEventID is the event UUID to cancel.",
+            "type": "string"
+          },
+          "interviewScheduleId": {
+            "description": "InterviewScheduleID is the schedule UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "interviewEventId",
+          "interviewScheduleId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_applications_step",
       "kind": "query",
       "operationId": "listApplications",
@@ -359,6 +557,173 @@
         "properties": {
           "applicationId": {
             "description": "ApplicationID is a non-secret Ashby application UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "applicationId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_transfer_application_step",
+      "kind": "mutation",
+      "operationId": "transferApplication",
+      "inputType": "TransferApplicationInput",
+      "description": "Transfer an Ashby application to an absolute job and stage.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "transferred",
+          "field": "transferred",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TransferApplicationInput selects an absolute target job, plan, and stage.",
+        "properties": {
+          "applicationId": {
+            "description": "ApplicationID is the existing application UUID.",
+            "type": "string"
+          },
+          "interviewPlanId": {
+            "description": "InterviewPlanID is the target job's interview plan UUID.",
+            "type": "string"
+          },
+          "interviewStageId": {
+            "description": "InterviewStageID is a stage UUID in the target plan.",
+            "type": "string"
+          },
+          "jobId": {
+            "description": "JobID is the target job UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "applicationId",
+          "interviewPlanId",
+          "interviewStageId",
+          "jobId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_set_application_source_step",
+      "kind": "mutation",
+      "operationId": "setApplicationSource",
+      "inputType": "SetApplicationSourceInput",
+      "description": "Replace an Ashby application's source.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "set",
+          "field": "set",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetApplicationSourceInput selects a source UUID for an application.",
+        "properties": {
+          "applicationId": {
+            "description": "ApplicationID is the application UUID.",
+            "type": "string"
+          },
+          "sourceId": {
+            "description": "SourceID is the selected Ashby source UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "applicationId",
+          "sourceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_application_step",
+      "kind": "mutation",
+      "operationId": "deleteApplication",
+      "inputType": "DeleteApplicationInput",
+      "description": "Delete an Ashby application by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteApplicationInput identifies an application to remove.",
+        "properties": {
+          "applicationId": {
+            "description": "ApplicationID is the Ashby application UUID.",
             "type": "string"
           }
         },
@@ -522,6 +887,118 @@
       }
     },
     {
+      "name": "new_update_job_title_step",
+      "kind": "mutation",
+      "operationId": "updateJobTitle",
+      "inputType": "UpdateJobTitleInput",
+      "description": "Replace an Ashby job title by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateJobTitleInput replaces a job title with one absolute value.",
+        "properties": {
+          "jobId": {
+            "description": "JobID is the non-secret Ashby job UUID.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the complete new title, up to 512 bytes.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_set_job_status_step",
+      "kind": "mutation",
+      "operationId": "setJobStatus",
+      "inputType": "SetJobStatusInput",
+      "description": "Set an Ashby job status to Draft, Open, Closed, or Archived.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "set",
+          "field": "set",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetJobStatusInput selects one absolute job status.",
+        "properties": {
+          "closeReasonId": {
+            "description": "CloseReasonID is an optional close-reason UUID, valid only for Closed.",
+            "type": "string"
+          },
+          "jobId": {
+            "description": "JobID is the non-secret Ashby job UUID.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is Draft, Open, Closed, or Archived.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_candidate_notes_step",
       "kind": "query",
       "operationId": "listCandidateNotes",
@@ -636,6 +1113,114 @@
       }
     },
     {
+      "name": "new_add_candidate_project_step",
+      "kind": "mutation",
+      "operationId": "addCandidateProject",
+      "inputType": "CandidateProjectInput",
+      "description": "Add a candidate to an existing Ashby project.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "added",
+          "field": "added",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CandidateProjectInput identifies the candidate and existing project to associate or disassociate.",
+        "properties": {
+          "candidateId": {
+            "description": "CandidateID is the candidate UUID from Ashby Candidates or candidate.list.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the non-secret UUID of an existing Ashby candidate project.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidateId",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_remove_candidate_project_step",
+      "kind": "mutation",
+      "operationId": "removeCandidateProject",
+      "inputType": "CandidateProjectInput",
+      "description": "Remove a candidate from an Ashby project.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "removed",
+          "field": "removed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CandidateProjectInput identifies the candidate and existing project to associate or disassociate.",
+        "properties": {
+          "candidateId": {
+            "description": "CandidateID is the candidate UUID from Ashby Candidates or candidate.list.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the non-secret UUID of an existing Ashby candidate project.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidateId",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_search_candidates_step",
       "kind": "query",
       "operationId": "searchCandidates",
@@ -690,6 +1275,114 @@
       }
     },
     {
+      "name": "new_add_candidate_tag_step",
+      "kind": "mutation",
+      "operationId": "addCandidateTag",
+      "inputType": "CandidateTagInput",
+      "description": "Add an existing tag to a candidate.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "added",
+          "field": "added",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CandidateTagInput identifies the candidate and existing tag to associate or disassociate.",
+        "properties": {
+          "candidateId": {
+            "description": "CandidateID is the candidate UUID from Ashby Candidates or candidate.list.",
+            "type": "string"
+          },
+          "tagId": {
+            "description": "TagID is the non-secret UUID of an existing Ashby candidate tag.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidateId",
+          "tagId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_remove_candidate_tag_step",
+      "kind": "mutation",
+      "operationId": "removeCandidateTag",
+      "inputType": "CandidateTagInput",
+      "description": "Remove an existing tag from a candidate.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "removed",
+          "field": "removed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CandidateTagInput identifies the candidate and existing tag to associate or disassociate.",
+        "properties": {
+          "candidateId": {
+            "description": "CandidateID is the candidate UUID from Ashby Candidates or candidate.list.",
+            "type": "string"
+          },
+          "tagId": {
+            "description": "TagID is the non-secret UUID of an existing Ashby candidate tag.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidateId",
+          "tagId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_candidates_step",
       "kind": "query",
       "operationId": "listCandidates",
@@ -736,6 +1429,65 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_candidate_step",
+      "kind": "mutation",
+      "operationId": "updateCandidate",
+      "inputType": "UpdateCandidateInput",
+      "description": "Replace a candidate's display name by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCandidateInput replaces the candidate's display name.",
+        "properties": {
+          "candidateId": {
+            "description": "CandidateID is the non-secret UUID of the candidate to rename.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the complete new display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "candidateId",
+          "name"
+        ],
         "type": "object"
       }
     },

@@ -23,3 +23,18 @@ export {
   SearchCandidatesOperation,
   ListCandidatesOperation,
 } from './queries.js';
+export {
+  SubmitApplicationFeedbackOperation,
+  CancelInterviewScheduleOperation,
+  CancelInterviewEventOperation,
+  TransferApplicationOperation,
+  SetApplicationSourceOperation,
+  DeleteApplicationOperation,
+  UpdateJobTitleOperation,
+  SetJobStatusOperation,
+  AddCandidateProjectOperation,
+  RemoveCandidateProjectOperation,
+  AddCandidateTagOperation,
+  RemoveCandidateTagOperation,
+  UpdateCandidateOperation,
+} from './mutations.js';

@@ -105,19 +105,19 @@ function dotAtom(value: string): boolean {
     character.charCodeAt(0) >= 128 || (character >= '!' && character <= '~' && !addressSpecials.includes(character))));
 }
 
-function object(value: unknown): Record<string, unknown> {
+export function object(value: unknown): Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new TypeError('Ashby JSON object missing');
   return value as Record<string, unknown>;
 }
 
-function text(row: Record<string, unknown>, key: string, required = false): string {
+export function text(row: Record<string, unknown>, key: string, required = false): string {
   const value = row[key];
   if (value == null && !required) return '';
   if (typeof value !== 'string' || (value === '' && required)) throw new TypeError('Ashby text field invalid');
   return value;
 }
 
-function uuid(row: Record<string, unknown>, key: string, optional = false): string {
+export function uuid(row: Record<string, unknown>, key: string, optional = false): string {
   const value = text(row, key);
   if (optional && value === '') return value;
   if (isValidCandidateID(value)) return value;
@@ -144,7 +144,7 @@ function page<Item>(document: Record<string, unknown>, decode: (value: unknown) 
 }
 
 
-function application(raw: unknown): models.ApplicationSummary {
+export function application(raw: unknown): models.ApplicationSummary {
   const row = object(raw);
   const status = text(row, 'status');
   if (!['Lead', 'Active', 'Archived', 'Hired'].includes(status)) throw new TypeError('Ashby application status invalid');
@@ -186,7 +186,7 @@ function interview(raw: unknown): models.InterviewSummary {
 }
 
 
-function schedule(raw: unknown): models.InterviewScheduleSummary {
+export function schedule(raw: unknown): models.InterviewScheduleSummary {
   const row = object(raw);
   return {
     id: uuid(row, 'id'),
@@ -199,7 +199,7 @@ function schedule(raw: unknown): models.InterviewScheduleSummary {
 }
 
 
-function job(raw: unknown): models.JobSummary {
+export function job(raw: unknown): models.JobSummary {
   const row = object(raw);
   const status = text(row, 'status');
   if (!['Draft', 'Open', 'Closed', 'Archived'].includes(status)) throw new TypeError('Ashby job status invalid');
@@ -238,7 +238,7 @@ function project(raw: unknown): models.CandidateProjectSummary {
 }
 
 
-function candidate(raw: unknown, requireTimestamps = false): models.CandidateProfile {
+export function candidate(raw: unknown, requireTimestamps = false): models.CandidateProfile {
   const row = object(raw);
   const name = text(row, 'name');
   if (!name.trim()) throw new TypeError('Ashby candidate name missing');
