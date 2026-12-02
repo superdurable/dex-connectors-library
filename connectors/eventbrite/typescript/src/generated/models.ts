@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -76,8 +142,8 @@ export interface OrganizationMetadata {
 /** OrganizationsPage is one page of organizations visible to the connected account. */
 export interface OrganizationsPage {
   "organizations": Array<OrganizationMetadata> | null;
-  "pageNumber": number;
-  "pageCount": number;
+  "pageNumber": SignedInteger;
+  "pageCount": SignedInteger;
 }
 /** ListEventsInput selects one organization's one-based event page. */
 export interface ListEventsInput {
@@ -93,8 +159,8 @@ export interface EventMetadata {
 /** EventsPage is one page of an organization's events. */
 export interface EventsPage {
   "events": Array<EventMetadata> | null;
-  "pageNumber": number;
-  "pageCount": number;
+  "pageNumber": SignedInteger;
+  "pageCount": SignedInteger;
 }
 /** GetAttendeeInput selects an attendee within an event. */
 export interface GetAttendeeInput {
@@ -107,6 +173,128 @@ export interface AttendeeMetadata {
   "eventId": string;
   "status": string;
   "createdAt": string;
+}
+/** GetEventInput selects one Eventbrite event by numeric ID. */
+export interface GetEventInput {
+  "eventId": string;
+}
+/** PublishEventInput selects the draft event to publish. */
+export interface PublishEventInput {
+  "eventId": string;
+}
+/** CreateEventInput describes one new Eventbrite draft. StartUTC and EndUTC use RFC 3339 UTC;
+   * Timezone is an IANA name, and Currency is an ISO 4217 code. */
+export interface CreateEventInput {
+  "organizationId": string;
+  "name": string;
+  "startUtc": string;
+  "endUtc": string;
+  "timezone": string;
+  "currency": string;
+}
+/** CopyEventInput selects an event whose configuration will be copied into a new draft. */
+export interface CopyEventInput {
+  "eventId": string;
+}
+/** UpdateEventInput replaces one event's name with the supplied plain text. */
+export interface UpdateEventInput {
+  "eventId": string;
+  "name": string;
+}
+/** UnpublishEventInput selects a live event to move back to draft. */
+export interface UnpublishEventInput {
+  "eventId": string;
+}
+/** CancelEventInput selects an event to cancel. */
+export interface CancelEventInput {
+  "eventId": string;
+}
+/** DeleteEventInput selects an event to remove. */
+export interface DeleteEventInput {
+  "eventId": string;
+}
+/** DeletedEvent confirms that an event ID is absent. */
+export interface DeletedEvent {
+  "eventId": string;
+  "deleted": boolean;
+}
+/** ListAttendeesByEventInput selects a one-based attendee page for one event. */
+export interface ListAttendeesByEventInput {
+  "eventId": string;
+  "page"?: number | undefined;
+}
+/** AttendeesPage contains attendee identities without profiles, answers, barcodes, or email. */
+export interface AttendeesPage {
+  "attendees": Array<AttendeeMetadata> | null;
+  "pageNumber": SignedInteger;
+  "pageCount": SignedInteger;
+}
+/** ListAttendeesByOrganizationInput selects a one-based attendee page across an organization. */
+export interface ListAttendeesByOrganizationInput {
+  "organizationId": string;
+  "page"?: number | undefined;
+}
+/** GetOrderInput selects one order by numeric Eventbrite ID. */
+export interface GetOrderInput {
+  "orderId": string;
+}
+/** OrderMetadata excludes the purchaser's name, email, payment details, and answers. */
+export interface OrderMetadata {
+  "id": string;
+  "eventId": string;
+  "status": string;
+  "createdAt": string;
+}
+/** ListOrdersByEventInput selects a one-based order page for one event. */
+export interface ListOrdersByEventInput {
+  "eventId": string;
+  "page"?: number | undefined;
+}
+/** OrdersPage contains order identities without purchaser or payment details. */
+export interface OrdersPage {
+  "orders": Array<OrderMetadata> | null;
+  "pageNumber": SignedInteger;
+  "pageCount": SignedInteger;
+}
+/** ListOrdersByOrganizationInput selects a one-based order page across an organization. */
+export interface ListOrdersByOrganizationInput {
+  "organizationId": string;
+  "page"?: number | undefined;
+}
+/** GetTicketClassInput identifies one ticket class within an event. */
+export interface GetTicketClassInput {
+  "eventId": string;
+  "ticketClassId": string;
+}
+/** TicketClassMetadata contains a ticket class's public identity and capacity. */
+export interface TicketClassMetadata {
+  "id": string;
+  "eventId": string;
+  "name": string;
+  "quantityTotal": SignedInteger;
+}
+/** ListTicketClassesInput selects a one-based page of an event's ticket classes. */
+export interface ListTicketClassesInput {
+  "eventId": string;
+  "page"?: number | undefined;
+}
+/** TicketClassesPage contains one page of ticket classes. */
+export interface TicketClassesPage {
+  "ticketClasses": Array<TicketClassMetadata> | null;
+  "pageNumber": SignedInteger;
+  "pageCount": SignedInteger;
+}
+/** UpdateTicketClassInput replaces a ticket class name with plain text. */
+export interface UpdateTicketClassInput {
+  "eventId": string;
+  "ticketClassId": string;
+  "name": string;
+}
+/** CreateTicketClassInput describes one free ticket class and its total capacity. */
+export interface CreateTicketClassInput {
+  "eventId": string;
+  "name": string;
+  "quantityTotal": SignedInteger;
 }
 
 /** Runtime validator for ListOrganizationsInput. */
@@ -123,8 +311,8 @@ export const OrganizationMetadataSchema = z.strictObject({
 /** Runtime validator for OrganizationsPage. */
 export const OrganizationsPageSchema = z.strictObject({
   "organizations": z.array(OrganizationMetadataSchema).nullable(),
-  "pageNumber": z.number().int(),
-  "pageCount": z.number().int(),
+  "pageNumber": signedIntegerSchema,
+  "pageCount": signedIntegerSchema,
 }) satisfies z.ZodType<OrganizationsPage>;
 
 /** Runtime validator for ListEventsInput. */
@@ -143,8 +331,8 @@ export const EventMetadataSchema = z.strictObject({
 /** Runtime validator for EventsPage. */
 export const EventsPageSchema = z.strictObject({
   "events": z.array(EventMetadataSchema).nullable(),
-  "pageNumber": z.number().int(),
-  "pageCount": z.number().int(),
+  "pageNumber": signedIntegerSchema,
+  "pageCount": signedIntegerSchema,
 }) satisfies z.ZodType<EventsPage>;
 
 /** Runtime validator for GetAttendeeInput. */
@@ -160,3 +348,147 @@ export const AttendeeMetadataSchema = z.strictObject({
   "status": z.string(),
   "createdAt": z.string(),
 }) satisfies z.ZodType<AttendeeMetadata>;
+
+/** Runtime validator for GetEventInput. */
+export const GetEventInputSchema = z.strictObject({
+  "eventId": z.string(),
+}) satisfies z.ZodType<GetEventInput>;
+
+/** Runtime validator for PublishEventInput. */
+export const PublishEventInputSchema = z.strictObject({
+  "eventId": z.string(),
+}) satisfies z.ZodType<PublishEventInput>;
+
+/** Runtime validator for CreateEventInput. */
+export const CreateEventInputSchema = z.strictObject({
+  "organizationId": z.string(),
+  "name": z.string(),
+  "startUtc": z.string(),
+  "endUtc": z.string(),
+  "timezone": z.string(),
+  "currency": z.string(),
+}) satisfies z.ZodType<CreateEventInput>;
+
+/** Runtime validator for CopyEventInput. */
+export const CopyEventInputSchema = z.strictObject({
+  "eventId": z.string(),
+}) satisfies z.ZodType<CopyEventInput>;
+
+/** Runtime validator for UpdateEventInput. */
+export const UpdateEventInputSchema = z.strictObject({
+  "eventId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateEventInput>;
+
+/** Runtime validator for UnpublishEventInput. */
+export const UnpublishEventInputSchema = z.strictObject({
+  "eventId": z.string(),
+}) satisfies z.ZodType<UnpublishEventInput>;
+
+/** Runtime validator for CancelEventInput. */
+export const CancelEventInputSchema = z.strictObject({
+  "eventId": z.string(),
+}) satisfies z.ZodType<CancelEventInput>;
+
+/** Runtime validator for DeleteEventInput. */
+export const DeleteEventInputSchema = z.strictObject({
+  "eventId": z.string(),
+}) satisfies z.ZodType<DeleteEventInput>;
+
+/** Runtime validator for DeletedEvent. */
+export const DeletedEventSchema = z.strictObject({
+  "eventId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedEvent>;
+
+/** Runtime validator for ListAttendeesByEventInput. */
+export const ListAttendeesByEventInputSchema = z.strictObject({
+  "eventId": z.string(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListAttendeesByEventInput>;
+
+/** Runtime validator for AttendeesPage. */
+export const AttendeesPageSchema = z.strictObject({
+  "attendees": z.array(AttendeeMetadataSchema).nullable(),
+  "pageNumber": signedIntegerSchema,
+  "pageCount": signedIntegerSchema,
+}) satisfies z.ZodType<AttendeesPage>;
+
+/** Runtime validator for ListAttendeesByOrganizationInput. */
+export const ListAttendeesByOrganizationInputSchema = z.strictObject({
+  "organizationId": z.string(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListAttendeesByOrganizationInput>;
+
+/** Runtime validator for GetOrderInput. */
+export const GetOrderInputSchema = z.strictObject({
+  "orderId": z.string(),
+}) satisfies z.ZodType<GetOrderInput>;
+
+/** Runtime validator for OrderMetadata. */
+export const OrderMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "eventId": z.string(),
+  "status": z.string(),
+  "createdAt": z.string(),
+}) satisfies z.ZodType<OrderMetadata>;
+
+/** Runtime validator for ListOrdersByEventInput. */
+export const ListOrdersByEventInputSchema = z.strictObject({
+  "eventId": z.string(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListOrdersByEventInput>;
+
+/** Runtime validator for OrdersPage. */
+export const OrdersPageSchema = z.strictObject({
+  "orders": z.array(OrderMetadataSchema).nullable(),
+  "pageNumber": signedIntegerSchema,
+  "pageCount": signedIntegerSchema,
+}) satisfies z.ZodType<OrdersPage>;
+
+/** Runtime validator for ListOrdersByOrganizationInput. */
+export const ListOrdersByOrganizationInputSchema = z.strictObject({
+  "organizationId": z.string(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListOrdersByOrganizationInput>;
+
+/** Runtime validator for GetTicketClassInput. */
+export const GetTicketClassInputSchema = z.strictObject({
+  "eventId": z.string(),
+  "ticketClassId": z.string(),
+}) satisfies z.ZodType<GetTicketClassInput>;
+
+/** Runtime validator for TicketClassMetadata. */
+export const TicketClassMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "eventId": z.string(),
+  "name": z.string(),
+  "quantityTotal": signedIntegerSchema,
+}) satisfies z.ZodType<TicketClassMetadata>;
+
+/** Runtime validator for ListTicketClassesInput. */
+export const ListTicketClassesInputSchema = z.strictObject({
+  "eventId": z.string(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListTicketClassesInput>;
+
+/** Runtime validator for TicketClassesPage. */
+export const TicketClassesPageSchema = z.strictObject({
+  "ticketClasses": z.array(TicketClassMetadataSchema).nullable(),
+  "pageNumber": signedIntegerSchema,
+  "pageCount": signedIntegerSchema,
+}) satisfies z.ZodType<TicketClassesPage>;
+
+/** Runtime validator for UpdateTicketClassInput. */
+export const UpdateTicketClassInputSchema = z.strictObject({
+  "eventId": z.string(),
+  "ticketClassId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateTicketClassInput>;
+
+/** Runtime validator for CreateTicketClassInput. */
+export const CreateTicketClassInputSchema = z.strictObject({
+  "eventId": z.string(),
+  "name": z.string(),
+  "quantityTotal": signedIntegerSchema,
+}) satisfies z.ZodType<CreateTicketClassInput>;

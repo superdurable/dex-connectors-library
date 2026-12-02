@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "eventbrite";
@@ -103,3 +103,560 @@ export const GetAttendeeDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getAttendee. */
 export const GetAttendeeMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getEvent. */
+export const GetEventBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Eventbrite returned the event. */
+export const GetEventBranchFound = GetEventBranch.Found;
+/** The event does not exist or is inaccessible. */
+export const GetEventBranchNotFound = GetEventBranch.NotFound;
+/** Eventbrite conclusively rejected the request. */
+export const GetEventBranchProviderRejected = GetEventBranch.ProviderRejected;
+/** Eventbrite returned malformed or oversized JSON. */
+export const GetEventBranchInvalidResponse = GetEventBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetEventBranchDefect = GetEventBranch.Defect;
+/** Manifest definition for getEvent. */
+export const GetEventDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getEvent" },
+  branches: [
+    { id: "found", description: "Eventbrite returned the event." },
+    { id: "notFound", description: "The event does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Eventbrite conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Eventbrite returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getEvent. */
+export const GetEventMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for publishEvent. */
+export const PublishEventBranch = {
+  Published: "published",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The event is published. */
+export const PublishEventBranchPublished = PublishEventBranch.Published;
+/** The event does not exist or is inaccessible. */
+export const PublishEventBranchNotFound = PublishEventBranch.NotFound;
+/** Eventbrite conclusively refused publication. */
+export const PublishEventBranchProviderRejected = PublishEventBranch.ProviderRejected;
+/** Eventbrite returned malformed or oversized JSON. */
+export const PublishEventBranchInvalidResponse = PublishEventBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const PublishEventBranchDefect = PublishEventBranch.Defect;
+/** Manifest definition for publishEvent. */
+export const PublishEventDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "publishEvent" },
+  branches: [
+    { id: "published", description: "The event is published." },
+    { id: "notFound", description: "The event does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Eventbrite conclusively refused publication.", optional: true },
+    { id: "invalidResponse", description: "Eventbrite returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for publishEvent. */
+export const PublishEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createEvent. */
+export const CreateEventBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Eventbrite created the draft event. */
+export const CreateEventBranchCreated = CreateEventBranch.Created;
+/** Eventbrite conclusively refused the event. */
+export const CreateEventBranchProviderRejected = CreateEventBranch.ProviderRejected;
+/** An earlier create may have succeeded but no event can be confirmed. */
+export const CreateEventBranchUncertain = CreateEventBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateEventBranchDefect = CreateEventBranch.Defect;
+/** Manifest definition for createEvent. */
+export const CreateEventDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createEvent" },
+  branches: [
+    { id: "created", description: "Eventbrite created the draft event." },
+    { id: "providerRejected", description: "Eventbrite conclusively refused the event.", optional: true },
+    { id: "uncertain", description: "An earlier create may have succeeded but no event can be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createEvent. */
+export const CreateEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for copyEvent. */
+export const CopyEventBranch = {
+  Copied: "copied",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Eventbrite returned the new event. */
+export const CopyEventBranchCopied = CopyEventBranch.Copied;
+/** The source event does not exist or is inaccessible. */
+export const CopyEventBranchNotFound = CopyEventBranch.NotFound;
+/** Eventbrite conclusively refused the copy. */
+export const CopyEventBranchProviderRejected = CopyEventBranch.ProviderRejected;
+/** An earlier copy may have succeeded but no new event can be confirmed. */
+export const CopyEventBranchUncertain = CopyEventBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CopyEventBranchDefect = CopyEventBranch.Defect;
+/** Manifest definition for copyEvent. */
+export const CopyEventDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "copyEvent" },
+  branches: [
+    { id: "copied", description: "Eventbrite returned the new event." },
+    { id: "notFound", description: "The source event does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Eventbrite conclusively refused the copy.", optional: true },
+    { id: "uncertain", description: "An earlier copy may have succeeded but no new event can be confirmed.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for copyEvent. */
+export const CopyEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateEvent. */
+export const UpdateEventBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The event has the requested name. */
+export const UpdateEventBranchUpdated = UpdateEventBranch.Updated;
+/** The event does not exist or is inaccessible. */
+export const UpdateEventBranchNotFound = UpdateEventBranch.NotFound;
+/** Eventbrite conclusively refused the update. */
+export const UpdateEventBranchProviderRejected = UpdateEventBranch.ProviderRejected;
+/** Eventbrite returned malformed or oversized event JSON. */
+export const UpdateEventBranchInvalidResponse = UpdateEventBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateEventBranchDefect = UpdateEventBranch.Defect;
+/** Manifest definition for updateEvent. */
+export const UpdateEventDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateEvent" },
+  branches: [
+    { id: "updated", description: "The event has the requested name." },
+    { id: "notFound", description: "The event does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Eventbrite conclusively refused the update.", optional: true },
+    { id: "invalidResponse", description: "Eventbrite returned malformed or oversized event JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateEvent. */
+export const UpdateEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for unpublishEvent. */
+export const UnpublishEventBranch = {
+  Unpublished: "unpublished",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The event is no longer live. */
+export const UnpublishEventBranchUnpublished = UnpublishEventBranch.Unpublished;
+/** The event does not exist or is inaccessible. */
+export const UnpublishEventBranchNotFound = UnpublishEventBranch.NotFound;
+/** Eventbrite conclusively refused unpublication. */
+export const UnpublishEventBranchProviderRejected = UnpublishEventBranch.ProviderRejected;
+/** Eventbrite returned malformed or oversized event JSON. */
+export const UnpublishEventBranchInvalidResponse = UnpublishEventBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UnpublishEventBranchDefect = UnpublishEventBranch.Defect;
+/** Manifest definition for unpublishEvent. */
+export const UnpublishEventDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "unpublishEvent" },
+  branches: [
+    { id: "unpublished", description: "The event is no longer live." },
+    { id: "notFound", description: "The event does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Eventbrite conclusively refused unpublication.", optional: true },
+    { id: "invalidResponse", description: "Eventbrite returned malformed or oversized event JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for unpublishEvent. */
+export const UnpublishEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for cancelEvent. */
+export const CancelEventBranch = {
+  Canceled: "canceled",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The event is canceled. */
+export const CancelEventBranchCanceled = CancelEventBranch.Canceled;
+/** The event does not exist or is inaccessible. */
+export const CancelEventBranchNotFound = CancelEventBranch.NotFound;
+/** Eventbrite conclusively refused cancellation. */
+export const CancelEventBranchProviderRejected = CancelEventBranch.ProviderRejected;
+/** Eventbrite returned malformed or oversized event JSON. */
+export const CancelEventBranchInvalidResponse = CancelEventBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CancelEventBranchDefect = CancelEventBranch.Defect;
+/** Manifest definition for cancelEvent. */
+export const CancelEventDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelEvent" },
+  branches: [
+    { id: "canceled", description: "The event is canceled." },
+    { id: "notFound", description: "The event does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Eventbrite conclusively refused cancellation.", optional: true },
+    { id: "invalidResponse", description: "Eventbrite returned malformed or oversized event JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelEvent. */
+export const CancelEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteEvent. */
+export const DeleteEventBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The event is absent. */
+export const DeleteEventBranchDeleted = DeleteEventBranch.Deleted;
+/** Eventbrite conclusively refused deletion. */
+export const DeleteEventBranchProviderRejected = DeleteEventBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const DeleteEventBranchDefect = DeleteEventBranch.Defect;
+/** Manifest definition for deleteEvent. */
+export const DeleteEventDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteEvent" },
+  branches: [
+    { id: "deleted", description: "The event is absent." },
+    { id: "providerRejected", description: "Eventbrite conclusively refused deletion.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteEvent. */
+export const DeleteEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listAttendeesByEvent. */
+export const ListAttendeesByEventBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Eventbrite returned the requested page. */
+export const ListAttendeesByEventBranchListed = ListAttendeesByEventBranch.Listed;
+/** The resource does not exist or is inaccessible. */
+export const ListAttendeesByEventBranchNotFound = ListAttendeesByEventBranch.NotFound;
+/** Eventbrite conclusively rejected the request. */
+export const ListAttendeesByEventBranchProviderRejected = ListAttendeesByEventBranch.ProviderRejected;
+/** Eventbrite returned malformed or oversized JSON. */
+export const ListAttendeesByEventBranchInvalidResponse = ListAttendeesByEventBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListAttendeesByEventBranchDefect = ListAttendeesByEventBranch.Defect;
+/** Manifest definition for listAttendeesByEvent. */
+export const ListAttendeesByEventDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAttendeesByEvent" },
+  branches: [
+    { id: "listed", description: "Eventbrite returned the requested page." },
+    { id: "notFound", description: "The resource does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Eventbrite conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Eventbrite returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAttendeesByEvent. */
+export const ListAttendeesByEventMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listAttendeesByOrganization. */
+export const ListAttendeesByOrganizationBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Eventbrite returned the requested page. */
+export const ListAttendeesByOrganizationBranchListed = ListAttendeesByOrganizationBranch.Listed;
+/** The resource does not exist or is inaccessible. */
+export const ListAttendeesByOrganizationBranchNotFound = ListAttendeesByOrganizationBranch.NotFound;
+/** Eventbrite conclusively rejected the request. */
+export const ListAttendeesByOrganizationBranchProviderRejected = ListAttendeesByOrganizationBranch.ProviderRejected;
+/** Eventbrite returned malformed or oversized JSON. */
+export const ListAttendeesByOrganizationBranchInvalidResponse = ListAttendeesByOrganizationBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListAttendeesByOrganizationBranchDefect = ListAttendeesByOrganizationBranch.Defect;
+/** Manifest definition for listAttendeesByOrganization. */
+export const ListAttendeesByOrganizationDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAttendeesByOrganization" },
+  branches: [
+    { id: "listed", description: "Eventbrite returned the requested page." },
+    { id: "notFound", description: "The resource does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Eventbrite conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Eventbrite returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAttendeesByOrganization. */
+export const ListAttendeesByOrganizationMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getOrder. */
+export const GetOrderBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Eventbrite returned the requested order. */
+export const GetOrderBranchFound = GetOrderBranch.Found;
+/** The resource does not exist or is inaccessible. */
+export const GetOrderBranchNotFound = GetOrderBranch.NotFound;
+/** Eventbrite conclusively rejected the request. */
+export const GetOrderBranchProviderRejected = GetOrderBranch.ProviderRejected;
+/** Eventbrite returned malformed or oversized JSON. */
+export const GetOrderBranchInvalidResponse = GetOrderBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetOrderBranchDefect = GetOrderBranch.Defect;
+/** Manifest definition for getOrder. */
+export const GetOrderDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getOrder" },
+  branches: [
+    { id: "found", description: "Eventbrite returned the requested order." },
+    { id: "notFound", description: "The resource does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Eventbrite conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Eventbrite returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getOrder. */
+export const GetOrderMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listOrdersByEvent. */
+export const ListOrdersByEventBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Eventbrite returned the requested page. */
+export const ListOrdersByEventBranchListed = ListOrdersByEventBranch.Listed;
+/** The resource does not exist or is inaccessible. */
+export const ListOrdersByEventBranchNotFound = ListOrdersByEventBranch.NotFound;
+/** Eventbrite conclusively rejected the request. */
+export const ListOrdersByEventBranchProviderRejected = ListOrdersByEventBranch.ProviderRejected;
+/** Eventbrite returned malformed or oversized JSON. */
+export const ListOrdersByEventBranchInvalidResponse = ListOrdersByEventBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListOrdersByEventBranchDefect = ListOrdersByEventBranch.Defect;
+/** Manifest definition for listOrdersByEvent. */
+export const ListOrdersByEventDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listOrdersByEvent" },
+  branches: [
+    { id: "listed", description: "Eventbrite returned the requested page." },
+    { id: "notFound", description: "The resource does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Eventbrite conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Eventbrite returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listOrdersByEvent. */
+export const ListOrdersByEventMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listOrdersByOrganization. */
+export const ListOrdersByOrganizationBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Eventbrite returned the requested page. */
+export const ListOrdersByOrganizationBranchListed = ListOrdersByOrganizationBranch.Listed;
+/** The resource does not exist or is inaccessible. */
+export const ListOrdersByOrganizationBranchNotFound = ListOrdersByOrganizationBranch.NotFound;
+/** Eventbrite conclusively rejected the request. */
+export const ListOrdersByOrganizationBranchProviderRejected = ListOrdersByOrganizationBranch.ProviderRejected;
+/** Eventbrite returned malformed or oversized JSON. */
+export const ListOrdersByOrganizationBranchInvalidResponse = ListOrdersByOrganizationBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListOrdersByOrganizationBranchDefect = ListOrdersByOrganizationBranch.Defect;
+/** Manifest definition for listOrdersByOrganization. */
+export const ListOrdersByOrganizationDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listOrdersByOrganization" },
+  branches: [
+    { id: "listed", description: "Eventbrite returned the requested page." },
+    { id: "notFound", description: "The resource does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Eventbrite conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Eventbrite returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listOrdersByOrganization. */
+export const ListOrdersByOrganizationMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTicketClass. */
+export const GetTicketClassBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Eventbrite returned the ticket class. */
+export const GetTicketClassBranchFound = GetTicketClassBranch.Found;
+/** The ticket class does not exist or is inaccessible. */
+export const GetTicketClassBranchNotFound = GetTicketClassBranch.NotFound;
+/** Eventbrite conclusively rejected the request. */
+export const GetTicketClassBranchProviderRejected = GetTicketClassBranch.ProviderRejected;
+/** Eventbrite returned malformed or oversized JSON. */
+export const GetTicketClassBranchInvalidResponse = GetTicketClassBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetTicketClassBranchDefect = GetTicketClassBranch.Defect;
+/** Manifest definition for getTicketClass. */
+export const GetTicketClassDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTicketClass" },
+  branches: [
+    { id: "found", description: "Eventbrite returned the ticket class." },
+    { id: "notFound", description: "The ticket class does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Eventbrite conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Eventbrite returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTicketClass. */
+export const GetTicketClassMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTicketClasses. */
+export const ListTicketClassesBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Eventbrite returned the requested page. */
+export const ListTicketClassesBranchListed = ListTicketClassesBranch.Listed;
+/** The event does not exist or is inaccessible. */
+export const ListTicketClassesBranchNotFound = ListTicketClassesBranch.NotFound;
+/** Eventbrite conclusively rejected the request. */
+export const ListTicketClassesBranchProviderRejected = ListTicketClassesBranch.ProviderRejected;
+/** Eventbrite returned malformed or oversized JSON. */
+export const ListTicketClassesBranchInvalidResponse = ListTicketClassesBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListTicketClassesBranchDefect = ListTicketClassesBranch.Defect;
+/** Manifest definition for listTicketClasses. */
+export const ListTicketClassesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTicketClasses" },
+  branches: [
+    { id: "listed", description: "Eventbrite returned the requested page." },
+    { id: "notFound", description: "The event does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Eventbrite conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Eventbrite returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTicketClasses. */
+export const ListTicketClassesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateTicketClass. */
+export const UpdateTicketClassBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** The ticket class name is confirmed. */
+export const UpdateTicketClassBranchUpdated = UpdateTicketClassBranch.Updated;
+/** The ticket class does not exist or is inaccessible. */
+export const UpdateTicketClassBranchNotFound = UpdateTicketClassBranch.NotFound;
+/** Eventbrite conclusively rejected the update. */
+export const UpdateTicketClassBranchProviderRejected = UpdateTicketClassBranch.ProviderRejected;
+/** Eventbrite returned malformed or oversized JSON. */
+export const UpdateTicketClassBranchInvalidResponse = UpdateTicketClassBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateTicketClassBranchDefect = UpdateTicketClassBranch.Defect;
+/** Manifest definition for updateTicketClass. */
+export const UpdateTicketClassDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateTicketClass" },
+  branches: [
+    { id: "updated", description: "The ticket class name is confirmed." },
+    { id: "notFound", description: "The ticket class does not exist or is inaccessible.", optional: true },
+    { id: "providerRejected", description: "Eventbrite conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Eventbrite returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateTicketClass. */
+export const UpdateTicketClassMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createTicketClass. */
+export const CreateTicketClassBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Eventbrite confirmed the ticket class identity. */
+export const CreateTicketClassBranchCreated = CreateTicketClassBranch.Created;
+/** Eventbrite conclusively rejected the creation. */
+export const CreateTicketClassBranchProviderRejected = CreateTicketClassBranch.ProviderRejected;
+/** Eventbrite may have created a ticket class but its identity is unknown. */
+export const CreateTicketClassBranchUncertain = CreateTicketClassBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateTicketClassBranchDefect = CreateTicketClassBranch.Defect;
+/** Manifest definition for createTicketClass. */
+export const CreateTicketClassDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTicketClass" },
+  branches: [
+    { id: "created", description: "Eventbrite confirmed the ticket class identity." },
+    { id: "providerRejected", description: "Eventbrite conclusively rejected the creation.", optional: true },
+    { id: "uncertain", description: "Eventbrite may have created a ticket class but its identity is unknown.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTicketClass. */
+export const CreateTicketClassMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

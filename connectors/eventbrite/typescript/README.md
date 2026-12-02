@@ -1,7 +1,7 @@
 # Eventbrite TypeScript connector
 
-This package implements `listOrganizations`, `listEvents`, and `getAttendee` for Dex TypeScript Flows. All three operations replay the Go reference's provider requests, branches, retries, and exact outputs through the shared conformance scenarios.
+Supports all 20 Eventbrite operations, including organization and event queries, event lifecycle changes, attendee and order metadata, and ticket class management. Go recordings verify requests and responses, read-back, retries, and send caps. Use the [connection guide](../README.md) to configure the Private Token and run the [Dex examples](examples/organization-inspection/README.md) through the static `eventbrite` connection.
 
-Create an Eventbrite API key under Account Settings > Developer Links > API Keys and copy its **Private Token** into the Dex Web connection secret. The package sends it only as `Authorization: Bearer` and excludes attendee profiles, answers, barcodes, and email from Flow results. The [connector README](../README.md) describes operation inputs and defaults; [organization inspection](examples/organization-inspection/README.md) is the runnable example.
+When upgrading to v0.2.0, supply all 20 operations to `newConnectionWithOperations`. The client-backed `newConnection` factory registers them automatically.
 
-Live Eventbrite authorization and responses have not been verified locally. Package release is independent of the Go and Python releases.
+The generated exact-integer codec preserves provider pagination and ticket quantities across Dex Steps, result output, and persisted values. Integers outside JavaScript's safe range use native raw JSON integer tokens, which `JSON.stringify` writes exactly.

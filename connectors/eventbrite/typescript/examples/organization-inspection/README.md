@@ -29,3 +29,5 @@ dexcli visualize flow.ts --language typescript --schema-version 2.0 --lint app -
 ```
 
 The generated FDG must report `valid: true` with no diagnostics.
+
+The Worker also registers the Flows in [operations.ts](operations.ts). Start `EventbriteGetEventTypeScript` in Dex Web with an event ID from your organization, or start `EventbriteListTicketClassesTypeScript` with an event ID and a page. A sample input is `{"eventId":"67890","page":1}`. Write Flows use the same connection and require permission for the target event.
