@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListContactsInput, ContactsPage, GetContactInput, ContactMetadata } from './models.js';
+import type { ListContactsInput, ContactsPage, GetContactInput, ContactMetadata, ListRecordsInput, RecordsPage, GetRecordInput, Record, SearchRecordsInput, CreateRecordInput, UpdateRecordInput, DeleteRecordInput, DeletedRecord } from './models.js';
 
 /** Configuration for the listContacts connector Step. */
 export interface ListContactsStepConfig<StepInput, OperationInput = ListContactsInput, OperationOutput = ContactsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -62,6 +62,183 @@ export function newGetContactStep<StepInput, OperationInput = GetContactInput, O
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listRecords connector Step. */
+export interface ListRecordsStepConfig<StepInput, OperationInput = ListRecordsInput, OperationOutput = RecordsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listRecords(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Insightly returned the record page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Insightly rejected the list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Insightly returned invalid record JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The resource or page input is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listRecords Step from a named connection. */
+export function newListRecordsStep<StepInput, OperationInput = ListRecordsInput, OperationOutput = RecordsPage>(configuration: ListRecordsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listRecords(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getRecord connector Step. */
+export interface GetRecordStepConfig<StepInput, OperationInput = GetRecordInput, OperationOutput = Record> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getRecord(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Insightly returned the record. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Insightly found no record with the ID. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Insightly rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Insightly returned invalid record JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The resource or ID is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getRecord Step from a named connection. */
+export function newGetRecordStep<StepInput, OperationInput = GetRecordInput, OperationOutput = Record>(configuration: GetRecordStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getRecord(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchRecords connector Step. */
+export interface SearchRecordsStepConfig<StepInput, OperationInput = SearchRecordsInput, OperationOutput = RecordsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchRecords(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Insightly returned the matching record page. */
+  searched: StepTarget<QueryResult<OperationOutput>>;
+  /** Insightly rejected the search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Insightly returned invalid search JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The resource, search field, or page input is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchRecords Step from a named connection. */
+export function newSearchRecordsStep<StepInput, OperationInput = SearchRecordsInput, OperationOutput = RecordsPage>(configuration: SearchRecordsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, searched, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchRecords(), connection: connection.reference, branches: [
+    goToBranch("searched", searched),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createRecord connector Step. */
+export interface CreateRecordStepConfig<StepInput, OperationInput = CreateRecordInput, OperationOutput = Record> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Insightly created the record. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Insightly rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The resource, fields, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** A bounded create could not be confirmed after its send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createRecord Step from a named connection. */
+export function newCreateRecordStep<StepInput, OperationInput = CreateRecordInput, OperationOutput = Record>(configuration: CreateRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, defect, uncertain, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createRecord(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+  ] });
+}
+
+/** Configuration for the updateRecord connector Step. */
+export interface UpdateRecordStepConfig<StepInput, OperationInput = UpdateRecordInput, OperationOutput = Record> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Insightly updated the record. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Insightly found no record with the ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Insightly rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Insightly returned invalid updated JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The resource, ID, fields, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateRecord Step from a named connection. */
+export function newUpdateRecordStep<StepInput, OperationInput = UpdateRecordInput, OperationOutput = Record>(configuration: UpdateRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateRecord(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteRecord connector Step. */
+export interface DeleteRecordStepConfig<StepInput, OperationInput = DeleteRecordInput, OperationOutput = DeletedRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The record was deleted or was already absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Insightly rejected the delete. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The resource, ID, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteRecord Step from a named connection. */
+export function newDeleteRecordStep<StepInput, OperationInput = DeleteRecordInput, OperationOutput = DeletedRecord>(configuration: DeleteRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteRecord(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

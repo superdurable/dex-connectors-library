@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListContactsInput, ContactMetadata, ContactsPage, GetContactInput } from './models.js';
-import { ListContactsInputSchema, ContactMetadataSchema, ContactsPageSchema, GetContactInputSchema } from './models.js';
-import { ProviderID, ListContactsDefinition, GetContactDefinition } from './definitions.js';
+import type { ListContactsInput, ContactMetadata, ContactsPage, GetContactInput, ListRecordsInput, Record, RecordsPage, GetRecordInput, SearchRecordsInput, CreateRecordInput, UpdateRecordInput, DeleteRecordInput, DeletedRecord } from './models.js';
+import { ListContactsInputSchema, ContactMetadataSchema, ContactsPageSchema, GetContactInputSchema, ListRecordsInputSchema, RecordSchema, RecordsPageSchema, GetRecordInputSchema, SearchRecordsInputSchema, CreateRecordInputSchema, UpdateRecordInputSchema, DeleteRecordInputSchema, DeletedRecordSchema } from './models.js';
+import { ProviderID, ListContactsDefinition, GetContactDefinition, ListRecordsDefinition, GetRecordDefinition, SearchRecordsDefinition, CreateRecordDefinition, UpdateRecordDefinition, DeleteRecordDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListContactsInput in scripted cases. */
@@ -27,6 +27,54 @@ export const emptyContactsPage: ContactsPage = ContactsPageSchema.parse({
 /** Go zero value for GetContactInput in scripted cases. */
 export const emptyGetContactInput: GetContactInput = GetContactInputSchema.parse({
   "contactId": '',
+});
+/** Go zero value for ListRecordsInput in scripted cases. */
+export const emptyListRecordsInput: ListRecordsInput = ListRecordsInputSchema.parse({
+  "recordType": '',
+  "top": 0,
+});
+/** Go zero value for Record in scripted cases. */
+export const emptyRecord: Record = RecordSchema.parse({
+  "recordType": '',
+  "id": 0,
+  "fields": {},
+});
+/** Go zero value for RecordsPage in scripted cases. */
+export const emptyRecordsPage: RecordsPage = RecordsPageSchema.parse({
+  "records": [],
+});
+/** Go zero value for GetRecordInput in scripted cases. */
+export const emptyGetRecordInput: GetRecordInput = GetRecordInputSchema.parse({
+  "recordType": '',
+  "id": 0,
+});
+/** Go zero value for SearchRecordsInput in scripted cases. */
+export const emptySearchRecordsInput: SearchRecordsInput = SearchRecordsInputSchema.parse({
+  "recordType": '',
+  "fieldName": '',
+  "fieldValue": '',
+  "top": 0,
+});
+/** Go zero value for CreateRecordInput in scripted cases. */
+export const emptyCreateRecordInput: CreateRecordInput = CreateRecordInputSchema.parse({
+  "recordType": '',
+  "fields": {},
+});
+/** Go zero value for UpdateRecordInput in scripted cases. */
+export const emptyUpdateRecordInput: UpdateRecordInput = UpdateRecordInputSchema.parse({
+  "recordType": '',
+  "id": 0,
+  "fields": {},
+});
+/** Go zero value for DeleteRecordInput in scripted cases. */
+export const emptyDeleteRecordInput: DeleteRecordInput = DeleteRecordInputSchema.parse({
+  "recordType": '',
+  "id": 0,
+});
+/** Go zero value for DeletedRecord in scripted cases. */
+export const emptyDeletedRecord: DeletedRecord = DeletedRecordSchema.parse({
+  "recordType": '',
+  "id": 0,
 });
 
 /** Script the listed branch. */
@@ -67,23 +115,157 @@ export function getContactFoundDefault(): Case<ContactMetadata> {
 /** Default getContact scenario. */
 export function getContactDefault(): Case<ContactMetadata> { return getContactFoundDefault(); }
 
+/** Script the listed branch. */
+export function listRecordsListed(value: RecordsPage, failure?: Failure): Case<RecordsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listRecordsProviderRejected(value: RecordsPage, failure?: Failure): Case<RecordsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listRecordsInvalidResponse(value: RecordsPage, failure?: Failure): Case<RecordsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listRecordsDefect(value: RecordsPage, failure?: Failure): Case<RecordsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listRecords. */
+export function listRecordsRetry(failure: Failure, retryAfterMs = 0): Case<RecordsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedLeads for listRecords. */
+export function listRecordsListedLeads(): Case<RecordsPage> {
+  const value = RecordsPageSchema.parse({"records":[{"fields":{"FIRST_NAME":"Ada","LAST_NAME":"Lovelace","LEAD_ID":1201},"id":1201,"recordType":"leads"}]});
+  return branchCase("listed", value);
+}
+/** Default listRecords scenario. */
+export function listRecordsDefault(): Case<RecordsPage> { return listRecordsListedLeads(); }
+
+/** Script the found branch. */
+export function getRecordFound(value: Record, failure?: Failure): Case<Record> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getRecordNotFound(value: Record, failure?: Failure): Case<Record> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getRecordProviderRejected(value: Record, failure?: Failure): Case<Record> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getRecordInvalidResponse(value: Record, failure?: Failure): Case<Record> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getRecordDefect(value: Record, failure?: Failure): Case<Record> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getRecord. */
+export function getRecordRetry(failure: Failure, retryAfterMs = 0): Case<Record> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundLead for getRecord. */
+export function getRecordFoundLead(): Case<Record> {
+  const value = RecordSchema.parse({"fields":{"FIRST_NAME":"Ada","LAST_NAME":"Lovelace","LEAD_ID":1201},"id":1201,"recordType":"leads"});
+  return branchCase("found", value);
+}
+/** Default getRecord scenario. */
+export function getRecordDefault(): Case<Record> { return getRecordFoundLead(); }
+
+/** Script the searched branch. */
+export function searchRecordsSearched(value: RecordsPage, failure?: Failure): Case<RecordsPage> { return branchCase("searched", value, failure); }
+/** Script the providerRejected branch. */
+export function searchRecordsProviderRejected(value: RecordsPage, failure?: Failure): Case<RecordsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchRecordsInvalidResponse(value: RecordsPage, failure?: Failure): Case<RecordsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchRecordsDefect(value: RecordsPage, failure?: Failure): Case<RecordsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchRecords. */
+export function searchRecordsRetry(failure: Failure, retryAfterMs = 0): Case<RecordsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario matchingLead for searchRecords. */
+export function searchRecordsMatchingLead(): Case<RecordsPage> {
+  const value = RecordsPageSchema.parse({"records":[{"fields":{"EMAIL":"ada@example.com","LEAD_ID":1201},"id":1201,"recordType":"leads"}]});
+  return branchCase("searched", value);
+}
+/** Default searchRecords scenario. */
+export function searchRecordsDefault(): Case<RecordsPage> { return searchRecordsMatchingLead(); }
+
+/** Script the created branch. */
+export function createRecordCreated(value: Record, failure?: Failure): Case<Record> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createRecordProviderRejected(value: Record, failure?: Failure): Case<Record> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createRecordDefect(value: Record, failure?: Failure): Case<Record> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createRecord. */
+export function createRecordRetry(failure: Failure, retryAfterMs = 0): Case<Record> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createRecord attempt. */
+export function createRecordUncertain(value: Record, failure: Failure): Case<Record> { return uncertainCase(value, failure); }
+/** Manifest scenario createdLead for createRecord. */
+export function createRecordCreatedLead(): Case<Record> {
+  const value = RecordSchema.parse({"fields":{"FIRST_NAME":"Ada","LAST_NAME":"Lovelace","LEAD_ID":1201},"id":1201,"recordType":"leads"});
+  return branchCase("created", value);
+}
+/** Default createRecord scenario. */
+export function createRecordDefault(): Case<Record> { return createRecordCreatedLead(); }
+
+/** Script the updated branch. */
+export function updateRecordUpdated(value: Record, failure?: Failure): Case<Record> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateRecordNotFound(value: Record, failure?: Failure): Case<Record> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateRecordProviderRejected(value: Record, failure?: Failure): Case<Record> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateRecordInvalidResponse(value: Record, failure?: Failure): Case<Record> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateRecordDefect(value: Record, failure?: Failure): Case<Record> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateRecord. */
+export function updateRecordRetry(failure: Failure, retryAfterMs = 0): Case<Record> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedLead for updateRecord. */
+export function updateRecordUpdatedLead(): Case<Record> {
+  const value = RecordSchema.parse({"fields":{"FIRST_NAME":"Ada","LAST_NAME":"Byron","LEAD_ID":1201},"id":1201,"recordType":"leads"});
+  return branchCase("updated", value);
+}
+/** Default updateRecord scenario. */
+export function updateRecordDefault(): Case<Record> { return updateRecordUpdatedLead(); }
+
+/** Script the deleted branch. */
+export function deleteRecordDeleted(value: DeletedRecord, failure?: Failure): Case<DeletedRecord> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteRecordProviderRejected(value: DeletedRecord, failure?: Failure): Case<DeletedRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteRecordDefect(value: DeletedRecord, failure?: Failure): Case<DeletedRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteRecord. */
+export function deleteRecordRetry(failure: Failure, retryAfterMs = 0): Case<DeletedRecord> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedLead for deleteRecord. */
+export function deleteRecordDeletedLead(): Case<DeletedRecord> {
+  const value = DeletedRecordSchema.parse({"id":1201,"recordType":"leads"});
+  return branchCase("deleted", value);
+}
+/** Default deleteRecord scenario. */
+export function deleteRecordDefault(): Case<DeletedRecord> { return deleteRecordDeletedLead(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listContacts: MockQuery<ListContactsInput, ContactsPage>;
   readonly #getContact: MockQuery<GetContactInput, ContactMetadata>;
+  readonly #listRecords: MockQuery<ListRecordsInput, RecordsPage>;
+  readonly #getRecord: MockQuery<GetRecordInput, Record>;
+  readonly #searchRecords: MockQuery<SearchRecordsInput, RecordsPage>;
+  readonly #createRecord: MockMutation<CreateRecordInput, Record>;
+  readonly #updateRecord: MockMutation<UpdateRecordInput, Record>;
+  readonly #deleteRecord: MockMutation<DeleteRecordInput, DeletedRecord>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listContacts = newQuery<ListContactsInput, ContactsPage>(ListContactsDefinition).default(listContactsDefault());
     this.#getContact = newQuery<GetContactInput, ContactMetadata>(GetContactDefinition).default(getContactDefault());
+    this.#listRecords = newQuery<ListRecordsInput, RecordsPage>(ListRecordsDefinition).default(listRecordsDefault());
+    this.#getRecord = newQuery<GetRecordInput, Record>(GetRecordDefinition).default(getRecordDefault());
+    this.#searchRecords = newQuery<SearchRecordsInput, RecordsPage>(SearchRecordsDefinition).default(searchRecordsDefault());
+    this.#createRecord = newMutation<CreateRecordInput, Record>(CreateRecordDefinition).default(createRecordDefault());
+    this.#updateRecord = newMutation<UpdateRecordInput, Record>(UpdateRecordDefinition).default(updateRecordDefault());
+    this.#deleteRecord = newMutation<DeleteRecordInput, DeletedRecord>(DeleteRecordDefinition).default(deleteRecordDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   listContacts(): MockQuery<ListContactsInput, ContactsPage> { return this.#listContacts; }
   getContact(): MockQuery<GetContactInput, ContactMetadata> { return this.#getContact; }
+  listRecords(): MockQuery<ListRecordsInput, RecordsPage> { return this.#listRecords; }
+  getRecord(): MockQuery<GetRecordInput, Record> { return this.#getRecord; }
+  searchRecords(): MockQuery<SearchRecordsInput, RecordsPage> { return this.#searchRecords; }
+  createRecord(): MockMutation<CreateRecordInput, Record> { return this.#createRecord; }
+  updateRecord(): MockMutation<UpdateRecordInput, Record> { return this.#updateRecord; }
+  deleteRecord(): MockMutation<DeleteRecordInput, DeletedRecord> { return this.#deleteRecord; }
   assertNoFailures(): void {
     this.#listContacts.assertNoFailures();
     this.#getContact.assertNoFailures();
+    this.#listRecords.assertNoFailures();
+    this.#getRecord.assertNoFailures();
+    this.#searchRecords.assertNoFailures();
+    this.#createRecord.assertNoFailures();
+    this.#updateRecord.assertNoFailures();
+    this.#deleteRecord.assertNoFailures();
   }
 }

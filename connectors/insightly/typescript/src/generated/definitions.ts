@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "insightly";
@@ -70,3 +70,185 @@ export const GetContactDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getContact. */
 export const GetContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listRecords. */
+export const ListRecordsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Insightly returned the record page. */
+export const ListRecordsBranchListed = ListRecordsBranch.Listed;
+/** Insightly rejected the list. */
+export const ListRecordsBranchProviderRejected = ListRecordsBranch.ProviderRejected;
+/** Insightly returned invalid record JSON. */
+export const ListRecordsBranchInvalidResponse = ListRecordsBranch.InvalidResponse;
+/** The resource or page input is invalid. */
+export const ListRecordsBranchDefect = ListRecordsBranch.Defect;
+/** Manifest definition for listRecords. */
+export const ListRecordsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listRecords" },
+  branches: [
+    { id: "listed", description: "Insightly returned the record page." },
+    { id: "providerRejected", description: "Insightly rejected the list.", optional: true },
+    { id: "invalidResponse", description: "Insightly returned invalid record JSON.", optional: true },
+    { id: "defect", description: "The resource or page input is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listRecords. */
+export const ListRecordsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getRecord. */
+export const GetRecordBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Insightly returned the record. */
+export const GetRecordBranchFound = GetRecordBranch.Found;
+/** Insightly found no record with the ID. */
+export const GetRecordBranchNotFound = GetRecordBranch.NotFound;
+/** Insightly rejected the read. */
+export const GetRecordBranchProviderRejected = GetRecordBranch.ProviderRejected;
+/** Insightly returned invalid record JSON. */
+export const GetRecordBranchInvalidResponse = GetRecordBranch.InvalidResponse;
+/** The resource or ID is invalid. */
+export const GetRecordBranchDefect = GetRecordBranch.Defect;
+/** Manifest definition for getRecord. */
+export const GetRecordDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getRecord" },
+  branches: [
+    { id: "found", description: "Insightly returned the record." },
+    { id: "notFound", description: "Insightly found no record with the ID.", optional: true },
+    { id: "providerRejected", description: "Insightly rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Insightly returned invalid record JSON.", optional: true },
+    { id: "defect", description: "The resource or ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getRecord. */
+export const GetRecordMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchRecords. */
+export const SearchRecordsBranch = {
+  Searched: "searched",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Insightly returned the matching record page. */
+export const SearchRecordsBranchSearched = SearchRecordsBranch.Searched;
+/** Insightly rejected the search. */
+export const SearchRecordsBranchProviderRejected = SearchRecordsBranch.ProviderRejected;
+/** Insightly returned invalid search JSON. */
+export const SearchRecordsBranchInvalidResponse = SearchRecordsBranch.InvalidResponse;
+/** The resource, search field, or page input is invalid. */
+export const SearchRecordsBranchDefect = SearchRecordsBranch.Defect;
+/** Manifest definition for searchRecords. */
+export const SearchRecordsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchRecords" },
+  branches: [
+    { id: "searched", description: "Insightly returned the matching record page." },
+    { id: "providerRejected", description: "Insightly rejected the search.", optional: true },
+    { id: "invalidResponse", description: "Insightly returned invalid search JSON.", optional: true },
+    { id: "defect", description: "The resource, search field, or page input is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchRecords. */
+export const SearchRecordsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createRecord. */
+export const CreateRecordBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Insightly created the record. */
+export const CreateRecordBranchCreated = CreateRecordBranch.Created;
+/** Insightly rejected the create. */
+export const CreateRecordBranchProviderRejected = CreateRecordBranch.ProviderRejected;
+/** The resource, fields, or credentials are invalid. */
+export const CreateRecordBranchDefect = CreateRecordBranch.Defect;
+/** A bounded create could not be confirmed after its send cap. */
+export const CreateRecordBranchUncertain = CreateRecordBranch.Uncertain;
+/** Manifest definition for createRecord. */
+export const CreateRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createRecord" },
+  branches: [
+    { id: "created", description: "Insightly created the record." },
+    { id: "providerRejected", description: "Insightly rejected the create.", optional: true },
+    { id: "defect", description: "The resource, fields, or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "A bounded create could not be confirmed after its send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createRecord. */
+export const CreateRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateRecord. */
+export const UpdateRecordBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Insightly updated the record. */
+export const UpdateRecordBranchUpdated = UpdateRecordBranch.Updated;
+/** Insightly found no record with the ID. */
+export const UpdateRecordBranchNotFound = UpdateRecordBranch.NotFound;
+/** Insightly rejected the update. */
+export const UpdateRecordBranchProviderRejected = UpdateRecordBranch.ProviderRejected;
+/** Insightly returned invalid updated JSON. */
+export const UpdateRecordBranchInvalidResponse = UpdateRecordBranch.InvalidResponse;
+/** The resource, ID, fields, or credentials are invalid. */
+export const UpdateRecordBranchDefect = UpdateRecordBranch.Defect;
+/** Manifest definition for updateRecord. */
+export const UpdateRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateRecord" },
+  branches: [
+    { id: "updated", description: "Insightly updated the record." },
+    { id: "notFound", description: "Insightly found no record with the ID.", optional: true },
+    { id: "providerRejected", description: "Insightly rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Insightly returned invalid updated JSON.", optional: true },
+    { id: "defect", description: "The resource, ID, fields, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateRecord. */
+export const UpdateRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteRecord. */
+export const DeleteRecordBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The record was deleted or was already absent. */
+export const DeleteRecordBranchDeleted = DeleteRecordBranch.Deleted;
+/** Insightly rejected the delete. */
+export const DeleteRecordBranchProviderRejected = DeleteRecordBranch.ProviderRejected;
+/** The resource, ID, or credentials are invalid. */
+export const DeleteRecordBranchDefect = DeleteRecordBranch.Defect;
+/** Manifest definition for deleteRecord. */
+export const DeleteRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteRecord" },
+  branches: [
+    { id: "deleted", description: "The record was deleted or was already absent." },
+    { id: "providerRejected", description: "Insightly rejected the delete.", optional: true },
+    { id: "defect", description: "The resource, ID, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteRecord. */
+export const DeleteRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

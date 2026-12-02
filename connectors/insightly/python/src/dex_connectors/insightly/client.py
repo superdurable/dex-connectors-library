@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Authenticated Insightly contact reads with Go-compatible decisions."""
+"""Authenticated Insightly CRM requests and contact queries."""
 
 import base64
 import json
@@ -30,6 +30,7 @@ from dex_connectors.sdk.providerhttp import (
     validate_base_url,
 )
 
+from . import records
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_CONTACT_DEFINITION, LIST_CONTACTS_DEFINITION
@@ -65,6 +66,17 @@ def _invalid(operation: str, empty: Output) -> QueryAttempt[Output]:
     ).with_empty(empty)
 
 
+@dataclass(frozen=True, slots=True)
+class Exchange:
+    """One bounded response or classified transport failure."""
+
+    status: int = 0
+    body: bytes = b""
+    retry_after: float = 0
+    error: str = ""
+    before_dispatch: bool = False
+
+
 class Client:
     """Resolve the Insightly API key per call and bound provider responses."""
 
@@ -94,6 +106,30 @@ class Client:
         """Bind the contact metadata Query."""
         return GetContactOperation(self)
 
+    def list_records(self) -> records.ListRecordsOperation:
+        """Bind the list records operation."""
+        return records.ListRecordsOperation(self)
+
+    def get_record(self) -> records.GetRecordOperation:
+        """Bind the get record operation."""
+        return records.GetRecordOperation(self)
+
+    def search_records(self) -> records.SearchRecordsOperation:
+        """Bind the search records operation."""
+        return records.SearchRecordsOperation(self)
+
+    def create_record(self) -> records.CreateRecordOperation:
+        """Bind the create record operation."""
+        return records.CreateRecordOperation(self)
+
+    def update_record(self) -> records.UpdateRecordOperation:
+        """Bind the update record operation."""
+        return records.UpdateRecordOperation(self)
+
+    def delete_record(self) -> records.DeleteRecordOperation:
+        """Bind the delete record operation."""
+        return records.DeleteRecordOperation(self)
+
     async def aclose(self) -> None:
         """Close the transport when this client created it."""
         if self._owns_client:
@@ -101,77 +137,108 @@ class Client:
 
     async def get(self, call: Call, operation: str, path: str, has_not_found: bool) -> Any:
         """Fetch JSON or classify a provider failure without retaining its body."""
+        result = await self.request(call, "GET", path)
+        if result.error == "credential":
+            return _failure(
+                operation,
+                "defect",
+                FailureKind.AUTHENTICATION,
+                "connection credentials are unavailable or invalid",
+            )
+        if result.error == "request":
+            return _Outcome(
+                "", Failure(FailureKind.TRANSPORT, "insightly", operation, "Insightly request failed"), True
+            )
+        if result.status == 429:
+            return _Outcome(
+                "",
+                Failure(FailureKind.RATE_LIMIT, "insightly", operation, "Insightly rate limited the request"),
+                True,
+                result.retry_after,
+            )
+        if result.status == 408 or result.status >= 500:
+            return _Outcome(
+                "",
+                Failure(
+                    FailureKind.AVAILABILITY, "insightly", operation, "Insightly is temporarily unavailable"
+                ),
+                True,
+                result.retry_after,
+            )
+        if result.status == 404 and has_not_found:
+            return _failure(
+                operation, "notFound", FailureKind.NOT_FOUND, "Insightly did not find the resource"
+            )
+        if result.status != 200:
+            return _failure(
+                operation,
+                "providerRejected",
+                FailureKind.PROVIDER_REJECTION,
+                f"Insightly rejected HTTP {result.status}",
+            )
+        if result.error == "size":
+            return _failure(
+                operation,
+                "invalidResponse",
+                FailureKind.RESPONSE_TOO_LARGE,
+                "Insightly response exceeded the configured limit",
+            )
+        if result.error:
+            return _Outcome(
+                "",
+                Failure(FailureKind.TRANSPORT, "insightly", operation, "Insightly response was interrupted"),
+                True,
+            )
+        try:
+            return json.loads(result.body)
+        except (ValueError, RecursionError):
+            return _failure(
+                operation, "invalidResponse", FailureKind.PROTOCOL, "Insightly returned invalid JSON"
+            )
+
+    async def request(
+        self,
+        call: Call,
+        method: str,
+        path: str,
+        body: bytes | None = None,
+    ) -> Exchange:
+        """Send one authenticated request and retain its bounded response and dispatch evidence."""
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
             if not is_header_safe_credential(api_key):
                 raise ValueError("invalid Insightly API key")
         except (ValueError, LookupError, OSError, AttributeError):
-            return _failure(
-                operation, "defect", FailureKind.AUTHENTICATION,
-                "connection credentials are unavailable or invalid",
-            )
+            return Exchange(error="credential")
+        headers = {
+            "Accept": "application/json",
+            "Authorization": "Basic " + base64.b64encode((api_key + ":").encode()).decode(),
+            "User-Agent": USER_AGENT,
+        }
+        if body is not None:
+            headers["Content-Type"] = "application/json"
         try:
             request = self.http_client.build_request(
-                "GET",
-                self.base_url + path,
-                headers={
-                    "Accept": "application/json",
-                    "Authorization": "Basic " + base64.b64encode((api_key + ":").encode()).decode(),
-                    "User-Agent": USER_AGENT,
-                },
+                method, self.base_url + path, headers=headers, content=body
             )
-        except (httpx.HTTPError, ValueError):
-            return _Outcome(
-                "", Failure(FailureKind.TRANSPORT, "insightly", operation, "Insightly request failed"), True
-            )
-        try:
             response, _ = await send_traced(self.http_client, request)
-        except ProviderTransportError:
-            return _Outcome(
-                "", Failure(FailureKind.TRANSPORT, "insightly", operation, "Insightly request failed"), True
-            )
+        except ProviderTransportError as error:
+            return Exchange(error="request", before_dispatch=error.provably_not_sent)
+        except (httpx.HTTPError, ValueError):
+            return Exchange(error="request", before_dispatch=True)
         try:
             status = response.status_code
             retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
-            if status == 429:
-                return _Outcome(
-                    "", Failure(FailureKind.RATE_LIMIT, "insightly", operation,
-                                "Insightly rate limited the request"),
-                    True, retry_after,
-                )
-            if status == 408 or status >= 500:
-                return _Outcome(
-                    "", Failure(FailureKind.AVAILABILITY, "insightly", operation,
-                                "Insightly is temporarily unavailable"), True, retry_after,
-                )
-            if status == 404 and has_not_found:
-                return _failure(
-                    operation, "notFound", FailureKind.NOT_FOUND, "Insightly did not find the resource"
-                )
-            if status != 200:
-                return _failure(
-                    operation, "providerRejected", FailureKind.PROVIDER_REJECTION,
-                    f"Insightly rejected HTTP {status}",
-                )
             try:
-                body = await read_bounded_body(response, self.max_response_bytes)
+                response_body = await read_bounded_body(response, self.max_response_bytes)
             except BodyTooLargeError:
-                return _failure(
-                    operation, "invalidResponse", FailureKind.RESPONSE_TOO_LARGE,
-                    "Insightly response exceeded the configured limit",
-                )
+                return Exchange(status, retry_after=retry_after, error="size")
             except ProviderTransportError:
-                return _Outcome(
-                    "", Failure(FailureKind.TRANSPORT, "insightly", operation,
-                                "Insightly response was interrupted"), True,
-                )
-            try:
-                return json.loads(body)
-            except (ValueError, UnicodeDecodeError):
-                return _failure(
-                    operation, "invalidResponse", FailureKind.PROTOCOL, "Insightly returned invalid JSON"
-                )
+                return Exchange(status, retry_after=retry_after, error="read")
+            if 200 <= status < 300 and _contains_credential(response_body, api_key):
+                return Exchange(status, retry_after=retry_after, error="read")
+            return Exchange(status, response_body, retry_after)
         finally:
             await response.aclose()
 
@@ -191,11 +258,15 @@ class ListContactsOperation:
         empty = ContactsPage()
         if (
             not isinstance(input, ListContactsInput)
-            or type(input.top) is not int or not 1 <= input.top <= 500
-            or type(input.skip) is not int or input.skip < 0
+            or type(input.top) is not int
+            or not 1 <= input.top <= 500
+            or type(input.skip) is not int
+            or input.skip < 0
         ):
             return _failure(
-                "listContacts", "defect", FailureKind.VALIDATION,
+                "listContacts",
+                "defect",
+                FailureKind.VALIDATION,
                 "contact page size or offset is invalid",
             ).with_empty(empty)
         response = await self.client.get(
@@ -229,7 +300,9 @@ class GetContactOperation:
         empty = ContactMetadata()
         if not isinstance(input, GetContactInput) or not _valid_contact_id(input.contact_id):
             return _failure(
-                "getContact", "defect", FailureKind.VALIDATION,
+                "getContact",
+                "defect",
+                FailureKind.VALIDATION,
                 "contact ID must be a positive decimal identifier",
             ).with_empty(empty)
         response = await self.client.get(call, "getContact", f"/Contacts/{input.contact_id}", True)
@@ -257,6 +330,25 @@ def _contact_metadata(value: Any) -> ContactMetadata | None:
         if value.get(key) is not None and not isinstance(value[key], str):
             return None
     return ContactMetadata(
-        value["CONTACT_ID"], value.get("FIRST_NAME") or "", value.get("LAST_NAME") or "",
+        value["CONTACT_ID"],
+        value.get("FIRST_NAME") or "",
+        value.get("LAST_NAME") or "",
         value.get("EMAIL_ADDRESS") or "",
     )
+
+
+def _contains_credential(body: bytes, credential: str) -> bool:
+    try:
+        pending: list[Any] = [json.loads(body)]
+    except (ValueError, RecursionError):
+        return False
+    while pending:
+        value = pending.pop()
+        if isinstance(value, str) and credential in value:
+            return True
+        if isinstance(value, dict):
+            pending.extend(value)
+            pending.extend(value.values())
+        elif isinstance(value, list):
+            pending.extend(value)
+    return False

@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderStalledError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetContactDefinition, ListContactsDefinition } from './generated/definitions.js';
 import type { Config, ContactMetadata, ContactsPage, Credentials, GetContactInput, ListContactsInput } from './generated/models.js';
+
+import { ListRecordsOperation, GetRecordOperation, SearchRecordsOperation, CreateRecordOperation, UpdateRecordOperation, DeleteRecordOperation } from './records.js';
 
 const emptyPage = (): ContactsPage => ({ contacts: [] });
 const emptyContact = (): ContactMetadata => ({ id: 0, firstName: '', lastName: '', emailAddress: '' });
@@ -21,6 +23,15 @@ interface ProviderOutcome {
   failure?: Failure;
   retry?: boolean;
   retryAfterMs?: number;
+}
+
+/** Bounded provider response and dispatch evidence. */
+export interface Exchange {
+  status: number;
+  body: Uint8Array;
+  retryAfterMs: number;
+  error?: 'credential' | 'request' | 'read' | 'size';
+  beforeDispatch?: boolean;
 }
 
 /** Authenticated Insightly CRM API v3.1 client with call-time credential resolution. */
@@ -44,37 +55,72 @@ export class InsightlyClient {
   /** Bind the contact page Query. */ listContacts(): ListContactsOperation { return new ListContactsOperation(this); }
   /** Bind the contact metadata Query. */ getContact(): GetContactOperation { return new GetContactOperation(this); }
 
+  /** Bind the list records operation. */
+  listRecords(): ListRecordsOperation { return new ListRecordsOperation(this); }
+  /** Bind the get record operation. */
+  getRecord(): GetRecordOperation { return new GetRecordOperation(this); }
+  /** Bind the search records operation. */
+  searchRecords(): SearchRecordsOperation { return new SearchRecordsOperation(this); }
+  /** Bind the create record operation. */
+  createRecord(): CreateRecordOperation { return new CreateRecordOperation(this); }
+  /** Bind the update record operation. */
+  updateRecord(): UpdateRecordOperation { return new UpdateRecordOperation(this); }
+  /** Bind the delete record operation. */
+  deleteRecord(): DeleteRecordOperation { return new DeleteRecordOperation(this); }
+
   /** Send one read and classify transport, HTTP, and response-size outcomes. */
   async exchange(call: Call, operation: string, path: string, hasNotFound: boolean): Promise<ProviderOutcome> {
-    let apiKey: string;
+    const { status, body, retryAfterMs, error } = await this.request(call, 'GET', path);
+    if (error === 'credential') return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') };
+    if (error === 'request') return { retry: true, failure: failure(operation, 'TRANSPORT', 'Insightly request failed') };
+    if (status === 429) return { retry: true, retryAfterMs, failure: failure(operation, 'RATE_LIMIT', 'Insightly rate limited the request') };
+    if (status === 408 || status >= 500) return { retry: true, retryAfterMs, failure: failure(operation, 'AVAILABILITY', 'Insightly is temporarily unavailable') };
+    if (status === 404 && hasNotFound) return { branch: 'notFound', failure: failure(operation, 'NOT_FOUND', 'Insightly did not find the resource') };
+    if (status !== 200) return { branch: 'providerRejected', failure: failure(operation, 'PROVIDER_REJECTION', `Insightly rejected HTTP ${status}`) };
+    if (error === 'size') return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'Insightly response exceeded the configured limit') };
+    if (error) return { retry: true, failure: failure(operation, 'TRANSPORT', 'Insightly response was interrupted') };
+    return { body };
+  }
+
+  /** Send one authorized request using the supplied dispatch cancellation signal. */
+  async request(
+    call: Call, method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string,
+    body?: Uint8Array, signal = call.context.cancellationSignal,
+  ): Promise<Exchange> {
+    const empty = new Uint8Array();
+    let apiKey = '';
     try {
-      const resolved = await this.credentials.resolve(call, call.context.cancellationSignal);
+      const resolved = await this.credentials.resolve(call, signal);
       apiKey = resolved.apiKey instanceof SecretString ? resolved.apiKey.reveal() : '';
-    } catch { return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') }; }
-    if (!isHeaderSafeCredential(apiKey)) return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') };
+    } catch { return { status: 0, body: empty, retryAfterMs: 0, error: 'credential' }; }
+    if (!isHeaderSafeCredential(apiKey)) return { status: 0, body: empty, retryAfterMs: 0, error: 'credential' };
     const request: ProviderRequest = {
-      url: `${this.baseUrl}${path}`, method: 'GET',
-      headers: { Accept: 'application/json', Authorization: `Basic ${Buffer.from(`${apiKey}:`).toString('base64')}`, 'User-Agent': userAgent },
+      url: `${this.baseUrl}${path}`, method,
+      headers: {
+        Accept: 'application/json', Authorization: `Basic ${Buffer.from(`${apiKey}:`).toString('base64')}`,
+        'User-Agent': userAgent, ...(body ? { 'Content-Type': 'application/json' } : {}),
+      },
+      ...(body ? { body } : {}),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseUrl.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     let response: ProviderResponse;
     try { response = await this.sendRequest(request); }
     catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) {
-        response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
-        if (response.status === 200) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'Insightly response exceeded the configured limit') };
-      } else return { retry: true, failure: failure(operation, 'TRANSPORT', 'Insightly request failed') };
+      if ((error instanceof BodyTooLargeError || error instanceof ProviderTransportError || error instanceof ProviderStalledError) &&
+        error.status !== undefined) {
+        return { status: error.status, body: empty, retryAfterMs: parseRetryAfter(headerValue(error.headers?.['retry-after'])),
+          error: error instanceof BodyTooLargeError ? 'size' : 'read' };
+      }
+      return { status: 0, body: empty, retryAfterMs: 0, error: 'request',
+        beforeDispatch: error instanceof ProviderTransportError && error.isProvablyNotSent };
     }
-    const status = response.status;
-    const retryAfter = parseRetryAfter(headerValue(response.headers['retry-after']));
-    if (status === 429) return { retry: true, retryAfterMs: retryAfter, failure: failure(operation, 'RATE_LIMIT', 'Insightly rate limited the request') };
-    if (status === 408 || status >= 500) return { retry: true, retryAfterMs: retryAfter, failure: failure(operation, 'AVAILABILITY', 'Insightly is temporarily unavailable') };
-    if (status === 404 && hasNotFound) return { branch: 'notFound', failure: failure(operation, 'NOT_FOUND', 'Insightly did not find the resource') };
-    if (status !== 200) return { branch: 'providerRejected', failure: failure(operation, 'PROVIDER_REJECTION', `Insightly rejected HTTP ${status}`) };
-    if (response.body.length > this.maxResponseBytes) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'Insightly response exceeded the configured limit') };
-    return { body: response.body };
+    const retryAfterMs = parseRetryAfter(headerValue(response.headers['retry-after']));
+    if (response.body.length > this.maxResponseBytes) return { status: response.status, body: empty, retryAfterMs, error: 'size' };
+    if (response.status >= 200 && response.status < 300 && containsCredential(response.body, apiKey))
+      return { status: response.status, body: empty, retryAfterMs, error: 'read' };
+    return { status: response.status, body: response.body, retryAfterMs };
   }
 }
 
@@ -131,10 +177,21 @@ function decodeContact(value: unknown): ContactMetadata | undefined {
   return { id: value.CONTACT_ID, firstName, lastName, emailAddress };
 }
 function optionalString(value: unknown): string | undefined { return value === undefined || value === null ? '' : typeof value === 'string' ? value : undefined; }
-function isPositiveSafeInteger(value: unknown): value is number { return typeof value === 'number' && Number.isSafeInteger(value) && value > 0; }
+export function isPositiveSafeInteger(value: unknown): value is number { return typeof value === 'number' && Number.isSafeInteger(value) && value > 0; }
 function failure(operation: string, kind: Failure['kind'], message: string): Failure { return { provider: 'insightly', operation, kind, message }; }
 function terminal<Output>(operation: string, branch: string, kind: Failure['kind'], message: string, empty: Output): QueryAttempt<Output> { return newQueryBranch(branch, empty, {}, failure(operation, kind, message)); }
 function invalid<Output>(operation: string, empty: Output): QueryAttempt<Output> { return terminal(operation, 'invalidResponse', 'PROTOCOL', 'Insightly returned invalid JSON', empty); }
-function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
-function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
+export function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
+export function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
 function headerValue(value: string | string[] | undefined): string { return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
+
+function containsCredential(body: Uint8Array, credential: string): boolean {
+  let matched = false;
+  try {
+    JSON.parse(Buffer.from(body).toString('utf8'), (key: string, value: unknown) => {
+      matched ||= key.includes(credential) || typeof value === 'string' && value.includes(credential);
+      return value;
+    });
+  } catch { return false; }
+  return matched;
+}

@@ -92,6 +92,79 @@ export interface GetContactInput {
   /** ContactID is the decimal ID shown in Insightly and returned by its API. */
   "contactId": string;
 }
+/** ListRecordsInput selects a bounded page of primary CRM records. */
+export interface ListRecordsInput {
+  /** RecordType selects contacts, leads, organisations, opportunities, projects, or tasks. */
+  "recordType": "contacts" | "leads" | "opportunities" | "organisations" | "projects" | "tasks" | (string & {});
+  /** Top is the page size from 1 through 500. */
+  "top": number;
+  /** Skip is the number of records before this page. */
+  "skip"?: number | undefined;
+}
+/** Record is one CRM resource with the complete provider field graph. */
+export interface Record {
+  /** RecordType is the selected CRM resource. */
+  "recordType": "contacts" | "leads" | "opportunities" | "organisations" | "projects" | "tasks" | (string & {});
+  /** ID is Insightly's positive numeric record identifier. */
+  "id": number;
+  /** Fields holds the provider JSON fields, including custom fields and subcollections. */
+  "fields": { [key: string]: unknown | null } | null;
+}
+/** RecordsPage is one bounded page of CRM records. */
+export interface RecordsPage {
+  /** Records are the records on this page. */
+  "records": Array<Record> | null;
+}
+/** GetRecordInput identifies a primary CRM record. */
+export interface GetRecordInput {
+  /** RecordType selects the CRM resource. */
+  "recordType": "contacts" | "leads" | "opportunities" | "organisations" | "projects" | "tasks" | (string & {});
+  /** ID is the positive numeric record identifier. */
+  "id": number;
+}
+/** SearchRecordsInput selects one page by an Insightly field's exact value. */
+export interface SearchRecordsInput {
+  /** RecordType selects the CRM resource. */
+  "recordType": "contacts" | "leads" | "opportunities" | "organisations" | "projects" | "tasks" | (string & {});
+  /** FieldName is a provider field name such as EMAIL_ADDRESS. */
+  "fieldName": string;
+  /** FieldValue is the value to match. */
+  "fieldValue": string;
+  /** Top is the page size from 1 through 500. */
+  "top": number;
+  /** Skip is the number of records before this page. */
+  "skip"?: number | undefined;
+}
+/** CreateRecordInput supplies the provider fields for one new CRM record. */
+export interface CreateRecordInput {
+  /** RecordType selects the CRM resource. */
+  "recordType": "contacts" | "leads" | "opportunities" | "organisations" | "projects" | "tasks" | (string & {});
+  /** Fields are Insightly's uppercase JSON field names and exact JSON values. */
+  "fields": { [key: string]: unknown | null } | null;
+}
+/** UpdateRecordInput changes the listed fields of one CRM record. */
+export interface UpdateRecordInput {
+  /** RecordType selects the CRM resource. */
+  "recordType": "contacts" | "leads" | "opportunities" | "organisations" | "projects" | "tasks" | (string & {});
+  /** ID is the positive numeric record identifier. */
+  "id": number;
+  /** Fields are the new values, including null to clear a field. */
+  "fields": { [key: string]: unknown | null } | null;
+}
+/** DeleteRecordInput identifies one CRM record to remove. */
+export interface DeleteRecordInput {
+  /** RecordType selects the CRM resource. */
+  "recordType": "contacts" | "leads" | "opportunities" | "organisations" | "projects" | "tasks" | (string & {});
+  /** ID is the positive numeric record identifier. */
+  "id": number;
+}
+/** DeletedRecord reports the removed record identity. */
+export interface DeletedRecord {
+  /** RecordType is the removed CRM resource. */
+  "recordType": "contacts" | "leads" | "opportunities" | "organisations" | "projects" | "tasks" | (string & {});
+  /** ID is the removed record identifier. */
+  "id": number;
+}
 
 /** Runtime validator for ListContactsInput. */
 export const ListContactsInputSchema = z.strictObject({
@@ -116,3 +189,62 @@ export const ContactsPageSchema = z.strictObject({
 export const GetContactInputSchema = z.strictObject({
   "contactId": z.string(),
 }) satisfies z.ZodType<GetContactInput>;
+
+/** Runtime validator for ListRecordsInput. */
+export const ListRecordsInputSchema = z.strictObject({
+  "recordType": z.string(),
+  "top": z.number().int(),
+  "skip": z.number().int().optional(),
+}) satisfies z.ZodType<ListRecordsInput>;
+
+/** Runtime validator for Record. */
+export const RecordSchema = z.strictObject({
+  "recordType": z.string(),
+  "id": z.number().int(),
+  "fields": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<Record>;
+
+/** Runtime validator for RecordsPage. */
+export const RecordsPageSchema = z.strictObject({
+  "records": z.array(RecordSchema).nullable(),
+}) satisfies z.ZodType<RecordsPage>;
+
+/** Runtime validator for GetRecordInput. */
+export const GetRecordInputSchema = z.strictObject({
+  "recordType": z.string(),
+  "id": z.number().int(),
+}) satisfies z.ZodType<GetRecordInput>;
+
+/** Runtime validator for SearchRecordsInput. */
+export const SearchRecordsInputSchema = z.strictObject({
+  "recordType": z.string(),
+  "fieldName": z.string(),
+  "fieldValue": z.string(),
+  "top": z.number().int(),
+  "skip": z.number().int().optional(),
+}) satisfies z.ZodType<SearchRecordsInput>;
+
+/** Runtime validator for CreateRecordInput. */
+export const CreateRecordInputSchema = z.strictObject({
+  "recordType": z.string(),
+  "fields": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<CreateRecordInput>;
+
+/** Runtime validator for UpdateRecordInput. */
+export const UpdateRecordInputSchema = z.strictObject({
+  "recordType": z.string(),
+  "id": z.number().int(),
+  "fields": z.record(z.string(), z.unknown().nullable()).nullable(),
+}) satisfies z.ZodType<UpdateRecordInput>;
+
+/** Runtime validator for DeleteRecordInput. */
+export const DeleteRecordInputSchema = z.strictObject({
+  "recordType": z.string(),
+  "id": z.number().int(),
+}) satisfies z.ZodType<DeleteRecordInput>;
+
+/** Runtime validator for DeletedRecord. */
+export const DeletedRecordSchema = z.strictObject({
+  "recordType": z.string(),
+  "id": z.number().int(),
+}) satisfies z.ZodType<DeletedRecord>;

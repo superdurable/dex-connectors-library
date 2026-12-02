@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListContactsInput, ContactsPage, GetContactInput, ContactMetadata } from './models.js';
+import type { ListContactsInput, ContactsPage, GetContactInput, ContactMetadata, ListRecordsInput, RecordsPage, GetRecordInput, Record, SearchRecordsInput, CreateRecordInput, UpdateRecordInput, DeleteRecordInput, DeletedRecord } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,18 @@ export interface Operations {
   listContacts(): Query<ListContactsInput, ContactsPage>;
   /** Invoke getContact through this connection. */
   getContact(): Query<GetContactInput, ContactMetadata>;
+  /** Invoke listRecords through this connection. */
+  listRecords(): Query<ListRecordsInput, RecordsPage>;
+  /** Invoke getRecord through this connection. */
+  getRecord(): Query<GetRecordInput, Record>;
+  /** Invoke searchRecords through this connection. */
+  searchRecords(): Query<SearchRecordsInput, RecordsPage>;
+  /** Invoke createRecord through this connection. */
+  createRecord(): Mutation<CreateRecordInput, Record>;
+  /** Invoke updateRecord through this connection. */
+  updateRecord(): Mutation<UpdateRecordInput, Record>;
+  /** Invoke deleteRecord through this connection. */
+  deleteRecord(): Mutation<DeleteRecordInput, DeletedRecord>;
 }
 
 /** Named connector connection kept outside Flow state. */
