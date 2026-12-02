@@ -298,7 +298,7 @@ wheels = [
 
 [[package]]
 name = "dex-connector-pagerduty"
-version = "0.3.0"
+version = "0.4.0"
 source = { editable = "." }
 dependencies = [
     { name = "dex-connectors-sdk" },
@@ -318,7 +318,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
-    { name = "dex-connectors-sdk", specifier = "==0.1.0" },
+    { name = "dex-connectors-sdk", specifier = "==0.14.0" },
     { name = "dex-python-sdk", specifier = ">=1.28.0" },
     { name = "httpx", specifier = ">=0.27" },
 ]
@@ -335,35 +335,37 @@ dev = [
 
 [[package]]
 name = "dex-connectors-sdk"
-version = "0.1.0"
+version = "0.14.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
+    { name = "anyio" },
     { name = "boto3" },
     { name = "cryptography" },
     { name = "dex-python-sdk" },
+    { name = "httpcore" },
     { name = "httpx" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a4/aa/8459cc917d69b4b619b5564ec25a4c1486d7f9437e451ce44099c222861f/dex_connectors_sdk-0.1.0.tar.gz", hash = "sha256:c9020d75c05f88c42315190e2487941f372a4d719133df6127db54ec77819f32", size = 137572, upload-time = "2026-10-30T10:17:53.967Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/cd/f8/bfdfb7b989c542e803edc179fe22013f4d6502a34c41d088c64736d6f7e4/dex_connectors_sdk-0.14.0.tar.gz", hash = "sha256:77e068ca4cba400ba2672db789ee7c6384a031cb2931dd2d7f13bacfe6f16090", size = 402114, upload-time = "2026-11-22T22:23:24.713Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/d6/52/d20fff4c14007943ede8be205fe8e4de3d43bd0f3a79e2e2608b531937d0/dex_connectors_sdk-0.1.0-py3-none-any.whl", hash = "sha256:692b4ae2c52dc129db2abb48d1a05b964576070a3a62adcd42d02b9d10cd19a7", size = 69492, upload-time = "2026-10-30T10:17:52.704Z" },
+    { url = "https://files.pythonhosted.org/packages/70/99/fc5fc5794330cd597ab4506afc9ba020f0cc74e65cabdd585689e52f8120/dex_connectors_sdk-0.14.0-py3-none-any.whl", hash = "sha256:7ed8dcbfd1497e403fb660f49ce59e2526e538cc16aa6adeab245cdebb72ddb1", size = 217803, upload-time = "2026-11-22T22:23:23.491Z" },
 ]
 
 [[package]]
 name = "dex-python-sdk"
-version = "1.30.0"
+version = "1.45.18"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "grpcio" },
     { name = "grpcio-status" },
     { name = "protobuf" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/52/ad/08f4faca01c4854631f621fe973b2c444f006ea66bb63f8875b1a6ff3128/dex_python_sdk-1.30.0.tar.gz", hash = "sha256:ae6b5110edabc414a2d10c63a8fd476aa2022fb9d7d067ceaf41ddfe0aca1deb", size = 239731, upload-time = "2026-10-31T10:36:25.603Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/66/88/97193f38ea470b10465c0ec6570da21754b809e19a765a9c243a21e167a6/dex_python_sdk-1.45.18.tar.gz", hash = "sha256:f7103ea578b3e74cf59ace8ee34f6c181a4ce9c5bdd4610b90d58c2be022ad33", size = 374229, upload-time = "2026-11-30T00:07:57.21Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/77/e7/97b7d1faa9b97d3843cca668d5707f3eb6a37dfca4ecc0d86553dd451d7e/dex_python_sdk-1.30.0-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:4307a5d110824e85ebcb329b104bd4a0f17b0887f04bc38106aa2b1485ffb63a", size = 709368, upload-time = "2026-10-31T10:36:19.131Z" },
-    { url = "https://files.pythonhosted.org/packages/1c/1a/1afea21279aa957b3f05b8931c0c853880dfd0855c86c3b3fa68ce1fd72a/dex_python_sdk-1.30.0-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:0af7ff2ee791a4c1b06dd25ce83e0a2d4e1fff43b7ab4aedaf1f8aeec3f09a1c", size = 686014, upload-time = "2026-10-31T10:36:20.614Z" },
-    { url = "https://files.pythonhosted.org/packages/e1/b9/af8c7fe8fb09b11698a0902dbd84c3c204b72f7ce8c6460ef045b8a6e16a/dex_python_sdk-1.30.0-cp311-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:2df162d99cda1330f1358d29b7d14f948756f8b051514a4b1a8aa78a5fed6782", size = 751553, upload-time = "2026-10-31T10:36:21.616Z" },
-    { url = "https://files.pythonhosted.org/packages/d7/8b/5f5b6970b180caedb9405662dfcbe552479ce7464e7a84088bfaaf035221/dex_python_sdk-1.30.0-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:cfc2019722140cd2b4a670e3eadd78dda56f767228e7f3e4e592ee0fef939c46", size = 752967, upload-time = "2026-10-31T10:36:22.87Z" },
-    { url = "https://files.pythonhosted.org/packages/1a/c7/b54d449e82cde240804df42cc44940b9c4c3f8af187ecd32f57d0a99c379/dex_python_sdk-1.30.0-cp311-abi3-win_amd64.whl", hash = "sha256:29956937684e59ae4bc0af3c6a731a4d6299ac075162ae759f4178904a06ebb3", size = 598243, upload-time = "2026-10-31T10:36:24.382Z" },
+    { url = "https://files.pythonhosted.org/packages/c3/03/f7cc177a063c9805e90a90e940d3ee261ed930fee9a7f04e5b5b6071dbff/dex_python_sdk-1.45.18-cp311-abi3-macosx_10_12_x86_64.whl", hash = "sha256:9703a3c82b3c78aadd294a48da15c92506bbceb91a8a28f8822f140a84c76bff", size = 848396, upload-time = "2026-11-30T00:07:50.652Z" },
+    { url = "https://files.pythonhosted.org/packages/5a/7d/0bb352374eef812f617ec777fd002622b893c7b2db4e44dcbae22ed36f0e/dex_python_sdk-1.45.18-cp311-abi3-macosx_11_0_arm64.whl", hash = "sha256:8e1dd85417bc98a367181176df221a8cb68a41739f73a265c47b8f35bf0810d2", size = 825041, upload-time = "2026-11-30T00:07:51.927Z" },
+    { url = "https://files.pythonhosted.org/packages/62/14/52e73e1b9c58058a912775e69ad17cb158e10a760439f722e904649b0c2b/dex_python_sdk-1.45.18-cp311-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:4174de3eaf2871f1e2b8ede9cb68fa6d8a93e8432df92aa87ce44af6831d4695", size = 890581, upload-time = "2026-11-30T00:07:53.309Z" },
+    { url = "https://files.pythonhosted.org/packages/d4/94/24bc93da8d35131459409a6b72e809fa263960bde856f0f22e2c4236f0ff/dex_python_sdk-1.45.18-cp311-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:089cf8bc614f0add9c6020dda8dd80751bf4a0f69b7c98920e5b91a6faa12ba0", size = 891994, upload-time = "2026-11-30T00:07:54.651Z" },
+    { url = "https://files.pythonhosted.org/packages/3f/a0/1685caffac9254f94b0fc066ebda97237534406fe9c53a2e9367c106eca9/dex_python_sdk-1.45.18-cp311-abi3-win_amd64.whl", hash = "sha256:81ff43e17c12ccc0de9c8d4c3f518d54851435d8fb204a07709f151d80c6e8fa", size = 738011, upload-time = "2026-11-30T00:07:55.858Z" },
 ]
 
 [[package]]

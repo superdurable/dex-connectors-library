@@ -16,10 +16,31 @@ from ._generated.steps import (
     StepInput as StepInput,
 )
 from ._generated.steps import (
+    new_create_incident_note_step as new_create_incident_note_step,
+)
+from ._generated.steps import (
+    new_create_incident_step as new_create_incident_step,
+)
+from ._generated.steps import (
     new_get_incident_step as new_get_incident_step,
 )
 from ._generated.steps import (
+    new_get_log_entry_step as new_get_log_entry_step,
+)
+from ._generated.steps import (
+    new_get_user_step as new_get_user_step,
+)
+from ._generated.steps import (
+    new_list_incident_notes_step as new_list_incident_notes_step,
+)
+from ._generated.steps import (
     new_list_incidents_step as new_list_incidents_step,
+)
+from ._generated.steps import (
+    new_list_log_entries_step as new_list_log_entries_step,
+)
+from ._generated.steps import (
+    new_update_incident_step as new_update_incident_step,
 )
 from .connection import Connection as Connection
 from .models import GetIncidentInput as GetIncidentInput

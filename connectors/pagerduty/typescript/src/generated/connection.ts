@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListIncidentsInput, IncidentPage, GetIncidentInput, Incident } from './models.js';
+import type { ListIncidentsInput, IncidentPage, GetIncidentInput, Incident, ListIncidentNotesInput, IncidentNotes, ListLogEntriesInput, LogEntryPage, GetLogEntryInput, LogEntry, GetUserInput, User, UpdateIncidentInput, CreateIncidentInput, CreateIncidentNoteInput, IncidentNote } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,20 @@ export interface Operations {
   listIncidents(): Query<ListIncidentsInput, IncidentPage>;
   /** Invoke getIncident through this connection. */
   getIncident(): Query<GetIncidentInput, Incident>;
+  /** Invoke listIncidentNotes through this connection. */
+  listIncidentNotes(): Query<ListIncidentNotesInput, IncidentNotes>;
+  /** Invoke listLogEntries through this connection. */
+  listLogEntries(): Query<ListLogEntriesInput, LogEntryPage>;
+  /** Invoke getLogEntry through this connection. */
+  getLogEntry(): Query<GetLogEntryInput, LogEntry>;
+  /** Invoke getUser through this connection. */
+  getUser(): Query<GetUserInput, User>;
+  /** Invoke updateIncident through this connection. */
+  updateIncident(): Mutation<UpdateIncidentInput, Incident>;
+  /** Invoke createIncident through this connection. */
+  createIncident(): Mutation<CreateIncidentInput, Incident>;
+  /** Invoke createIncidentNote through this connection. */
+  createIncidentNote(): Mutation<CreateIncidentNoteInput, IncidentNote>;
 }
 
 /** Named connector connection kept outside Flow state. */

@@ -14,6 +14,8 @@ The Python package is [`dex-connector-pagerduty`](python/README.md), imported as
 `dex_connectors.pagerduty`. The TypeScript package is
 [`@superdurable/connector-pagerduty`](typescript/README.md).
 
+Go, Python, and TypeScript support all nine operations below.
+
 ## Operations
 
 | Operation | Kind | Output |
@@ -46,7 +48,7 @@ defaults; override the base URL only for a compatible gateway or test server.
 | Successful documented response | operation's happy branch |
 | Known missing resource on a detail operation | `notFound` |
 | Other definite 4xx rejection | `providerRejected` |
-| Malformed or oversized successful JSON | `invalidResponse` |
+| Malformed or oversized successful JSON on a query | `invalidResponse` |
 | Invalid local input or credentials | `defect` |
 | Query or safe update HTTP 408, 429, 5xx, transport interruption | Retry until the default budget ends, then Flow failure |
 | Create HTTP 429 or 503 | Retry after a no-effect checkpoint |
@@ -82,7 +84,4 @@ flow := NewFlow(mock.Connection())
 - [https://docs.pagerduty.com/developer/authentication](https://docs.pagerduty.com/developer/authentication)
 
 The HTTP unit tests verify request shapes and local classification against
-an `httptest` server. Provider authorization, live API response variations,
-and real Dex integration remain unverified locally. CI runs the mock backed
-real Dex test; a user-controlled live connection is still needed to confirm
-the provider account and permissions.
+an `httptest` server. Integration tests run the operation Flows against real Dex with controlled provider responses. Live PagerDuty authorization, account permissions, and provider responses remain unverified.

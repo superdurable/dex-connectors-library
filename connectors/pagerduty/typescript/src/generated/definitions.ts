@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "pagerduty";
@@ -70,3 +70,231 @@ export const GetIncidentDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getIncident. */
 export const GetIncidentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listIncidentNotes. */
+export const ListIncidentNotesBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** PagerDuty returned incident notes. */
+export const ListIncidentNotesBranchListed = ListIncidentNotesBranch.Listed;
+/** The incident does not exist. */
+export const ListIncidentNotesBranchNotFound = ListIncidentNotesBranch.NotFound;
+/** PagerDuty rejected the request. */
+export const ListIncidentNotesBranchProviderRejected = ListIncidentNotesBranch.ProviderRejected;
+/** PagerDuty returned malformed or oversized JSON. */
+export const ListIncidentNotesBranchInvalidResponse = ListIncidentNotesBranch.InvalidResponse;
+/** The incident ID or connection is invalid. */
+export const ListIncidentNotesBranchDefect = ListIncidentNotesBranch.Defect;
+/** Manifest definition for listIncidentNotes. */
+export const ListIncidentNotesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listIncidentNotes" },
+  branches: [
+    { id: "listed", description: "PagerDuty returned incident notes." },
+    { id: "notFound", description: "The incident does not exist.", optional: true },
+    { id: "providerRejected", description: "PagerDuty rejected the request.", optional: true },
+    { id: "invalidResponse", description: "PagerDuty returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The incident ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listIncidentNotes. */
+export const ListIncidentNotesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listLogEntries. */
+export const ListLogEntriesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** PagerDuty returned log entries. */
+export const ListLogEntriesBranchListed = ListLogEntriesBranch.Listed;
+/** PagerDuty rejected the request. */
+export const ListLogEntriesBranchProviderRejected = ListLogEntriesBranch.ProviderRejected;
+/** PagerDuty returned malformed or oversized JSON. */
+export const ListLogEntriesBranchInvalidResponse = ListLogEntriesBranch.InvalidResponse;
+/** The page request or connection is invalid. */
+export const ListLogEntriesBranchDefect = ListLogEntriesBranch.Defect;
+/** Manifest definition for listLogEntries. */
+export const ListLogEntriesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listLogEntries" },
+  branches: [
+    { id: "listed", description: "PagerDuty returned log entries." },
+    { id: "providerRejected", description: "PagerDuty rejected the request.", optional: true },
+    { id: "invalidResponse", description: "PagerDuty returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The page request or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listLogEntries. */
+export const ListLogEntriesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getLogEntry. */
+export const GetLogEntryBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** PagerDuty returned the log entry. */
+export const GetLogEntryBranchFound = GetLogEntryBranch.Found;
+/** The log entry does not exist. */
+export const GetLogEntryBranchNotFound = GetLogEntryBranch.NotFound;
+/** PagerDuty rejected the request. */
+export const GetLogEntryBranchProviderRejected = GetLogEntryBranch.ProviderRejected;
+/** PagerDuty returned malformed or oversized JSON. */
+export const GetLogEntryBranchInvalidResponse = GetLogEntryBranch.InvalidResponse;
+/** The log entry ID or connection is invalid. */
+export const GetLogEntryBranchDefect = GetLogEntryBranch.Defect;
+/** Manifest definition for getLogEntry. */
+export const GetLogEntryDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getLogEntry" },
+  branches: [
+    { id: "found", description: "PagerDuty returned the log entry." },
+    { id: "notFound", description: "The log entry does not exist.", optional: true },
+    { id: "providerRejected", description: "PagerDuty rejected the request.", optional: true },
+    { id: "invalidResponse", description: "PagerDuty returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The log entry ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getLogEntry. */
+export const GetLogEntryMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getUser. */
+export const GetUserBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** PagerDuty returned the user. */
+export const GetUserBranchFound = GetUserBranch.Found;
+/** The user does not exist. */
+export const GetUserBranchNotFound = GetUserBranch.NotFound;
+/** PagerDuty rejected the request. */
+export const GetUserBranchProviderRejected = GetUserBranch.ProviderRejected;
+/** PagerDuty returned malformed or oversized JSON. */
+export const GetUserBranchInvalidResponse = GetUserBranch.InvalidResponse;
+/** The user ID or connection is invalid. */
+export const GetUserBranchDefect = GetUserBranch.Defect;
+/** Manifest definition for getUser. */
+export const GetUserDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getUser" },
+  branches: [
+    { id: "found", description: "PagerDuty returned the user." },
+    { id: "notFound", description: "The user does not exist.", optional: true },
+    { id: "providerRejected", description: "PagerDuty rejected the request.", optional: true },
+    { id: "invalidResponse", description: "PagerDuty returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The user ID or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getUser. */
+export const GetUserMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateIncident. */
+export const UpdateIncidentBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** PagerDuty returned the updated incident. */
+export const UpdateIncidentBranchUpdated = UpdateIncidentBranch.Updated;
+/** The incident does not exist. */
+export const UpdateIncidentBranchNotFound = UpdateIncidentBranch.NotFound;
+/** PagerDuty definitively rejected the status change. */
+export const UpdateIncidentBranchProviderRejected = UpdateIncidentBranch.ProviderRejected;
+/** PagerDuty returned malformed or oversized JSON. */
+export const UpdateIncidentBranchInvalidResponse = UpdateIncidentBranch.InvalidResponse;
+/** The incident ID, status, actor email, or connection is invalid. */
+export const UpdateIncidentBranchDefect = UpdateIncidentBranch.Defect;
+/** Manifest definition for updateIncident. */
+export const UpdateIncidentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateIncident" },
+  branches: [
+    { id: "updated", description: "PagerDuty returned the updated incident." },
+    { id: "notFound", description: "The incident does not exist.", optional: true },
+    { id: "providerRejected", description: "PagerDuty definitively rejected the status change.", optional: true },
+    { id: "invalidResponse", description: "PagerDuty returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The incident ID, status, actor email, or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateIncident. */
+export const UpdateIncidentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createIncident. */
+export const CreateIncidentBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** PagerDuty returned the created incident. */
+export const CreateIncidentBranchCreated = CreateIncidentBranch.Created;
+/** PagerDuty definitively rejected the creation. */
+export const CreateIncidentBranchProviderRejected = CreateIncidentBranch.ProviderRejected;
+/** The incident may have been created but cannot be confirmed. */
+export const CreateIncidentBranchUncertain = CreateIncidentBranch.Uncertain;
+/** The service, title, actor email, or connection is invalid. */
+export const CreateIncidentBranchDefect = CreateIncidentBranch.Defect;
+/** Manifest definition for createIncident. */
+export const CreateIncidentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createIncident" },
+  branches: [
+    { id: "created", description: "PagerDuty returned the created incident." },
+    { id: "providerRejected", description: "PagerDuty definitively rejected the creation.", optional: true },
+    { id: "uncertain", description: "The incident may have been created but cannot be confirmed.", optional: true },
+    { id: "defect", description: "The service, title, actor email, or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createIncident. */
+export const CreateIncidentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createIncidentNote. */
+export const CreateIncidentNoteBranch = {
+  Created: "created",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** PagerDuty returned the created note. */
+export const CreateIncidentNoteBranchCreated = CreateIncidentNoteBranch.Created;
+/** The incident does not exist. */
+export const CreateIncidentNoteBranchNotFound = CreateIncidentNoteBranch.NotFound;
+/** PagerDuty definitively rejected the note. */
+export const CreateIncidentNoteBranchProviderRejected = CreateIncidentNoteBranch.ProviderRejected;
+/** The note may have been created but cannot be confirmed. */
+export const CreateIncidentNoteBranchUncertain = CreateIncidentNoteBranch.Uncertain;
+/** The incident ID, note, actor email, or connection is invalid. */
+export const CreateIncidentNoteBranchDefect = CreateIncidentNoteBranch.Defect;
+/** Manifest definition for createIncidentNote. */
+export const CreateIncidentNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createIncidentNote" },
+  branches: [
+    { id: "created", description: "PagerDuty returned the created note." },
+    { id: "notFound", description: "The incident does not exist.", optional: true },
+    { id: "providerRejected", description: "PagerDuty definitively rejected the note.", optional: true },
+    { id: "uncertain", description: "The note may have been created but cannot be confirmed.", optional: true },
+    { id: "defect", description: "The incident ID, note, actor email, or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createIncidentNote. */
+export const CreateIncidentNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

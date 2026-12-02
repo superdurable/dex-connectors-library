@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListIncidentsInput, IncidentPage, GetIncidentInput, Incident } from './models.js';
+import type { ListIncidentsInput, IncidentPage, GetIncidentInput, Incident, ListIncidentNotesInput, IncidentNotes, ListLogEntriesInput, LogEntryPage, GetLogEntryInput, LogEntry, GetUserInput, User, UpdateIncidentInput, CreateIncidentInput, CreateIncidentNoteInput, IncidentNote } from './models.js';
 
 /** Configuration for the listIncidents connector Step. */
 export interface ListIncidentsStepConfig<StepInput, OperationInput = ListIncidentsInput, OperationOutput = IncidentPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -62,6 +62,220 @@ export function newGetIncidentStep<StepInput, OperationInput = GetIncidentInput,
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listIncidentNotes connector Step. */
+export interface ListIncidentNotesStepConfig<StepInput, OperationInput = ListIncidentNotesInput, OperationOutput = IncidentNotes> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listIncidentNotes(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** PagerDuty returned incident notes. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The incident does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** PagerDuty rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** PagerDuty returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The incident ID or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listIncidentNotes Step from a named connection. */
+export function newListIncidentNotesStep<StepInput, OperationInput = ListIncidentNotesInput, OperationOutput = IncidentNotes>(configuration: ListIncidentNotesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listIncidentNotes(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listLogEntries connector Step. */
+export interface ListLogEntriesStepConfig<StepInput, OperationInput = ListLogEntriesInput, OperationOutput = LogEntryPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listLogEntries(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** PagerDuty returned log entries. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** PagerDuty rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** PagerDuty returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The page request or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listLogEntries Step from a named connection. */
+export function newListLogEntriesStep<StepInput, OperationInput = ListLogEntriesInput, OperationOutput = LogEntryPage>(configuration: ListLogEntriesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listLogEntries(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getLogEntry connector Step. */
+export interface GetLogEntryStepConfig<StepInput, OperationInput = GetLogEntryInput, OperationOutput = LogEntry> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getLogEntry(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** PagerDuty returned the log entry. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The log entry does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** PagerDuty rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** PagerDuty returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The log entry ID or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getLogEntry Step from a named connection. */
+export function newGetLogEntryStep<StepInput, OperationInput = GetLogEntryInput, OperationOutput = LogEntry>(configuration: GetLogEntryStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getLogEntry(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getUser connector Step. */
+export interface GetUserStepConfig<StepInput, OperationInput = GetUserInput, OperationOutput = User> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getUser(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** PagerDuty returned the user. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The user does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** PagerDuty rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** PagerDuty returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The user ID or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getUser Step from a named connection. */
+export function newGetUserStep<StepInput, OperationInput = GetUserInput, OperationOutput = User>(configuration: GetUserStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getUser(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateIncident connector Step. */
+export interface UpdateIncidentStepConfig<StepInput, OperationInput = UpdateIncidentInput, OperationOutput = Incident> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateIncident(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** PagerDuty returned the updated incident. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The incident does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** PagerDuty definitively rejected the status change. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** PagerDuty returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The incident ID, status, actor email, or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateIncident Step from a named connection. */
+export function newUpdateIncidentStep<StepInput, OperationInput = UpdateIncidentInput, OperationOutput = Incident>(configuration: UpdateIncidentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateIncident(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createIncident connector Step. */
+export interface CreateIncidentStepConfig<StepInput, OperationInput = CreateIncidentInput, OperationOutput = Incident> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createIncident(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** PagerDuty returned the created incident. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** PagerDuty definitively rejected the creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The incident may have been created but cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The service, title, actor email, or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createIncident Step from a named connection. */
+export function newCreateIncidentStep<StepInput, OperationInput = CreateIncidentInput, OperationOutput = Incident>(configuration: CreateIncidentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createIncident(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createIncidentNote connector Step. */
+export interface CreateIncidentNoteStepConfig<StepInput, OperationInput = CreateIncidentNoteInput, OperationOutput = IncidentNote> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createIncidentNote(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** PagerDuty returned the created note. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** The incident does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** PagerDuty definitively rejected the note. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The note may have been created but cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The incident ID, note, actor email, or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createIncidentNote Step from a named connection. */
+export function newCreateIncidentNoteStep<StepInput, OperationInput = CreateIncidentNoteInput, OperationOutput = IncidentNote>(configuration: CreateIncidentNoteStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, notFound, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createIncidentNote(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

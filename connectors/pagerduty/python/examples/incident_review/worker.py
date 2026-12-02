@@ -13,6 +13,15 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.pagerduty import new_project_connection
 
 from .flow import CONNECTION_NAME, IncidentReviewFlow
+from .operations import (
+    CreateIncidentFlow,
+    CreateIncidentNoteFlow,
+    GetLogEntryFlow,
+    GetUserFlow,
+    ListIncidentNotesFlow,
+    ListLogEntriesFlow,
+    UpdateIncidentFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +31,19 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([IncidentReviewFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                IncidentReviewFlow(connection),
+                ListIncidentNotesFlow(connection),
+                ListLogEntriesFlow(connection),
+                GetLogEntryFlow(connection),
+                GetUserFlow(connection),
+                UpdateIncidentFlow(connection),
+                CreateIncidentFlow(connection),
+                CreateIncidentNoteFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-pagerduty-incident-review-blobs")
         )

@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-pagerduty",
-    "version": "0.3.0"
+    "version": "0.4.0"
   },
   "factories": [
     {
@@ -107,6 +107,405 @@
         },
         "required": [
           "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_incident_notes_step",
+      "kind": "query",
+      "operationId": "listIncidentNotes",
+      "inputType": "ListIncidentNotesInput",
+      "description": "List notes attached to a PagerDuty incident.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListIncidentNotesInput identifies the incident whose notes are requested.",
+        "properties": {
+          "incidentId": {
+            "description": "IncidentID is the PagerDuty incident identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "incidentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_log_entries_step",
+      "kind": "query",
+      "operationId": "listLogEntries",
+      "inputType": "ListLogEntriesInput",
+      "description": "List PagerDuty incident log entries across the account.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListLogEntriesInput chooses one account log page.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the page size from 1 through 100; zero selects 25.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based page offset.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_log_entry_step",
+      "kind": "query",
+      "operationId": "getLogEntry",
+      "inputType": "GetLogEntryInput",
+      "description": "Read one PagerDuty incident log entry.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetLogEntryInput identifies a PagerDuty log entry.",
+        "properties": {
+          "id": {
+            "description": "ID is the log entry identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_user_step",
+      "kind": "query",
+      "operationId": "getUser",
+      "inputType": "GetUserInput",
+      "description": "Read one PagerDuty user profile.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetUserInput identifies a PagerDuty user.",
+        "properties": {
+          "id": {
+            "description": "ID is the user identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_incident_step",
+      "kind": "mutation",
+      "operationId": "updateIncident",
+      "inputType": "UpdateIncidentInput",
+      "description": "Set an incident status to acknowledged or resolved.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateIncidentInput sets one incident to a terminal or acknowledged state.",
+        "properties": {
+          "fromUserEmail": {
+            "description": "FromUserEmail is an existing PagerDuty user's email address for the From header.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the PagerDuty incident identifier.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is acknowledged or resolved.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fromUserEmail",
+          "id",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_incident_step",
+      "kind": "mutation",
+      "operationId": "createIncident",
+      "inputType": "CreateIncidentInput",
+      "description": "Create one incident on a PagerDuty service.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateIncidentInput creates an incident on one service.",
+        "properties": {
+          "fromUserEmail": {
+            "description": "FromUserEmail is an existing PagerDuty user's email address for the From header.",
+            "type": "string"
+          },
+          "serviceId": {
+            "description": "ServiceID identifies the PagerDuty service.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the incident summary.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fromUserEmail",
+          "serviceId",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_incident_note_step",
+      "kind": "mutation",
+      "operationId": "createIncidentNote",
+      "inputType": "CreateIncidentNoteInput",
+      "description": "Add a note to a PagerDuty incident.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateIncidentNoteInput adds text to one incident.",
+        "properties": {
+          "content": {
+            "description": "Content is the note text.",
+            "type": "string"
+          },
+          "fromUserEmail": {
+            "description": "FromUserEmail is an existing PagerDuty user's email address for the From header.",
+            "type": "string"
+          },
+          "incidentId": {
+            "description": "IncidentID identifies the target incident.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "content",
+          "fromUserEmail",
+          "incidentId"
         ],
         "type": "object"
       }

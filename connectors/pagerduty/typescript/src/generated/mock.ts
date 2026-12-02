@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListIncidentsInput, Incident, IncidentPage, GetIncidentInput } from './models.js';
-import { ListIncidentsInputSchema, IncidentSchema, IncidentPageSchema, GetIncidentInputSchema } from './models.js';
-import { ProviderID, ListIncidentsDefinition, GetIncidentDefinition } from './definitions.js';
+import type { ListIncidentsInput, Incident, IncidentPage, GetIncidentInput, ListIncidentNotesInput, IncidentNote, IncidentNotes, ListLogEntriesInput, LogEntry, LogEntryPage, GetLogEntryInput, GetUserInput, User, UpdateIncidentInput, CreateIncidentInput, CreateIncidentNoteInput } from './models.js';
+import { ListIncidentsInputSchema, IncidentSchema, IncidentPageSchema, GetIncidentInputSchema, ListIncidentNotesInputSchema, IncidentNoteSchema, IncidentNotesSchema, ListLogEntriesInputSchema, LogEntrySchema, LogEntryPageSchema, GetLogEntryInputSchema, GetUserInputSchema, UserSchema, UpdateIncidentInputSchema, CreateIncidentInputSchema, CreateIncidentNoteInputSchema } from './models.js';
+import { ProviderID, ListIncidentsDefinition, GetIncidentDefinition, ListIncidentNotesDefinition, ListLogEntriesDefinition, GetLogEntryDefinition, GetUserDefinition, UpdateIncidentDefinition, CreateIncidentDefinition, CreateIncidentNoteDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListIncidentsInput in scripted cases. */
@@ -28,6 +28,68 @@ export const emptyIncidentPage: IncidentPage = IncidentPageSchema.parse({
 /** Go zero value for GetIncidentInput in scripted cases. */
 export const emptyGetIncidentInput: GetIncidentInput = GetIncidentInputSchema.parse({
   "id": '',
+});
+/** Go zero value for ListIncidentNotesInput in scripted cases. */
+export const emptyListIncidentNotesInput: ListIncidentNotesInput = ListIncidentNotesInputSchema.parse({
+  "incidentId": '',
+});
+/** Go zero value for IncidentNote in scripted cases. */
+export const emptyIncidentNote: IncidentNote = IncidentNoteSchema.parse({
+  "id": '',
+  "content": '',
+  "created_at": '',
+});
+/** Go zero value for IncidentNotes in scripted cases. */
+export const emptyIncidentNotes: IncidentNotes = IncidentNotesSchema.parse({
+  "notes": [],
+});
+/** Go zero value for ListLogEntriesInput in scripted cases. */
+export const emptyListLogEntriesInput: ListLogEntriesInput = ListLogEntriesInputSchema.parse({
+});
+/** Go zero value for LogEntry in scripted cases. */
+export const emptyLogEntry: LogEntry = LogEntrySchema.parse({
+  "id": '',
+  "type": '',
+  "summary": '',
+});
+/** Go zero value for LogEntryPage in scripted cases. */
+export const emptyLogEntryPage: LogEntryPage = LogEntryPageSchema.parse({
+  "log_entries": [],
+  "limit": 0,
+  "offset": 0,
+  "more": false,
+});
+/** Go zero value for GetLogEntryInput in scripted cases. */
+export const emptyGetLogEntryInput: GetLogEntryInput = GetLogEntryInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for GetUserInput in scripted cases. */
+export const emptyGetUserInput: GetUserInput = GetUserInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for User in scripted cases. */
+export const emptyUser: User = UserSchema.parse({
+  "id": '',
+  "name": '',
+  "email": '',
+});
+/** Go zero value for UpdateIncidentInput in scripted cases. */
+export const emptyUpdateIncidentInput: UpdateIncidentInput = UpdateIncidentInputSchema.parse({
+  "id": '',
+  "status": '',
+  "fromUserEmail": '',
+});
+/** Go zero value for CreateIncidentInput in scripted cases. */
+export const emptyCreateIncidentInput: CreateIncidentInput = CreateIncidentInputSchema.parse({
+  "serviceId": '',
+  "title": '',
+  "fromUserEmail": '',
+});
+/** Go zero value for CreateIncidentNoteInput in scripted cases. */
+export const emptyCreateIncidentNoteInput: CreateIncidentNoteInput = CreateIncidentNoteInputSchema.parse({
+  "incidentId": '',
+  "content": '',
+  "fromUserEmail": '',
 });
 
 /** Script the listed branch. */
@@ -68,23 +130,187 @@ export function getIncidentGetIncidentDefault(): Case<Incident> {
 /** Default getIncident scenario. */
 export function getIncidentDefault(): Case<Incident> { return getIncidentGetIncidentDefault(); }
 
+/** Script the listed branch. */
+export function listIncidentNotesListed(value: IncidentNotes, failure?: Failure): Case<IncidentNotes> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listIncidentNotesNotFound(value: IncidentNotes, failure?: Failure): Case<IncidentNotes> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listIncidentNotesProviderRejected(value: IncidentNotes, failure?: Failure): Case<IncidentNotes> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listIncidentNotesInvalidResponse(value: IncidentNotes, failure?: Failure): Case<IncidentNotes> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listIncidentNotesDefect(value: IncidentNotes, failure?: Failure): Case<IncidentNotes> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listIncidentNotes. */
+export function listIncidentNotesRetry(failure: Failure, retryAfterMs = 0): Case<IncidentNotes> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listIncidentNotesDefault for listIncidentNotes. */
+export function listIncidentNotesListIncidentNotesDefault(): Case<IncidentNotes> {
+  const value = IncidentNotesSchema.parse({"notes":[{"content":"Investigating the alert.","created_at":"2026-01-01T00:00:00Z","id":"PWL7QXS"}]});
+  return branchCase("listed", value);
+}
+/** Default listIncidentNotes scenario. */
+export function listIncidentNotesDefault(): Case<IncidentNotes> { return listIncidentNotesListIncidentNotesDefault(); }
+
+/** Script the listed branch. */
+export function listLogEntriesListed(value: LogEntryPage, failure?: Failure): Case<LogEntryPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listLogEntriesProviderRejected(value: LogEntryPage, failure?: Failure): Case<LogEntryPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listLogEntriesInvalidResponse(value: LogEntryPage, failure?: Failure): Case<LogEntryPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listLogEntriesDefect(value: LogEntryPage, failure?: Failure): Case<LogEntryPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listLogEntries. */
+export function listLogEntriesRetry(failure: Failure, retryAfterMs = 0): Case<LogEntryPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listLogEntriesDefault for listLogEntries. */
+export function listLogEntriesListLogEntriesDefault(): Case<LogEntryPage> {
+  const value = LogEntryPageSchema.parse({"limit":25,"log_entries":[{"id":"Q02JTSNZWHSEKV","summary":"Triggered through the API","type":"trigger_log_entry"}],"more":false,"offset":0});
+  return branchCase("listed", value);
+}
+/** Default listLogEntries scenario. */
+export function listLogEntriesDefault(): Case<LogEntryPage> { return listLogEntriesListLogEntriesDefault(); }
+
+/** Script the found branch. */
+export function getLogEntryFound(value: LogEntry, failure?: Failure): Case<LogEntry> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getLogEntryNotFound(value: LogEntry, failure?: Failure): Case<LogEntry> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getLogEntryProviderRejected(value: LogEntry, failure?: Failure): Case<LogEntry> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getLogEntryInvalidResponse(value: LogEntry, failure?: Failure): Case<LogEntry> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getLogEntryDefect(value: LogEntry, failure?: Failure): Case<LogEntry> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getLogEntry. */
+export function getLogEntryRetry(failure: Failure, retryAfterMs = 0): Case<LogEntry> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getLogEntryDefault for getLogEntry. */
+export function getLogEntryGetLogEntryDefault(): Case<LogEntry> {
+  const value = LogEntrySchema.parse({"id":"Q02JTSNZWHSEKV","summary":"Triggered through the API","type":"trigger_log_entry"});
+  return branchCase("found", value);
+}
+/** Default getLogEntry scenario. */
+export function getLogEntryDefault(): Case<LogEntry> { return getLogEntryGetLogEntryDefault(); }
+
+/** Script the found branch. */
+export function getUserFound(value: User, failure?: Failure): Case<User> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getUserNotFound(value: User, failure?: Failure): Case<User> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getUserProviderRejected(value: User, failure?: Failure): Case<User> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getUserInvalidResponse(value: User, failure?: Failure): Case<User> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getUserDefect(value: User, failure?: Failure): Case<User> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getUser. */
+export function getUserRetry(failure: Failure, retryAfterMs = 0): Case<User> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario getUserDefault for getUser. */
+export function getUserGetUserDefault(): Case<User> {
+  const value = UserSchema.parse({"email":"responder@example.com","id":"PXPGF42","name":"Example Responder"});
+  return branchCase("found", value);
+}
+/** Default getUser scenario. */
+export function getUserDefault(): Case<User> { return getUserGetUserDefault(); }
+
+/** Script the updated branch. */
+export function updateIncidentUpdated(value: Incident, failure?: Failure): Case<Incident> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateIncidentNotFound(value: Incident, failure?: Failure): Case<Incident> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateIncidentProviderRejected(value: Incident, failure?: Failure): Case<Incident> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateIncidentInvalidResponse(value: Incident, failure?: Failure): Case<Incident> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateIncidentDefect(value: Incident, failure?: Failure): Case<Incident> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateIncident. */
+export function updateIncidentRetry(failure: Failure, retryAfterMs = 0): Case<Incident> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updateIncidentDefault for updateIncident. */
+export function updateIncidentUpdateIncidentDefault(): Case<Incident> {
+  const value = IncidentSchema.parse({"id":"P123456","status":"acknowledged","title":"API latency"});
+  return branchCase("updated", value);
+}
+/** Default updateIncident scenario. */
+export function updateIncidentDefault(): Case<Incident> { return updateIncidentUpdateIncidentDefault(); }
+
+/** Script the created branch. */
+export function createIncidentCreated(value: Incident, failure?: Failure): Case<Incident> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createIncidentProviderRejected(value: Incident, failure?: Failure): Case<Incident> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createIncidentDefect(value: Incident, failure?: Failure): Case<Incident> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createIncident. */
+export function createIncidentRetry(failure: Failure, retryAfterMs = 0): Case<Incident> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createIncident attempt. */
+export function createIncidentUncertain(value: Incident, failure: Failure): Case<Incident> { return uncertainCase(value, failure); }
+/** Manifest scenario createIncidentDefault for createIncident. */
+export function createIncidentCreateIncidentDefault(): Case<Incident> {
+  const value = IncidentSchema.parse({"id":"P123456","status":"triggered","title":"API latency"});
+  return branchCase("created", value);
+}
+/** Default createIncident scenario. */
+export function createIncidentDefault(): Case<Incident> { return createIncidentCreateIncidentDefault(); }
+
+/** Script the created branch. */
+export function createIncidentNoteCreated(value: IncidentNote, failure?: Failure): Case<IncidentNote> { return branchCase("created", value, failure); }
+/** Script the notFound branch. */
+export function createIncidentNoteNotFound(value: IncidentNote, failure?: Failure): Case<IncidentNote> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function createIncidentNoteProviderRejected(value: IncidentNote, failure?: Failure): Case<IncidentNote> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createIncidentNoteDefect(value: IncidentNote, failure?: Failure): Case<IncidentNote> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createIncidentNote. */
+export function createIncidentNoteRetry(failure: Failure, retryAfterMs = 0): Case<IncidentNote> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createIncidentNote attempt. */
+export function createIncidentNoteUncertain(value: IncidentNote, failure: Failure): Case<IncidentNote> { return uncertainCase(value, failure); }
+/** Manifest scenario createIncidentNoteDefault for createIncidentNote. */
+export function createIncidentNoteCreateIncidentNoteDefault(): Case<IncidentNote> {
+  const value = IncidentNoteSchema.parse({"content":"Investigating the alert.","created_at":"2026-01-01T00:00:00Z","id":"PWL7QXS"});
+  return branchCase("created", value);
+}
+/** Default createIncidentNote scenario. */
+export function createIncidentNoteDefault(): Case<IncidentNote> { return createIncidentNoteCreateIncidentNoteDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listIncidents: MockQuery<ListIncidentsInput, IncidentPage>;
   readonly #getIncident: MockQuery<GetIncidentInput, Incident>;
+  readonly #listIncidentNotes: MockQuery<ListIncidentNotesInput, IncidentNotes>;
+  readonly #listLogEntries: MockQuery<ListLogEntriesInput, LogEntryPage>;
+  readonly #getLogEntry: MockQuery<GetLogEntryInput, LogEntry>;
+  readonly #getUser: MockQuery<GetUserInput, User>;
+  readonly #updateIncident: MockMutation<UpdateIncidentInput, Incident>;
+  readonly #createIncident: MockMutation<CreateIncidentInput, Incident>;
+  readonly #createIncidentNote: MockMutation<CreateIncidentNoteInput, IncidentNote>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listIncidents = newQuery<ListIncidentsInput, IncidentPage>(ListIncidentsDefinition).default(listIncidentsDefault());
     this.#getIncident = newQuery<GetIncidentInput, Incident>(GetIncidentDefinition).default(getIncidentDefault());
+    this.#listIncidentNotes = newQuery<ListIncidentNotesInput, IncidentNotes>(ListIncidentNotesDefinition).default(listIncidentNotesDefault());
+    this.#listLogEntries = newQuery<ListLogEntriesInput, LogEntryPage>(ListLogEntriesDefinition).default(listLogEntriesDefault());
+    this.#getLogEntry = newQuery<GetLogEntryInput, LogEntry>(GetLogEntryDefinition).default(getLogEntryDefault());
+    this.#getUser = newQuery<GetUserInput, User>(GetUserDefinition).default(getUserDefault());
+    this.#updateIncident = newMutation<UpdateIncidentInput, Incident>(UpdateIncidentDefinition).default(updateIncidentDefault());
+    this.#createIncident = newMutation<CreateIncidentInput, Incident>(CreateIncidentDefinition).default(createIncidentDefault());
+    this.#createIncidentNote = newMutation<CreateIncidentNoteInput, IncidentNote>(CreateIncidentNoteDefinition).default(createIncidentNoteDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   listIncidents(): MockQuery<ListIncidentsInput, IncidentPage> { return this.#listIncidents; }
   getIncident(): MockQuery<GetIncidentInput, Incident> { return this.#getIncident; }
+  listIncidentNotes(): MockQuery<ListIncidentNotesInput, IncidentNotes> { return this.#listIncidentNotes; }
+  listLogEntries(): MockQuery<ListLogEntriesInput, LogEntryPage> { return this.#listLogEntries; }
+  getLogEntry(): MockQuery<GetLogEntryInput, LogEntry> { return this.#getLogEntry; }
+  getUser(): MockQuery<GetUserInput, User> { return this.#getUser; }
+  updateIncident(): MockMutation<UpdateIncidentInput, Incident> { return this.#updateIncident; }
+  createIncident(): MockMutation<CreateIncidentInput, Incident> { return this.#createIncident; }
+  createIncidentNote(): MockMutation<CreateIncidentNoteInput, IncidentNote> { return this.#createIncidentNote; }
   assertNoFailures(): void {
     this.#listIncidents.assertNoFailures();
     this.#getIncident.assertNoFailures();
+    this.#listIncidentNotes.assertNoFailures();
+    this.#listLogEntries.assertNoFailures();
+    this.#getLogEntry.assertNoFailures();
+    this.#getUser.assertNoFailures();
+    this.#updateIncident.assertNoFailures();
+    this.#createIncident.assertNoFailures();
+    this.#createIncidentNote.assertNoFailures();
   }
 }

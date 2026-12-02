@@ -4,17 +4,16 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Registry, Worker, openBlobCache, type BlobCache } from '@superdurable/dex';
-import { IncidentLookupFlow, IncidentReviewFlow } from './flow/workflow.js';
+import { Worker, openBlobCache, type BlobCache, type Registry } from '@superdurable/dex';
 
 /** Run the PagerDuty Flow Worker until the host aborts. */
-export async function runIncidentReviewWorker(reviewFlow: IncidentReviewFlow, lookupFlow: IncidentLookupFlow, signal: AbortSignal): Promise<void> {
+export async function runIncidentReviewWorker(registry: Registry, signal: AbortSignal): Promise<void> {
   const directory = await mkdtemp(join(tmpdir(), 'dex-pagerduty-list-worker-'));
   let cache: BlobCache | undefined;
   let worker: Worker | undefined;
   try {
     cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
-    worker = new Worker(new Registry([reviewFlow, lookupFlow]), cache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
+    worker = new Worker(registry, cache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
     await worker.start();
     await worker.waitPullRegistered({ timeoutMs: 30_000, signal });
     await new Promise<void>(resolve => {
