@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-google-cloud-storage",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "license": "MIT",
   "description": "Google Cloud Storage connector for Dex TypeScript applications",
   "repository": {
@@ -47,7 +47,7 @@
     "check": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "dependencies": {
-    "@superdurable/connectors-sdk": "0.7.0",
+    "@superdurable/connectors-sdk": "0.13.0",
     "@superdurable/dex": ">=1.28.0",
     "zod": "^4.1.0"
   },

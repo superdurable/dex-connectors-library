@@ -102,6 +102,64 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** ListBucketsInput selects a page of buckets from one project. */
+export interface ListBucketsInput {
+  /** Project is the Google Cloud project ID or number from the console project selector. */
+  "project": string;
+  /** Prefix optionally restricts the bucket names returned. */
+  "prefix"?: string | undefined;
+  /** PageSize is 1 through 1000; zero uses 100. */
+  "pageSize"?: number | undefined;
+  /** PageToken is an opaque cursor from a prior page; blank starts at the first page. */
+  "pageToken"?: string | undefined;
+}
+/** Bucket identifies a Google Cloud Storage bucket without exposing its policy or ACL. */
+export interface Bucket {
+  /** Name is the globally unique bucket name. */
+  "name": string;
+  /** Location is the Google Cloud storage location. */
+  "location": string;
+  /** ProjectNumber is the numeric owner project when Google includes it. */
+  "projectNumber"?: string | undefined;
+}
+/** BucketsPage contains one page of buckets and its next cursor. */
+export interface BucketsPage {
+  /** Buckets are the returned bucket identities. */
+  "buckets": Array<Bucket> | null;
+  /** NextPageToken is blank after the last page. */
+  "nextPageToken": string;
+}
+/** GetBucketInput selects a bucket by its globally unique name. */
+export interface GetBucketInput {
+  /** Name is the bucket name shown under Cloud Storage Buckets. */
+  "name": string;
+}
+/** CreateBucketInput specifies a globally unique bucket in one project. */
+export interface CreateBucketInput {
+  /** ProjectNumber is the numeric project number from Cloud Console Project Settings. */
+  "projectNumber": string;
+  /** Name is a globally unique bucket name selected under Cloud Storage Buckets. */
+  "name": string;
+  /** Location is a Google Cloud location such as US; blank uses Google's location default. */
+  "location"?: string | undefined;
+}
+/** UpdateBucketLabelsInput sets label values on one bucket. */
+export interface UpdateBucketLabelsInput {
+  /** Name is the bucket name shown under Cloud Storage Buckets. */
+  "name": string;
+  /** Labels maps Google Cloud label keys to new non-secret values. */
+  "labels": { [key: string]: string } | null;
+}
+/** DeleteBucketInput selects an empty bucket to delete. */
+export interface DeleteBucketInput {
+  /** Name is the bucket name shown under Cloud Storage Buckets. */
+  "name": string;
+}
+/** DeletedBucket reports the bucket name after a successful or already-complete deletion. */
+export interface DeletedBucket {
+  /** Name is the now-absent bucket name. */
+  "name": string;
+}
 /** ListObjectsInput selects one page from a named bucket. */
 export interface ListObjectsInput {
   /** Bucket is the non-secret bucket name shown in Cloud Storage Buckets. */
@@ -154,6 +212,82 @@ export interface UploadObjectInput {
   /** ContentType is a valid HTTP media type, such as text/plain. */
   "contentType": string;
 }
+/** UpdateObjectMetadataInput supplies absolute object metadata values. */
+export interface UpdateObjectMetadataInput {
+  /** Bucket is the bucket name shown in Cloud Storage Buckets. */
+  "bucket": string;
+  /** Name is the object name returned by listObjects. */
+  "name": string;
+  /** ContentType is an optional HTTP media type to set; blank preserves the current type. */
+  "contentType"?: string | undefined;
+  /** Metadata supplies non-secret custom metadata key-value pairs to set. */
+  "metadata"?: { [key: string]: string } | undefined;
+}
+/** DeleteObjectInput selects an object to delete. */
+export interface DeleteObjectInput {
+  /** Bucket is the bucket name shown in Cloud Storage Buckets. */
+  "bucket": string;
+  /** Name is the object name returned by listObjects. */
+  "name": string;
+  /** Generation optionally restricts deletion to this immutable object version. */
+  "generation"?: string | undefined;
+}
+/** DeletedObject identifies an object that is absent after deletion. */
+export interface DeletedObject {
+  /** Bucket is the bucket name. */
+  "bucket": string;
+  /** Name is the object name. */
+  "name": string;
+}
+
+/** Runtime validator for ListBucketsInput. */
+export const ListBucketsInputSchema = z.strictObject({
+  "project": z.string(),
+  "prefix": z.string().optional(),
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListBucketsInput>;
+
+/** Runtime validator for Bucket. */
+export const BucketSchema = z.strictObject({
+  "name": z.string(),
+  "location": z.string(),
+  "projectNumber": z.string().optional(),
+}) satisfies z.ZodType<Bucket>;
+
+/** Runtime validator for BucketsPage. */
+export const BucketsPageSchema = z.strictObject({
+  "buckets": z.array(BucketSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<BucketsPage>;
+
+/** Runtime validator for GetBucketInput. */
+export const GetBucketInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<GetBucketInput>;
+
+/** Runtime validator for CreateBucketInput. */
+export const CreateBucketInputSchema = z.strictObject({
+  "projectNumber": z.string(),
+  "name": z.string(),
+  "location": z.string().optional(),
+}) satisfies z.ZodType<CreateBucketInput>;
+
+/** Runtime validator for UpdateBucketLabelsInput. */
+export const UpdateBucketLabelsInputSchema = z.strictObject({
+  "name": z.string(),
+  "labels": z.record(z.string(), z.string()).nullable(),
+}) satisfies z.ZodType<UpdateBucketLabelsInput>;
+
+/** Runtime validator for DeleteBucketInput. */
+export const DeleteBucketInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<DeleteBucketInput>;
+
+/** Runtime validator for DeletedBucket. */
+export const DeletedBucketSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<DeletedBucket>;
 
 /** Runtime validator for ListObjectsInput. */
 export const ListObjectsInputSchema = z.strictObject({
@@ -195,3 +329,24 @@ export const UploadObjectInputSchema = z.strictObject({
   "contentBase64": z.string(),
   "contentType": z.string(),
 }) satisfies z.ZodType<UploadObjectInput>;
+
+/** Runtime validator for UpdateObjectMetadataInput. */
+export const UpdateObjectMetadataInputSchema = z.strictObject({
+  "bucket": z.string(),
+  "name": z.string(),
+  "contentType": z.string().optional(),
+  "metadata": z.record(z.string(), z.string()).optional(),
+}) satisfies z.ZodType<UpdateObjectMetadataInput>;
+
+/** Runtime validator for DeleteObjectInput. */
+export const DeleteObjectInputSchema = z.strictObject({
+  "bucket": z.string(),
+  "name": z.string(),
+  "generation": z.string().optional(),
+}) satisfies z.ZodType<DeleteObjectInput>;
+
+/** Runtime validator for DeletedObject. */
+export const DeletedObjectSchema = z.strictObject({
+  "bucket": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<DeletedObject>;

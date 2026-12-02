@@ -2,13 +2,49 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListObjectsInput, Object, ObjectsPage, DownloadObjectInput, DownloadedObject, UploadObjectInput } from './models.js';
-import { ListObjectsInputSchema, ObjectSchema, ObjectsPageSchema, DownloadObjectInputSchema, DownloadedObjectSchema, UploadObjectInputSchema } from './models.js';
-import { ProviderID, ListObjectsDefinition, DownloadObjectDefinition, UploadObjectDefinition } from './definitions.js';
+import type { ListBucketsInput, Bucket, BucketsPage, GetBucketInput, CreateBucketInput, UpdateBucketLabelsInput, DeleteBucketInput, DeletedBucket, ListObjectsInput, Object, ObjectsPage, DownloadObjectInput, DownloadedObject, UploadObjectInput, UpdateObjectMetadataInput, DeleteObjectInput, DeletedObject } from './models.js';
+import { ListBucketsInputSchema, BucketSchema, BucketsPageSchema, GetBucketInputSchema, CreateBucketInputSchema, UpdateBucketLabelsInputSchema, DeleteBucketInputSchema, DeletedBucketSchema, ListObjectsInputSchema, ObjectSchema, ObjectsPageSchema, DownloadObjectInputSchema, DownloadedObjectSchema, UploadObjectInputSchema, UpdateObjectMetadataInputSchema, DeleteObjectInputSchema, DeletedObjectSchema } from './models.js';
+import { ProviderID, ListBucketsDefinition, GetBucketDefinition, CreateBucketDefinition, UpdateBucketLabelsDefinition, DeleteBucketDefinition, ListObjectsDefinition, DownloadObjectDefinition, UploadObjectDefinition, UpdateObjectMetadataDefinition, DeleteObjectDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ListBucketsInput in scripted cases. */
+export const emptyListBucketsInput: ListBucketsInput = ListBucketsInputSchema.parse({
+  "project": '',
+});
+/** Go zero value for Bucket in scripted cases. */
+export const emptyBucket: Bucket = BucketSchema.parse({
+  "name": '',
+  "location": '',
+});
+/** Go zero value for BucketsPage in scripted cases. */
+export const emptyBucketsPage: BucketsPage = BucketsPageSchema.parse({
+  "buckets": [],
+  "nextPageToken": '',
+});
+/** Go zero value for GetBucketInput in scripted cases. */
+export const emptyGetBucketInput: GetBucketInput = GetBucketInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for CreateBucketInput in scripted cases. */
+export const emptyCreateBucketInput: CreateBucketInput = CreateBucketInputSchema.parse({
+  "projectNumber": '',
+  "name": '',
+});
+/** Go zero value for UpdateBucketLabelsInput in scripted cases. */
+export const emptyUpdateBucketLabelsInput: UpdateBucketLabelsInput = UpdateBucketLabelsInputSchema.parse({
+  "name": '',
+  "labels": {},
+});
+/** Go zero value for DeleteBucketInput in scripted cases. */
+export const emptyDeleteBucketInput: DeleteBucketInput = DeleteBucketInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for DeletedBucket in scripted cases. */
+export const emptyDeletedBucket: DeletedBucket = DeletedBucketSchema.parse({
+  "name": '',
+});
 /** Go zero value for ListObjectsInput in scripted cases. */
 export const emptyListObjectsInput: ListObjectsInput = ListObjectsInputSchema.parse({
   "bucket": '',
@@ -41,6 +77,113 @@ export const emptyUploadObjectInput: UploadObjectInput = UploadObjectInputSchema
   "contentBase64": '',
   "contentType": '',
 });
+/** Go zero value for UpdateObjectMetadataInput in scripted cases. */
+export const emptyUpdateObjectMetadataInput: UpdateObjectMetadataInput = UpdateObjectMetadataInputSchema.parse({
+  "bucket": '',
+  "name": '',
+});
+/** Go zero value for DeleteObjectInput in scripted cases. */
+export const emptyDeleteObjectInput: DeleteObjectInput = DeleteObjectInputSchema.parse({
+  "bucket": '',
+  "name": '',
+});
+/** Go zero value for DeletedObject in scripted cases. */
+export const emptyDeletedObject: DeletedObject = DeletedObjectSchema.parse({
+  "bucket": '',
+  "name": '',
+});
+
+/** Script the listed branch. */
+export function listBucketsListed(value: BucketsPage, failure?: Failure): Case<BucketsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listBucketsProviderRejected(value: BucketsPage, failure?: Failure): Case<BucketsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listBucketsInvalidResponse(value: BucketsPage, failure?: Failure): Case<BucketsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listBucketsDefect(value: BucketsPage, failure?: Failure): Case<BucketsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listBuckets. */
+export function listBucketsRetry(failure: Failure, retryAfterMs = 0): Case<BucketsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listBuckets. */
+export function listBucketsListedDefault(): Case<BucketsPage> {
+  const value = BucketsPageSchema.parse({"buckets":[{"location":"US","name":"example-bucket"}],"nextPageToken":""});
+  return branchCase("listed", value);
+}
+/** Default listBuckets scenario. */
+export function listBucketsDefault(): Case<BucketsPage> { return listBucketsListedDefault(); }
+
+/** Script the found branch. */
+export function getBucketFound(value: Bucket, failure?: Failure): Case<Bucket> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getBucketNotFound(value: Bucket, failure?: Failure): Case<Bucket> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getBucketProviderRejected(value: Bucket, failure?: Failure): Case<Bucket> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getBucketInvalidResponse(value: Bucket, failure?: Failure): Case<Bucket> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getBucketDefect(value: Bucket, failure?: Failure): Case<Bucket> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getBucket. */
+export function getBucketRetry(failure: Failure, retryAfterMs = 0): Case<Bucket> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getBucket. */
+export function getBucketFoundDefault(): Case<Bucket> {
+  const value = BucketSchema.parse({"location":"US","name":"example-bucket"});
+  return branchCase("found", value);
+}
+/** Default getBucket scenario. */
+export function getBucketDefault(): Case<Bucket> { return getBucketFoundDefault(); }
+
+/** Script the created branch. */
+export function createBucketCreated(value: Bucket, failure?: Failure): Case<Bucket> { return branchCase("created", value, failure); }
+/** Script the nameTaken branch. */
+export function createBucketNameTaken(value: Bucket, failure?: Failure): Case<Bucket> { return branchCase("nameTaken", value, failure); }
+/** Script the providerRejected branch. */
+export function createBucketProviderRejected(value: Bucket, failure?: Failure): Case<Bucket> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createBucketDefect(value: Bucket, failure?: Failure): Case<Bucket> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createBucket. */
+export function createBucketRetry(failure: Failure, retryAfterMs = 0): Case<Bucket> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createBucket attempt. */
+export function createBucketUncertain(value: Bucket, failure: Failure): Case<Bucket> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createBucket. */
+export function createBucketCreatedDefault(): Case<Bucket> {
+  const value = BucketSchema.parse({"location":"US","name":"example-bucket","projectNumber":"123456789"});
+  return branchCase("created", value);
+}
+/** Default createBucket scenario. */
+export function createBucketDefault(): Case<Bucket> { return createBucketCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateBucketLabelsUpdated(value: Bucket, failure?: Failure): Case<Bucket> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateBucketLabelsNotFound(value: Bucket, failure?: Failure): Case<Bucket> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateBucketLabelsProviderRejected(value: Bucket, failure?: Failure): Case<Bucket> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateBucketLabelsDefect(value: Bucket, failure?: Failure): Case<Bucket> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateBucketLabels. */
+export function updateBucketLabelsRetry(failure: Failure, retryAfterMs = 0): Case<Bucket> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateBucketLabels. */
+export function updateBucketLabelsUpdatedDefault(): Case<Bucket> {
+  const value = BucketSchema.parse({"location":"US","name":"example-bucket"});
+  return branchCase("updated", value);
+}
+/** Default updateBucketLabels scenario. */
+export function updateBucketLabelsDefault(): Case<Bucket> { return updateBucketLabelsUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteBucketDeleted(value: DeletedBucket, failure?: Failure): Case<DeletedBucket> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteBucketProviderRejected(value: DeletedBucket, failure?: Failure): Case<DeletedBucket> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteBucketDefect(value: DeletedBucket, failure?: Failure): Case<DeletedBucket> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteBucket. */
+export function deleteBucketRetry(failure: Failure, retryAfterMs = 0): Case<DeletedBucket> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteBucket. */
+export function deleteBucketDeletedDefault(): Case<DeletedBucket> {
+  const value = DeletedBucketSchema.parse({"name":"example-bucket"});
+  return branchCase("deleted", value);
+}
+/** Default deleteBucket scenario. */
+export function deleteBucketDefault(): Case<DeletedBucket> { return deleteBucketDeletedDefault(); }
 
 /** Script the listed branch. */
 export function listObjectsListed(value: ObjectsPage, failure?: Failure): Case<ObjectsPage> { return branchCase("listed", value, failure); }
@@ -98,27 +241,89 @@ export function uploadObjectUploadedDefault(): Case<Object> {
 /** Default uploadObject scenario. */
 export function uploadObjectDefault(): Case<Object> { return uploadObjectUploadedDefault(); }
 
+/** Script the updated branch. */
+export function updateObjectMetadataUpdated(value: Object, failure?: Failure): Case<Object> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateObjectMetadataNotFound(value: Object, failure?: Failure): Case<Object> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateObjectMetadataProviderRejected(value: Object, failure?: Failure): Case<Object> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateObjectMetadataDefect(value: Object, failure?: Failure): Case<Object> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateObjectMetadata. */
+export function updateObjectMetadataRetry(failure: Failure, retryAfterMs = 0): Case<Object> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateObjectMetadata. */
+export function updateObjectMetadataUpdatedDefault(): Case<Object> {
+  const value = ObjectSchema.parse({"generation":"123","name":"example.txt"});
+  return branchCase("updated", value);
+}
+/** Default updateObjectMetadata scenario. */
+export function updateObjectMetadataDefault(): Case<Object> { return updateObjectMetadataUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteObjectDeleted(value: DeletedObject, failure?: Failure): Case<DeletedObject> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteObjectProviderRejected(value: DeletedObject, failure?: Failure): Case<DeletedObject> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteObjectDefect(value: DeletedObject, failure?: Failure): Case<DeletedObject> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteObject. */
+export function deleteObjectRetry(failure: Failure, retryAfterMs = 0): Case<DeletedObject> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteObject. */
+export function deleteObjectDeletedDefault(): Case<DeletedObject> {
+  const value = DeletedObjectSchema.parse({"bucket":"example-bucket","name":"example.txt"});
+  return branchCase("deleted", value);
+}
+/** Default deleteObject scenario. */
+export function deleteObjectDefault(): Case<DeletedObject> { return deleteObjectDeletedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listBuckets: MockQuery<ListBucketsInput, BucketsPage>;
+  readonly #getBucket: MockQuery<GetBucketInput, Bucket>;
+  readonly #createBucket: MockMutation<CreateBucketInput, Bucket>;
+  readonly #updateBucketLabels: MockMutation<UpdateBucketLabelsInput, Bucket>;
+  readonly #deleteBucket: MockMutation<DeleteBucketInput, DeletedBucket>;
   readonly #listObjects: MockQuery<ListObjectsInput, ObjectsPage>;
   readonly #downloadObject: MockQuery<DownloadObjectInput, DownloadedObject>;
   readonly #uploadObject: MockMutation<UploadObjectInput, Object>;
+  readonly #updateObjectMetadata: MockMutation<UpdateObjectMetadataInput, Object>;
+  readonly #deleteObject: MockMutation<DeleteObjectInput, DeletedObject>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listBuckets = newQuery<ListBucketsInput, BucketsPage>(ListBucketsDefinition).default(listBucketsDefault());
+    this.#getBucket = newQuery<GetBucketInput, Bucket>(GetBucketDefinition).default(getBucketDefault());
+    this.#createBucket = newMutation<CreateBucketInput, Bucket>(CreateBucketDefinition).default(createBucketDefault());
+    this.#updateBucketLabels = newMutation<UpdateBucketLabelsInput, Bucket>(UpdateBucketLabelsDefinition).default(updateBucketLabelsDefault());
+    this.#deleteBucket = newMutation<DeleteBucketInput, DeletedBucket>(DeleteBucketDefinition).default(deleteBucketDefault());
     this.#listObjects = newQuery<ListObjectsInput, ObjectsPage>(ListObjectsDefinition).default(listObjectsDefault());
     this.#downloadObject = newQuery<DownloadObjectInput, DownloadedObject>(DownloadObjectDefinition).default(downloadObjectDefault());
     this.#uploadObject = newMutation<UploadObjectInput, Object>(UploadObjectDefinition).default(uploadObjectDefault());
+    this.#updateObjectMetadata = newMutation<UpdateObjectMetadataInput, Object>(UpdateObjectMetadataDefinition).default(updateObjectMetadataDefault());
+    this.#deleteObject = newMutation<DeleteObjectInput, DeletedObject>(DeleteObjectDefinition).default(deleteObjectDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listBuckets(): MockQuery<ListBucketsInput, BucketsPage> { return this.#listBuckets; }
+  getBucket(): MockQuery<GetBucketInput, Bucket> { return this.#getBucket; }
+  createBucket(): MockMutation<CreateBucketInput, Bucket> { return this.#createBucket; }
+  updateBucketLabels(): MockMutation<UpdateBucketLabelsInput, Bucket> { return this.#updateBucketLabels; }
+  deleteBucket(): MockMutation<DeleteBucketInput, DeletedBucket> { return this.#deleteBucket; }
   listObjects(): MockQuery<ListObjectsInput, ObjectsPage> { return this.#listObjects; }
   downloadObject(): MockQuery<DownloadObjectInput, DownloadedObject> { return this.#downloadObject; }
   uploadObject(): MockMutation<UploadObjectInput, Object> { return this.#uploadObject; }
+  updateObjectMetadata(): MockMutation<UpdateObjectMetadataInput, Object> { return this.#updateObjectMetadata; }
+  deleteObject(): MockMutation<DeleteObjectInput, DeletedObject> { return this.#deleteObject; }
   assertNoFailures(): void {
+    this.#listBuckets.assertNoFailures();
+    this.#getBucket.assertNoFailures();
+    this.#createBucket.assertNoFailures();
+    this.#updateBucketLabels.assertNoFailures();
+    this.#deleteBucket.assertNoFailures();
     this.#listObjects.assertNoFailures();
     this.#downloadObject.assertNoFailures();
     this.#uploadObject.assertNoFailures();
+    this.#updateObjectMetadata.assertNoFailures();
+    this.#deleteObject.assertNoFailures();
   }
 }

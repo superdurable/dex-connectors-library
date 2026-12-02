@@ -2170,6 +2170,99 @@
       "operation": "createBucket"
     },
     {
+      "attempts": 2,
+      "callId": "b9e4c42a-d96f-5114-9ba8-e2dabf68611b",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/storage/v1/b",
+          "query": {
+            "project": [
+              "123456789"
+            ]
+          },
+          "requestBody": {
+            "labels": {
+              "dex_request_id": "8844f5093880f783ca586678281b6335"
+            },
+            "location": "US",
+            "name": "report-bucket"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-storage-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"name\":\"report-bucket\",\"location\":\"US\",\"projectNumber\":\"123456789\",\"labels\":{\"dex_request_id\":\"8844f5093880f783ca586678281b6335\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/storage/v1/b/report-bucket",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-storage-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "location": "US",
+          "name": "report-bucket",
+          "projectNumber": "123456789"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b9e4c42a-d96f-5114-9ba8-e2dabf68611b",
+      "input": {
+        "location": "US",
+        "name": "report-bucket",
+        "projectNumber": "123456789"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "b9e4c42a-d96f-5114-9ba8-e2dabf68611b",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createBucket-readBackConfirmed",
+      "operation": "createBucket"
+    },
+    {
       "callId": "b9e4c42a-d96f-5114-9ba8-e2dabf68611b",
       "exchanges": [
         {
@@ -4183,6 +4276,145 @@
         "name": "reports/a.txt"
       },
       "name": "deleteObject-deleted",
+      "operation": "deleteObject"
+    },
+    {
+      "callId": "e832bbd4-0dfc-50cf-b469-ea0a3e682afa",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":404.0,\"message\":\"Not found\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/storage/v1/b/example-bucket/o/reports/a.txt",
+          "query": {
+            "generation": [
+              "123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-storage-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e832bbd4-0dfc-50cf-b469-ea0a3e682afa",
+      "input": {
+        "bucket": "example-bucket",
+        "generation": "123",
+        "name": "reports/a.txt"
+      },
+      "name": "deleteObject-fractionalErrorCode",
+      "operation": "deleteObject"
+    },
+    {
+      "callId": "e832bbd4-0dfc-50cf-b469-ea0a3e682afa",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":\"404\",\"message\":\"Not found\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/storage/v1/b/example-bucket/o/reports/a.txt",
+          "query": {
+            "generation": [
+              "123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-storage-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e832bbd4-0dfc-50cf-b469-ea0a3e682afa",
+      "input": {
+        "bucket": "example-bucket",
+        "generation": "123",
+        "name": "reports/a.txt"
+      },
+      "name": "deleteObject-unprovedAbsent",
+      "operation": "deleteObject"
+    },
+    {
+      "callId": "e832bbd4-0dfc-50cf-b469-ea0a3e682afa",
+      "exchanges": [
+        {
+          "body": "{\"error\":{\"code\":404,\"message\":\"Not found\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/storage/v1/b/example-bucket/o/reports/a.txt",
+          "query": {
+            "generation": [
+              "123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-storage-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "deleted",
+        "failureKind": "",
+        "output": {
+          "bucket": "example-bucket",
+          "name": "reports/a.txt"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e832bbd4-0dfc-50cf-b469-ea0a3e682afa",
+      "input": {
+        "bucket": "example-bucket",
+        "generation": "123",
+        "name": "reports/a.txt"
+      },
+      "name": "deleteObject-confirmedAbsent",
       "operation": "deleteObject"
     },
     {

@@ -9,6 +9,159 @@ export const ConnectorID = "google-cloud-storage";
 /** Provider identity for named connections. */
 export const ProviderID = "google-cloud-storage";
 
+/** Branch IDs for listBuckets. */
+export const ListBucketsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned a bucket page. */
+export const ListBucketsBranchListed = ListBucketsBranch.Listed;
+/** Google definitively rejected the request. */
+export const ListBucketsBranchProviderRejected = ListBucketsBranch.ProviderRejected;
+/** Google returned malformed bucket JSON. */
+export const ListBucketsBranchInvalidResponse = ListBucketsBranch.InvalidResponse;
+/** Local bucket input or connection credentials are invalid. */
+export const ListBucketsBranchDefect = ListBucketsBranch.Defect;
+/** Manifest definition for listBuckets. */
+export const ListBucketsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listBuckets" },
+  branches: [
+    { id: "listed", description: "Google returned a bucket page." },
+    { id: "providerRejected", description: "Google definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed bucket JSON.", optional: true },
+    { id: "defect", description: "Local bucket input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listBuckets. */
+export const ListBucketsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getBucket. */
+export const GetBucketBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned the bucket. */
+export const GetBucketBranchFound = GetBucketBranch.Found;
+/** The bucket does not exist. */
+export const GetBucketBranchNotFound = GetBucketBranch.NotFound;
+/** Google definitively rejected the request. */
+export const GetBucketBranchProviderRejected = GetBucketBranch.ProviderRejected;
+/** Google returned malformed bucket JSON. */
+export const GetBucketBranchInvalidResponse = GetBucketBranch.InvalidResponse;
+/** Local bucket input or connection credentials are invalid. */
+export const GetBucketBranchDefect = GetBucketBranch.Defect;
+/** Manifest definition for getBucket. */
+export const GetBucketDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getBucket" },
+  branches: [
+    { id: "found", description: "Google returned the bucket." },
+    { id: "notFound", description: "The bucket does not exist.", optional: true },
+    { id: "providerRejected", description: "Google definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed bucket JSON.", optional: true },
+    { id: "defect", description: "Local bucket input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getBucket. */
+export const GetBucketMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createBucket. */
+export const CreateBucketBranch = {
+  Created: "created",
+  NameTaken: "nameTaken",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** The requested bucket exists. */
+export const CreateBucketBranchCreated = CreateBucketBranch.Created;
+/** Kept for compatibility; a conflict without request-specific proof repeats or becomes uncertain. */
+export const CreateBucketBranchNameTaken = CreateBucketBranch.NameTaken;
+/** Google definitively rejected the creation. */
+export const CreateBucketBranchProviderRejected = CreateBucketBranch.ProviderRejected;
+/** Google may have created the bucket but its ownership could not be confirmed. */
+export const CreateBucketBranchUncertain = CreateBucketBranch.Uncertain;
+/** Local bucket input or connection credentials are invalid. */
+export const CreateBucketBranchDefect = CreateBucketBranch.Defect;
+/** Manifest definition for createBucket. */
+export const CreateBucketDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createBucket" },
+  branches: [
+    { id: "created", description: "The requested bucket exists." },
+    { id: "nameTaken", description: "Kept for compatibility; a conflict without request-specific proof repeats or becomes uncertain.", optional: true },
+    { id: "providerRejected", description: "Google definitively rejected the creation.", optional: true },
+    { id: "uncertain", description: "Google may have created the bucket but its ownership could not be confirmed.", optional: true },
+    { id: "defect", description: "Local bucket input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createBucket. */
+export const CreateBucketMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateBucketLabels. */
+export const UpdateBucketLabelsBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Google updated the requested labels. */
+export const UpdateBucketLabelsBranchUpdated = UpdateBucketLabelsBranch.Updated;
+/** The bucket does not exist. */
+export const UpdateBucketLabelsBranchNotFound = UpdateBucketLabelsBranch.NotFound;
+/** Google definitively rejected the update. */
+export const UpdateBucketLabelsBranchProviderRejected = UpdateBucketLabelsBranch.ProviderRejected;
+/** Local bucket input or connection credentials are invalid. */
+export const UpdateBucketLabelsBranchDefect = UpdateBucketLabelsBranch.Defect;
+/** Manifest definition for updateBucketLabels. */
+export const UpdateBucketLabelsDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateBucketLabels" },
+  branches: [
+    { id: "updated", description: "Google updated the requested labels." },
+    { id: "notFound", description: "The bucket does not exist.", optional: true },
+    { id: "providerRejected", description: "Google definitively rejected the update.", optional: true },
+    { id: "defect", description: "Local bucket input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateBucketLabels. */
+export const UpdateBucketLabelsMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteBucket. */
+export const DeleteBucketBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The bucket is absent. */
+export const DeleteBucketBranchDeleted = DeleteBucketBranch.Deleted;
+/** Google definitively rejected the deletion. */
+export const DeleteBucketBranchProviderRejected = DeleteBucketBranch.ProviderRejected;
+/** Local bucket input or connection credentials are invalid. */
+export const DeleteBucketBranchDefect = DeleteBucketBranch.Defect;
+/** Manifest definition for deleteBucket. */
+export const DeleteBucketDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteBucket" },
+  branches: [
+    { id: "deleted", description: "The bucket is absent." },
+    { id: "providerRejected", description: "Google definitively rejected the deletion.", optional: true },
+    { id: "defect", description: "Local bucket input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteBucket. */
+export const DeleteBucketMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listObjects. */
 export const ListObjectsBranch = {
   Listed: "listed",
@@ -96,6 +249,63 @@ export const UploadObjectDefinition: MutationDefinition = {
     { id: "defect", description: "Local upload input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for uploadObject. */
 export const UploadObjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateObjectMetadata. */
+export const UpdateObjectMetadataBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Google updated the object metadata. */
+export const UpdateObjectMetadataBranchUpdated = UpdateObjectMetadataBranch.Updated;
+/** The object does not exist. */
+export const UpdateObjectMetadataBranchNotFound = UpdateObjectMetadataBranch.NotFound;
+/** Google definitively rejected the update. */
+export const UpdateObjectMetadataBranchProviderRejected = UpdateObjectMetadataBranch.ProviderRejected;
+/** Local object input or connection credentials are invalid. */
+export const UpdateObjectMetadataBranchDefect = UpdateObjectMetadataBranch.Defect;
+/** Manifest definition for updateObjectMetadata. */
+export const UpdateObjectMetadataDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateObjectMetadata" },
+  branches: [
+    { id: "updated", description: "Google updated the object metadata." },
+    { id: "notFound", description: "The object does not exist.", optional: true },
+    { id: "providerRejected", description: "Google definitively rejected the update.", optional: true },
+    { id: "defect", description: "Local object input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateObjectMetadata. */
+export const UpdateObjectMetadataMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteObject. */
+export const DeleteObjectBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The object is absent. */
+export const DeleteObjectBranchDeleted = DeleteObjectBranch.Deleted;
+/** Google definitively rejected the deletion. */
+export const DeleteObjectBranchProviderRejected = DeleteObjectBranch.ProviderRejected;
+/** Local object input or connection credentials are invalid. */
+export const DeleteObjectBranchDefect = DeleteObjectBranch.Defect;
+/** Manifest definition for deleteObject. */
+export const DeleteObjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteObject" },
+  branches: [
+    { id: "deleted", description: "The object is absent." },
+    { id: "providerRejected", description: "Google definitively rejected the deletion.", optional: true },
+    { id: "defect", description: "Local object input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteObject. */
+export const DeleteObjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

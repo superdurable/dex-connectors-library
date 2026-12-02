@@ -5,17 +5,31 @@
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListObjectsInput, ObjectsPage, DownloadObjectInput, DownloadedObject, UploadObjectInput, Object } from './models.js';
+import type { ListBucketsInput, BucketsPage, GetBucketInput, Bucket, CreateBucketInput, UpdateBucketLabelsInput, DeleteBucketInput, DeletedBucket, ListObjectsInput, ObjectsPage, DownloadObjectInput, DownloadedObject, UploadObjectInput, Object, UpdateObjectMetadataInput, DeleteObjectInput, DeletedObject } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listBuckets through this connection. */
+  listBuckets(): Query<ListBucketsInput, BucketsPage>;
+  /** Invoke getBucket through this connection. */
+  getBucket(): Query<GetBucketInput, Bucket>;
+  /** Invoke createBucket through this connection. */
+  createBucket(): Mutation<CreateBucketInput, Bucket>;
+  /** Invoke updateBucketLabels through this connection. */
+  updateBucketLabels(): Mutation<UpdateBucketLabelsInput, Bucket>;
+  /** Invoke deleteBucket through this connection. */
+  deleteBucket(): Mutation<DeleteBucketInput, DeletedBucket>;
   /** Invoke listObjects through this connection. */
   listObjects(): Query<ListObjectsInput, ObjectsPage>;
   /** Invoke downloadObject through this connection. */
   downloadObject(): Query<DownloadObjectInput, DownloadedObject>;
   /** Invoke uploadObject through this connection. */
   uploadObject(): Mutation<UploadObjectInput, Object>;
+  /** Invoke updateObjectMetadata through this connection. */
+  updateObjectMetadata(): Mutation<UpdateObjectMetadataInput, Object>;
+  /** Invoke deleteObject through this connection. */
+  deleteObject(): Mutation<DeleteObjectInput, DeletedObject>;
 }
 
 /** Named connector connection kept outside Flow state. */

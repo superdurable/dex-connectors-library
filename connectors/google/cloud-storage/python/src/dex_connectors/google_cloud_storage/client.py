@@ -28,6 +28,15 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 
 if TYPE_CHECKING:
+    from .metadata import (
+        CreateBucketOperation,
+        DeleteBucketOperation,
+        DeleteObjectOperation,
+        GetBucketOperation,
+        ListBucketsOperation,
+        UpdateBucketLabelsOperation,
+        UpdateObjectMetadataOperation,
+    )
     from .operations import DownloadObjectOperation, ListObjectsOperation, UploadObjectOperation
 
 
@@ -85,6 +94,48 @@ class Client:
         from .operations import UploadObjectOperation
 
         return UploadObjectOperation(self)
+
+    def list_buckets(self) -> ListBucketsOperation:
+        """List storage buckets in one project."""
+        from .metadata import ListBucketsOperation
+
+        return ListBucketsOperation(self)
+
+    def get_bucket(self) -> GetBucketOperation:
+        """Read one bucket's identity and location."""
+        from .metadata import GetBucketOperation
+
+        return GetBucketOperation(self)
+
+    def create_bucket(self) -> CreateBucketOperation:
+        """Create a uniquely named bucket."""
+        from .metadata import CreateBucketOperation
+
+        return CreateBucketOperation(self)
+
+    def update_bucket_labels(self) -> UpdateBucketLabelsOperation:
+        """Update the labels on a bucket."""
+        from .metadata import UpdateBucketLabelsOperation
+
+        return UpdateBucketLabelsOperation(self)
+
+    def delete_bucket(self) -> DeleteBucketOperation:
+        """Delete an empty bucket."""
+        from .metadata import DeleteBucketOperation
+
+        return DeleteBucketOperation(self)
+
+    def update_object_metadata(self) -> UpdateObjectMetadataOperation:
+        """Update an object's content type or metadata."""
+        from .metadata import UpdateObjectMetadataOperation
+
+        return UpdateObjectMetadataOperation(self)
+
+    def delete_object(self) -> DeleteObjectOperation:
+        """Delete an object or the selected generation."""
+        from .metadata import DeleteObjectOperation
+
+        return DeleteObjectOperation(self)
 
     async def aclose(self) -> None:
         """Close the transport after Worker shutdown."""

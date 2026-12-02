@@ -6,9 +6,9 @@ import { RetryError, runMutation, SecretString, StaticCredentialProvider, type C
 import { ProviderTransportError, type ProviderRequest } from '@superdurable/connectors-sdk/providerhttp';
 import { answerRecordedRequest, invokeProductionMutation, loadScenarios, replay, scenarioCall, type ExchangeRecorder, type HeartbeatContext, type Scenario } from '../../../../../conformance/runners/typescript/connector_scenarios.js';
 import { CloudStorageClient } from '../src/client.js';
-import { UploadObjectInputSchema, DownloadObjectInputSchema, ListObjectsInputSchema } from '../src/generated/models.js';
+import { UploadObjectInputSchema, DownloadObjectInputSchema, ListObjectsInputSchema, ListBucketsInputSchema, GetBucketInputSchema, CreateBucketInputSchema, UpdateBucketLabelsInputSchema, DeleteBucketInputSchema, UpdateObjectMetadataInputSchema, DeleteObjectInputSchema } from '../src/generated/models.js';
 
-const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/google/cloud-storage/scenarios.json', import.meta.url)).filter(scenario => ['listObjects', 'downloadObject', 'uploadObject'].includes(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../../conformance/connectors/google/cloud-storage/scenarios.json', import.meta.url));
 const connection = { provider: 'google-cloud-storage', name: 'google-cloud-storage' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeStorage));
 
@@ -30,6 +30,13 @@ async function invokeStorage(scenario: Scenario, recorder: ExchangeRecorder, con
     case 'listObjects': return client.listObjects().invoke(call, ListObjectsInputSchema.parse(scenario.input));
     case 'downloadObject': return client.downloadObject().invoke(call, DownloadObjectInputSchema.parse(scenario.input));
     case 'uploadObject': return productionMutation(client.uploadObject(), call, UploadObjectInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+    case 'listBuckets': return client.listBuckets().invoke(call, ListBucketsInputSchema.parse(scenario.input));
+    case 'getBucket': return client.getBucket().invoke(call, GetBucketInputSchema.parse(scenario.input));
+    case 'createBucket': return productionMutation(client.createBucket(), call, CreateBucketInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+    case 'updateBucketLabels': return productionMutation(client.updateBucketLabels(), call, UpdateBucketLabelsInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+    case 'deleteBucket': return productionMutation(client.deleteBucket(), call, DeleteBucketInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+    case 'updateObjectMetadata': return productionMutation(client.updateObjectMetadata(), call, UpdateObjectMetadataInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+    case 'deleteObject': return productionMutation(client.deleteObject(), call, DeleteObjectInputSchema.parse(scenario.input), scenario.idempotencyKey!);
     default: throw new Error(`unsupported Storage operation ${scenario.operation}`);
   }
 }

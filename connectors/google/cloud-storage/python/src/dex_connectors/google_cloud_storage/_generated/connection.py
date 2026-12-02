@@ -11,35 +11,78 @@ from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvid
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, DOWNLOAD_OBJECT_DEFINITION, LIST_OBJECTS_DEFINITION, UPLOAD_OBJECT_DEFINITION
+from .definitions import CONNECTOR_ID, CREATE_BUCKET_DEFINITION, DELETE_BUCKET_DEFINITION, DELETE_OBJECT_DEFINITION, DOWNLOAD_OBJECT_DEFINITION, GET_BUCKET_DEFINITION, LIST_BUCKETS_DEFINITION, LIST_OBJECTS_DEFINITION, UPDATE_BUCKET_LABELS_DEFINITION, UPDATE_OBJECT_METADATA_DEFINITION, UPLOAD_OBJECT_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import DownloadObjectInput, DownloadedObject, ListObjectsInput, Object, ObjectsPage, UploadObjectInput
+from ..models import Bucket, BucketsPage, CreateBucketInput, DeleteBucketInput, DeleteObjectInput, DeletedBucket, DeletedObject, DownloadObjectInput, DownloadedObject, GetBucketInput, ListBucketsInput, ListObjectsInput, Object, ObjectsPage, UpdateBucketLabelsInput, UpdateObjectMetadataInput, UploadObjectInput
 
 class Connection:
 
-    __slots__ = ('_list_objects', '_download_object', '_upload_object', '_client', 'reference')
+    __slots__ = ('_list_buckets', '_get_bucket', '_create_bucket', '_update_bucket_labels', '_delete_bucket', '_list_objects', '_download_object', '_upload_object', '_update_object_metadata', '_delete_object', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        list_buckets: Query[ListBucketsInput, BucketsPage],
+        get_bucket: Query[GetBucketInput, Bucket],
+        create_bucket: Mutation[CreateBucketInput, Bucket],
+        update_bucket_labels: Mutation[UpdateBucketLabelsInput, Bucket],
+        delete_bucket: Mutation[DeleteBucketInput, DeletedBucket],
         list_objects: Query[ListObjectsInput, ObjectsPage],
         download_object: Query[DownloadObjectInput, DownloadedObject],
         upload_object: Mutation[UploadObjectInput, Object],
+        update_object_metadata: Mutation[UpdateObjectMetadataInput, Object],
+        delete_object: Mutation[DeleteObjectInput, DeletedObject],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_objects is None or download_object is None or upload_object is None:
+        if reference.provider != CONNECTOR_ID or list_buckets is None or get_bucket is None or create_bucket is None or update_bucket_labels is None or delete_bucket is None or list_objects is None or download_object is None or upload_object is None or update_object_metadata is None or delete_object is None:
             raise ValueError("Google Cloud Storage connection provider and operations are required")
+        if list_buckets.definition().operation != LIST_BUCKETS_DEFINITION.operation:
+            raise ValueError("Google Cloud Storage connection operation identity differs")
+        if get_bucket.definition().operation != GET_BUCKET_DEFINITION.operation:
+            raise ValueError("Google Cloud Storage connection operation identity differs")
+        if create_bucket.definition().operation != CREATE_BUCKET_DEFINITION.operation:
+            raise ValueError("Google Cloud Storage connection operation identity differs")
+        if update_bucket_labels.definition().operation != UPDATE_BUCKET_LABELS_DEFINITION.operation:
+            raise ValueError("Google Cloud Storage connection operation identity differs")
+        if delete_bucket.definition().operation != DELETE_BUCKET_DEFINITION.operation:
+            raise ValueError("Google Cloud Storage connection operation identity differs")
         if list_objects.definition().operation != LIST_OBJECTS_DEFINITION.operation:
             raise ValueError("Google Cloud Storage connection operation identity differs")
         if download_object.definition().operation != DOWNLOAD_OBJECT_DEFINITION.operation:
             raise ValueError("Google Cloud Storage connection operation identity differs")
         if upload_object.definition().operation != UPLOAD_OBJECT_DEFINITION.operation:
             raise ValueError("Google Cloud Storage connection operation identity differs")
+        if update_object_metadata.definition().operation != UPDATE_OBJECT_METADATA_DEFINITION.operation:
+            raise ValueError("Google Cloud Storage connection operation identity differs")
+        if delete_object.definition().operation != DELETE_OBJECT_DEFINITION.operation:
+            raise ValueError("Google Cloud Storage connection operation identity differs")
         self.reference = reference
+        self._list_buckets = list_buckets
+        self._get_bucket = get_bucket
+        self._create_bucket = create_bucket
+        self._update_bucket_labels = update_bucket_labels
+        self._delete_bucket = delete_bucket
         self._list_objects = list_objects
         self._download_object = download_object
         self._upload_object = upload_object
+        self._update_object_metadata = update_object_metadata
+        self._delete_object = delete_object
         self._client = client
+
+    def list_buckets(self) -> Query[ListBucketsInput, BucketsPage]:
+        return self._list_buckets
+
+    def get_bucket(self) -> Query[GetBucketInput, Bucket]:
+        return self._get_bucket
+
+    def create_bucket(self) -> Mutation[CreateBucketInput, Bucket]:
+        return self._create_bucket
+
+    def update_bucket_labels(self) -> Mutation[UpdateBucketLabelsInput, Bucket]:
+        return self._update_bucket_labels
+
+    def delete_bucket(self) -> Mutation[DeleteBucketInput, DeletedBucket]:
+        return self._delete_bucket
 
     def list_objects(self) -> Query[ListObjectsInput, ObjectsPage]:
         return self._list_objects
@@ -49,6 +92,12 @@ class Connection:
 
     def upload_object(self) -> Mutation[UploadObjectInput, Object]:
         return self._upload_object
+
+    def update_object_metadata(self) -> Mutation[UpdateObjectMetadataInput, Object]:
+        return self._update_object_metadata
+
+    def delete_object(self) -> Mutation[DeleteObjectInput, DeletedObject]:
+        return self._delete_object
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -66,18 +115,25 @@ setattr(Connection, '__module__', 'dex_connectors.google_cloud_storage.connectio
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Google Cloud Storage client is required")
-    return Connection(reference, client.list_objects(), client.download_object(), client.upload_object(), client)
+    return Connection(reference, client.list_buckets(), client.get_bucket(), client.create_bucket(), client.update_bucket_labels(), client.delete_bucket(), client.list_objects(), client.download_object(), client.upload_object(), client.update_object_metadata(), client.delete_object(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.google_cloud_storage.connection')
 
 
 def new_connection_with_operations(
+    list_buckets: Query[ListBucketsInput, BucketsPage],
+    get_bucket: Query[GetBucketInput, Bucket],
+    create_bucket: Mutation[CreateBucketInput, Bucket],
+    update_bucket_labels: Mutation[UpdateBucketLabelsInput, Bucket],
+    delete_bucket: Mutation[DeleteBucketInput, DeletedBucket],
     list_objects: Query[ListObjectsInput, ObjectsPage],
     download_object: Query[DownloadObjectInput, DownloadedObject],
     upload_object: Mutation[UploadObjectInput, Object],
+    update_object_metadata: Mutation[UpdateObjectMetadataInput, Object],
+    delete_object: Mutation[DeleteObjectInput, DeletedObject],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_objects, download_object, upload_object)
+    return Connection(reference, list_buckets, get_bucket, create_bucket, update_bucket_labels, delete_bucket, list_objects, download_object, upload_object, update_object_metadata, delete_object)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.google_cloud_storage.connection')
 
