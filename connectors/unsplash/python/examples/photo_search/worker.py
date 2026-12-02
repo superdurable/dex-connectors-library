@@ -13,6 +13,21 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.unsplash import new_project_connection
 
 from .flow import CONNECTION_NAME, PhotoSearchFlow
+from .operations import (
+    GetCollectionFlow,
+    GetRandomPhotoFlow,
+    GetTopicFlow,
+    GetUserFlow,
+    ListCollectionPhotosFlow,
+    ListCollectionsFlow,
+    ListPhotosFlow,
+    ListTopicPhotosFlow,
+    ListTopicsFlow,
+    ListUserPhotosFlow,
+    SearchCollectionsFlow,
+    SearchUsersFlow,
+    TrackPhotoDownloadFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +37,25 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([PhotoSearchFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                PhotoSearchFlow(connection),
+                ListPhotosFlow(connection),
+                GetRandomPhotoFlow(connection),
+                SearchCollectionsFlow(connection),
+                ListCollectionsFlow(connection),
+                GetCollectionFlow(connection),
+                ListCollectionPhotosFlow(connection),
+                GetUserFlow(connection),
+                ListUserPhotosFlow(connection),
+                SearchUsersFlow(connection),
+                ListTopicsFlow(connection),
+                GetTopicFlow(connection),
+                ListTopicPhotosFlow(connection),
+                TrackPhotoDownloadFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-unsplash-photo-search-blobs")
         )

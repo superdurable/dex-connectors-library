@@ -1,6 +1,8 @@
 # Unsplash TypeScript connector
 
-Install `@superdurable/connector-unsplash` and `@superdurable/dex`. The package exposes generated `searchPhotos` and `getPhoto` Query Step factories, a typed `Client`, and `newProjectConnection` for Dex Web connection settings. The package version is `0.1.0`; the Go connector release has its own version.
+Install `@superdurable/connector-unsplash` and `@superdurable/dex`. The 0.2.0 package exposes typed Step factories for all 15 operations, a provider `Client`, and `newProjectConnection` for Dex Web connection settings. [Operations and branches](../README.md)
+
+Custom connections using `newConnectionWithOperations` must supply handlers for the 13 added operations. `trackPhotoDownload` is a Mutation with a default cap of three possible sends. An unconfirmed event at the cap takes the `uncertain` branch.
 
 The checked-in [photo search example](examples/photo-search) binds the static `unsplash` connection. From a configured Dex project, run `npm run example:photo-search` and start `UnsplashTypeScriptPhotoSearch` with `{"query":"office","perPage":5}`. The Flow stores a public photo page with hotlink and attribution URLs. Leave optional branches unwired unless the application has a specific reaction; an unwired branch fails the Flow.
 
@@ -10,4 +12,4 @@ Create an Unsplash application at [Your apps](https://unsplash.com/oauth/applica
 
 Search requires a nonblank `query`. `page` is one based; zero omits it. `perPage` accepts 0 through 30, and zero uses the provider default. Photo lookup accepts an ID without `/`, `?`, `&`, or `#`. Valid replies select `searched` or `found`; a missing photo selects `notFound`; definite rejections, invalid responses, and local defects select their named branches. Transport errors, 408, 429, and 5xx return Retry. The result includes Unsplash hosted image and photographer URLs; hotlink images and attribute the photographer and Unsplash.
 
-Go recorded provider scenarios are in `conformance/connectors/unsplash/scenarios.json`, replayed by both language packages. Live Unsplash authorization and provider responses have not been verified.
+Both language packages replay the Go-recorded provider scenarios. The TypeScript resource Flow integration also exercises all 13 new operations and a tracking retry on a local Dex server. [Resource Flow examples](examples/photo-search/README.md) Live Unsplash authorization and provider responses have not been verified.

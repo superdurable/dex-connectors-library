@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { SearchPhotosInput, PhotoPage, GetPhotoInput, Photo } from './models.js';
+import type { SearchPhotosInput, PhotoPage, GetPhotoInput, Photo, ListPhotosInput, PhotoList, GetRandomPhotoInput, SearchCollectionsInput, CollectionPage, ListCollectionsInput, CollectionList, GetCollectionInput, Collection, ListCollectionPhotosInput, GetUserInput, User, ListUserPhotosInput, SearchUsersInput, UserPage, ListTopicsInput, TopicList, GetTopicInput, Topic, ListTopicPhotosInput, TrackPhotoDownloadInput, TrackedPhotoDownload } from './models.js';
 
 /** Configuration for the searchPhotos connector Step. */
 export interface SearchPhotosStepConfig<StepInput, OperationInput = SearchPhotosInput, OperationOutput = PhotoPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -62,6 +62,409 @@ export function newGetPhotoStep<StepInput, OperationInput = GetPhotoInput, Opera
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listPhotos connector Step. */
+export interface ListPhotosStepConfig<StepInput, OperationInput = ListPhotosInput, OperationOutput = PhotoList> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listPhotos(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Unsplash returned the public listPhotos data. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The requested public resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash rejected the request or application key. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listPhotos Step from a named connection. */
+export function newListPhotosStep<StepInput, OperationInput = ListPhotosInput, OperationOutput = PhotoList>(configuration: ListPhotosStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listPhotos(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getRandomPhoto connector Step. */
+export interface GetRandomPhotoStepConfig<StepInput, OperationInput = GetRandomPhotoInput, OperationOutput = Photo> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getRandomPhoto(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Unsplash returned the public getRandomPhoto data. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The requested public resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash rejected the request or application key. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getRandomPhoto Step from a named connection. */
+export function newGetRandomPhotoStep<StepInput, OperationInput = GetRandomPhotoInput, OperationOutput = Photo>(configuration: GetRandomPhotoStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getRandomPhoto(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchCollections connector Step. */
+export interface SearchCollectionsStepConfig<StepInput, OperationInput = SearchCollectionsInput, OperationOutput = CollectionPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchCollections(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Unsplash returned the public searchCollections data. */
+  searched: StepTarget<QueryResult<OperationOutput>>;
+  /** The requested public resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash rejected the request or application key. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchCollections Step from a named connection. */
+export function newSearchCollectionsStep<StepInput, OperationInput = SearchCollectionsInput, OperationOutput = CollectionPage>(configuration: SearchCollectionsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, searched, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchCollections(), connection: connection.reference, branches: [
+    goToBranch("searched", searched),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listCollections connector Step. */
+export interface ListCollectionsStepConfig<StepInput, OperationInput = ListCollectionsInput, OperationOutput = CollectionList> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCollections(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Unsplash returned the public listCollections data. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The requested public resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash rejected the request or application key. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCollections Step from a named connection. */
+export function newListCollectionsStep<StepInput, OperationInput = ListCollectionsInput, OperationOutput = CollectionList>(configuration: ListCollectionsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCollections(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getCollection connector Step. */
+export interface GetCollectionStepConfig<StepInput, OperationInput = GetCollectionInput, OperationOutput = Collection> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getCollection(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Unsplash returned the public getCollection data. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The requested public resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash rejected the request or application key. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getCollection Step from a named connection. */
+export function newGetCollectionStep<StepInput, OperationInput = GetCollectionInput, OperationOutput = Collection>(configuration: GetCollectionStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getCollection(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listCollectionPhotos connector Step. */
+export interface ListCollectionPhotosStepConfig<StepInput, OperationInput = ListCollectionPhotosInput, OperationOutput = PhotoList> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listCollectionPhotos(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Unsplash returned the public listCollectionPhotos data. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The requested public resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash rejected the request or application key. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listCollectionPhotos Step from a named connection. */
+export function newListCollectionPhotosStep<StepInput, OperationInput = ListCollectionPhotosInput, OperationOutput = PhotoList>(configuration: ListCollectionPhotosStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listCollectionPhotos(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getUser connector Step. */
+export interface GetUserStepConfig<StepInput, OperationInput = GetUserInput, OperationOutput = User> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getUser(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Unsplash returned the public getUser data. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The requested public resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash rejected the request or application key. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getUser Step from a named connection. */
+export function newGetUserStep<StepInput, OperationInput = GetUserInput, OperationOutput = User>(configuration: GetUserStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getUser(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listUserPhotos connector Step. */
+export interface ListUserPhotosStepConfig<StepInput, OperationInput = ListUserPhotosInput, OperationOutput = PhotoList> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listUserPhotos(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Unsplash returned the public listUserPhotos data. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The requested public resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash rejected the request or application key. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listUserPhotos Step from a named connection. */
+export function newListUserPhotosStep<StepInput, OperationInput = ListUserPhotosInput, OperationOutput = PhotoList>(configuration: ListUserPhotosStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listUserPhotos(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchUsers connector Step. */
+export interface SearchUsersStepConfig<StepInput, OperationInput = SearchUsersInput, OperationOutput = UserPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchUsers(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Unsplash returned the public searchUsers data. */
+  searched: StepTarget<QueryResult<OperationOutput>>;
+  /** The requested public resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash rejected the request or application key. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchUsers Step from a named connection. */
+export function newSearchUsersStep<StepInput, OperationInput = SearchUsersInput, OperationOutput = UserPage>(configuration: SearchUsersStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, searched, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchUsers(), connection: connection.reference, branches: [
+    goToBranch("searched", searched),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listTopics connector Step. */
+export interface ListTopicsStepConfig<StepInput, OperationInput = ListTopicsInput, OperationOutput = TopicList> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTopics(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Unsplash returned the public listTopics data. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The requested public resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash rejected the request or application key. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTopics Step from a named connection. */
+export function newListTopicsStep<StepInput, OperationInput = ListTopicsInput, OperationOutput = TopicList>(configuration: ListTopicsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTopics(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getTopic connector Step. */
+export interface GetTopicStepConfig<StepInput, OperationInput = GetTopicInput, OperationOutput = Topic> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getTopic(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Unsplash returned the public getTopic data. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The requested public resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash rejected the request or application key. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getTopic Step from a named connection. */
+export function newGetTopicStep<StepInput, OperationInput = GetTopicInput, OperationOutput = Topic>(configuration: GetTopicStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTopic(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listTopicPhotos connector Step. */
+export interface ListTopicPhotosStepConfig<StepInput, OperationInput = ListTopicPhotosInput, OperationOutput = PhotoList> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTopicPhotos(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Unsplash returned the public listTopicPhotos data. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The requested public resource does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash rejected the request or application key. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Unsplash returned malformed or oversized data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTopicPhotos Step from a named connection. */
+export function newListTopicPhotosStep<StepInput, OperationInput = ListTopicPhotosInput, OperationOutput = PhotoList>(configuration: ListTopicPhotosStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTopicPhotos(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the trackPhotoDownload connector Step. */
+export interface TrackPhotoDownloadStepConfig<StepInput, OperationInput = TrackPhotoDownloadInput, OperationOutput = TrackedPhotoDownload> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ trackPhotoDownload(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Unsplash recorded the download event and returned an image URL. */
+  tracked: StepTarget<MutationResult<OperationOutput>>;
+  /** The photo does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Unsplash conclusively rejected the event or application key. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The event may have been recorded but its outcome cannot be confirmed after bounded sends. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the trackPhotoDownload Step from a named connection. */
+export function newTrackPhotoDownloadStep<StepInput, OperationInput = TrackPhotoDownloadInput, OperationOutput = TrackedPhotoDownload>(configuration: TrackPhotoDownloadStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, tracked, notFound, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.trackPhotoDownload(), connection: connection.reference, branches: [
+    goToBranch("tracked", tracked),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

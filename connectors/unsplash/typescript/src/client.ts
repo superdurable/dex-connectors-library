@@ -2,9 +2,12 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetPhotoDefinition, SearchPhotosDefinition } from './generated/definitions.js';
 import type { Config, Credentials, GetPhotoInput, Photo, PhotoPage, SearchPhotosInput } from './generated/models.js';
+
+import { ListPhotosOperation, GetRandomPhotoOperation, SearchCollectionsOperation, ListCollectionsOperation, GetCollectionOperation, ListCollectionPhotosOperation, GetUserOperation, ListUserPhotosOperation, SearchUsersOperation, ListTopicsOperation, GetTopicOperation, ListTopicPhotosOperation } from './resources.js';
+import { TrackPhotoDownloadOperation } from './download.js';
 
 const emptyPhoto: Photo = { id: '', htmlUrl: '', regularUrl: '', photographerName: '', photographerURL: '' };
 const emptyPage: PhotoPage = { total: 0, totalPages: 0, photos: [] };
@@ -19,8 +22,8 @@ export interface UnsplashClientOptions {
 }
 
 type Exchange = { response: ProviderResponse } | { branch: 'defect' | 'invalidResponse'; failure: Failure } | { retry: true; failure: Failure; retryAfterMs: number };
-function failure(operation: string, kind: Failure['kind'], message: string): Failure { return { kind, provider: 'unsplash', operation, message }; }
-function failed<Output>(operation: string, branch: string, output: Output, kind: Failure['kind'], message: string): QueryAttempt<Output> {
+export function failure(operation: string, kind: Failure['kind'], message: string): Failure { return { kind, provider: 'unsplash', operation, message }; }
+export function failed<Output>(operation: string, branch: string, output: Output, kind: Failure['kind'], message: string): QueryAttempt<Output> {
   return newQueryBranch(branch, output, {}, failure(operation, kind, message));
 }
 
@@ -44,29 +47,77 @@ export class Client {
   /** Bind photo search. */ searchPhotos(): SearchPhotosOperation { return new SearchPhotosOperation(this); }
   /** Bind photo lookup. */ getPhoto(): GetPhotoOperation { return new GetPhotoOperation(this); }
 
-  /** Make one provider request and classify transport and HTTP failures. */
-  async get(call: Call, operation: string, path: string): Promise<Exchange> {
+  /** List photos from the public editorial feed. */
+  listPhotos(): ListPhotosOperation { return new ListPhotosOperation(this); }
+  /** Read one randomly selected public photo. */
+  getRandomPhoto(): GetRandomPhotoOperation { return new GetRandomPhotoOperation(this); }
+  /** Search public photo collections. */
+  searchCollections(): SearchCollectionsOperation { return new SearchCollectionsOperation(this); }
+  /** List public photo collections. */
+  listCollections(): ListCollectionsOperation { return new ListCollectionsOperation(this); }
+  /** Read one public photo collection. */
+  getCollection(): GetCollectionOperation { return new GetCollectionOperation(this); }
+  /** List photos in a public collection. */
+  listCollectionPhotos(): ListCollectionPhotosOperation { return new ListCollectionPhotosOperation(this); }
+  /** Read a public photographer profile. */
+  getUser(): GetUserOperation { return new GetUserOperation(this); }
+  /** List a photographer's public photos. */
+  listUserPhotos(): ListUserPhotosOperation { return new ListUserPhotosOperation(this); }
+  /** Search public photographer profiles. */
+  searchUsers(): SearchUsersOperation { return new SearchUsersOperation(this); }
+  /** List public Unsplash topics. */
+  listTopics(): ListTopicsOperation { return new ListTopicsOperation(this); }
+  /** Read a public topic by its ID or slug. */
+  getTopic(): GetTopicOperation { return new GetTopicOperation(this); }
+  /** List public photos for one topic. */
+  listTopicPhotos(): ListTopicPhotosOperation { return new ListTopicPhotosOperation(this); }
+  /** Record an Unsplash download event. */
+  trackPhotoDownload(): TrackPhotoDownloadOperation { return new TrackPhotoDownloadOperation(this); }
+
+  /** Resolve the current application access key for this attempt. */
+  async accessKey(call: Call): Promise<string> {
     let key: string;
     try {
       const resolved = await this.credentials.resolve(call, call.context.cancellationSignal);
       key = resolved.accessKey instanceof SecretString ? resolved.accessKey.reveal() : '';
     } catch { key = ''; }
-    if (!isHeaderSafeCredential(key)) return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'Unsplash credentials are unavailable or invalid') };
+    return isHeaderSafeCredential(key) ? key : '';
+  }
+
+  /** Send an authenticated and bounded request with the selected cancellation signal. */
+  sendAuthorized(path: string, key: string, signal: AbortSignal): Promise<ProviderResponse> {
+    return this.send({ url: this.baseURL + path, method: 'GET', headers: { Authorization: 'Client-ID ' + key, Accept: 'application/json' },
+      timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes, addressPolicy: this.baseURL === defaultBaseURL ? 'publicHTTPS' : 'privateNetworkHTTP', signal });
+  }
+
+  /** Interpret the provider's Retry-After header in milliseconds. */
+  retryAfter(headers: ProviderResponse['headers']): number {
+    const raw = headers['retry-after'];
+    return parseRetryAfter(Array.isArray(raw) ? raw[0] ?? '' : raw ?? '', this.now());
+  }
+
+  /** Make one provider request and classify transport and HTTP failures. */
+  async get(call: Call, operation: string, path: string): Promise<Exchange> {
+    const key = await this.accessKey(call);
+    if (!key) return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'Unsplash credentials are unavailable or invalid') };
     try {
-      const response = await this.send({ url: `${this.baseURL}${path}`, method: 'GET', headers: { Authorization: `Client-ID ${key}`, Accept: 'application/json' }, timeoutMs: this.timeoutMs, maxResponseBytes: this.maxResponseBytes, addressPolicy: this.baseURL === defaultBaseURL ? 'publicHTTPS' : 'privateNetworkHTTP', signal: call.context.cancellationSignal });
+      const response = await this.sendAuthorized(path, key, call.context.cancellationSignal);
       return this.classify(operation, response);
     } catch (error) {
       if (error instanceof BodyTooLargeError) {
         if (error.status !== undefined && error.status !== 200) return this.classify(operation, { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() });
         return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'Unsplash response exceeded the limit') };
       }
+      if (error instanceof ProviderTransportError && error.status !== undefined) {
+        if (error.status !== 200) return this.classify(operation, { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() });
+        return { retry: true, failure: failure(operation, 'AVAILABILITY', 'Unsplash response was interrupted'), retryAfterMs: 0 };
+      }
       return { retry: true, failure: failure(operation, 'TRANSPORT', 'Unsplash response is unavailable'), retryAfterMs: 0 };
     }
   }
   private classify(operation: string, response: ProviderResponse): Exchange {
     if (response.status === 408 || response.status === 429 || response.status >= 500) {
-      const raw = response.headers['retry-after'];
-      return { retry: true, failure: failure(operation, 'AVAILABILITY', 'Unsplash is temporarily unavailable'), retryAfterMs: parseRetryAfter(Array.isArray(raw) ? raw[0] ?? '' : raw ?? '', this.now()) };
+      return { retry: true, failure: failure(operation, 'AVAILABILITY', 'Unsplash is temporarily unavailable'), retryAfterMs: this.retryAfter(response.headers) };
     }
     return { response };
   }
@@ -120,13 +171,13 @@ export class GetPhotoOperation implements Query<GetPhotoInput, Photo> {
   }
 }
 
-function validCount(value: number | undefined, minimum: number, maximum: number): boolean { return value === undefined || (Number.isSafeInteger(value) && value >= minimum && value <= maximum); }
-function goInteger(value: unknown): number { if (value === undefined || value === null) return 0; if (typeof value !== 'number' || !Number.isSafeInteger(value)) throw new Error('integer expected'); return value; }
-function isObject(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === 'object' && !Array.isArray(value); }
-function goString(value: unknown): string { if (value === undefined || value === null) return ''; if (typeof value !== 'string') throw new Error('string expected'); return value; }
-function nested(value: unknown): Record<string, unknown> { if (value === undefined || value === null) return {}; if (!isObject(value)) throw new Error('object expected'); return value; }
-function httpsURL(value: string): boolean { if (!/^https:\/\/[^/?#]+/.test(value)) return false; try { const parsed = new URL(value); return parsed.protocol === 'https:' && !!parsed.host; } catch { return false; } }
-function decodePhoto(value: unknown): Photo {
+export function validCount(value: number | undefined, minimum: number, maximum: number): boolean { return value === undefined || (Number.isSafeInteger(value) && value >= minimum && value <= maximum); }
+export function goInteger(value: unknown): number { if (value === undefined || value === null) return 0; if (typeof value !== 'number' || !Number.isSafeInteger(value)) throw new Error('integer expected'); return value; }
+export function isObject(value: unknown): value is Record<string, unknown> { return value !== null && typeof value === 'object' && !Array.isArray(value); }
+export function goString(value: unknown): string { if (value === undefined || value === null) return ''; if (typeof value !== 'string') throw new Error('string expected'); return value; }
+export function nested(value: unknown): Record<string, unknown> { if (value === undefined || value === null) return {}; if (!isObject(value)) throw new Error('object expected'); return value; }
+export function httpsURL(value: string): boolean { if (!/^https:\/\/[^/?#]+/.test(value)) return false; try { const parsed = new URL(value); return parsed.protocol === 'https:' && !!parsed.host; } catch { return false; } }
+export function decodePhoto(value: unknown): Photo {
   const wire = nested(value), urls = nested(wire.urls), links = nested(wire.links), user = nested(wire.user), userLinks = nested(user.links);
   const description = wire.description === null || wire.description === undefined ? undefined : goString(wire.description);
   const altDescription = wire.alt_description === null || wire.alt_description === undefined ? undefined : goString(wire.alt_description);
@@ -134,6 +185,6 @@ function decodePhoto(value: unknown): Photo {
   if (!photo.id || !httpsURL(photo.htmlUrl) || !httpsURL(photo.regularUrl) || !photo.photographerName || !httpsURL(photo.photographerURL)) throw new Error('invalid photo');
   return photo;
 }
-function rejectionKind(status: number): Failure['kind'] { return status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION'; }
-function encodeGoQueryValue(value: string): string { return encodeURIComponent(value).replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`).replace(/%20/g, '+'); }
-function encodeGoPath(value: string): string { return encodeURIComponent(value).replace(/[!'()*,;?]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`).replace(/%24|%26|%2B|%3D|%3A|%40/g, code => String.fromCharCode(parseInt(code.slice(1), 16))); }
+export function rejectionKind(status: number): Failure['kind'] { return status === 401 ? 'AUTHENTICATION' : status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION'; }
+export function encodeGoQueryValue(value: string): string { return encodeURIComponent(value).replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`).replace(/%20/g, '+'); }
+export function encodeGoPath(value: string): string { return encodeURIComponent(value).replace(/[!'()*,;?]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`).replace(/%24|%26|%2B|%3D|%3A|%40/g, code => String.fromCharCode(parseInt(code.slice(1), 16))); }
