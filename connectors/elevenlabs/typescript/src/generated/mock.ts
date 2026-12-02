@@ -2,20 +2,89 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListVoicesInput, Voice, ListVoicesOutput, CreateSpeechInput, CreateSpeechOutput } from './models.js';
-import { ListVoicesInputSchema, VoiceSchema, ListVoicesOutputSchema, CreateSpeechInputSchema, CreateSpeechOutputSchema } from './models.js';
-import { ProviderID, ListVoicesDefinition, CreateSpeechDefinition } from './definitions.js';
+import type { ListModelsInput, ModelMetadata, ModelsList, ListHistoryItemsInput, HistoryItemMetadata, HistoryItemsPage, HistoryItemIdentityInput, DeletedHistoryItem, GetVoiceInput, Voice, EditVoiceMetadataInput, EditedVoiceMetadata, DeletedVoice, UpdateVoiceSettingsInput, UpdatedVoiceSettings, ListVoicesInput, ListVoicesOutput, CreateSpeechInput, CreateSpeechOutput } from './models.js';
+import { ListModelsInputSchema, ModelMetadataSchema, ModelsListSchema, ListHistoryItemsInputSchema, HistoryItemMetadataSchema, HistoryItemsPageSchema, HistoryItemIdentityInputSchema, DeletedHistoryItemSchema, GetVoiceInputSchema, VoiceSchema, EditVoiceMetadataInputSchema, EditedVoiceMetadataSchema, DeletedVoiceSchema, UpdateVoiceSettingsInputSchema, UpdatedVoiceSettingsSchema, ListVoicesInputSchema, ListVoicesOutputSchema, CreateSpeechInputSchema, CreateSpeechOutputSchema } from './models.js';
+import { ProviderID, ListModelsDefinition, ListHistoryItemsDefinition, GetHistoryItemDefinition, DeleteHistoryItemDefinition, GetVoiceDefinition, EditVoiceMetadataDefinition, DeleteVoiceDefinition, UpdateVoiceSettingsDefinition, ListVoicesDefinition, CreateSpeechDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for ListVoicesInput in scripted cases. */
-export const emptyListVoicesInput: ListVoicesInput = ListVoicesInputSchema.parse({
+/** Go zero value for ListModelsInput in scripted cases. */
+export const emptyListModelsInput: ListModelsInput = ListModelsInputSchema.parse({
+});
+/** Go zero value for ModelMetadata in scripted cases. */
+export const emptyModelMetadata: ModelMetadata = ModelMetadataSchema.parse({
+  "modelId": '',
+  "name": '',
+  "canDoTextToSpeech": false,
+  "maximumTextLengthPerRequest": 0,
+});
+/** Go zero value for ModelsList in scripted cases. */
+export const emptyModelsList: ModelsList = ModelsListSchema.parse({
+  "models": [],
+});
+/** Go zero value for ListHistoryItemsInput in scripted cases. */
+export const emptyListHistoryItemsInput: ListHistoryItemsInput = ListHistoryItemsInputSchema.parse({
+});
+/** Go zero value for HistoryItemMetadata in scripted cases. */
+export const emptyHistoryItemMetadata: HistoryItemMetadata = HistoryItemMetadataSchema.parse({
+  "historyItemId": '',
+  "dateUnix": 0,
+  "contentType": '',
+});
+/** Go zero value for HistoryItemsPage in scripted cases. */
+export const emptyHistoryItemsPage: HistoryItemsPage = HistoryItemsPageSchema.parse({
+  "items": [],
+  "hasMore": false,
+});
+/** Go zero value for HistoryItemIdentityInput in scripted cases. */
+export const emptyHistoryItemIdentityInput: HistoryItemIdentityInput = HistoryItemIdentityInputSchema.parse({
+  "historyItemId": '',
+});
+/** Go zero value for DeletedHistoryItem in scripted cases. */
+export const emptyDeletedHistoryItem: DeletedHistoryItem = DeletedHistoryItemSchema.parse({
+  "historyItemId": '',
+  "deleted": false,
+});
+/** Go zero value for GetVoiceInput in scripted cases. */
+export const emptyGetVoiceInput: GetVoiceInput = GetVoiceInputSchema.parse({
+  "voiceId": '',
 });
 /** Go zero value for Voice in scripted cases. */
 export const emptyVoice: Voice = VoiceSchema.parse({
   "voiceId": '',
   "name": '',
+});
+/** Go zero value for EditVoiceMetadataInput in scripted cases. */
+export const emptyEditVoiceMetadataInput: EditVoiceMetadataInput = EditVoiceMetadataInputSchema.parse({
+  "voiceId": '',
+  "name": '',
+});
+/** Go zero value for EditedVoiceMetadata in scripted cases. */
+export const emptyEditedVoiceMetadata: EditedVoiceMetadata = EditedVoiceMetadataSchema.parse({
+  "voiceId": '',
+  "name": '',
+});
+/** Go zero value for DeletedVoice in scripted cases. */
+export const emptyDeletedVoice: DeletedVoice = DeletedVoiceSchema.parse({
+  "voiceId": '',
+  "deleted": false,
+});
+/** Go zero value for UpdateVoiceSettingsInput in scripted cases. */
+export const emptyUpdateVoiceSettingsInput: UpdateVoiceSettingsInput = UpdateVoiceSettingsInputSchema.parse({
+  "voiceId": '',
+  "stability": 0,
+  "similarityBoost": 0,
+  "style": 0,
+  "speed": 0,
+  "useSpeakerBoost": false,
+});
+/** Go zero value for UpdatedVoiceSettings in scripted cases. */
+export const emptyUpdatedVoiceSettings: UpdatedVoiceSettings = UpdatedVoiceSettingsSchema.parse({
+  "voiceId": '',
+});
+/** Go zero value for ListVoicesInput in scripted cases. */
+export const emptyListVoicesInput: ListVoicesInput = ListVoicesInputSchema.parse({
 });
 /** Go zero value for ListVoicesOutput in scripted cases. */
 export const emptyListVoicesOutput: ListVoicesOutput = ListVoicesOutputSchema.parse({
@@ -32,6 +101,156 @@ export const emptyCreateSpeechOutput: CreateSpeechOutput = CreateSpeechOutputSch
   "audioBase64": '',
   "contentType": '',
 });
+
+/** Script the listed branch. */
+export function listModelsListed(value: ModelsList, failure?: Failure): Case<ModelsList> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listModelsProviderRejected(value: ModelsList, failure?: Failure): Case<ModelsList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listModelsInvalidResponse(value: ModelsList, failure?: Failure): Case<ModelsList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listModelsDefect(value: ModelsList, failure?: Failure): Case<ModelsList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listModels. */
+export function listModelsRetry(failure: Failure, retryAfterMs = 0): Case<ModelsList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario sampleModels for listModels. */
+export function listModelsSampleModels(): Case<ModelsList> {
+  const value = ModelsListSchema.parse({"models":[{"canDoTextToSpeech":true,"maximumTextLengthPerRequest":5000,"modelId":"eleven_multilingual_v2","name":"Multilingual v2"}]});
+  return branchCase("listed", value);
+}
+/** Default listModels scenario. */
+export function listModelsDefault(): Case<ModelsList> { return listModelsSampleModels(); }
+
+/** Script the listed branch. */
+export function listHistoryItemsListed(value: HistoryItemsPage, failure?: Failure): Case<HistoryItemsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listHistoryItemsProviderRejected(value: HistoryItemsPage, failure?: Failure): Case<HistoryItemsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listHistoryItemsInvalidResponse(value: HistoryItemsPage, failure?: Failure): Case<HistoryItemsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listHistoryItemsDefect(value: HistoryItemsPage, failure?: Failure): Case<HistoryItemsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listHistoryItems. */
+export function listHistoryItemsRetry(failure: Failure, retryAfterMs = 0): Case<HistoryItemsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario historyPage for listHistoryItems. */
+export function listHistoryItemsHistoryPage(): Case<HistoryItemsPage> {
+  const value = HistoryItemsPageSchema.parse({"hasMore":false,"items":[{"contentType":"audio/mpeg","dateUnix":1714650306,"historyItemId":"history_meridian","modelId":"eleven_multilingual_v2","source":"TTS","voiceId":"voice_meridian"}]});
+  return branchCase("listed", value);
+}
+/** Default listHistoryItems scenario. */
+export function listHistoryItemsDefault(): Case<HistoryItemsPage> { return listHistoryItemsHistoryPage(); }
+
+/** Script the found branch. */
+export function getHistoryItemFound(value: HistoryItemMetadata, failure?: Failure): Case<HistoryItemMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getHistoryItemNotFound(value: HistoryItemMetadata, failure?: Failure): Case<HistoryItemMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getHistoryItemProviderRejected(value: HistoryItemMetadata, failure?: Failure): Case<HistoryItemMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getHistoryItemInvalidResponse(value: HistoryItemMetadata, failure?: Failure): Case<HistoryItemMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getHistoryItemDefect(value: HistoryItemMetadata, failure?: Failure): Case<HistoryItemMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getHistoryItem. */
+export function getHistoryItemRetry(failure: Failure, retryAfterMs = 0): Case<HistoryItemMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario historyItem for getHistoryItem. */
+export function getHistoryItemHistoryItem(): Case<HistoryItemMetadata> {
+  const value = HistoryItemMetadataSchema.parse({"contentType":"audio/mpeg","dateUnix":1714650306,"historyItemId":"history_meridian","modelId":"eleven_multilingual_v2","source":"TTS","voiceId":"voice_meridian"});
+  return branchCase("found", value);
+}
+/** Default getHistoryItem scenario. */
+export function getHistoryItemDefault(): Case<HistoryItemMetadata> { return getHistoryItemHistoryItem(); }
+
+/** Script the deleted branch. */
+export function deleteHistoryItemDeleted(value: DeletedHistoryItem, failure?: Failure): Case<DeletedHistoryItem> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteHistoryItemProviderRejected(value: DeletedHistoryItem, failure?: Failure): Case<DeletedHistoryItem> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteHistoryItemInvalidResponse(value: DeletedHistoryItem, failure?: Failure): Case<DeletedHistoryItem> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteHistoryItemDefect(value: DeletedHistoryItem, failure?: Failure): Case<DeletedHistoryItem> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteHistoryItem. */
+export function deleteHistoryItemRetry(failure: Failure, retryAfterMs = 0): Case<DeletedHistoryItem> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario historyDeleted for deleteHistoryItem. */
+export function deleteHistoryItemHistoryDeleted(): Case<DeletedHistoryItem> {
+  const value = DeletedHistoryItemSchema.parse({"deleted":true,"historyItemId":"history_meridian"});
+  return branchCase("deleted", value);
+}
+/** Default deleteHistoryItem scenario. */
+export function deleteHistoryItemDefault(): Case<DeletedHistoryItem> { return deleteHistoryItemHistoryDeleted(); }
+
+/** Script the found branch. */
+export function getVoiceFound(value: Voice, failure?: Failure): Case<Voice> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getVoiceNotFound(value: Voice, failure?: Failure): Case<Voice> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getVoiceProviderRejected(value: Voice, failure?: Failure): Case<Voice> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getVoiceInvalidResponse(value: Voice, failure?: Failure): Case<Voice> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getVoiceDefect(value: Voice, failure?: Failure): Case<Voice> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getVoice. */
+export function getVoiceRetry(failure: Failure, retryAfterMs = 0): Case<Voice> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getVoice. */
+export function getVoiceFoundDefault(): Case<Voice> {
+  const value = VoiceSchema.parse({"name":"Meridian Narrator","voiceId":"voice_meridian"});
+  return branchCase("found", value);
+}
+/** Default getVoice scenario. */
+export function getVoiceDefault(): Case<Voice> { return getVoiceFoundDefault(); }
+
+/** Script the edited branch. */
+export function editVoiceMetadataEdited(value: EditedVoiceMetadata, failure?: Failure): Case<EditedVoiceMetadata> { return branchCase("edited", value, failure); }
+/** Script the notFound branch. */
+export function editVoiceMetadataNotFound(value: EditedVoiceMetadata, failure?: Failure): Case<EditedVoiceMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function editVoiceMetadataProviderRejected(value: EditedVoiceMetadata, failure?: Failure): Case<EditedVoiceMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function editVoiceMetadataInvalidResponse(value: EditedVoiceMetadata, failure?: Failure): Case<EditedVoiceMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function editVoiceMetadataDefect(value: EditedVoiceMetadata, failure?: Failure): Case<EditedVoiceMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of editVoiceMetadata. */
+export function editVoiceMetadataRetry(failure: Failure, retryAfterMs = 0): Case<EditedVoiceMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario metadataEdited for editVoiceMetadata. */
+export function editVoiceMetadataMetadataEdited(): Case<EditedVoiceMetadata> {
+  const value = EditedVoiceMetadataSchema.parse({"name":"Meridian Narrator","voiceId":"voice_meridian"});
+  return branchCase("edited", value);
+}
+/** Default editVoiceMetadata scenario. */
+export function editVoiceMetadataDefault(): Case<EditedVoiceMetadata> { return editVoiceMetadataMetadataEdited(); }
+
+/** Script the deleted branch. */
+export function deleteVoiceDeleted(value: DeletedVoice, failure?: Failure): Case<DeletedVoice> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteVoiceProviderRejected(value: DeletedVoice, failure?: Failure): Case<DeletedVoice> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteVoiceInvalidResponse(value: DeletedVoice, failure?: Failure): Case<DeletedVoice> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteVoiceDefect(value: DeletedVoice, failure?: Failure): Case<DeletedVoice> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteVoice. */
+export function deleteVoiceRetry(failure: Failure, retryAfterMs = 0): Case<DeletedVoice> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario voiceDeleted for deleteVoice. */
+export function deleteVoiceVoiceDeleted(): Case<DeletedVoice> {
+  const value = DeletedVoiceSchema.parse({"deleted":true,"voiceId":"voice_meridian"});
+  return branchCase("deleted", value);
+}
+/** Default deleteVoice scenario. */
+export function deleteVoiceDefault(): Case<DeletedVoice> { return deleteVoiceVoiceDeleted(); }
+
+/** Script the updated branch. */
+export function updateVoiceSettingsUpdated(value: UpdatedVoiceSettings, failure?: Failure): Case<UpdatedVoiceSettings> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateVoiceSettingsNotFound(value: UpdatedVoiceSettings, failure?: Failure): Case<UpdatedVoiceSettings> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateVoiceSettingsProviderRejected(value: UpdatedVoiceSettings, failure?: Failure): Case<UpdatedVoiceSettings> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateVoiceSettingsDefect(value: UpdatedVoiceSettings, failure?: Failure): Case<UpdatedVoiceSettings> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateVoiceSettings. */
+export function updateVoiceSettingsRetry(failure: Failure, retryAfterMs = 0): Case<UpdatedVoiceSettings> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateVoiceSettings. */
+export function updateVoiceSettingsUpdatedDefault(): Case<UpdatedVoiceSettings> {
+  const value = UpdatedVoiceSettingsSchema.parse({"voiceId":"voice_meridian"});
+  return branchCase("updated", value);
+}
+/** Default updateVoiceSettings scenario. */
+export function updateVoiceSettingsDefault(): Case<UpdatedVoiceSettings> { return updateVoiceSettingsUpdatedDefault(); }
 
 /** Script the listed branch. */
 export function listVoicesListed(value: ListVoicesOutput, failure?: Failure): Case<ListVoicesOutput> { return branchCase("listed", value, failure); }
@@ -71,20 +290,52 @@ export function createSpeechDefault(): Case<CreateSpeechOutput> { return createS
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listModels: MockQuery<ListModelsInput, ModelsList>;
+  readonly #listHistoryItems: MockQuery<ListHistoryItemsInput, HistoryItemsPage>;
+  readonly #getHistoryItem: MockQuery<HistoryItemIdentityInput, HistoryItemMetadata>;
+  readonly #deleteHistoryItem: MockMutation<HistoryItemIdentityInput, DeletedHistoryItem>;
+  readonly #getVoice: MockQuery<GetVoiceInput, Voice>;
+  readonly #editVoiceMetadata: MockMutation<EditVoiceMetadataInput, EditedVoiceMetadata>;
+  readonly #deleteVoice: MockMutation<GetVoiceInput, DeletedVoice>;
+  readonly #updateVoiceSettings: MockMutation<UpdateVoiceSettingsInput, UpdatedVoiceSettings>;
   readonly #listVoices: MockQuery<ListVoicesInput, ListVoicesOutput>;
   readonly #createSpeech: MockQuery<CreateSpeechInput, CreateSpeechOutput>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listModels = newQuery<ListModelsInput, ModelsList>(ListModelsDefinition).default(listModelsDefault());
+    this.#listHistoryItems = newQuery<ListHistoryItemsInput, HistoryItemsPage>(ListHistoryItemsDefinition).default(listHistoryItemsDefault());
+    this.#getHistoryItem = newQuery<HistoryItemIdentityInput, HistoryItemMetadata>(GetHistoryItemDefinition).default(getHistoryItemDefault());
+    this.#deleteHistoryItem = newMutation<HistoryItemIdentityInput, DeletedHistoryItem>(DeleteHistoryItemDefinition).default(deleteHistoryItemDefault());
+    this.#getVoice = newQuery<GetVoiceInput, Voice>(GetVoiceDefinition).default(getVoiceDefault());
+    this.#editVoiceMetadata = newMutation<EditVoiceMetadataInput, EditedVoiceMetadata>(EditVoiceMetadataDefinition).default(editVoiceMetadataDefault());
+    this.#deleteVoice = newMutation<GetVoiceInput, DeletedVoice>(DeleteVoiceDefinition).default(deleteVoiceDefault());
+    this.#updateVoiceSettings = newMutation<UpdateVoiceSettingsInput, UpdatedVoiceSettings>(UpdateVoiceSettingsDefinition).default(updateVoiceSettingsDefault());
     this.#listVoices = newQuery<ListVoicesInput, ListVoicesOutput>(ListVoicesDefinition).default(listVoicesDefault());
     this.#createSpeech = newQuery<CreateSpeechInput, CreateSpeechOutput>(CreateSpeechDefinition).default(createSpeechDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listModels(): MockQuery<ListModelsInput, ModelsList> { return this.#listModels; }
+  listHistoryItems(): MockQuery<ListHistoryItemsInput, HistoryItemsPage> { return this.#listHistoryItems; }
+  getHistoryItem(): MockQuery<HistoryItemIdentityInput, HistoryItemMetadata> { return this.#getHistoryItem; }
+  deleteHistoryItem(): MockMutation<HistoryItemIdentityInput, DeletedHistoryItem> { return this.#deleteHistoryItem; }
+  getVoice(): MockQuery<GetVoiceInput, Voice> { return this.#getVoice; }
+  editVoiceMetadata(): MockMutation<EditVoiceMetadataInput, EditedVoiceMetadata> { return this.#editVoiceMetadata; }
+  deleteVoice(): MockMutation<GetVoiceInput, DeletedVoice> { return this.#deleteVoice; }
+  updateVoiceSettings(): MockMutation<UpdateVoiceSettingsInput, UpdatedVoiceSettings> { return this.#updateVoiceSettings; }
   listVoices(): MockQuery<ListVoicesInput, ListVoicesOutput> { return this.#listVoices; }
   createSpeech(): MockQuery<CreateSpeechInput, CreateSpeechOutput> { return this.#createSpeech; }
   assertNoFailures(): void {
+    this.#listModels.assertNoFailures();
+    this.#listHistoryItems.assertNoFailures();
+    this.#getHistoryItem.assertNoFailures();
+    this.#deleteHistoryItem.assertNoFailures();
+    this.#getVoice.assertNoFailures();
+    this.#editVoiceMetadata.assertNoFailures();
+    this.#deleteVoice.assertNoFailures();
+    this.#updateVoiceSettings.assertNoFailures();
     this.#listVoices.assertNoFailures();
     this.#createSpeech.assertNoFailures();
   }

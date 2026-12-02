@@ -44,3 +44,5 @@ DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:21220 npm run test:integration
 ```
 
 Live ElevenLabs authorization and provider behavior remain unverified.
+
+The Worker also registers [eight Flows for model discovery, history, and voice management](operations.ts). Each accepts typed operation input and returns the successful provider response. The integration suite runs all eight and verifies the encoded multipart edit and a settings update that retries after HTTP 503.

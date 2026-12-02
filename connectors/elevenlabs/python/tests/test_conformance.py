@@ -14,21 +14,28 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/elevenlabs/scenarios.json")
-    if scenario["operation"] in {"listVoices", "createSpeech"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/elevenlabs/scenarios.json")
 CONNECTION = sdk.ConnectionRef("elevenlabs", "elevenlabs")
 ADAPTER = conformance.PythonOperationAdapter(
     "elevenlabs",
     CONNECTION,
     elevenlabs,
-    lambda http_client, _: elevenlabs.Client(
+    lambda http_client, recorder: elevenlabs.Client(
         elevenlabs.Config(base_url="http://127.0.0.1"),
-        conformance.static_credentials(CONNECTION, elevenlabs.Credentials(sdk.SecretString("test-key-123"))),
+        conformance.static_credentials(
+            CONNECTION,
+            elevenlabs.Credentials(
+                sdk.SecretString("" if recorder.scenario["name"] == "listModels-defect" else "test-key-123")
+            ),
+        ),
         http_client,
     ),
+    input_types={
+        "getHistoryItem": elevenlabs.HistoryItemIdentityInput,
+        "deleteHistoryItem": elevenlabs.HistoryItemIdentityInput,
+        "deleteVoice": elevenlabs.GetVoiceInput,
+    },
+    with_context=True,
 )
 
 

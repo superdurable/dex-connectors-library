@@ -64,12 +64,78 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** ListVoicesInput selects one page of account voices. */
-export interface ListVoicesInput {
-  /** PageSize is the requested page size; zero uses the provider default. */
+/** ListModelsInput selects the account's available model catalog. */
+export interface ListModelsInput {
+}
+/** ModelMetadata describes a model's speech support and input limit. */
+export interface ModelMetadata {
+  /** ModelID is the stable provider model identifier. */
+  "modelId": string;
+  /** Name is the optional provider display name. */
+  "name": string;
+  /** CanDoTextToSpeech reports whether speech synthesis is supported. */
+  "canDoTextToSpeech": boolean;
+  /** MaximumTextLengthPerRequest is the character limit for one request, or zero when unspecified. */
+  "maximumTextLengthPerRequest": number;
+}
+/** ModelsList contains models available to the connection. */
+export interface ModelsList {
+  /** Models contains provider model metadata. */
+  "models": Array<ModelMetadata> | null;
+}
+/** ListHistoryItemsInput selects a bounded page of generated items. */
+export interface ListHistoryItemsInput {
+  /** PageSize is from 1 to 1000; zero uses ElevenLabs' default. */
   "pageSize"?: number | undefined;
-  /** NextPageToken is a token returned by the preceding page; blank starts at page one. */
-  "nextPageToken"?: string | undefined;
+  /** StartAfterHistoryItemID resumes after an ID from the preceding page. */
+  "startAfterHistoryItemId"?: string | undefined;
+  /** VoiceID optionally filters history to one voice. */
+  "voiceId"?: string | undefined;
+  /** ModelID optionally filters to one model and requires Source. */
+  "modelId"?: string | undefined;
+  /** Source is TTS, STS, or Flows; blank includes all sources. */
+  "source"?: string | undefined;
+}
+/** HistoryItemMetadata excludes generated text, audio, and request contents. */
+export interface HistoryItemMetadata {
+  /** HistoryItemID is the stable generated item ID. */
+  "historyItemId": string;
+  /** DateUnix is the creation time in Unix seconds. */
+  "dateUnix": number;
+  /** VoiceID identifies the voice when one was used. */
+  "voiceId"?: string | undefined;
+  /** ModelID identifies the model when one was used. */
+  "modelId"?: string | undefined;
+  /** ContentType is the generated media MIME type. */
+  "contentType": string;
+  /** Source identifies the generation family. */
+  "source"?: string | undefined;
+}
+/** HistoryItemsPage contains one page of generated item metadata. */
+export interface HistoryItemsPage {
+  /** Items contains operational metadata without generated content. */
+  "items": Array<HistoryItemMetadata> | null;
+  /** HasMore reports whether another page is available. */
+  "hasMore": boolean;
+  /** LastHistoryItemID selects the next page when HasMore is true. */
+  "lastHistoryItemId"?: string | undefined;
+}
+/** HistoryItemIdentityInput selects one generated item by provider ID. */
+export interface HistoryItemIdentityInput {
+  /** HistoryItemID is returned by ListHistoryItems. */
+  "historyItemId": string;
+}
+/** DeletedHistoryItem confirms one generated item is absent. */
+export interface DeletedHistoryItem {
+  /** HistoryItemID is the selected provider ID. */
+  "historyItemId": string;
+  /** Deleted is true after deletion or confirmed absence. */
+  "deleted": boolean;
+}
+/** GetVoiceInput identifies one provider voice. */
+export interface GetVoiceInput {
+  /** VoiceID is returned by listVoices or shown in the ElevenLabs voice library. */
+  "voiceId": string;
 }
 /** Voice identifies an ElevenLabs voice. */
 export interface Voice {
@@ -77,6 +143,56 @@ export interface Voice {
   "voiceId": string;
   /** Name is the display name. */
   "name": string;
+}
+/** EditVoiceMetadataInput replaces a voice name and optionally its description. */
+export interface EditVoiceMetadataInput {
+  /** VoiceID is the owned voice returned by ListVoices. */
+  "voiceId": string;
+  /** Name is the replacement display name. */
+  "name": string;
+  /** Description replaces the description when nonempty; blank leaves it unchanged. */
+  "description"?: string | undefined;
+}
+/** EditedVoiceMetadata confirms the accepted voice name. */
+export interface EditedVoiceMetadata {
+  /** VoiceID is the edited provider voice ID. */
+  "voiceId": string;
+  /** Name is the requested replacement display name. */
+  "name": string;
+}
+/** DeletedVoice confirms a voice is absent. */
+export interface DeletedVoice {
+  /** VoiceID is the selected provider voice ID. */
+  "voiceId": string;
+  /** Deleted is true after deletion or confirmed absence. */
+  "deleted": boolean;
+}
+/** UpdateVoiceSettingsInput absolutely replaces five generation settings. */
+export interface UpdateVoiceSettingsInput {
+  /** VoiceID identifies the voice owned by the connection. */
+  "voiceId": string;
+  /** Stability is a value from zero to one. */
+  "stability": number;
+  /** SimilarityBoost is a value from zero to one. */
+  "similarityBoost": number;
+  /** Style is a value from zero to one. */
+  "style": number;
+  /** Speed is a positive playback speed multiplier. */
+  "speed": number;
+  /** UseSpeakerBoost enables extra speaker similarity processing. */
+  "useSpeakerBoost": boolean;
+}
+/** UpdatedVoiceSettings confirms the target voice ID. */
+export interface UpdatedVoiceSettings {
+  /** VoiceID identifies the voice whose settings were replaced. */
+  "voiceId": string;
+}
+/** ListVoicesInput selects one page of account voices. */
+export interface ListVoicesInput {
+  /** PageSize is the requested page size; zero uses the provider default. */
+  "pageSize"?: number | undefined;
+  /** NextPageToken is a token returned by the preceding page; blank starts at page one. */
+  "nextPageToken"?: string | undefined;
 }
 /** ListVoicesOutput holds one voice page. */
 export interface ListVoicesOutput {
@@ -104,17 +220,110 @@ export interface CreateSpeechOutput {
   "contentType": string;
 }
 
-/** Runtime validator for ListVoicesInput. */
-export const ListVoicesInputSchema = z.strictObject({
+/** Runtime validator for ListModelsInput. */
+export const ListModelsInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListModelsInput>;
+
+/** Runtime validator for ModelMetadata. */
+export const ModelMetadataSchema = z.strictObject({
+  "modelId": z.string(),
+  "name": z.string(),
+  "canDoTextToSpeech": z.boolean(),
+  "maximumTextLengthPerRequest": z.number().int(),
+}) satisfies z.ZodType<ModelMetadata>;
+
+/** Runtime validator for ModelsList. */
+export const ModelsListSchema = z.strictObject({
+  "models": z.array(ModelMetadataSchema).nullable(),
+}) satisfies z.ZodType<ModelsList>;
+
+/** Runtime validator for ListHistoryItemsInput. */
+export const ListHistoryItemsInputSchema = z.strictObject({
   "pageSize": z.number().int().optional(),
-  "nextPageToken": z.string().optional(),
-}) satisfies z.ZodType<ListVoicesInput>;
+  "startAfterHistoryItemId": z.string().optional(),
+  "voiceId": z.string().optional(),
+  "modelId": z.string().optional(),
+  "source": z.string().optional(),
+}) satisfies z.ZodType<ListHistoryItemsInput>;
+
+/** Runtime validator for HistoryItemMetadata. */
+export const HistoryItemMetadataSchema = z.strictObject({
+  "historyItemId": z.string(),
+  "dateUnix": z.number().int(),
+  "voiceId": z.string().optional(),
+  "modelId": z.string().optional(),
+  "contentType": z.string(),
+  "source": z.string().optional(),
+}) satisfies z.ZodType<HistoryItemMetadata>;
+
+/** Runtime validator for HistoryItemsPage. */
+export const HistoryItemsPageSchema = z.strictObject({
+  "items": z.array(HistoryItemMetadataSchema).nullable(),
+  "hasMore": z.boolean(),
+  "lastHistoryItemId": z.string().optional(),
+}) satisfies z.ZodType<HistoryItemsPage>;
+
+/** Runtime validator for HistoryItemIdentityInput. */
+export const HistoryItemIdentityInputSchema = z.strictObject({
+  "historyItemId": z.string(),
+}) satisfies z.ZodType<HistoryItemIdentityInput>;
+
+/** Runtime validator for DeletedHistoryItem. */
+export const DeletedHistoryItemSchema = z.strictObject({
+  "historyItemId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedHistoryItem>;
+
+/** Runtime validator for GetVoiceInput. */
+export const GetVoiceInputSchema = z.strictObject({
+  "voiceId": z.string(),
+}) satisfies z.ZodType<GetVoiceInput>;
 
 /** Runtime validator for Voice. */
 export const VoiceSchema = z.strictObject({
   "voiceId": z.string(),
   "name": z.string(),
 }) satisfies z.ZodType<Voice>;
+
+/** Runtime validator for EditVoiceMetadataInput. */
+export const EditVoiceMetadataInputSchema = z.strictObject({
+  "voiceId": z.string(),
+  "name": z.string(),
+  "description": z.string().optional(),
+}) satisfies z.ZodType<EditVoiceMetadataInput>;
+
+/** Runtime validator for EditedVoiceMetadata. */
+export const EditedVoiceMetadataSchema = z.strictObject({
+  "voiceId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<EditedVoiceMetadata>;
+
+/** Runtime validator for DeletedVoice. */
+export const DeletedVoiceSchema = z.strictObject({
+  "voiceId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletedVoice>;
+
+/** Runtime validator for UpdateVoiceSettingsInput. */
+export const UpdateVoiceSettingsInputSchema = z.strictObject({
+  "voiceId": z.string(),
+  "stability": z.number(),
+  "similarityBoost": z.number(),
+  "style": z.number(),
+  "speed": z.number(),
+  "useSpeakerBoost": z.boolean(),
+}) satisfies z.ZodType<UpdateVoiceSettingsInput>;
+
+/** Runtime validator for UpdatedVoiceSettings. */
+export const UpdatedVoiceSettingsSchema = z.strictObject({
+  "voiceId": z.string(),
+}) satisfies z.ZodType<UpdatedVoiceSettings>;
+
+/** Runtime validator for ListVoicesInput. */
+export const ListVoicesInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<ListVoicesInput>;
 
 /** Runtime validator for ListVoicesOutput. */
 export const ListVoicesOutputSchema = z.strictObject({

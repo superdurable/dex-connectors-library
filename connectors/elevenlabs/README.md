@@ -35,8 +35,7 @@ The Python package is [`dex-connector-elevenlabs`](python/README.md), imported a
 `dex_connectors.elevenlabs`.
 
 The TypeScript package is [`@superdurable/connector-elevenlabs`](typescript/README.md).
-Its [runnable Flow](typescript/examples/demo/README.md) and conformance suite cover
-the generated TypeScript Step factories and both provider operations.
+Go, Python, and TypeScript all implement the ten operations described above. The [Python](python/examples/demo/operations.py) and [TypeScript](typescript/examples/demo/operations.ts) Workers register typed Flows for model discovery, history, and voice management.
 
 ## Authorization and configuration
 

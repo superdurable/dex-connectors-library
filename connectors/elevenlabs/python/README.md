@@ -1,9 +1,7 @@
 # ElevenLabs connector for Python
 
-Install with `pip install dex-connector-elevenlabs==0.1.0`. The package requires
-`dex-connectors-sdk==0.1.0` and `dex-python-sdk>=1.28.0`, and implements the
-manifest Queries `listVoices` and `createSpeech` with the same branches,
-defaults, and failure classification as the Go module.
+Install with `pip install dex-connector-elevenlabs==0.2.0`. The package requires
+`dex-connectors-sdk==0.14.0` and `dex-python-sdk>=1.28.0`, and implements all ten manifest operations.
 
 ## Operations
 
@@ -11,6 +9,14 @@ defaults, and failure classification as the Go module.
 | --- | --- | --- | --- |
 | `listVoices` | `new_list_voices_step` | `listed` | `providerRejected`, `invalidResponse`, `defect` |
 | `createSpeech` | `new_create_speech_step` | `created` | `providerRejected`, `invalidResponse`, `defect` |
+| `listModels` | `new_list_models_step` | `listed` | `providerRejected`, `invalidResponse`, `defect` |
+| `listHistoryItems` | `new_list_history_items_step` | `listed` | `providerRejected`, `invalidResponse`, `defect` |
+| `getHistoryItem` | `new_get_history_item_step` | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| `deleteHistoryItem` | `new_delete_history_item_step` | `deleted` | `providerRejected`, `invalidResponse`, `defect` |
+| `getVoice` | `new_get_voice_step` | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| `editVoiceMetadata` | `new_edit_voice_metadata_step` | `edited` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+| `deleteVoice` | `new_delete_voice_step` | `deleted` | `providerRejected`, `invalidResponse`, `defect` |
+| `updateVoiceSettings` | `new_update_voice_settings_step` | `updated` | `notFound`, `providerRejected`, `defect` |
 
 `listVoices` reads one page of `/v2/voices` with an optional page size from 1
 through 100 and the preceding page's token. `createSpeech` posts text to
@@ -36,6 +42,10 @@ loaded a project containing the `elevenlabs` connection.
 
 ## Tests
 
-`elevenlabsmock.Mock` scripts both operations and defaults to the manifest
+`elevenlabsmock.Mock` scripts all ten operations and defaults to the manifest
 answers. Run `uv run pytest tests` for provider parity and manifest contract
 checks.
+
+The [operation Flows](examples/demo/operations.py) exercise model discovery, history metadata and deletion, and voice reads, edits, settings, and deletion. History results contain operational metadata. Voice metadata edits send multipart fields, and updating settings replaces the five supplied values.
+
+Custom connections passed to `new_connection_with_operations` must provide all ten operations. Live ElevenLabs authorization and provider behavior remain unverified.

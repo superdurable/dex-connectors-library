@@ -8,10 +8,24 @@ from ._generated.models import (
 from ._generated.models import (
     CreateSpeechOutput as CreateSpeechOutput,
 )
+from ._generated.models import DeletedHistoryItem as DeletedHistoryItem
+from ._generated.models import DeletedVoice as DeletedVoice
+from ._generated.models import EditedVoiceMetadata as EditedVoiceMetadata
+from ._generated.models import EditVoiceMetadataInput as EditVoiceMetadataInput
+from ._generated.models import GetVoiceInput as GetVoiceInput
+from ._generated.models import HistoryItemIdentityInput as HistoryItemIdentityInput
+from ._generated.models import HistoryItemMetadata as HistoryItemMetadata
+from ._generated.models import HistoryItemsPage as HistoryItemsPage
+from ._generated.models import ListHistoryItemsInput as ListHistoryItemsInput
+from ._generated.models import ListModelsInput as ListModelsInput
 from ._generated.models import (
     ListVoicesInput as ListVoicesInput,
 )
 from ._generated.models import ListVoicesOutput as ListVoicesOutput
+from ._generated.models import ModelMetadata as ModelMetadata
+from ._generated.models import ModelsList as ModelsList
+from ._generated.models import UpdatedVoiceSettings as UpdatedVoiceSettings
+from ._generated.models import UpdateVoiceSettingsInput as UpdateVoiceSettingsInput
 from ._generated.models import (
     Voice as Voice,
 )

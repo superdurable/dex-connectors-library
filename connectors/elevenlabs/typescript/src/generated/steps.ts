@@ -2,10 +2,255 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListVoicesInput, ListVoicesOutput, CreateSpeechInput, CreateSpeechOutput } from './models.js';
+import type { ListModelsInput, ModelsList, ListHistoryItemsInput, HistoryItemsPage, HistoryItemIdentityInput, HistoryItemMetadata, DeletedHistoryItem, GetVoiceInput, Voice, EditVoiceMetadataInput, EditedVoiceMetadata, DeletedVoice, UpdateVoiceSettingsInput, UpdatedVoiceSettings, ListVoicesInput, ListVoicesOutput, CreateSpeechInput, CreateSpeechOutput } from './models.js';
+
+/** Configuration for the listModels connector Step. */
+export interface ListModelsStepConfig<StepInput, OperationInput = ListModelsInput, OperationOutput = ModelsList> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listModels(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ElevenLabs returned available models. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** ElevenLabs rejected model listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** ElevenLabs returned invalid model data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Credentials are unavailable or invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listModels Step from a named connection. */
+export function newListModelsStep<StepInput, OperationInput = ListModelsInput, OperationOutput = ModelsList>(configuration: ListModelsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listModels(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listHistoryItems connector Step. */
+export interface ListHistoryItemsStepConfig<StepInput, OperationInput = ListHistoryItemsInput, OperationOutput = HistoryItemsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listHistoryItems(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ElevenLabs returned a history page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** ElevenLabs rejected history listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** ElevenLabs returned invalid history data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** History filters or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listHistoryItems Step from a named connection. */
+export function newListHistoryItemsStep<StepInput, OperationInput = ListHistoryItemsInput, OperationOutput = HistoryItemsPage>(configuration: ListHistoryItemsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listHistoryItems(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getHistoryItem connector Step. */
+export interface GetHistoryItemStepConfig<StepInput, OperationInput = HistoryItemIdentityInput, OperationOutput = HistoryItemMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getHistoryItem(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ElevenLabs returned the generated item. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The generated item is unavailable. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** ElevenLabs rejected item retrieval. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** ElevenLabs returned invalid item data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** History item ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getHistoryItem Step from a named connection. */
+export function newGetHistoryItemStep<StepInput, OperationInput = HistoryItemIdentityInput, OperationOutput = HistoryItemMetadata>(configuration: GetHistoryItemStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getHistoryItem(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteHistoryItem connector Step. */
+export interface DeleteHistoryItemStepConfig<StepInput, OperationInput = HistoryItemIdentityInput, OperationOutput = DeletedHistoryItem> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteHistoryItem(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The generated item is absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** ElevenLabs rejected deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** ElevenLabs returned an invalid deletion confirmation. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** History item ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteHistoryItem Step from a named connection. */
+export function newDeleteHistoryItemStep<StepInput, OperationInput = HistoryItemIdentityInput, OperationOutput = DeletedHistoryItem>(configuration: DeleteHistoryItemStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteHistoryItem(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getVoice connector Step. */
+export interface GetVoiceStepConfig<StepInput, OperationInput = GetVoiceInput, OperationOutput = Voice> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getVoice(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ElevenLabs returned the requested voice. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The voice does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** ElevenLabs conclusively rejected the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** ElevenLabs returned malformed or oversized voice data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local voice ID or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getVoice Step from a named connection. */
+export function newGetVoiceStep<StepInput, OperationInput = GetVoiceInput, OperationOutput = Voice>(configuration: GetVoiceStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getVoice(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the editVoiceMetadata connector Step. */
+export interface EditVoiceMetadataStepConfig<StepInput, OperationInput = EditVoiceMetadataInput, OperationOutput = EditedVoiceMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ editVoiceMetadata(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ElevenLabs accepted the voice metadata edit. */
+  edited: StepTarget<MutationResult<OperationOutput>>;
+  /** The voice is unavailable. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** ElevenLabs rejected the metadata edit. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** ElevenLabs returned an invalid edit confirmation. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Voice ID and metadata or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the editVoiceMetadata Step from a named connection. */
+export function newEditVoiceMetadataStep<StepInput, OperationInput = EditVoiceMetadataInput, OperationOutput = EditedVoiceMetadata>(configuration: EditVoiceMetadataStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, edited, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.editVoiceMetadata(), connection: connection.reference, branches: [
+    goToBranch("edited", edited),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteVoice connector Step. */
+export interface DeleteVoiceStepConfig<StepInput, OperationInput = GetVoiceInput, OperationOutput = DeletedVoice> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteVoice(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The voice is absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** ElevenLabs rejected voice deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** ElevenLabs returned an invalid deletion confirmation. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Voice ID or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteVoice Step from a named connection. */
+export function newDeleteVoiceStep<StepInput, OperationInput = GetVoiceInput, OperationOutput = DeletedVoice>(configuration: DeleteVoiceStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteVoice(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateVoiceSettings connector Step. */
+export interface UpdateVoiceSettingsStepConfig<StepInput, OperationInput = UpdateVoiceSettingsInput, OperationOutput = UpdatedVoiceSettings> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateVoiceSettings(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** ElevenLabs confirmed the voice settings replacement. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The voice does not exist. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** ElevenLabs conclusively rejected the settings. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local settings or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateVoiceSettings Step from a named connection. */
+export function newUpdateVoiceSettingsStep<StepInput, OperationInput = UpdateVoiceSettingsInput, OperationOutput = UpdatedVoiceSettings>(configuration: UpdateVoiceSettingsStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateVoiceSettings(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listVoices connector Step. */
 export interface ListVoicesStepConfig<StepInput, OperationInput = ListVoicesInput, OperationOutput = ListVoicesOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

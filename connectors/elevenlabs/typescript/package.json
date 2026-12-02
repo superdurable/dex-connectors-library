@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-elevenlabs",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "ElevenLabs voice listing and speech generation for Dex TypeScript applications",
   "repository": {
     "type": "git",
@@ -45,7 +45,7 @@
     "example:demo:start": "npm run build && tsx examples/demo/start.ts"
   },
   "dependencies": {
-    "@superdurable/connectors-sdk": "0.1.0",
+    "@superdurable/connectors-sdk": "0.13.0",
     "@superdurable/dex": ">=1.28.0",
     "zod": "^4.1.0"
   },
