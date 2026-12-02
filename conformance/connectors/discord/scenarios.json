@@ -7361,6 +7361,369 @@
       ],
       "name": "addReaction-repeat-safe-retry",
       "operation": "addReaction"
+    },
+    {
+      "callId": "df7601c4-5430-54a9-b669-6145d4e23d96",
+      "exchanges": [
+        {
+          "body": "{\"id\": \"100000000000000003\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/guilds/200000000000000001/channels",
+          "requestBody": {
+            "name": "dex-updates",
+            "topic": "Dex updates",
+            "type": 0
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bot MTAxTESTbot.token-part.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "DiscordBot (https://github.com/superdurable/dex-connectors-library, 0.1.0)"
+            ]
+          },
+          "status": 201
+        },
+        {
+          "body": "{\"id\":\"100000000000000003\",\"type\":0,\"guild_id\":\"200000000000000001\",\"name\":\"dex-updates\",\"topic\":\"Dex updates\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/channels/100000000000000003",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bot MTAxTESTbot.token-part.0123456789abcdef"
+            ],
+            "User-Agent": [
+              "DiscordBot (https://github.com/superdurable/dex-connectors-library, 0.1.0)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "df7601c4-5430-54a9-b669-6145d4e23d96",
+          "providerId": "100000000000000003",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "guildId": "200000000000000001",
+          "id": "100000000000000003",
+          "name": "dex-updates",
+          "topic": "Dex updates",
+          "type": 0
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "df7601c4-5430-54a9-b669-6145d4e23d96",
+      "input": {
+        "guildId": "200000000000000001",
+        "name": "dex-updates",
+        "topic": "Dex updates"
+      },
+      "name": "createGuildChannel-recover-by-id",
+      "operation": "createGuildChannel"
+    },
+    {
+      "callId": "283c18c5-bffa-5d96-bcb3-e7c113055ae1",
+      "exchanges": [
+        {
+          "body": "{\"user\":{\"id\":\"400000000000000001\"},\"communication_disabled_until\":\"2026-11-18T12:00:00.111222333Z\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/guilds/200000000000000001/members/400000000000000001",
+          "requestBody": {
+            "communication_disabled_until": "2026-11-18T13:00:00.111222333+01:00"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bot MTAxTESTbot.token-part.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "DiscordBot (https://github.com/superdurable/dex-connectors-library, 0.1.0)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "timedOut",
+        "failureKind": "",
+        "output": {
+          "guildId": "200000000000000001",
+          "timeoutUntil": "2026-11-18T13:00:00.111222333+01:00",
+          "userId": "400000000000000001"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "283c18c5-bffa-5d96-bcb3-e7c113055ae1",
+      "input": {
+        "guildId": "200000000000000001",
+        "timeoutUntil": "2026-11-18T13:00:00.111222333+01:00",
+        "userId": "400000000000000001"
+      },
+      "name": "timeoutGuildMember-equivalent-instant",
+      "operation": "timeoutGuildMember"
+    },
+    {
+      "callId": "4cd9608b-d1e0-5ba2-b977-eb055dfd08e4",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"100000000000000001\",\"type\":0,\"guild_id\":\"200000000000000001\",\"name\":\"dex-updates\",\"topic\":\"\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/channels/100000000000000001",
+          "requestBody": {
+            "topic": ""
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bot MTAxTESTbot.token-part.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "DiscordBot (https://github.com/superdurable/dex-connectors-library, 0.1.0)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "guildId": "200000000000000001",
+          "id": "100000000000000001",
+          "name": "dex-updates",
+          "type": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4cd9608b-d1e0-5ba2-b977-eb055dfd08e4",
+      "input": {
+        "channelId": "100000000000000001",
+        "topic": ""
+      },
+      "name": "updateChannel-clear-topic",
+      "operation": "updateChannel"
+    },
+    {
+      "callId": "5ecde15b-017b-5681-83c4-dcbd11fe5e99",
+      "exchanges": [
+        {
+          "body": "{\"code\":10004,\"message\":\"Unknown resource\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/guilds/200000000000000001/channels",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bot MTAxTESTbot.token-part.0123456789abcdef"
+            ],
+            "User-Agent": [
+              "DiscordBot (https://github.com/superdurable/dex-connectors-library, 0.1.0)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "channels": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "guildId": "200000000000000001"
+      },
+      "name": "listGuildChannels-not-found",
+      "operation": "listGuildChannels"
+    },
+    {
+      "callId": "4cd9608b-d1e0-5ba2-b977-eb055dfd08e4",
+      "exchanges": [
+        {
+          "body": "{\"code\":10003,\"message\":\"Unknown resource\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/channels/100000000000000001",
+          "requestBody": {
+            "name": "dex-updates",
+            "topic": "Release news"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bot MTAxTESTbot.token-part.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "DiscordBot (https://github.com/superdurable/dex-connectors-library, 0.1.0)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": "",
+          "type": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4cd9608b-d1e0-5ba2-b977-eb055dfd08e4",
+      "input": {
+        "channelId": "100000000000000001",
+        "name": "dex-updates",
+        "topic": "Release news"
+      },
+      "name": "updateChannel-not-found",
+      "operation": "updateChannel"
+    },
+    {
+      "callId": "fd213cf2-7663-588d-a59d-e707d5c10670",
+      "exchanges": [
+        {
+          "body": "{\"code\":10003,\"message\":\"Unknown resource\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/channels/100000000000000001",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bot MTAxTESTbot.token-part.0123456789abcdef"
+            ],
+            "User-Agent": [
+              "DiscordBot (https://github.com/superdurable/dex-connectors-library, 0.1.0)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "id": "",
+          "type": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fd213cf2-7663-588d-a59d-e707d5c10670",
+      "input": {
+        "channelId": "100000000000000001"
+      },
+      "name": "deleteChannel-not-found",
+      "operation": "deleteChannel"
+    },
+    {
+      "callId": "4cd9608b-d1e0-5ba2-b977-eb055dfd08e4",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/channels/100000000000000001",
+          "requestBody": {
+            "name": "dex-updates",
+            "topic": "Release news"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bot MTAxTESTbot.token-part.0123456789abcdef"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "DiscordBot (https://github.com/superdurable/dex-connectors-library, 0.1.0)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4cd9608b-d1e0-5ba2-b977-eb055dfd08e4",
+      "input": {
+        "channelId": "100000000000000001",
+        "name": "dex-updates",
+        "topic": "Release news"
+      },
+      "name": "updateChannel-empty-refusal-retries",
+      "operation": "updateChannel"
     }
   ],
   "schemaVersion": 1

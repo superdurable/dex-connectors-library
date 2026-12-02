@@ -29,16 +29,7 @@ export class GetChannelOperation implements Query<GetChannelInput, Channel> {
     const result = await this.client.exchange(call, 'getChannel', 'GET', `/channels/${input.channelId}`, input.channelId);
     if ('outcome' in result) return queryOutcome(result.outcome, zeroChannel);
     try {
-      const body = decodeObject(result.response.body);
-      if (body.id !== input.channelId || !Number.isInteger(body.type)) throw new Error('invalid channel');
-      const channel: Channel = { id: input.channelId, type: body.type as number };
-      for (const [source, target] of [['guild_id', 'guildId'], ['name', 'name'], ['topic', 'topic'], ['last_message_id', 'lastMessageId']] as const) {
-        if (body[source] !== undefined && body[source] !== null) {
-          if (typeof body[source] !== 'string') throw new Error('invalid channel field');
-          if ((source === 'guild_id' || source === 'last_message_id') && body[source] !== '' && !snowflake.test(body[source])) throw new Error('invalid channel ID');
-          if (body[source] !== '') Object.assign(channel, { [target]: body[source] });
-        }
-      }
+      const channel = decodeChannel(decodeObject(result.response.body), input.channelId);
       return newQueryBranch('found', channel, this.client.receipt(call, input.channelId));
     } catch { return queryFailure('getChannel', 'invalidResponse', 'PROTOCOL', zeroChannel, this.client.receipt(call, input.channelId)); }
   }
@@ -300,20 +291,40 @@ export class AddReactionOperation implements Mutation<AddReactionInput, AddedRea
   }
 }
 
-function validateSnowflake(name: string, value: string): void { if (!snowflake.test(value)) throw new Error(`${name} must be a Discord snowflake ID of 17 to 20 digits`); }
-function trimGoWhitespace(value: string): string { return value.replace(goWhitespace, ''); }
+/** Validate a Discord snowflake before inserting it into a provider path. */
+export function validateSnowflake(name: string, value: string): void { if (!snowflake.test(value)) throw new Error(`${name} must be a Discord snowflake ID of 17 to 20 digits`); }
+/** Trim the Unicode whitespace accepted by the Go provider contract. */
+export function trimGoWhitespace(value: string): string { return value.replace(goWhitespace, ''); }
 function isUnicodeEmojiCandidate(value: string): boolean {
   if (!value || Buffer.byteLength(value, 'utf8') > 64 || trimGoWhitespace(value) !== value || /[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF]/u.test(value)) return false;
   return [...value].every(character => !/[\p{Cc}\p{Zs}\p{Zl}\p{Zp}]/u.test(character) && (character.codePointAt(0)! >= 128 || /[0-9#*]/.test(character)));
 }
 function pathEscape(value: string): string { return encodeURIComponent(value).replace(/%3A/gi, ':').replace(/[!'()*]/g, character => `%${character.charCodeAt(0).toString(16).toUpperCase()}`); }
 function createNonce(key: string): string { return createHash('sha256').update(key).digest('base64url').slice(0, 25); }
-function decodeObject(body: Uint8Array): Record<string, unknown> {
+/** Decode a provider JSON object. */
+export function decodeObject(body: Uint8Array): Record<string, unknown> {
   const value: unknown = JSON.parse(Buffer.from(body).toString('utf8'));
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('response is not an object');
   return value as Record<string, unknown>;
 }
-function decodeMessage(value: unknown, channelId: string): Message {
+/** Decode a provider channel and optionally verify its expected identity. */
+export function decodeChannel(body: Record<string, unknown>, expectedID?: string): Channel {
+  if (typeof body.id !== 'string' || !snowflake.test(body.id) ||
+      (expectedID !== undefined && body.id !== expectedID) || !Number.isInteger(body.type))
+    throw new TypeError('invalid channel');
+  const channel: Channel = { id: body.id, type: body.type as number };
+  for (const [source, target] of [['guild_id', 'guildId'], ['name', 'name'], ['topic', 'topic'], ['last_message_id', 'lastMessageId']] as const) {
+    const field = body[source];
+    if (field == null || field === '') continue;
+    if (typeof field !== 'string' || ((source === 'guild_id' || source === 'last_message_id') && !snowflake.test(field)))
+      throw new TypeError('invalid channel field');
+    Object.assign(channel, { [target]: field });
+  }
+  return channel;
+}
+
+/** Decode one message from the requested channel. */
+export function decodeMessage(value: unknown, channelId: string): Message {
   if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('invalid message');
   const body = value as Record<string, unknown>;
   if (typeof body.id !== 'string' || !snowflake.test(body.id) || body.channel_id !== channelId || typeof body.content !== 'string' || !Number.isInteger(body.type)) throw new Error('invalid message');
@@ -327,7 +338,8 @@ function decodeMessage(value: unknown, channelId: string): Message {
   return { id: body.id, channelId, author: { id: author.id, username: (author.username as string | undefined) ?? '', isBot: (author.bot as boolean | undefined) ?? false },
     content: body.content, timestamp, type: body.type as number, ...(editedTimestamp ? { editedTimestamp } : {}) };
 }
-function decodeTime(value: unknown): string {
+/** Decode the timestamp and preserve fractional second precision. */
+export function decodeTime(value: unknown): string {
   // Discord means a timestamp without an offset as UTC, as the Go connector reads it.
   if (typeof value === 'string' && /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d{1,9})?$/.test(value)) value = `${value}Z`;
   if (typeof value !== 'string' || !/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?(?:Z|[+-]\d\d:\d\d)$/.test(value)) throw new Error('invalid timestamp');
@@ -346,11 +358,13 @@ function decodeTime(value: unknown): string {
   const trimmedFraction = fractional.replace(/0+$/, '');
   return `${utcSeconds}${trimmedFraction ? `.${trimmedFraction}` : ''}Z`;
 }
-function queryOutcome<T>(outcome: ExchangeFailure, zero: T): QueryAttempt<T> {
+/** Map one exchange failure to a Query attempt. */
+export function queryOutcome<T>(outcome: ExchangeFailure, zero: T): QueryAttempt<T> {
   if (outcome.disposition === 'retry') return newQueryRetry(outcome.failure, outcome.retryAfterMs);
   return newQueryBranch(outcome.disposition === 'rejected' ? 'providerRejected' : outcome.disposition, zero, outcome.receipt, outcome.failure);
 }
-function mutationOutcome<T>(outcome: ExchangeFailure, zero: T): MutationAttempt<T> {
+/** Map one exchange failure to a repeat-safe Mutation attempt. */
+export function mutationOutcome<T>(outcome: ExchangeFailure, zero: T): MutationAttempt<T> {
   // addReaction is declared safe, so an oversized answer retries instead of selecting invalidResponse.
   if (outcome.disposition === 'retry' || outcome.disposition === 'invalidResponse') return newMutationRetry(outcome.failure, outcome.retryAfterMs);
   return newMutationBranch(outcome.disposition === 'rejected' ? 'providerRejected' : outcome.disposition, zero, outcome.receipt, outcome.failure);

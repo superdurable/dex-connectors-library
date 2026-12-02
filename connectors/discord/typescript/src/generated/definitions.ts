@@ -9,6 +9,414 @@ export const ConnectorID = "discord";
 /** Provider identity for named connections. */
 export const ProviderID = "discord";
 
+/** Branch IDs for listGuildMembers. */
+export const ListGuildMembersBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Discord returned one page of members. */
+export const ListGuildMembersBranchListed = ListGuildMembersBranch.Listed;
+/** Discord found no server or target member. */
+export const ListGuildMembersBranchNotFound = ListGuildMembersBranch.NotFound;
+/** Discord denied the member operation. */
+export const ListGuildMembersBranchProviderRejected = ListGuildMembersBranch.ProviderRejected;
+/** Discord returned invalid or oversized member data. */
+export const ListGuildMembersBranchInvalidResponse = ListGuildMembersBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListGuildMembersBranchDefect = ListGuildMembersBranch.Defect;
+/** Manifest definition for listGuildMembers. */
+export const ListGuildMembersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listGuildMembers" },
+  branches: [
+    { id: "listed", description: "Discord returned one page of members." },
+    { id: "notFound", description: "Discord found no server or target member.", optional: true },
+    { id: "providerRejected", description: "Discord denied the member operation.", optional: true },
+    { id: "invalidResponse", description: "Discord returned invalid or oversized member data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listGuildMembers. */
+export const ListGuildMembersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for banGuildMember. */
+export const BanGuildMemberBranch = {
+  Banned: "banned",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Discord banned the member. */
+export const BanGuildMemberBranchBanned = BanGuildMemberBranch.Banned;
+/** Discord found no server or target member. */
+export const BanGuildMemberBranchNotFound = BanGuildMemberBranch.NotFound;
+/** Discord denied the member operation. */
+export const BanGuildMemberBranchProviderRejected = BanGuildMemberBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const BanGuildMemberBranchDefect = BanGuildMemberBranch.Defect;
+/** Manifest definition for banGuildMember. */
+export const BanGuildMemberDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "banGuildMember" },
+  branches: [
+    { id: "banned", description: "Discord banned the member." },
+    { id: "notFound", description: "Discord found no server or target member.", optional: true },
+    { id: "providerRejected", description: "Discord denied the member operation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for banGuildMember. */
+export const BanGuildMemberMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for kickGuildMember. */
+export const KickGuildMemberBranch = {
+  Kicked: "kicked",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Discord removed the member. */
+export const KickGuildMemberBranchKicked = KickGuildMemberBranch.Kicked;
+/** Discord found no server or target member. */
+export const KickGuildMemberBranchNotFound = KickGuildMemberBranch.NotFound;
+/** Discord denied the member operation. */
+export const KickGuildMemberBranchProviderRejected = KickGuildMemberBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const KickGuildMemberBranchDefect = KickGuildMemberBranch.Defect;
+/** Manifest definition for kickGuildMember. */
+export const KickGuildMemberDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "kickGuildMember" },
+  branches: [
+    { id: "kicked", description: "Discord removed the member." },
+    { id: "notFound", description: "Discord found no server or target member.", optional: true },
+    { id: "providerRejected", description: "Discord denied the member operation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for kickGuildMember. */
+export const KickGuildMemberMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for addGuildMemberRole. */
+export const AddGuildMemberRoleBranch = {
+  Added: "added",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Discord added the role. */
+export const AddGuildMemberRoleBranchAdded = AddGuildMemberRoleBranch.Added;
+/** Discord found no server or target member. */
+export const AddGuildMemberRoleBranchNotFound = AddGuildMemberRoleBranch.NotFound;
+/** Discord denied the member operation. */
+export const AddGuildMemberRoleBranchProviderRejected = AddGuildMemberRoleBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const AddGuildMemberRoleBranchDefect = AddGuildMemberRoleBranch.Defect;
+/** Manifest definition for addGuildMemberRole. */
+export const AddGuildMemberRoleDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "addGuildMemberRole" },
+  branches: [
+    { id: "added", description: "Discord added the role." },
+    { id: "notFound", description: "Discord found no server or target member.", optional: true },
+    { id: "providerRejected", description: "Discord denied the member operation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for addGuildMemberRole. */
+export const AddGuildMemberRoleMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for removeGuildMemberRole. */
+export const RemoveGuildMemberRoleBranch = {
+  Removed: "removed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Discord removed the role. */
+export const RemoveGuildMemberRoleBranchRemoved = RemoveGuildMemberRoleBranch.Removed;
+/** Discord found no server or target member. */
+export const RemoveGuildMemberRoleBranchNotFound = RemoveGuildMemberRoleBranch.NotFound;
+/** Discord denied the member operation. */
+export const RemoveGuildMemberRoleBranchProviderRejected = RemoveGuildMemberRoleBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const RemoveGuildMemberRoleBranchDefect = RemoveGuildMemberRoleBranch.Defect;
+/** Manifest definition for removeGuildMemberRole. */
+export const RemoveGuildMemberRoleDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "removeGuildMemberRole" },
+  branches: [
+    { id: "removed", description: "Discord removed the role." },
+    { id: "notFound", description: "Discord found no server or target member.", optional: true },
+    { id: "providerRejected", description: "Discord denied the member operation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for removeGuildMemberRole. */
+export const RemoveGuildMemberRoleMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for timeoutGuildMember. */
+export const TimeoutGuildMemberBranch = {
+  TimedOut: "timedOut",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Discord set the absolute timeout. */
+export const TimeoutGuildMemberBranchTimedOut = TimeoutGuildMemberBranch.TimedOut;
+/** Discord found no server or target member. */
+export const TimeoutGuildMemberBranchNotFound = TimeoutGuildMemberBranch.NotFound;
+/** Discord denied the member operation. */
+export const TimeoutGuildMemberBranchProviderRejected = TimeoutGuildMemberBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const TimeoutGuildMemberBranchDefect = TimeoutGuildMemberBranch.Defect;
+/** Manifest definition for timeoutGuildMember. */
+export const TimeoutGuildMemberDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "timeoutGuildMember" },
+  branches: [
+    { id: "timedOut", description: "Discord set the absolute timeout." },
+    { id: "notFound", description: "Discord found no server or target member.", optional: true },
+    { id: "providerRejected", description: "Discord denied the member operation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for timeoutGuildMember. */
+export const TimeoutGuildMemberMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for unbanGuildMember. */
+export const UnbanGuildMemberBranch = {
+  Unbanned: "unbanned",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Discord removed the ban. */
+export const UnbanGuildMemberBranchUnbanned = UnbanGuildMemberBranch.Unbanned;
+/** Discord found no server or target member. */
+export const UnbanGuildMemberBranchNotFound = UnbanGuildMemberBranch.NotFound;
+/** Discord denied the member operation. */
+export const UnbanGuildMemberBranchProviderRejected = UnbanGuildMemberBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const UnbanGuildMemberBranchDefect = UnbanGuildMemberBranch.Defect;
+/** Manifest definition for unbanGuildMember. */
+export const UnbanGuildMemberDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "unbanGuildMember" },
+  branches: [
+    { id: "unbanned", description: "Discord removed the ban." },
+    { id: "notFound", description: "Discord found no server or target member.", optional: true },
+    { id: "providerRejected", description: "Discord denied the member operation.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for unbanGuildMember. */
+export const UnbanGuildMemberMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listGuildChannels. */
+export const ListGuildChannelsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Discord returned the visible guild channels. */
+export const ListGuildChannelsBranchListed = ListGuildChannelsBranch.Listed;
+/** Discord found no server with that ID. */
+export const ListGuildChannelsBranchNotFound = ListGuildChannelsBranch.NotFound;
+/** Discord denied access to the server. */
+export const ListGuildChannelsBranchProviderRejected = ListGuildChannelsBranch.ProviderRejected;
+/** Discord returned invalid or oversized channel data. */
+export const ListGuildChannelsBranchInvalidResponse = ListGuildChannelsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListGuildChannelsBranchDefect = ListGuildChannelsBranch.Defect;
+/** Manifest definition for listGuildChannels. */
+export const ListGuildChannelsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listGuildChannels" },
+  branches: [
+    { id: "listed", description: "Discord returned the visible guild channels." },
+    { id: "notFound", description: "Discord found no server with that ID.", optional: true },
+    { id: "providerRejected", description: "Discord denied access to the server.", optional: true },
+    { id: "invalidResponse", description: "Discord returned invalid or oversized channel data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listGuildChannels. */
+export const ListGuildChannelsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createGuildChannel. */
+export const CreateGuildChannelBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Discord created the channel and returned its ID. */
+export const CreateGuildChannelBranchCreated = CreateGuildChannelBranch.Created;
+/** Discord denied channel creation. */
+export const CreateGuildChannelBranchProviderRejected = CreateGuildChannelBranch.ProviderRejected;
+/** A channel may exist without a confirmed ID after bounded sends. */
+export const CreateGuildChannelBranchUncertain = CreateGuildChannelBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const CreateGuildChannelBranchDefect = CreateGuildChannelBranch.Defect;
+/** Manifest definition for createGuildChannel. */
+export const CreateGuildChannelDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createGuildChannel" },
+  branches: [
+    { id: "created", description: "Discord created the channel and returned its ID." },
+    { id: "providerRejected", description: "Discord denied channel creation.", optional: true },
+    { id: "uncertain", description: "A channel may exist without a confirmed ID after bounded sends.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 2,
+};
+/** Manifest metadata for createGuildChannel. */
+export const CreateGuildChannelMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateChannel. */
+export const UpdateChannelBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Discord returned the updated channel. */
+export const UpdateChannelBranchUpdated = UpdateChannelBranch.Updated;
+/** Discord found no channel with that ID. */
+export const UpdateChannelBranchNotFound = UpdateChannelBranch.NotFound;
+/** Discord denied the update. */
+export const UpdateChannelBranchProviderRejected = UpdateChannelBranch.ProviderRejected;
+/** Discord returned invalid channel data. */
+export const UpdateChannelBranchInvalidResponse = UpdateChannelBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateChannelBranchDefect = UpdateChannelBranch.Defect;
+/** Manifest definition for updateChannel. */
+export const UpdateChannelDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateChannel" },
+  branches: [
+    { id: "updated", description: "Discord returned the updated channel." },
+    { id: "notFound", description: "Discord found no channel with that ID.", optional: true },
+    { id: "providerRejected", description: "Discord denied the update.", optional: true },
+    { id: "invalidResponse", description: "Discord returned invalid channel data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateChannel. */
+export const UpdateChannelMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteChannel. */
+export const DeleteChannelBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Discord returned the deleted channel. */
+export const DeleteChannelBranchDeleted = DeleteChannelBranch.Deleted;
+/** Discord found no channel with that ID. */
+export const DeleteChannelBranchNotFound = DeleteChannelBranch.NotFound;
+/** Discord denied channel deletion. */
+export const DeleteChannelBranchProviderRejected = DeleteChannelBranch.ProviderRejected;
+/** Discord returned invalid channel data. */
+export const DeleteChannelBranchInvalidResponse = DeleteChannelBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const DeleteChannelBranchDefect = DeleteChannelBranch.Defect;
+/** Manifest definition for deleteChannel. */
+export const DeleteChannelDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteChannel" },
+  branches: [
+    { id: "deleted", description: "Discord returned the deleted channel." },
+    { id: "notFound", description: "Discord found no channel with that ID.", optional: true },
+    { id: "providerRejected", description: "Discord denied channel deletion.", optional: true },
+    { id: "invalidResponse", description: "Discord returned invalid channel data.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteChannel. */
+export const DeleteChannelMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getMessage. */
+export const GetMessageBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Discord returned the requested message. */
+export const GetMessageBranchFound = GetMessageBranch.Found;
+/** Discord found no channel or message with those IDs. */
+export const GetMessageBranchNotFound = GetMessageBranch.NotFound;
+/** Discord denied access to the message. */
+export const GetMessageBranchProviderRejected = GetMessageBranch.ProviderRejected;
+/** Discord returned an invalid or oversized message response. */
+export const GetMessageBranchInvalidResponse = GetMessageBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetMessageBranchDefect = GetMessageBranch.Defect;
+/** Manifest definition for getMessage. */
+export const GetMessageDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getMessage" },
+  branches: [
+    { id: "found", description: "Discord returned the requested message." },
+    { id: "notFound", description: "Discord found no channel or message with those IDs.", optional: true },
+    { id: "providerRejected", description: "Discord denied access to the message.", optional: true },
+    { id: "invalidResponse", description: "Discord returned an invalid or oversized message response.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getMessage. */
+export const GetMessageMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deleteMessage. */
+export const DeleteMessageBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Discord deleted the message. */
+export const DeleteMessageBranchDeleted = DeleteMessageBranch.Deleted;
+/** Discord found no channel or message with those IDs. */
+export const DeleteMessageBranchNotFound = DeleteMessageBranch.NotFound;
+/** Discord denied deletion of the message. */
+export const DeleteMessageBranchProviderRejected = DeleteMessageBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteMessageBranchDefect = DeleteMessageBranch.Defect;
+/** Manifest definition for deleteMessage. */
+export const DeleteMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteMessage" },
+  branches: [
+    { id: "deleted", description: "Discord deleted the message." },
+    { id: "notFound", description: "Discord found no channel or message with those IDs.", optional: true },
+    { id: "providerRejected", description: "Discord denied deletion of the message.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteMessage. */
+export const DeleteMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getChannel. */
 export const GetChannelBranch = {
   Found: "found",

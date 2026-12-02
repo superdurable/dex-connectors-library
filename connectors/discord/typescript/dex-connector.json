@@ -4,9 +4,751 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-discord",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "newListGuildMembersStep",
+      "kind": "query",
+      "operationId": "listGuildMembers",
+      "inputType": "ListGuildMembersInput",
+      "description": "List one bounded page of server members.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListGuildMembersInput selects one bounded page of server members.",
+        "properties": {
+          "afterUserId": {
+            "description": "AfterUserID is the last user ID from a previous full page; blank starts at the beginning.",
+            "type": "string"
+          },
+          "guildId": {
+            "description": "GuildID is the server snowflake from Copy Server ID.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is the number of members, 1 to 1000; zero selects 100.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "guildId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newBanGuildMemberStep",
+      "kind": "mutation",
+      "operationId": "banGuildMember",
+      "inputType": "BanGuildMemberInput",
+      "description": "Ban one server member without deleting prior messages.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "banned",
+          "field": "banned",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "BanGuildMemberInput identifies one user to ban without deleting previous messages.",
+        "properties": {
+          "guildId": {
+            "description": "GuildID is the target server snowflake.",
+            "type": "string"
+          },
+          "userId": {
+            "description": "UserID is the target user's snowflake.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "guildId",
+          "userId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newKickGuildMemberStep",
+      "kind": "mutation",
+      "operationId": "kickGuildMember",
+      "inputType": "KickGuildMemberInput",
+      "description": "Remove one member from a server.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "kicked",
+          "field": "kicked",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "KickGuildMemberInput identifies one server member to remove.",
+        "properties": {
+          "guildId": {
+            "description": "GuildID is the target server snowflake.",
+            "type": "string"
+          },
+          "userId": {
+            "description": "UserID is the member's snowflake.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "guildId",
+          "userId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newAddGuildMemberRoleStep",
+      "kind": "mutation",
+      "operationId": "addGuildMemberRole",
+      "inputType": "GuildMemberRoleInput",
+      "description": "Add one role to a server member.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "added",
+          "field": "added",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GuildMemberRoleInput identifies one member and role to add or remove.",
+        "properties": {
+          "guildId": {
+            "description": "GuildID is the target server snowflake.",
+            "type": "string"
+          },
+          "roleId": {
+            "description": "RoleID is the role snowflake to add or remove.",
+            "type": "string"
+          },
+          "userId": {
+            "description": "UserID is the member's snowflake.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "guildId",
+          "roleId",
+          "userId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newRemoveGuildMemberRoleStep",
+      "kind": "mutation",
+      "operationId": "removeGuildMemberRole",
+      "inputType": "GuildMemberRoleInput",
+      "description": "Remove one role from a server member.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "removed",
+          "field": "removed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GuildMemberRoleInput identifies one member and role to add or remove.",
+        "properties": {
+          "guildId": {
+            "description": "GuildID is the target server snowflake.",
+            "type": "string"
+          },
+          "roleId": {
+            "description": "RoleID is the role snowflake to add or remove.",
+            "type": "string"
+          },
+          "userId": {
+            "description": "UserID is the member's snowflake.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "guildId",
+          "roleId",
+          "userId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newTimeoutGuildMemberStep",
+      "kind": "mutation",
+      "operationId": "timeoutGuildMember",
+      "inputType": "TimeoutGuildMemberInput",
+      "description": "Set one member's absolute communication timeout.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "timedOut",
+          "field": "timedOut",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TimeoutGuildMemberInput sets an absolute ISO8601 timeout no more than 28 days in the future.",
+        "properties": {
+          "guildId": {
+            "description": "GuildID is the target server snowflake.",
+            "type": "string"
+          },
+          "timeoutUntil": {
+            "description": "TimeoutUntil is an absolute RFC3339 timestamp at most 28 days in the future.",
+            "type": "string"
+          },
+          "userId": {
+            "description": "UserID is the member's snowflake.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "guildId",
+          "timeoutUntil",
+          "userId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUnbanGuildMemberStep",
+      "kind": "mutation",
+      "operationId": "unbanGuildMember",
+      "inputType": "UnbanGuildMemberInput",
+      "description": "Remove one user's server ban.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "unbanned",
+          "field": "unbanned",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UnbanGuildMemberInput identifies one user whose ban should be removed.",
+        "properties": {
+          "guildId": {
+            "description": "GuildID is the target server snowflake.",
+            "type": "string"
+          },
+          "userId": {
+            "description": "UserID is the banned user's snowflake.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "guildId",
+          "userId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListGuildChannelsStep",
+      "kind": "query",
+      "operationId": "listGuildChannels",
+      "inputType": "ListGuildChannelsInput",
+      "description": "List visible channels in one Discord server, excluding threads.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListGuildChannelsInput identifies the server whose visible channels are listed.",
+        "properties": {
+          "guildId": {
+            "description": "GuildID is the server snowflake from Copy Server ID in Discord Developer Mode.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "guildId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateGuildChannelStep",
+      "kind": "mutation",
+      "operationId": "createGuildChannel",
+      "inputType": "CreateGuildChannelInput",
+      "description": "Create one server text channel with bounded repeat sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateGuildChannelInput creates one text channel in a Discord server.",
+        "properties": {
+          "guildId": {
+            "description": "GuildID is the server snowflake from Copy Server ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the new channel name, 1 to 100 characters.",
+            "type": "string"
+          },
+          "topic": {
+            "description": "Topic is the optional text-channel topic, at most 1024 characters.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "guildId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateChannelStep",
+      "kind": "mutation",
+      "operationId": "updateChannel",
+      "inputType": "UpdateChannelInput",
+      "description": "Replace the name or topic of one guild channel.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateChannelInput replaces a guild channel's name or topic; nil keeps that field.",
+        "properties": {
+          "channelId": {
+            "description": "ChannelID is the existing guild channel snowflake.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is a replacement channel name of 1 to 100 characters.",
+            "type": "string"
+          },
+          "topic": {
+            "description": "Topic is a replacement text-channel topic of at most 1024 characters; empty clears it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channelId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteChannelStep",
+      "kind": "mutation",
+      "operationId": "deleteChannel",
+      "inputType": "DeleteChannelInput",
+      "description": "Delete one guild channel by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteChannelInput identifies one guild channel to delete.",
+        "properties": {
+          "channelId": {
+            "description": "ChannelID is the guild channel snowflake from Copy Channel ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channelId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetMessageStep",
+      "kind": "query",
+      "operationId": "getMessage",
+      "inputType": "GetMessageInput",
+      "description": "Read one message in a channel by its snowflake ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetMessageInput identifies one message in a Discord channel.",
+        "properties": {
+          "channelId": {
+            "description": "ChannelID is the channel snowflake copied from Discord Developer Mode.",
+            "type": "string"
+          },
+          "messageId": {
+            "description": "MessageID is the message snowflake copied from Discord Developer Mode.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channelId",
+          "messageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteMessageStep",
+      "kind": "mutation",
+      "operationId": "deleteMessage",
+      "inputType": "DeleteMessageInput",
+      "description": "Delete one message the bot sent or has permission to manage.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteMessageInput identifies the message to delete.",
+        "properties": {
+          "channelId": {
+            "description": "ChannelID is the channel snowflake copied from Discord Developer Mode.",
+            "type": "string"
+          },
+          "messageId": {
+            "description": "MessageID is the message snowflake copied from Discord Developer Mode.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channelId",
+          "messageId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newGetChannelStep",
       "kind": "query",

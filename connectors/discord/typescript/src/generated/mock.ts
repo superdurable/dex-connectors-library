@@ -4,23 +4,86 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetChannelInput, Channel, ListChannelMessagesInput, MessageAuthor, Message, MessagePage, CreateMessageInput, AddReactionInput, AddedReaction } from './models.js';
-import { GetChannelInputSchema, ChannelSchema, ListChannelMessagesInputSchema, MessageAuthorSchema, MessageSchema, MessagePageSchema, CreateMessageInputSchema, AddReactionInputSchema, AddedReactionSchema } from './models.js';
-import { ProviderID, ConnectorID, GetChannelDefinition, ListChannelMessagesDefinition, CreateMessageDefinition, AddReactionDefinition } from './definitions.js';
+import type { ListGuildMembersInput, GuildMember, GuildMemberPage, BanGuildMemberInput, GuildMemberChange, KickGuildMemberInput, GuildMemberRoleInput, TimeoutGuildMemberInput, UnbanGuildMemberInput, ListGuildChannelsInput, Channel, GuildChannels, CreateGuildChannelInput, UpdateChannelInput, DeleteChannelInput, GetMessageInput, MessageAuthor, Message, DeleteMessageInput, DeletedMessage, GetChannelInput, ListChannelMessagesInput, MessagePage, CreateMessageInput, AddReactionInput, AddedReaction } from './models.js';
+import { ListGuildMembersInputSchema, GuildMemberSchema, GuildMemberPageSchema, BanGuildMemberInputSchema, GuildMemberChangeSchema, KickGuildMemberInputSchema, GuildMemberRoleInputSchema, TimeoutGuildMemberInputSchema, UnbanGuildMemberInputSchema, ListGuildChannelsInputSchema, ChannelSchema, GuildChannelsSchema, CreateGuildChannelInputSchema, UpdateChannelInputSchema, DeleteChannelInputSchema, GetMessageInputSchema, MessageAuthorSchema, MessageSchema, DeleteMessageInputSchema, DeletedMessageSchema, GetChannelInputSchema, ListChannelMessagesInputSchema, MessagePageSchema, CreateMessageInputSchema, AddReactionInputSchema, AddedReactionSchema } from './models.js';
+import { ProviderID, ConnectorID, ListGuildMembersDefinition, BanGuildMemberDefinition, KickGuildMemberDefinition, AddGuildMemberRoleDefinition, RemoveGuildMemberRoleDefinition, TimeoutGuildMemberDefinition, UnbanGuildMemberDefinition, ListGuildChannelsDefinition, CreateGuildChannelDefinition, UpdateChannelDefinition, DeleteChannelDefinition, GetMessageDefinition, DeleteMessageDefinition, GetChannelDefinition, ListChannelMessagesDefinition, CreateMessageDefinition, AddReactionDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetChannelInput in scripted cases. */
-export const emptyGetChannelInput: GetChannelInput = GetChannelInputSchema.parse({
-  "channelId": '',
+/** Go zero value for ListGuildMembersInput in scripted cases. */
+export const emptyListGuildMembersInput: ListGuildMembersInput = ListGuildMembersInputSchema.parse({
+  "guildId": '',
+});
+/** Go zero value for GuildMember in scripted cases. */
+export const emptyGuildMember: GuildMember = GuildMemberSchema.parse({
+  "userId": '',
+  "roleIds": [],
+});
+/** Go zero value for GuildMemberPage in scripted cases. */
+export const emptyGuildMemberPage: GuildMemberPage = GuildMemberPageSchema.parse({
+  "members": [],
+});
+/** Go zero value for BanGuildMemberInput in scripted cases. */
+export const emptyBanGuildMemberInput: BanGuildMemberInput = BanGuildMemberInputSchema.parse({
+  "guildId": '',
+  "userId": '',
+});
+/** Go zero value for GuildMemberChange in scripted cases. */
+export const emptyGuildMemberChange: GuildMemberChange = GuildMemberChangeSchema.parse({
+  "guildId": '',
+  "userId": '',
+});
+/** Go zero value for KickGuildMemberInput in scripted cases. */
+export const emptyKickGuildMemberInput: KickGuildMemberInput = KickGuildMemberInputSchema.parse({
+  "guildId": '',
+  "userId": '',
+});
+/** Go zero value for GuildMemberRoleInput in scripted cases. */
+export const emptyGuildMemberRoleInput: GuildMemberRoleInput = GuildMemberRoleInputSchema.parse({
+  "guildId": '',
+  "userId": '',
+  "roleId": '',
+});
+/** Go zero value for TimeoutGuildMemberInput in scripted cases. */
+export const emptyTimeoutGuildMemberInput: TimeoutGuildMemberInput = TimeoutGuildMemberInputSchema.parse({
+  "guildId": '',
+  "userId": '',
+  "timeoutUntil": '',
+});
+/** Go zero value for UnbanGuildMemberInput in scripted cases. */
+export const emptyUnbanGuildMemberInput: UnbanGuildMemberInput = UnbanGuildMemberInputSchema.parse({
+  "guildId": '',
+  "userId": '',
+});
+/** Go zero value for ListGuildChannelsInput in scripted cases. */
+export const emptyListGuildChannelsInput: ListGuildChannelsInput = ListGuildChannelsInputSchema.parse({
+  "guildId": '',
 });
 /** Go zero value for Channel in scripted cases. */
 export const emptyChannel: Channel = ChannelSchema.parse({
   "id": '',
   "type": 0,
 });
-/** Go zero value for ListChannelMessagesInput in scripted cases. */
-export const emptyListChannelMessagesInput: ListChannelMessagesInput = ListChannelMessagesInputSchema.parse({
+/** Go zero value for GuildChannels in scripted cases. */
+export const emptyGuildChannels: GuildChannels = GuildChannelsSchema.parse({
+  "channels": [],
+});
+/** Go zero value for CreateGuildChannelInput in scripted cases. */
+export const emptyCreateGuildChannelInput: CreateGuildChannelInput = CreateGuildChannelInputSchema.parse({
+  "guildId": '',
+  "name": '',
+});
+/** Go zero value for UpdateChannelInput in scripted cases. */
+export const emptyUpdateChannelInput: UpdateChannelInput = UpdateChannelInputSchema.parse({
   "channelId": '',
+});
+/** Go zero value for DeleteChannelInput in scripted cases. */
+export const emptyDeleteChannelInput: DeleteChannelInput = DeleteChannelInputSchema.parse({
+  "channelId": '',
+});
+/** Go zero value for GetMessageInput in scripted cases. */
+export const emptyGetMessageInput: GetMessageInput = GetMessageInputSchema.parse({
+  "channelId": '',
+  "messageId": '',
 });
 /** Go zero value for MessageAuthor in scripted cases. */
 export const emptyMessageAuthor: MessageAuthor = MessageAuthorSchema.parse({
@@ -36,6 +99,24 @@ export const emptyMessage: Message = MessageSchema.parse({
   "content": '',
   "timestamp": '0001-01-01T00:00:00Z',
   "type": 0,
+});
+/** Go zero value for DeleteMessageInput in scripted cases. */
+export const emptyDeleteMessageInput: DeleteMessageInput = DeleteMessageInputSchema.parse({
+  "channelId": '',
+  "messageId": '',
+});
+/** Go zero value for DeletedMessage in scripted cases. */
+export const emptyDeletedMessage: DeletedMessage = DeletedMessageSchema.parse({
+  "channelId": '',
+  "messageId": '',
+});
+/** Go zero value for GetChannelInput in scripted cases. */
+export const emptyGetChannelInput: GetChannelInput = GetChannelInputSchema.parse({
+  "channelId": '',
+});
+/** Go zero value for ListChannelMessagesInput in scripted cases. */
+export const emptyListChannelMessagesInput: ListChannelMessagesInput = ListChannelMessagesInputSchema.parse({
+  "channelId": '',
 });
 /** Go zero value for MessagePage in scripted cases. */
 export const emptyMessagePage: MessagePage = MessagePageSchema.parse({
@@ -59,6 +140,250 @@ export const emptyAddedReaction: AddedReaction = AddedReactionSchema.parse({
   "messageId": '',
   "emoji": '',
 });
+
+/** Script the listed branch. */
+export function listGuildMembersListed(value: GuildMemberPage, failure?: Failure): Case<GuildMemberPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listGuildMembersNotFound(value: GuildMemberPage, failure?: Failure): Case<GuildMemberPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listGuildMembersProviderRejected(value: GuildMemberPage, failure?: Failure): Case<GuildMemberPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listGuildMembersInvalidResponse(value: GuildMemberPage, failure?: Failure): Case<GuildMemberPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listGuildMembersDefect(value: GuildMemberPage, failure?: Failure): Case<GuildMemberPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listGuildMembers. */
+export function listGuildMembersRetry(failure: Failure, retryAfterMs = 0): Case<GuildMemberPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listGuildMembersDefault for listGuildMembers. */
+export function listGuildMembersListGuildMembersDefault(): Case<GuildMemberPage> {
+  const value = GuildMemberPageSchema.parse({"members":[{"nickname":"releasebot","roleIds":[],"userId":"400000000000000001"}]});
+  return branchCase("listed", value);
+}
+/** Default listGuildMembers scenario. */
+export function listGuildMembersDefault(): Case<GuildMemberPage> { return listGuildMembersListGuildMembersDefault(); }
+
+/** Script the banned branch. */
+export function banGuildMemberBanned(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("banned", value, failure); }
+/** Script the notFound branch. */
+export function banGuildMemberNotFound(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function banGuildMemberProviderRejected(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function banGuildMemberDefect(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("defect", value, failure); }
+/** Script a safe retry of banGuildMember. */
+export function banGuildMemberRetry(failure: Failure, retryAfterMs = 0): Case<GuildMemberChange> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario banGuildMemberDefault for banGuildMember. */
+export function banGuildMemberBanGuildMemberDefault(): Case<GuildMemberChange> {
+  const value = GuildMemberChangeSchema.parse({"guildId":"200000000000000001","userId":"400000000000000001"});
+  return branchCase("banned", value);
+}
+/** Default banGuildMember scenario. */
+export function banGuildMemberDefault(): Case<GuildMemberChange> { return banGuildMemberBanGuildMemberDefault(); }
+
+/** Script the kicked branch. */
+export function kickGuildMemberKicked(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("kicked", value, failure); }
+/** Script the notFound branch. */
+export function kickGuildMemberNotFound(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function kickGuildMemberProviderRejected(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function kickGuildMemberDefect(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("defect", value, failure); }
+/** Script a safe retry of kickGuildMember. */
+export function kickGuildMemberRetry(failure: Failure, retryAfterMs = 0): Case<GuildMemberChange> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario kickGuildMemberDefault for kickGuildMember. */
+export function kickGuildMemberKickGuildMemberDefault(): Case<GuildMemberChange> {
+  const value = GuildMemberChangeSchema.parse({"guildId":"200000000000000001","userId":"400000000000000001"});
+  return branchCase("kicked", value);
+}
+/** Default kickGuildMember scenario. */
+export function kickGuildMemberDefault(): Case<GuildMemberChange> { return kickGuildMemberKickGuildMemberDefault(); }
+
+/** Script the added branch. */
+export function addGuildMemberRoleAdded(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("added", value, failure); }
+/** Script the notFound branch. */
+export function addGuildMemberRoleNotFound(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function addGuildMemberRoleProviderRejected(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function addGuildMemberRoleDefect(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("defect", value, failure); }
+/** Script a safe retry of addGuildMemberRole. */
+export function addGuildMemberRoleRetry(failure: Failure, retryAfterMs = 0): Case<GuildMemberChange> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario addGuildMemberRoleDefault for addGuildMemberRole. */
+export function addGuildMemberRoleAddGuildMemberRoleDefault(): Case<GuildMemberChange> {
+  const value = GuildMemberChangeSchema.parse({"guildId":"200000000000000001","roleId":"500000000000000001","userId":"400000000000000001"});
+  return branchCase("added", value);
+}
+/** Default addGuildMemberRole scenario. */
+export function addGuildMemberRoleDefault(): Case<GuildMemberChange> { return addGuildMemberRoleAddGuildMemberRoleDefault(); }
+
+/** Script the removed branch. */
+export function removeGuildMemberRoleRemoved(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("removed", value, failure); }
+/** Script the notFound branch. */
+export function removeGuildMemberRoleNotFound(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function removeGuildMemberRoleProviderRejected(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function removeGuildMemberRoleDefect(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("defect", value, failure); }
+/** Script a safe retry of removeGuildMemberRole. */
+export function removeGuildMemberRoleRetry(failure: Failure, retryAfterMs = 0): Case<GuildMemberChange> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario removeGuildMemberRoleDefault for removeGuildMemberRole. */
+export function removeGuildMemberRoleRemoveGuildMemberRoleDefault(): Case<GuildMemberChange> {
+  const value = GuildMemberChangeSchema.parse({"guildId":"200000000000000001","roleId":"500000000000000001","userId":"400000000000000001"});
+  return branchCase("removed", value);
+}
+/** Default removeGuildMemberRole scenario. */
+export function removeGuildMemberRoleDefault(): Case<GuildMemberChange> { return removeGuildMemberRoleRemoveGuildMemberRoleDefault(); }
+
+/** Script the timedOut branch. */
+export function timeoutGuildMemberTimedOut(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("timedOut", value, failure); }
+/** Script the notFound branch. */
+export function timeoutGuildMemberNotFound(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function timeoutGuildMemberProviderRejected(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function timeoutGuildMemberDefect(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("defect", value, failure); }
+/** Script a safe retry of timeoutGuildMember. */
+export function timeoutGuildMemberRetry(failure: Failure, retryAfterMs = 0): Case<GuildMemberChange> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario timeoutGuildMemberDefault for timeoutGuildMember. */
+export function timeoutGuildMemberTimeoutGuildMemberDefault(): Case<GuildMemberChange> {
+  const value = GuildMemberChangeSchema.parse({"guildId":"200000000000000001","timeoutUntil":"2026-11-18T12:00:00Z","userId":"400000000000000001"});
+  return branchCase("timedOut", value);
+}
+/** Default timeoutGuildMember scenario. */
+export function timeoutGuildMemberDefault(): Case<GuildMemberChange> { return timeoutGuildMemberTimeoutGuildMemberDefault(); }
+
+/** Script the unbanned branch. */
+export function unbanGuildMemberUnbanned(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("unbanned", value, failure); }
+/** Script the notFound branch. */
+export function unbanGuildMemberNotFound(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function unbanGuildMemberProviderRejected(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function unbanGuildMemberDefect(value: GuildMemberChange, failure?: Failure): Case<GuildMemberChange> { return branchCase("defect", value, failure); }
+/** Script a safe retry of unbanGuildMember. */
+export function unbanGuildMemberRetry(failure: Failure, retryAfterMs = 0): Case<GuildMemberChange> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario unbanGuildMemberDefault for unbanGuildMember. */
+export function unbanGuildMemberUnbanGuildMemberDefault(): Case<GuildMemberChange> {
+  const value = GuildMemberChangeSchema.parse({"guildId":"200000000000000001","userId":"400000000000000001"});
+  return branchCase("unbanned", value);
+}
+/** Default unbanGuildMember scenario. */
+export function unbanGuildMemberDefault(): Case<GuildMemberChange> { return unbanGuildMemberUnbanGuildMemberDefault(); }
+
+/** Script the listed branch. */
+export function listGuildChannelsListed(value: GuildChannels, failure?: Failure): Case<GuildChannels> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listGuildChannelsNotFound(value: GuildChannels, failure?: Failure): Case<GuildChannels> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listGuildChannelsProviderRejected(value: GuildChannels, failure?: Failure): Case<GuildChannels> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listGuildChannelsInvalidResponse(value: GuildChannels, failure?: Failure): Case<GuildChannels> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listGuildChannelsDefect(value: GuildChannels, failure?: Failure): Case<GuildChannels> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listGuildChannels. */
+export function listGuildChannelsRetry(failure: Failure, retryAfterMs = 0): Case<GuildChannels> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario announcementChannels for listGuildChannels. */
+export function listGuildChannelsAnnouncementChannels(): Case<GuildChannels> {
+  const value = GuildChannelsSchema.parse({"channels":[{"guildId":"200000000000000001","id":"100000000000000003","name":"dex-updates","topic":"Dex updates","type":0}]});
+  return branchCase("listed", value);
+}
+/** Default listGuildChannels scenario. */
+export function listGuildChannelsDefault(): Case<GuildChannels> { return listGuildChannelsAnnouncementChannels(); }
+
+/** Script the created branch. */
+export function createGuildChannelCreated(value: Channel, failure?: Failure): Case<Channel> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createGuildChannelProviderRejected(value: Channel, failure?: Failure): Case<Channel> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createGuildChannelDefect(value: Channel, failure?: Failure): Case<Channel> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createGuildChannel. */
+export function createGuildChannelRetry(failure: Failure, retryAfterMs = 0): Case<Channel> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createGuildChannel attempt. */
+export function createGuildChannelUncertain(value: Channel, failure: Failure): Case<Channel> { return uncertainCase(value, failure); }
+/** Manifest scenario createdTextChannel for createGuildChannel. */
+export function createGuildChannelCreatedTextChannel(): Case<Channel> {
+  const value = ChannelSchema.parse({"guildId":"200000000000000001","id":"100000000000000003","name":"dex-updates","topic":"Dex updates","type":0});
+  return branchCase("created", value);
+}
+/** Default createGuildChannel scenario. */
+export function createGuildChannelDefault(): Case<Channel> { return createGuildChannelCreatedTextChannel(); }
+
+/** Script the updated branch. */
+export function updateChannelUpdated(value: Channel, failure?: Failure): Case<Channel> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateChannelNotFound(value: Channel, failure?: Failure): Case<Channel> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateChannelProviderRejected(value: Channel, failure?: Failure): Case<Channel> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateChannelInvalidResponse(value: Channel, failure?: Failure): Case<Channel> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateChannelDefect(value: Channel, failure?: Failure): Case<Channel> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateChannel. */
+export function updateChannelRetry(failure: Failure, retryAfterMs = 0): Case<Channel> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedTextChannel for updateChannel. */
+export function updateChannelUpdatedTextChannel(): Case<Channel> {
+  const value = ChannelSchema.parse({"guildId":"200000000000000001","id":"100000000000000003","name":"dex-updates","topic":"Dex updates","type":0});
+  return branchCase("updated", value);
+}
+/** Default updateChannel scenario. */
+export function updateChannelDefault(): Case<Channel> { return updateChannelUpdatedTextChannel(); }
+
+/** Script the deleted branch. */
+export function deleteChannelDeleted(value: Channel, failure?: Failure): Case<Channel> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteChannelNotFound(value: Channel, failure?: Failure): Case<Channel> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteChannelProviderRejected(value: Channel, failure?: Failure): Case<Channel> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteChannelInvalidResponse(value: Channel, failure?: Failure): Case<Channel> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteChannelDefect(value: Channel, failure?: Failure): Case<Channel> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteChannel. */
+export function deleteChannelRetry(failure: Failure, retryAfterMs = 0): Case<Channel> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedTextChannel for deleteChannel. */
+export function deleteChannelDeletedTextChannel(): Case<Channel> {
+  const value = ChannelSchema.parse({"guildId":"200000000000000001","id":"100000000000000003","name":"dex-updates","topic":"Dex updates","type":0});
+  return branchCase("deleted", value);
+}
+/** Default deleteChannel scenario. */
+export function deleteChannelDefault(): Case<Channel> { return deleteChannelDeletedTextChannel(); }
+
+/** Script the found branch. */
+export function getMessageFound(value: Message, failure?: Failure): Case<Message> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getMessageNotFound(value: Message, failure?: Failure): Case<Message> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getMessageProviderRejected(value: Message, failure?: Failure): Case<Message> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getMessageInvalidResponse(value: Message, failure?: Failure): Case<Message> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getMessageDefect(value: Message, failure?: Failure): Case<Message> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getMessage. */
+export function getMessageRetry(failure: Failure, retryAfterMs = 0): Case<Message> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario announcementMessage for getMessage. */
+export function getMessageAnnouncementMessage(): Case<Message> {
+  const value = MessageSchema.parse({"author":{"id":"400000000000000001","isBot":true,"username":"releasebot"},"channelId":"100000000000000001","content":"Release today @everyone","id":"300000000000000001","timestamp":"2026-10-26T12:00:00Z","type":0});
+  return branchCase("found", value);
+}
+/** Default getMessage scenario. */
+export function getMessageDefault(): Case<Message> { return getMessageAnnouncementMessage(); }
+
+/** Script the deleted branch. */
+export function deleteMessageDeleted(value: DeletedMessage, failure?: Failure): Case<DeletedMessage> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteMessageNotFound(value: DeletedMessage, failure?: Failure): Case<DeletedMessage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteMessageProviderRejected(value: DeletedMessage, failure?: Failure): Case<DeletedMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteMessageDefect(value: DeletedMessage, failure?: Failure): Case<DeletedMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteMessage. */
+export function deleteMessageRetry(failure: Failure, retryAfterMs = 0): Case<DeletedMessage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedAnnouncement for deleteMessage. */
+export function deleteMessageDeletedAnnouncement(): Case<DeletedMessage> {
+  const value = DeletedMessageSchema.parse({"channelId":"100000000000000001","messageId":"300000000000000001"});
+  return branchCase("deleted", value);
+}
+/** Default deleteMessage scenario. */
+export function deleteMessageDefault(): Case<DeletedMessage> { return deleteMessageDeletedAnnouncement(); }
 
 /** Script the found branch. */
 export function getChannelFound(value: Channel, failure?: Failure): Case<Channel> { return branchCase("found", value, failure); }
@@ -187,6 +512,19 @@ export function addReactionMissingReactionPermission(): Case<AddedReaction> {
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listGuildMembers: MockQuery<ListGuildMembersInput, GuildMemberPage>;
+  readonly #banGuildMember: MockMutation<BanGuildMemberInput, GuildMemberChange>;
+  readonly #kickGuildMember: MockMutation<KickGuildMemberInput, GuildMemberChange>;
+  readonly #addGuildMemberRole: MockMutation<GuildMemberRoleInput, GuildMemberChange>;
+  readonly #removeGuildMemberRole: MockMutation<GuildMemberRoleInput, GuildMemberChange>;
+  readonly #timeoutGuildMember: MockMutation<TimeoutGuildMemberInput, GuildMemberChange>;
+  readonly #unbanGuildMember: MockMutation<UnbanGuildMemberInput, GuildMemberChange>;
+  readonly #listGuildChannels: MockQuery<ListGuildChannelsInput, GuildChannels>;
+  readonly #createGuildChannel: MockMutation<CreateGuildChannelInput, Channel>;
+  readonly #updateChannel: MockMutation<UpdateChannelInput, Channel>;
+  readonly #deleteChannel: MockMutation<DeleteChannelInput, Channel>;
+  readonly #getMessage: MockQuery<GetMessageInput, Message>;
+  readonly #deleteMessage: MockMutation<DeleteMessageInput, DeletedMessage>;
   readonly #getChannel: MockQuery<GetChannelInput, Channel>;
   readonly #listChannelMessages: MockQuery<ListChannelMessagesInput, MessagePage>;
   readonly #createMessage: MockMutation<CreateMessageInput, Message>;
@@ -194,6 +532,19 @@ export class GeneratedMock implements Operations {
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listGuildMembers = newQuery<ListGuildMembersInput, GuildMemberPage>(ListGuildMembersDefinition).default(listGuildMembersDefault());
+    this.#banGuildMember = newMutation<BanGuildMemberInput, GuildMemberChange>(BanGuildMemberDefinition).default(banGuildMemberDefault());
+    this.#kickGuildMember = newMutation<KickGuildMemberInput, GuildMemberChange>(KickGuildMemberDefinition).default(kickGuildMemberDefault());
+    this.#addGuildMemberRole = newMutation<GuildMemberRoleInput, GuildMemberChange>(AddGuildMemberRoleDefinition).default(addGuildMemberRoleDefault());
+    this.#removeGuildMemberRole = newMutation<GuildMemberRoleInput, GuildMemberChange>(RemoveGuildMemberRoleDefinition).default(removeGuildMemberRoleDefault());
+    this.#timeoutGuildMember = newMutation<TimeoutGuildMemberInput, GuildMemberChange>(TimeoutGuildMemberDefinition).default(timeoutGuildMemberDefault());
+    this.#unbanGuildMember = newMutation<UnbanGuildMemberInput, GuildMemberChange>(UnbanGuildMemberDefinition).default(unbanGuildMemberDefault());
+    this.#listGuildChannels = newQuery<ListGuildChannelsInput, GuildChannels>(ListGuildChannelsDefinition).default(listGuildChannelsDefault());
+    this.#createGuildChannel = newMutation<CreateGuildChannelInput, Channel>(CreateGuildChannelDefinition).default(createGuildChannelDefault());
+    this.#updateChannel = newMutation<UpdateChannelInput, Channel>(UpdateChannelDefinition).default(updateChannelDefault());
+    this.#deleteChannel = newMutation<DeleteChannelInput, Channel>(DeleteChannelDefinition).default(deleteChannelDefault());
+    this.#getMessage = newQuery<GetMessageInput, Message>(GetMessageDefinition).default(getMessageDefault());
+    this.#deleteMessage = newMutation<DeleteMessageInput, DeletedMessage>(DeleteMessageDefinition).default(deleteMessageDefault());
     this.#getChannel = newQuery<GetChannelInput, Channel>(GetChannelDefinition).default(getChannelDefault());
     this.#listChannelMessages = newQuery<ListChannelMessagesInput, MessagePage>(ListChannelMessagesDefinition).default(listChannelMessagesDefault());
     this.#createMessage = newMutation<CreateMessageInput, Message>(CreateMessageDefinition).default(createMessageDefault());
@@ -202,11 +553,37 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  listGuildMembers(): MockQuery<ListGuildMembersInput, GuildMemberPage> { return this.#listGuildMembers; }
+  banGuildMember(): MockMutation<BanGuildMemberInput, GuildMemberChange> { return this.#banGuildMember; }
+  kickGuildMember(): MockMutation<KickGuildMemberInput, GuildMemberChange> { return this.#kickGuildMember; }
+  addGuildMemberRole(): MockMutation<GuildMemberRoleInput, GuildMemberChange> { return this.#addGuildMemberRole; }
+  removeGuildMemberRole(): MockMutation<GuildMemberRoleInput, GuildMemberChange> { return this.#removeGuildMemberRole; }
+  timeoutGuildMember(): MockMutation<TimeoutGuildMemberInput, GuildMemberChange> { return this.#timeoutGuildMember; }
+  unbanGuildMember(): MockMutation<UnbanGuildMemberInput, GuildMemberChange> { return this.#unbanGuildMember; }
+  listGuildChannels(): MockQuery<ListGuildChannelsInput, GuildChannels> { return this.#listGuildChannels; }
+  createGuildChannel(): MockMutation<CreateGuildChannelInput, Channel> { return this.#createGuildChannel; }
+  updateChannel(): MockMutation<UpdateChannelInput, Channel> { return this.#updateChannel; }
+  deleteChannel(): MockMutation<DeleteChannelInput, Channel> { return this.#deleteChannel; }
+  getMessage(): MockQuery<GetMessageInput, Message> { return this.#getMessage; }
+  deleteMessage(): MockMutation<DeleteMessageInput, DeletedMessage> { return this.#deleteMessage; }
   getChannel(): MockQuery<GetChannelInput, Channel> { return this.#getChannel; }
   listChannelMessages(): MockQuery<ListChannelMessagesInput, MessagePage> { return this.#listChannelMessages; }
   createMessage(): MockMutation<CreateMessageInput, Message> { return this.#createMessage; }
   addReaction(): MockMutation<AddReactionInput, AddedReaction> { return this.#addReaction; }
   assertNoFailures(): void {
+    this.#listGuildMembers.assertNoFailures();
+    this.#banGuildMember.assertNoFailures();
+    this.#kickGuildMember.assertNoFailures();
+    this.#addGuildMemberRole.assertNoFailures();
+    this.#removeGuildMemberRole.assertNoFailures();
+    this.#timeoutGuildMember.assertNoFailures();
+    this.#unbanGuildMember.assertNoFailures();
+    this.#listGuildChannels.assertNoFailures();
+    this.#createGuildChannel.assertNoFailures();
+    this.#updateChannel.assertNoFailures();
+    this.#deleteChannel.assertNoFailures();
+    this.#getMessage.assertNoFailures();
+    this.#deleteMessage.assertNoFailures();
     this.#getChannel.assertNoFailures();
     this.#listChannelMessages.assertNoFailures();
     this.#createMessage.assertNoFailures();

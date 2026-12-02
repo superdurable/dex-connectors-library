@@ -5,6 +5,7 @@ import { BodyTooLargeError, MaxErrorBodyBytes, ProviderStalledError, ProviderTra
 import { ReauthorizationRequiredError, SecretString, type Call, type CredentialProvider, type Failure, type ReceiptDraft } from '@superdurable/connectors-sdk';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
 import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
+import { ListGuildMembersOperation, BanGuildMemberOperation, KickGuildMemberOperation, AddGuildMemberRoleOperation, RemoveGuildMemberRoleOperation, TimeoutGuildMemberOperation, UnbanGuildMemberOperation, ListGuildChannelsOperation, CreateGuildChannelOperation, UpdateChannelOperation, DeleteChannelOperation, GetMessageOperation, DeleteMessageOperation } from './management.js';
 import { AddReactionOperation, CreateMessageOperation, GetChannelOperation, ListChannelMessagesOperation } from './operations.js';
 
 const defaultEndpoint = 'https://discord.com/api/v10';
@@ -73,6 +74,45 @@ export class DiscordClient {
       ...(call.idempotencyKey ? { idempotencyKey: call.idempotencyKey } : {}),
       ...(objectId ? { providerObjectId: objectId } : {}) };
   }
+
+  /** Bind the list guild members operation. */
+  listGuildMembers(): ListGuildMembersOperation { return new ListGuildMembersOperation(this); }
+
+  /** Bind the ban guild member operation. */
+  banGuildMember(): BanGuildMemberOperation { return new BanGuildMemberOperation(this); }
+
+  /** Bind the kick guild member operation. */
+  kickGuildMember(): KickGuildMemberOperation { return new KickGuildMemberOperation(this); }
+
+  /** Bind the add guild member role operation. */
+  addGuildMemberRole(): AddGuildMemberRoleOperation { return new AddGuildMemberRoleOperation(this); }
+
+  /** Bind the remove guild member role operation. */
+  removeGuildMemberRole(): RemoveGuildMemberRoleOperation { return new RemoveGuildMemberRoleOperation(this); }
+
+  /** Bind the timeout guild member operation. */
+  timeoutGuildMember(): TimeoutGuildMemberOperation { return new TimeoutGuildMemberOperation(this); }
+
+  /** Bind the unban guild member operation. */
+  unbanGuildMember(): UnbanGuildMemberOperation { return new UnbanGuildMemberOperation(this); }
+
+  /** Bind the list guild channels operation. */
+  listGuildChannels(): ListGuildChannelsOperation { return new ListGuildChannelsOperation(this); }
+
+  /** Bind the create guild channel operation. */
+  createGuildChannel(): CreateGuildChannelOperation { return new CreateGuildChannelOperation(this); }
+
+  /** Bind the update channel operation. */
+  updateChannel(): UpdateChannelOperation { return new UpdateChannelOperation(this); }
+
+  /** Bind the delete channel operation. */
+  deleteChannel(): DeleteChannelOperation { return new DeleteChannelOperation(this); }
+
+  /** Bind the get message operation. */
+  getMessage(): GetMessageOperation { return new GetMessageOperation(this); }
+
+  /** Bind the delete message operation. */
+  deleteMessage(): DeleteMessageOperation { return new DeleteMessageOperation(this); }
 
   /** Resolve the current bot token, or classify why no request can be sent. */
   async resolveBotToken(call: Call, operation: string): Promise<{ token: string } | { outcome: ExchangeFailure }> {
@@ -144,7 +184,12 @@ export class DiscordClient {
         addressPolicy: this.addressPolicy(), timeoutMs: 25_000, signal: call.context.cancellationSignal });
     } catch (error) {
       if (error instanceof BodyTooLargeError) {
-        if (error.status !== undefined && (error.status < 200 || error.status >= 300)) return { outcome: this.classify(operation, { status: error.status, headers: error.headers ?? {}, body: Buffer.alloc(0) }, receipt) };
+        if (error.status !== undefined && (error.status < 200 || error.status >= 300)) {
+          const outcome = this.classify(operation, { status: error.status, headers: error.headers ?? {}, body: Buffer.alloc(0) }, receipt);
+          if (method !== 'GET' && outcome.disposition !== 'retry')
+            return { outcome: this.failure('retry', operation, 'AVAILABILITY', 'Discord write outcome is unknown', receipt) };
+          return { outcome };
+        }
         return { outcome: this.failure('invalidResponse', operation, 'RESPONSE_TOO_LARGE', 'Discord response exceeds the configured size limit', receipt) };
       }
       return { outcome: this.failure('retry', operation, 'TRANSPORT', 'Discord did not return a complete response', receipt) };
@@ -153,7 +198,11 @@ export class DiscordClient {
       if (response.body.length > this.maxResponseBytes) return { outcome: this.failure('invalidResponse', operation, 'RESPONSE_TOO_LARGE', 'Discord response exceeds the configured size limit', receipt) };
       return { response };
     }
-    return { outcome: this.classify(operation, response, receipt) };
+    const outcome = this.classify(operation, response, receipt);
+    if (method !== 'GET' && outcome.disposition !== 'retry' && !definiteWriteRefusal(response.body))
+      return { outcome: this.failure('retry', operation, 'AVAILABILITY', 'Discord write outcome is unknown', receipt) };
+    return { outcome };
+
   }
 
   private headers(token: string, hasBody: boolean): Record<string, string> {
@@ -199,6 +248,14 @@ function readErrorCode(body: Uint8Array): string {
     return documentedCodes.has(text) ? text : '';
   } catch { return ''; }
 }
+function definiteWriteRefusal(body: Uint8Array): boolean {
+  if (!readErrorCode(body)) return false;
+  try {
+    const fields = JSON.parse(Buffer.from(body).toString('utf8')) as object;
+    return ['id', 'message_id', 'channel_id', 'guild_id'].every(field => !Object.hasOwn(fields, field));
+  } catch { return false; }
+}
+
 function rateLimitDelay(body: Uint8Array, fallback: number): number {
   try {
     const decoded: unknown = JSON.parse(Buffer.from(body).toString('utf8'));

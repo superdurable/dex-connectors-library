@@ -15,7 +15,7 @@ an announcement, react to it, and confirm it with a read-back.
 Its Go module is `github.com/superdurable/dex-connectors-library/connectors/discord/go`.
 The connector ID is `discord`.
 
-The TypeScript package is `@superdurable/connector-discord` at v0.2.0. It supports `getChannel`, `listChannelMessages`, `createMessage`, and `addReaction`, and no Triggers. The new Channel management operations are Go-only. See the [TypeScript package](typescript/README.md) and its [runnable announcement example](typescript/examples/channel-announcement/README.md).
+The Go, Python, and TypeScript packages expose all 17 Discord operations. The TypeScript examples use the static `discord-announcements` connection. [TypeScript package](typescript/README.md), [runnable examples](typescript/examples/channel-announcement/README.md).
 
 ## Operations
 
@@ -230,10 +230,10 @@ announcement, a post whose first response was lost, an accepted post read back
 by message ID, an unwired `notFound`, and
 invalid start input.
 
-The mock-backed real Dex suite also runs the temporary channel and member moderation examples. No test runs against the real Discord API yet.
+Real Dex tests also run the channel and member moderation Flows against local provider fixtures. The tests verify that a successful channel creation with an incomplete response is confirmed by its returned channel ID. Live Discord API calls and permission setup have not been verified.
 
 Channel API contracts: [Discord Guild resource](https://github.com/discord/discord-api-docs/blob/main/developers/resources/guild.mdx), [Discord Channel resource](https://github.com/discord/discord-api-docs/blob/main/developers/resources/channel.mdx).
 
 ## Python package
 
-The `python/` package implements all four operations with generated typed models and Step factories. Its runnable [channel announcement example](python/examples/channel_announcement/README.md) uses a static `discord-announcements` connection and a Dex Worker. Run `uv sync && uv run pytest` from `python/`. Go-recorded conformance scenarios cover provider requests, branches, retry, bounded resend up to `uncertain`, and the stable message nonce. Live Discord authorization and API behavior remain unverified for the Python port.
+The `python/` package implements all 17 operations with generated typed models and Step factories. Its runnable [channel, message, and member examples](python/examples/channel_announcement/README.md) use a static `discord-announcements` connection and a Dex Worker. Run `uv sync && uv run pytest` from `python/`. Go-recorded conformance scenarios cover provider requests, branches, retry, bounded resend up to `uncertain`, and the stable message nonce. Live Discord authorization and API behavior remain unverified for the Python port.

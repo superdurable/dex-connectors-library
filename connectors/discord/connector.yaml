@@ -11,13 +11,13 @@ spec:
   provider: discord
   languages:
     python:
-      version: v0.2.0
-      operations: [getChannel, listChannelMessages, createMessage, addReaction]
+      version: v0.3.0
+      operations: [listGuildMembers, banGuildMember, kickGuildMember, addGuildMemberRole, removeGuildMemberRole, timeoutGuildMember, unbanGuildMember, listGuildChannels, createGuildChannel, updateChannel, deleteChannel, getMessage, deleteMessage, getChannel, listChannelMessages, createMessage, addReaction]
       triggers: []
     typescript:
-      version: v0.2.0
+      version: v0.3.0
       package: "@superdurable/connector-discord"
-      operations: [getChannel, listChannelMessages, createMessage, addReaction]
+      operations: [listGuildMembers, banGuildMember, kickGuildMember, addGuildMemberRole, removeGuildMemberRole, timeoutGuildMember, unbanGuildMember, listGuildChannels, createGuildChannel, updateChannel, deleteChannel, getMessage, deleteMessage, getChannel, listChannelMessages, createMessage, addReaction]
       triggers: []
   codegen:
     go:
