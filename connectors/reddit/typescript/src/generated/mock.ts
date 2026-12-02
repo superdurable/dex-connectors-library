@@ -4,11 +4,76 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetPostInput, Post, ListSubredditPostsInput, ListedPost, PostPage, SearchPostsInput } from './models.js';
-import { GetPostInputSchema, PostSchema, ListSubredditPostsInputSchema, ListedPostSchema, PostPageSchema, SearchPostsInputSchema } from './models.js';
-import { ProviderID, ConnectorID, GetPostDefinition, ListSubredditPostsDefinition, SearchPostsDefinition } from './definitions.js';
+import type { GetUserInput, UserProfile, GetSubredditInput, Subreddit, GetSubredditRulesInput, SubredditRule, SubredditRules, SearchSubredditsInput, SubredditPage, ListSubredditsInput, ListPostCommentsInput, Comment, CommentPage, GetPostInput, Post, ListSubredditPostsInput, ListedPost, PostPage, SearchPostsInput } from './models.js';
+import { GetUserInputSchema, UserProfileSchema, GetSubredditInputSchema, SubredditSchema, GetSubredditRulesInputSchema, SubredditRuleSchema, SubredditRulesSchema, SearchSubredditsInputSchema, SubredditPageSchema, ListSubredditsInputSchema, ListPostCommentsInputSchema, CommentSchema, CommentPageSchema, GetPostInputSchema, PostSchema, ListSubredditPostsInputSchema, ListedPostSchema, PostPageSchema, SearchPostsInputSchema } from './models.js';
+import { ProviderID, ConnectorID, GetUserDefinition, GetSubredditDefinition, GetSubredditRulesDefinition, SearchSubredditsDefinition, ListSubredditsDefinition, ListPostCommentsDefinition, GetPostDefinition, ListSubredditPostsDefinition, SearchPostsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for GetUserInput in scripted cases. */
+export const emptyGetUserInput: GetUserInput = GetUserInputSchema.parse({
+  "username": '',
+});
+/** Go zero value for UserProfile in scripted cases. */
+export const emptyUserProfile: UserProfile = UserProfileSchema.parse({
+  "name": '',
+  "id": '',
+  "commentKarma": 0,
+  "linkKarma": 0,
+  "profileUrl": '',
+});
+/** Go zero value for GetSubredditInput in scripted cases. */
+export const emptyGetSubredditInput: GetSubredditInput = GetSubredditInputSchema.parse({
+  "subreddit": '',
+});
+/** Go zero value for Subreddit in scripted cases. */
+export const emptySubreddit: Subreddit = SubredditSchema.parse({
+  "name": '',
+  "id": '',
+  "title": '',
+  "subscribers": 0,
+  "url": '',
+});
+/** Go zero value for GetSubredditRulesInput in scripted cases. */
+export const emptyGetSubredditRulesInput: GetSubredditRulesInput = GetSubredditRulesInputSchema.parse({
+  "subreddit": '',
+});
+/** Go zero value for SubredditRule in scripted cases. */
+export const emptySubredditRule: SubredditRule = SubredditRuleSchema.parse({
+  "shortName": '',
+  "kind": '',
+});
+/** Go zero value for SubredditRules in scripted cases. */
+export const emptySubredditRules: SubredditRules = SubredditRulesSchema.parse({
+  "rules": [],
+});
+/** Go zero value for SearchSubredditsInput in scripted cases. */
+export const emptySearchSubredditsInput: SearchSubredditsInput = SearchSubredditsInputSchema.parse({
+  "query": '',
+});
+/** Go zero value for SubredditPage in scripted cases. */
+export const emptySubredditPage: SubredditPage = SubredditPageSchema.parse({
+  "subreddits": [],
+});
+/** Go zero value for ListSubredditsInput in scripted cases. */
+export const emptyListSubredditsInput: ListSubredditsInput = ListSubredditsInputSchema.parse({
+});
+/** Go zero value for ListPostCommentsInput in scripted cases. */
+export const emptyListPostCommentsInput: ListPostCommentsInput = ListPostCommentsInputSchema.parse({
+  "postId": '',
+});
+/** Go zero value for Comment in scripted cases. */
+export const emptyComment: Comment = CommentSchema.parse({
+  "id": '',
+  "parentId": '',
+  "author": '',
+  "body": '',
+  "permalink": '',
+  "score": 0,
+});
+/** Go zero value for CommentPage in scripted cases. */
+export const emptyCommentPage: CommentPage = CommentPageSchema.parse({
+  "comments": [],
+});
 /** Go zero value for GetPostInput in scripted cases. */
 export const emptyGetPostInput: GetPostInput = GetPostInputSchema.parse({
   "postId": '',
@@ -48,6 +113,122 @@ export const emptyPostPage: PostPage = PostPageSchema.parse({
 export const emptySearchPostsInput: SearchPostsInput = SearchPostsInputSchema.parse({
   "query": '',
 });
+
+/** Script the found branch. */
+export function getUserFound(value: UserProfile, failure?: Failure): Case<UserProfile> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getUserNotFound(value: UserProfile, failure?: Failure): Case<UserProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getUserProviderRejected(value: UserProfile, failure?: Failure): Case<UserProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getUserInvalidResponse(value: UserProfile, failure?: Failure): Case<UserProfile> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getUserDefect(value: UserProfile, failure?: Failure): Case<UserProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getUser. */
+export function getUserRetry(failure: Failure, retryAfterMs = 0): Case<UserProfile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario publicUser for getUser. */
+export function getUserPublicUser(): Case<UserProfile> {
+  const value = UserProfileSchema.parse({"commentKarma":12,"id":"t2_abc123","linkKarma":34,"name":"example_user","profileUrl":"https://www.reddit.com/user/example_user"});
+  return branchCase("found", value);
+}
+/** Default getUser scenario. */
+export function getUserDefault(): Case<UserProfile> { return getUserPublicUser(); }
+
+/** Script the found branch. */
+export function getSubredditFound(value: Subreddit, failure?: Failure): Case<Subreddit> { return branchCase("found", value, failure); }
+/** Script the unavailable branch. */
+export function getSubredditUnavailable(value: Subreddit, failure?: Failure): Case<Subreddit> { return branchCase("unavailable", value, failure); }
+/** Script the providerRejected branch. */
+export function getSubredditProviderRejected(value: Subreddit, failure?: Failure): Case<Subreddit> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSubredditInvalidResponse(value: Subreddit, failure?: Failure): Case<Subreddit> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSubredditDefect(value: Subreddit, failure?: Failure): Case<Subreddit> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSubreddit. */
+export function getSubredditRetry(failure: Failure, retryAfterMs = 0): Case<Subreddit> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario publicSubreddit for getSubreddit. */
+export function getSubredditPublicSubreddit(): Case<Subreddit> {
+  const value = SubredditSchema.parse({"id":"t5_abc123","name":"golang","subscribers":100,"title":"Go","url":"https://www.reddit.com/r/golang/"});
+  return branchCase("found", value);
+}
+/** Default getSubreddit scenario. */
+export function getSubredditDefault(): Case<Subreddit> { return getSubredditPublicSubreddit(); }
+
+/** Script the found branch. */
+export function getSubredditRulesFound(value: SubredditRules, failure?: Failure): Case<SubredditRules> { return branchCase("found", value, failure); }
+/** Script the unavailable branch. */
+export function getSubredditRulesUnavailable(value: SubredditRules, failure?: Failure): Case<SubredditRules> { return branchCase("unavailable", value, failure); }
+/** Script the providerRejected branch. */
+export function getSubredditRulesProviderRejected(value: SubredditRules, failure?: Failure): Case<SubredditRules> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSubredditRulesInvalidResponse(value: SubredditRules, failure?: Failure): Case<SubredditRules> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSubredditRulesDefect(value: SubredditRules, failure?: Failure): Case<SubredditRules> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSubredditRules. */
+export function getSubredditRulesRetry(failure: Failure, retryAfterMs = 0): Case<SubredditRules> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario communityRules for getSubredditRules. */
+export function getSubredditRulesCommunityRules(): Case<SubredditRules> {
+  const value = SubredditRulesSchema.parse({"rules":[{"description":"Keep discussion civil.","kind":"all","shortName":"Be respectful","violationReason":"Uncivil behavior"}]});
+  return branchCase("found", value);
+}
+/** Default getSubredditRules scenario. */
+export function getSubredditRulesDefault(): Case<SubredditRules> { return getSubredditRulesCommunityRules(); }
+
+/** Script the searched branch. */
+export function searchSubredditsSearched(value: SubredditPage, failure?: Failure): Case<SubredditPage> { return branchCase("searched", value, failure); }
+/** Script the providerRejected branch. */
+export function searchSubredditsProviderRejected(value: SubredditPage, failure?: Failure): Case<SubredditPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchSubredditsInvalidResponse(value: SubredditPage, failure?: Failure): Case<SubredditPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchSubredditsDefect(value: SubredditPage, failure?: Failure): Case<SubredditPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchSubreddits. */
+export function searchSubredditsRetry(failure: Failure, retryAfterMs = 0): Case<SubredditPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundSubreddits for searchSubreddits. */
+export function searchSubredditsFoundSubreddits(): Case<SubredditPage> {
+  const value = emptySubredditPage;
+  return branchCase("searched", value);
+}
+/** Default searchSubreddits scenario. */
+export function searchSubredditsDefault(): Case<SubredditPage> { return searchSubredditsFoundSubreddits(); }
+
+/** Script the listed branch. */
+export function listSubredditsListed(value: SubredditPage, failure?: Failure): Case<SubredditPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSubredditsProviderRejected(value: SubredditPage, failure?: Failure): Case<SubredditPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSubredditsInvalidResponse(value: SubredditPage, failure?: Failure): Case<SubredditPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSubredditsDefect(value: SubredditPage, failure?: Failure): Case<SubredditPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSubreddits. */
+export function listSubredditsRetry(failure: Failure, retryAfterMs = 0): Case<SubredditPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario popularCommunities for listSubreddits. */
+export function listSubredditsPopularCommunities(): Case<SubredditPage> {
+  const value = emptySubredditPage;
+  return branchCase("listed", value);
+}
+/** Default listSubreddits scenario. */
+export function listSubredditsDefault(): Case<SubredditPage> { return listSubredditsPopularCommunities(); }
+
+/** Script the listed branch. */
+export function listPostCommentsListed(value: CommentPage, failure?: Failure): Case<CommentPage> { return branchCase("listed", value, failure); }
+/** Script the postUnavailable branch. */
+export function listPostCommentsPostUnavailable(value: CommentPage, failure?: Failure): Case<CommentPage> { return branchCase("postUnavailable", value, failure); }
+/** Script the providerRejected branch. */
+export function listPostCommentsProviderRejected(value: CommentPage, failure?: Failure): Case<CommentPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listPostCommentsInvalidResponse(value: CommentPage, failure?: Failure): Case<CommentPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listPostCommentsDefect(value: CommentPage, failure?: Failure): Case<CommentPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listPostComments. */
+export function listPostCommentsRetry(failure: Failure, retryAfterMs = 0): Case<CommentPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario sampleComments for listPostComments. */
+export function listPostCommentsSampleComments(): Case<CommentPage> {
+  const value = CommentPageSchema.parse({"comments":[{"author":"example_user","body":"Sample comment","id":"t1_abc123","parentId":"t3_abc123","permalink":"https://www.reddit.com/r/example/comments/abc123/_/abc123/","score":3}]});
+  return branchCase("listed", value);
+}
+/** Default listPostComments scenario. */
+export function listPostCommentsDefault(): Case<CommentPage> { return listPostCommentsSampleComments(); }
 
 /** Script the found branch. */
 export function getPostFound(value: Post, failure?: Failure): Case<Post> { return branchCase("found", value, failure); }
@@ -131,12 +312,24 @@ export function searchPostsSearchRejected(): Case<PostPage> {
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getUser: MockQuery<GetUserInput, UserProfile>;
+  readonly #getSubreddit: MockQuery<GetSubredditInput, Subreddit>;
+  readonly #getSubredditRules: MockQuery<GetSubredditRulesInput, SubredditRules>;
+  readonly #searchSubreddits: MockQuery<SearchSubredditsInput, SubredditPage>;
+  readonly #listSubreddits: MockQuery<ListSubredditsInput, SubredditPage>;
+  readonly #listPostComments: MockQuery<ListPostCommentsInput, CommentPage>;
   readonly #getPost: MockQuery<GetPostInput, Post>;
   readonly #listSubredditPosts: MockQuery<ListSubredditPostsInput, PostPage>;
   readonly #searchPosts: MockQuery<SearchPostsInput, PostPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getUser = newQuery<GetUserInput, UserProfile>(GetUserDefinition).default(getUserDefault());
+    this.#getSubreddit = newQuery<GetSubredditInput, Subreddit>(GetSubredditDefinition).default(getSubredditDefault());
+    this.#getSubredditRules = newQuery<GetSubredditRulesInput, SubredditRules>(GetSubredditRulesDefinition).default(getSubredditRulesDefault());
+    this.#searchSubreddits = newQuery<SearchSubredditsInput, SubredditPage>(SearchSubredditsDefinition).default(searchSubredditsDefault());
+    this.#listSubreddits = newQuery<ListSubredditsInput, SubredditPage>(ListSubredditsDefinition).default(listSubredditsDefault());
+    this.#listPostComments = newQuery<ListPostCommentsInput, CommentPage>(ListPostCommentsDefinition).default(listPostCommentsDefault());
     this.#getPost = newQuery<GetPostInput, Post>(GetPostDefinition).default(getPostDefault());
     this.#listSubredditPosts = newQuery<ListSubredditPostsInput, PostPage>(ListSubredditPostsDefinition).default(listSubredditPostsDefault());
     this.#searchPosts = newQuery<SearchPostsInput, PostPage>(SearchPostsDefinition).default(searchPostsDefault());
@@ -144,10 +337,22 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  getUser(): MockQuery<GetUserInput, UserProfile> { return this.#getUser; }
+  getSubreddit(): MockQuery<GetSubredditInput, Subreddit> { return this.#getSubreddit; }
+  getSubredditRules(): MockQuery<GetSubredditRulesInput, SubredditRules> { return this.#getSubredditRules; }
+  searchSubreddits(): MockQuery<SearchSubredditsInput, SubredditPage> { return this.#searchSubreddits; }
+  listSubreddits(): MockQuery<ListSubredditsInput, SubredditPage> { return this.#listSubreddits; }
+  listPostComments(): MockQuery<ListPostCommentsInput, CommentPage> { return this.#listPostComments; }
   getPost(): MockQuery<GetPostInput, Post> { return this.#getPost; }
   listSubredditPosts(): MockQuery<ListSubredditPostsInput, PostPage> { return this.#listSubredditPosts; }
   searchPosts(): MockQuery<SearchPostsInput, PostPage> { return this.#searchPosts; }
   assertNoFailures(): void {
+    this.#getUser.assertNoFailures();
+    this.#getSubreddit.assertNoFailures();
+    this.#getSubredditRules.assertNoFailures();
+    this.#searchSubreddits.assertNoFailures();
+    this.#listSubreddits.assertNoFailures();
+    this.#listPostComments.assertNoFailures();
     this.#getPost.assertNoFailures();
     this.#listSubredditPosts.assertNoFailures();
     this.#searchPosts.assertNoFailures();

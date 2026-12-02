@@ -9,6 +9,196 @@ export const ConnectorID = "reddit";
 /** Provider identity for named connections. */
 export const ProviderID = "reddit";
 
+/** Branch IDs for getUser. */
+export const GetUserBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Reddit returned the public user profile. */
+export const GetUserBranchFound = GetUserBranch.Found;
+/** The user is missing or unavailable. */
+export const GetUserBranchNotFound = GetUserBranch.NotFound;
+/** Reddit rejected the profile read. */
+export const GetUserBranchProviderRejected = GetUserBranch.ProviderRejected;
+/** Reddit returned malformed or oversized profile data. */
+export const GetUserBranchInvalidResponse = GetUserBranch.InvalidResponse;
+/** The username or OAuth connection is invalid. */
+export const GetUserBranchDefect = GetUserBranch.Defect;
+/** Manifest definition for getUser. */
+export const GetUserDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getUser" },
+  branches: [
+    { id: "found", description: "Reddit returned the public user profile." },
+    { id: "notFound", description: "The user is missing or unavailable.", optional: true },
+    { id: "providerRejected", description: "Reddit rejected the profile read.", optional: true },
+    { id: "invalidResponse", description: "Reddit returned malformed or oversized profile data.", optional: true },
+    { id: "defect", description: "The username or OAuth connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getUser. */
+export const GetUserMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getSubreddit. */
+export const GetSubredditBranch = {
+  Found: "found",
+  Unavailable: "unavailable",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Reddit returned the subreddit. */
+export const GetSubredditBranchFound = GetSubredditBranch.Found;
+/** The subreddit is missing, private, banned, or restricted. */
+export const GetSubredditBranchUnavailable = GetSubredditBranch.Unavailable;
+/** Reddit rejected the subreddit read. */
+export const GetSubredditBranchProviderRejected = GetSubredditBranch.ProviderRejected;
+/** Reddit returned malformed or oversized subreddit data. */
+export const GetSubredditBranchInvalidResponse = GetSubredditBranch.InvalidResponse;
+/** The subreddit name or OAuth connection is invalid. */
+export const GetSubredditBranchDefect = GetSubredditBranch.Defect;
+/** Manifest definition for getSubreddit. */
+export const GetSubredditDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSubreddit" },
+  branches: [
+    { id: "found", description: "Reddit returned the subreddit." },
+    { id: "unavailable", description: "The subreddit is missing, private, banned, or restricted.", optional: true },
+    { id: "providerRejected", description: "Reddit rejected the subreddit read.", optional: true },
+    { id: "invalidResponse", description: "Reddit returned malformed or oversized subreddit data.", optional: true },
+    { id: "defect", description: "The subreddit name or OAuth connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSubreddit. */
+export const GetSubredditMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getSubredditRules. */
+export const GetSubredditRulesBranch = {
+  Found: "found",
+  Unavailable: "unavailable",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Reddit returned the community rules; the list can be empty. */
+export const GetSubredditRulesBranchFound = GetSubredditRulesBranch.Found;
+/** The subreddit is missing, private, banned, or restricted. */
+export const GetSubredditRulesBranchUnavailable = GetSubredditRulesBranch.Unavailable;
+/** Reddit rejected the rules read. */
+export const GetSubredditRulesBranchProviderRejected = GetSubredditRulesBranch.ProviderRejected;
+/** Reddit returned malformed or oversized rules. */
+export const GetSubredditRulesBranchInvalidResponse = GetSubredditRulesBranch.InvalidResponse;
+/** The subreddit name or OAuth connection is invalid. */
+export const GetSubredditRulesBranchDefect = GetSubredditRulesBranch.Defect;
+/** Manifest definition for getSubredditRules. */
+export const GetSubredditRulesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSubredditRules" },
+  branches: [
+    { id: "found", description: "Reddit returned the community rules; the list can be empty." },
+    { id: "unavailable", description: "The subreddit is missing, private, banned, or restricted.", optional: true },
+    { id: "providerRejected", description: "Reddit rejected the rules read.", optional: true },
+    { id: "invalidResponse", description: "Reddit returned malformed or oversized rules.", optional: true },
+    { id: "defect", description: "The subreddit name or OAuth connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSubredditRules. */
+export const GetSubredditRulesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchSubreddits. */
+export const SearchSubredditsBranch = {
+  Searched: "searched",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Reddit returned a page of subreddits; it can be empty. */
+export const SearchSubredditsBranchSearched = SearchSubredditsBranch.Searched;
+/** Reddit rejected the subreddit search. */
+export const SearchSubredditsBranchProviderRejected = SearchSubredditsBranch.ProviderRejected;
+/** Reddit returned a malformed or oversized subreddit page. */
+export const SearchSubredditsBranchInvalidResponse = SearchSubredditsBranch.InvalidResponse;
+/** The query, cursor, or OAuth connection is invalid. */
+export const SearchSubredditsBranchDefect = SearchSubredditsBranch.Defect;
+/** Manifest definition for searchSubreddits. */
+export const SearchSubredditsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchSubreddits" },
+  branches: [
+    { id: "searched", description: "Reddit returned a page of subreddits; it can be empty." },
+    { id: "providerRejected", description: "Reddit rejected the subreddit search.", optional: true },
+    { id: "invalidResponse", description: "Reddit returned a malformed or oversized subreddit page.", optional: true },
+    { id: "defect", description: "The query, cursor, or OAuth connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchSubreddits. */
+export const SearchSubredditsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listSubreddits. */
+export const ListSubredditsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Reddit returned one page of communities; it can be empty. */
+export const ListSubredditsBranchListed = ListSubredditsBranch.Listed;
+/** Reddit rejected the directory read. */
+export const ListSubredditsBranchProviderRejected = ListSubredditsBranch.ProviderRejected;
+/** Reddit returned a malformed or oversized directory page. */
+export const ListSubredditsBranchInvalidResponse = ListSubredditsBranch.InvalidResponse;
+/** The directory, limit, cursor, or OAuth connection is invalid. */
+export const ListSubredditsBranchDefect = ListSubredditsBranch.Defect;
+/** Manifest definition for listSubreddits. */
+export const ListSubredditsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSubreddits" },
+  branches: [
+    { id: "listed", description: "Reddit returned one page of communities; it can be empty." },
+    { id: "providerRejected", description: "Reddit rejected the directory read.", optional: true },
+    { id: "invalidResponse", description: "Reddit returned a malformed or oversized directory page.", optional: true },
+    { id: "defect", description: "The directory, limit, cursor, or OAuth connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSubreddits. */
+export const ListSubredditsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listPostComments. */
+export const ListPostCommentsBranch = {
+  Listed: "listed",
+  PostUnavailable: "postUnavailable",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Reddit returned top-level comments; the page can be empty. */
+export const ListPostCommentsBranchListed = ListPostCommentsBranch.Listed;
+/** The post is missing or unavailable. */
+export const ListPostCommentsBranchPostUnavailable = ListPostCommentsBranch.PostUnavailable;
+/** Reddit rejected the comment read. */
+export const ListPostCommentsBranchProviderRejected = ListPostCommentsBranch.ProviderRejected;
+/** Reddit returned malformed or oversized comment data. */
+export const ListPostCommentsBranchInvalidResponse = ListPostCommentsBranch.InvalidResponse;
+/** The post ID, limit, or OAuth connection is invalid. */
+export const ListPostCommentsBranchDefect = ListPostCommentsBranch.Defect;
+/** Manifest definition for listPostComments. */
+export const ListPostCommentsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPostComments" },
+  branches: [
+    { id: "listed", description: "Reddit returned top-level comments; the page can be empty." },
+    { id: "postUnavailable", description: "The post is missing or unavailable.", optional: true },
+    { id: "providerRejected", description: "Reddit rejected the comment read.", optional: true },
+    { id: "invalidResponse", description: "Reddit returned malformed or oversized comment data.", optional: true },
+    { id: "defect", description: "The post ID, limit, or OAuth connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPostComments. */
+export const ListPostCommentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for getPost. */
 export const GetPostBranch = {
   Found: "found",

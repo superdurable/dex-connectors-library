@@ -5,7 +5,187 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetPostInput, Post, ListSubredditPostsInput, PostPage, SearchPostsInput } from './models.js';
+import type { GetUserInput, UserProfile, GetSubredditInput, Subreddit, GetSubredditRulesInput, SubredditRules, SearchSubredditsInput, SubredditPage, ListSubredditsInput, ListPostCommentsInput, CommentPage, GetPostInput, Post, ListSubredditPostsInput, PostPage, SearchPostsInput } from './models.js';
+
+/** Configuration for the getUser connector Step. */
+export interface GetUserStepConfig<StepInput, OperationInput = GetUserInput, OperationOutput = UserProfile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getUser(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Reddit returned the public user profile. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The user is missing or unavailable. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Reddit rejected the profile read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Reddit returned malformed or oversized profile data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The username or OAuth connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getUser Step from a named connection. */
+export function newGetUserStep<StepInput, OperationInput = GetUserInput, OperationOutput = UserProfile>(configuration: GetUserStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getUser(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getSubreddit connector Step. */
+export interface GetSubredditStepConfig<StepInput, OperationInput = GetSubredditInput, OperationOutput = Subreddit> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getSubreddit(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Reddit returned the subreddit. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The subreddit is missing, private, banned, or restricted. */
+  unavailable?: StepTarget<QueryResult<OperationOutput>>;
+  /** Reddit rejected the subreddit read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Reddit returned malformed or oversized subreddit data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The subreddit name or OAuth connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getSubreddit Step from a named connection. */
+export function newGetSubredditStep<StepInput, OperationInput = GetSubredditInput, OperationOutput = Subreddit>(configuration: GetSubredditStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, unavailable, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSubreddit(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(unavailable ? [goToBranch("unavailable", unavailable)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getSubredditRules connector Step. */
+export interface GetSubredditRulesStepConfig<StepInput, OperationInput = GetSubredditRulesInput, OperationOutput = SubredditRules> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getSubredditRules(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Reddit returned the community rules; the list can be empty. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The subreddit is missing, private, banned, or restricted. */
+  unavailable?: StepTarget<QueryResult<OperationOutput>>;
+  /** Reddit rejected the rules read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Reddit returned malformed or oversized rules. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The subreddit name or OAuth connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getSubredditRules Step from a named connection. */
+export function newGetSubredditRulesStep<StepInput, OperationInput = GetSubredditRulesInput, OperationOutput = SubredditRules>(configuration: GetSubredditRulesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, unavailable, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSubredditRules(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(unavailable ? [goToBranch("unavailable", unavailable)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the searchSubreddits connector Step. */
+export interface SearchSubredditsStepConfig<StepInput, OperationInput = SearchSubredditsInput, OperationOutput = SubredditPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ searchSubreddits(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Reddit returned a page of subreddits; it can be empty. */
+  searched: StepTarget<QueryResult<OperationOutput>>;
+  /** Reddit rejected the subreddit search. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Reddit returned a malformed or oversized subreddit page. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The query, cursor, or OAuth connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the searchSubreddits Step from a named connection. */
+export function newSearchSubredditsStep<StepInput, OperationInput = SearchSubredditsInput, OperationOutput = SubredditPage>(configuration: SearchSubredditsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, searched, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.searchSubreddits(), connection: connection.reference, branches: [
+    goToBranch("searched", searched),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listSubreddits connector Step. */
+export interface ListSubredditsStepConfig<StepInput, OperationInput = ListSubredditsInput, OperationOutput = SubredditPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSubreddits(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Reddit returned one page of communities; it can be empty. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Reddit rejected the directory read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Reddit returned a malformed or oversized directory page. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The directory, limit, cursor, or OAuth connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSubreddits Step from a named connection. */
+export function newListSubredditsStep<StepInput, OperationInput = ListSubredditsInput, OperationOutput = SubredditPage>(configuration: ListSubredditsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSubreddits(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listPostComments connector Step. */
+export interface ListPostCommentsStepConfig<StepInput, OperationInput = ListPostCommentsInput, OperationOutput = CommentPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listPostComments(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Reddit returned top-level comments; the page can be empty. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The post is missing or unavailable. */
+  postUnavailable?: StepTarget<QueryResult<OperationOutput>>;
+  /** Reddit rejected the comment read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Reddit returned malformed or oversized comment data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The post ID, limit, or OAuth connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listPostComments Step from a named connection. */
+export function newListPostCommentsStep<StepInput, OperationInput = ListPostCommentsInput, OperationOutput = CommentPage>(configuration: ListPostCommentsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, postUnavailable, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listPostComments(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(postUnavailable ? [goToBranch("postUnavailable", postUnavailable)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getPost connector Step. */
 export interface GetPostStepConfig<StepInput, OperationInput = GetPostInput, OperationOutput = Post> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

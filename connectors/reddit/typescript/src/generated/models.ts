@@ -136,6 +136,117 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** GetUserInput identifies a public profile by username without u/. */
+export interface GetUserInput {
+  /** Username is the case-insensitive Reddit account name. */
+  "username": string;
+}
+/** UserProfile contains public account metadata. */
+export interface UserProfile {
+  /** Name is the account's provider spelling. */
+  "name": string;
+  /** ID is the full t2_ account ID. */
+  "id": string;
+  /** CommentKarma is the account's current comment karma. */
+  "commentKarma": number;
+  /** LinkKarma is the account's current post karma. */
+  "linkKarma": number;
+  /** ProfileURL links to the public Reddit profile. */
+  "profileUrl": string;
+}
+/** GetSubredditInput identifies one public community without r/. */
+export interface GetSubredditInput {
+  /** Subreddit is the community name. */
+  "subreddit": string;
+}
+/** Subreddit contains public community details. */
+export interface Subreddit {
+  /** Name is the provider's community spelling without r/. */
+  "name": string;
+  /** ID is the full t5_ community ID. */
+  "id": string;
+  /** Title is the community's display title. */
+  "title": string;
+  /** Description is the public description as plain text. */
+  "description"?: string | undefined;
+  /** Subscribers is the current subscriber count. */
+  "subscribers": number;
+  /** URL links to the community on Reddit. */
+  "url": string;
+}
+/** GetSubredditRulesInput identifies a community whose public rules to read. */
+export interface GetSubredditRulesInput {
+  /** Subreddit is the community name without r/. */
+  "subreddit": string;
+}
+/** SubredditRule describes a community posting or commenting rule. */
+export interface SubredditRule {
+  /** ShortName is the rule's displayed title. */
+  "shortName": string;
+  /** Description is the public rule explanation. */
+  "description"?: string | undefined;
+  /** Kind is all, link, or comment, identifying where the rule applies. */
+  "kind": string;
+  /** ViolationReason is the public report reason when provided. */
+  "violationReason"?: string | undefined;
+}
+/** SubredditRules contains one community's public rules in provider order. */
+export interface SubredditRules {
+  /** Rules can be empty when moderators have not configured public rules. */
+  "rules": Array<SubredditRule> | null;
+}
+/** SearchSubredditsInput selects one page of public community search results. */
+export interface SearchSubredditsInput {
+  /** Query matches community names and descriptions; it must not be blank. */
+  "query": string;
+  /** Limit is 1 through 100; zero uses Reddit's default of 25. */
+  "limit"?: number | undefined;
+  /** After is a full t5_ cursor from the preceding page; blank starts at the first page. */
+  "after"?: string | undefined;
+}
+/** SubredditPage contains one page in Reddit's result order. */
+export interface SubredditPage {
+  /** Subreddits are the communities returned on this page. */
+  "subreddits": Array<Subreddit> | null;
+  /** After is the next cursor, or blank at the end. */
+  "after"?: string | undefined;
+}
+/** ListSubredditsInput selects one page from a public community directory. */
+export interface ListSubredditsInput {
+  /** Directory is popular, new, or default; blank selects popular. */
+  "directory"?: string | undefined;
+  /** Limit is 1 through 100; zero uses Reddit's default of 25. */
+  "limit"?: number | undefined;
+  /** After is a full t5_ cursor from the preceding page; blank starts at the first page. */
+  "after"?: string | undefined;
+}
+/** ListPostCommentsInput identifies a post and bounds its top-level comment page. */
+export interface ListPostCommentsInput {
+  /** PostID is the full t3_ post ID. */
+  "postId": string;
+  /** Limit is 1 through 100; zero selects 25. */
+  "limit"?: number | undefined;
+}
+/** Comment contains public comment text and metadata. */
+export interface Comment {
+  /** ID is the full t1_ comment ID. */
+  "id": string;
+  /** ParentID identifies the containing post by its full t3_ ID. */
+  "parentId": string;
+  /** Author is the account name or [deleted]. */
+  "author": string;
+  /** Body is untrusted Markdown text. */
+  "body": string;
+  /** Permalink links to the comment on Reddit. */
+  "permalink": string;
+  /** Score is the current vote score. */
+  "score": number;
+}
+/** CommentPage contains only top-level comments returned for one post. */
+export interface CommentPage {
+  /** Comments are the top-level comments in Reddit's returned order. */
+  "comments": Array<Comment> | null;
+}
 /** GetPostInput names a Reddit post by its full t3_ ID. */
 export interface GetPostInput {
   /** PostID is the full t3_ ID copied from the Reddit post URL or API. */
@@ -234,6 +345,94 @@ export interface SearchPostsInput {
   /** After is the previous page's After cursor, a full t3_ post ID. Blank reads the first page. */
   "after"?: string | undefined;
 }
+
+/** Runtime validator for GetUserInput. */
+export const GetUserInputSchema = z.strictObject({
+  "username": z.string(),
+}) satisfies z.ZodType<GetUserInput>;
+
+/** Runtime validator for UserProfile. */
+export const UserProfileSchema = z.strictObject({
+  "name": z.string(),
+  "id": z.string(),
+  "commentKarma": z.number().int(),
+  "linkKarma": z.number().int(),
+  "profileUrl": z.string(),
+}) satisfies z.ZodType<UserProfile>;
+
+/** Runtime validator for GetSubredditInput. */
+export const GetSubredditInputSchema = z.strictObject({
+  "subreddit": z.string(),
+}) satisfies z.ZodType<GetSubredditInput>;
+
+/** Runtime validator for Subreddit. */
+export const SubredditSchema = z.strictObject({
+  "name": z.string(),
+  "id": z.string(),
+  "title": z.string(),
+  "description": z.string().optional(),
+  "subscribers": z.number().int(),
+  "url": z.string(),
+}) satisfies z.ZodType<Subreddit>;
+
+/** Runtime validator for GetSubredditRulesInput. */
+export const GetSubredditRulesInputSchema = z.strictObject({
+  "subreddit": z.string(),
+}) satisfies z.ZodType<GetSubredditRulesInput>;
+
+/** Runtime validator for SubredditRule. */
+export const SubredditRuleSchema = z.strictObject({
+  "shortName": z.string(),
+  "description": z.string().optional(),
+  "kind": z.string(),
+  "violationReason": z.string().optional(),
+}) satisfies z.ZodType<SubredditRule>;
+
+/** Runtime validator for SubredditRules. */
+export const SubredditRulesSchema = z.strictObject({
+  "rules": z.array(SubredditRuleSchema).nullable(),
+}) satisfies z.ZodType<SubredditRules>;
+
+/** Runtime validator for SearchSubredditsInput. */
+export const SearchSubredditsInputSchema = z.strictObject({
+  "query": z.string(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<SearchSubredditsInput>;
+
+/** Runtime validator for SubredditPage. */
+export const SubredditPageSchema = z.strictObject({
+  "subreddits": z.array(SubredditSchema).nullable(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<SubredditPage>;
+
+/** Runtime validator for ListSubredditsInput. */
+export const ListSubredditsInputSchema = z.strictObject({
+  "directory": z.string().optional(),
+  "limit": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<ListSubredditsInput>;
+
+/** Runtime validator for ListPostCommentsInput. */
+export const ListPostCommentsInputSchema = z.strictObject({
+  "postId": z.string(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListPostCommentsInput>;
+
+/** Runtime validator for Comment. */
+export const CommentSchema = z.strictObject({
+  "id": z.string(),
+  "parentId": z.string(),
+  "author": z.string(),
+  "body": z.string(),
+  "permalink": z.string(),
+  "score": z.number().int(),
+}) satisfies z.ZodType<Comment>;
+
+/** Runtime validator for CommentPage. */
+export const CommentPageSchema = z.strictObject({
+  "comments": z.array(CommentSchema).nullable(),
+}) satisfies z.ZodType<CommentPage>;
 
 /** Runtime validator for GetPostInput. */
 export const GetPostInputSchema = z.strictObject({

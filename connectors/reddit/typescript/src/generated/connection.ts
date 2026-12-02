@@ -5,11 +5,23 @@
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetPostInput, Post, ListSubredditPostsInput, PostPage, SearchPostsInput } from './models.js';
+import type { GetUserInput, UserProfile, GetSubredditInput, Subreddit, GetSubredditRulesInput, SubredditRules, SearchSubredditsInput, SubredditPage, ListSubredditsInput, ListPostCommentsInput, CommentPage, GetPostInput, Post, ListSubredditPostsInput, PostPage, SearchPostsInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getUser through this connection. */
+  getUser(): Query<GetUserInput, UserProfile>;
+  /** Invoke getSubreddit through this connection. */
+  getSubreddit(): Query<GetSubredditInput, Subreddit>;
+  /** Invoke getSubredditRules through this connection. */
+  getSubredditRules(): Query<GetSubredditRulesInput, SubredditRules>;
+  /** Invoke searchSubreddits through this connection. */
+  searchSubreddits(): Query<SearchSubredditsInput, SubredditPage>;
+  /** Invoke listSubreddits through this connection. */
+  listSubreddits(): Query<ListSubredditsInput, SubredditPage>;
+  /** Invoke listPostComments through this connection. */
+  listPostComments(): Query<ListPostCommentsInput, CommentPage>;
   /** Invoke getPost through this connection. */
   getPost(): Query<GetPostInput, Post>;
   /** Invoke listSubredditPosts through this connection. */
