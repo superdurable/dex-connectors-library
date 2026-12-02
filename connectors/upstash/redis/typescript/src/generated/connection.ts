@@ -2,15 +2,29 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetKeyInput, KeyLookup } from './models.js';
+import type { GetKeyInput, KeyLookup, SetKeyInput, KeyWrite, DeleteKeyInput, KeyDeletion, ListKeysInput, KeyList, GetListLengthInput, ListLength, GetInfoInput, DatabaseInfo, PushListItemInput, ListPush, PublishMessageInput, MessagePublication } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
   /** Invoke getKey through this connection. */
   getKey(): Query<GetKeyInput, KeyLookup>;
+  /** Invoke setKey through this connection. */
+  setKey(): Mutation<SetKeyInput, KeyWrite>;
+  /** Invoke deleteKey through this connection. */
+  deleteKey(): Mutation<DeleteKeyInput, KeyDeletion>;
+  /** Invoke listKeys through this connection. */
+  listKeys(): Query<ListKeysInput, KeyList>;
+  /** Invoke getListLength through this connection. */
+  getListLength(): Query<GetListLengthInput, ListLength>;
+  /** Invoke getInfo through this connection. */
+  getInfo(): Query<GetInfoInput, DatabaseInfo>;
+  /** Invoke pushListItem through this connection. */
+  pushListItem(): Mutation<PushListItemInput, ListPush>;
+  /** Invoke publishMessage through this connection. */
+  publishMessage(): Mutation<PublishMessageInput, MessagePublication>;
 }
 
 /** Named connector connection kept outside Flow state. */

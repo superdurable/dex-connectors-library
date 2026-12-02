@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetKeyInput, KeyLookup } from './models.js';
-import { GetKeyInputSchema, KeyLookupSchema } from './models.js';
-import { ProviderID, GetKeyDefinition } from './definitions.js';
+import type { GetKeyInput, KeyLookup, SetKeyInput, KeyWrite, DeleteKeyInput, KeyDeletion, ListKeysInput, KeyList, GetListLengthInput, ListLength, GetInfoInput, DatabaseInfo, PushListItemInput, ListPush, PublishMessageInput, MessagePublication } from './models.js';
+import { GetKeyInputSchema, KeyLookupSchema, SetKeyInputSchema, KeyWriteSchema, DeleteKeyInputSchema, KeyDeletionSchema, ListKeysInputSchema, KeyListSchema, GetListLengthInputSchema, ListLengthSchema, GetInfoInputSchema, DatabaseInfoSchema, PushListItemInputSchema, ListPushSchema, PublishMessageInputSchema, MessagePublicationSchema } from './models.js';
+import { ProviderID, GetKeyDefinition, SetKeyDefinition, DeleteKeyDefinition, ListKeysDefinition, GetListLengthDefinition, GetInfoDefinition, PushListItemDefinition, PublishMessageDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetKeyInput in scripted cases. */
@@ -18,6 +18,70 @@ export const emptyKeyLookup: KeyLookup = KeyLookupSchema.parse({
   "key": '',
   "value": '',
   "exists": false,
+});
+/** Go zero value for SetKeyInput in scripted cases. */
+export const emptySetKeyInput: SetKeyInput = SetKeyInputSchema.parse({
+  "key": '',
+  "value": '',
+  "expireAtUnixSeconds": 0,
+});
+/** Go zero value for KeyWrite in scripted cases. */
+export const emptyKeyWrite: KeyWrite = KeyWriteSchema.parse({
+  "key": '',
+});
+/** Go zero value for DeleteKeyInput in scripted cases. */
+export const emptyDeleteKeyInput: DeleteKeyInput = DeleteKeyInputSchema.parse({
+  "key": '',
+});
+/** Go zero value for KeyDeletion in scripted cases. */
+export const emptyKeyDeletion: KeyDeletion = KeyDeletionSchema.parse({
+  "key": '',
+  "existed": false,
+});
+/** Go zero value for ListKeysInput in scripted cases. */
+export const emptyListKeysInput: ListKeysInput = ListKeysInputSchema.parse({
+  "pattern": '',
+});
+/** Go zero value for KeyList in scripted cases. */
+export const emptyKeyList: KeyList = KeyListSchema.parse({
+  "keys": [],
+});
+/** Go zero value for GetListLengthInput in scripted cases. */
+export const emptyGetListLengthInput: GetListLengthInput = GetListLengthInputSchema.parse({
+  "key": '',
+});
+/** Go zero value for ListLength in scripted cases. */
+export const emptyListLength: ListLength = ListLengthSchema.parse({
+  "key": '',
+  "length": 0,
+});
+/** Go zero value for GetInfoInput in scripted cases. */
+export const emptyGetInfoInput: GetInfoInput = GetInfoInputSchema.parse({
+});
+/** Go zero value for DatabaseInfo in scripted cases. */
+export const emptyDatabaseInfo: DatabaseInfo = DatabaseInfoSchema.parse({
+  "report": '',
+});
+/** Go zero value for PushListItemInput in scripted cases. */
+export const emptyPushListItemInput: PushListItemInput = PushListItemInputSchema.parse({
+  "key": '',
+  "value": '',
+  "direction": '',
+});
+/** Go zero value for ListPush in scripted cases. */
+export const emptyListPush: ListPush = ListPushSchema.parse({
+  "key": '',
+  "length": 0,
+});
+/** Go zero value for PublishMessageInput in scripted cases. */
+export const emptyPublishMessageInput: PublishMessageInput = PublishMessageInputSchema.parse({
+  "channel": '',
+  "message": '',
+});
+/** Go zero value for MessagePublication in scripted cases. */
+export const emptyMessagePublication: MessagePublication = MessagePublicationSchema.parse({
+  "channel": '',
+  "subscribers": 0,
 });
 
 /** Script the found branch. */
@@ -40,19 +104,173 @@ export function getKeyFoundDefault(): Case<KeyLookup> {
 /** Default getKey scenario. */
 export function getKeyDefault(): Case<KeyLookup> { return getKeyFoundDefault(); }
 
+/** Script the set branch. */
+export function setKeySet(value: KeyWrite, failure?: Failure): Case<KeyWrite> { return branchCase("set", value, failure); }
+/** Script the providerRejected branch. */
+export function setKeyProviderRejected(value: KeyWrite, failure?: Failure): Case<KeyWrite> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function setKeyInvalidResponse(value: KeyWrite, failure?: Failure): Case<KeyWrite> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function setKeyDefect(value: KeyWrite, failure?: Failure): Case<KeyWrite> { return branchCase("defect", value, failure); }
+/** Script a safe retry of setKey. */
+export function setKeyRetry(failure: Failure, retryAfterMs = 0): Case<KeyWrite> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario setDefault for setKey. */
+export function setKeySetDefault(): Case<KeyWrite> {
+  const value = KeyWriteSchema.parse({"key":"sample:key"});
+  return branchCase("set", value);
+}
+/** Default setKey scenario. */
+export function setKeyDefault(): Case<KeyWrite> { return setKeySetDefault(); }
+
+/** Script the deleted branch. */
+export function deleteKeyDeleted(value: KeyDeletion, failure?: Failure): Case<KeyDeletion> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteKeyProviderRejected(value: KeyDeletion, failure?: Failure): Case<KeyDeletion> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteKeyInvalidResponse(value: KeyDeletion, failure?: Failure): Case<KeyDeletion> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteKeyDefect(value: KeyDeletion, failure?: Failure): Case<KeyDeletion> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteKey. */
+export function deleteKeyRetry(failure: Failure, retryAfterMs = 0): Case<KeyDeletion> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteKey. */
+export function deleteKeyDeletedDefault(): Case<KeyDeletion> {
+  const value = KeyDeletionSchema.parse({"existed":true,"key":"sample:key"});
+  return branchCase("deleted", value);
+}
+/** Default deleteKey scenario. */
+export function deleteKeyDefault(): Case<KeyDeletion> { return deleteKeyDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listKeysListed(value: KeyList, failure?: Failure): Case<KeyList> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listKeysProviderRejected(value: KeyList, failure?: Failure): Case<KeyList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listKeysInvalidResponse(value: KeyList, failure?: Failure): Case<KeyList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listKeysDefect(value: KeyList, failure?: Failure): Case<KeyList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listKeys. */
+export function listKeysRetry(failure: Failure, retryAfterMs = 0): Case<KeyList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listKeys. */
+export function listKeysListedDefault(): Case<KeyList> {
+  const value = KeyListSchema.parse({"keys":["sample:key"]});
+  return branchCase("listed", value);
+}
+/** Default listKeys scenario. */
+export function listKeysDefault(): Case<KeyList> { return listKeysListedDefault(); }
+
+/** Script the found branch. */
+export function getListLengthFound(value: ListLength, failure?: Failure): Case<ListLength> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getListLengthProviderRejected(value: ListLength, failure?: Failure): Case<ListLength> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getListLengthInvalidResponse(value: ListLength, failure?: Failure): Case<ListLength> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getListLengthDefect(value: ListLength, failure?: Failure): Case<ListLength> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getListLength. */
+export function getListLengthRetry(failure: Failure, retryAfterMs = 0): Case<ListLength> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getListLength. */
+export function getListLengthFoundDefault(): Case<ListLength> {
+  const value = ListLengthSchema.parse({"key":"sample:list","length":3});
+  return branchCase("found", value);
+}
+/** Default getListLength scenario. */
+export function getListLengthDefault(): Case<ListLength> { return getListLengthFoundDefault(); }
+
+/** Script the found branch. */
+export function getInfoFound(value: DatabaseInfo, failure?: Failure): Case<DatabaseInfo> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function getInfoProviderRejected(value: DatabaseInfo, failure?: Failure): Case<DatabaseInfo> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getInfoInvalidResponse(value: DatabaseInfo, failure?: Failure): Case<DatabaseInfo> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getInfoDefect(value: DatabaseInfo, failure?: Failure): Case<DatabaseInfo> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getInfo. */
+export function getInfoRetry(failure: Failure, retryAfterMs = 0): Case<DatabaseInfo> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getInfo. */
+export function getInfoFoundDefault(): Case<DatabaseInfo> {
+  const value = DatabaseInfoSchema.parse({"report":"# Server\nredis_version:7.2"});
+  return branchCase("found", value);
+}
+/** Default getInfo scenario. */
+export function getInfoDefault(): Case<DatabaseInfo> { return getInfoFoundDefault(); }
+
+/** Script the pushed branch. */
+export function pushListItemPushed(value: ListPush, failure?: Failure): Case<ListPush> { return branchCase("pushed", value, failure); }
+/** Script the providerRejected branch. */
+export function pushListItemProviderRejected(value: ListPush, failure?: Failure): Case<ListPush> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function pushListItemDefect(value: ListPush, failure?: Failure): Case<ListPush> { return branchCase("defect", value, failure); }
+/** Script a safe retry of pushListItem. */
+export function pushListItemRetry(failure: Failure, retryAfterMs = 0): Case<ListPush> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain pushListItem attempt. */
+export function pushListItemUncertain(value: ListPush, failure: Failure): Case<ListPush> { return uncertainCase(value, failure); }
+/** Manifest scenario pushedDefault for pushListItem. */
+export function pushListItemPushedDefault(): Case<ListPush> {
+  const value = ListPushSchema.parse({"key":"sample:list","length":3});
+  return branchCase("pushed", value);
+}
+/** Default pushListItem scenario. */
+export function pushListItemDefault(): Case<ListPush> { return pushListItemPushedDefault(); }
+
+/** Script the published branch. */
+export function publishMessagePublished(value: MessagePublication, failure?: Failure): Case<MessagePublication> { return branchCase("published", value, failure); }
+/** Script the providerRejected branch. */
+export function publishMessageProviderRejected(value: MessagePublication, failure?: Failure): Case<MessagePublication> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function publishMessageDefect(value: MessagePublication, failure?: Failure): Case<MessagePublication> { return branchCase("defect", value, failure); }
+/** Script a safe retry of publishMessage. */
+export function publishMessageRetry(failure: Failure, retryAfterMs = 0): Case<MessagePublication> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain publishMessage attempt. */
+export function publishMessageUncertain(value: MessagePublication, failure: Failure): Case<MessagePublication> { return uncertainCase(value, failure); }
+/** Manifest scenario publishedDefault for publishMessage. */
+export function publishMessagePublishedDefault(): Case<MessagePublication> {
+  const value = MessagePublicationSchema.parse({"channel":"sample:channel","subscribers":1});
+  return branchCase("published", value);
+}
+/** Default publishMessage scenario. */
+export function publishMessageDefault(): Case<MessagePublication> { return publishMessagePublishedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getKey: MockQuery<GetKeyInput, KeyLookup>;
+  readonly #setKey: MockMutation<SetKeyInput, KeyWrite>;
+  readonly #deleteKey: MockMutation<DeleteKeyInput, KeyDeletion>;
+  readonly #listKeys: MockQuery<ListKeysInput, KeyList>;
+  readonly #getListLength: MockQuery<GetListLengthInput, ListLength>;
+  readonly #getInfo: MockQuery<GetInfoInput, DatabaseInfo>;
+  readonly #pushListItem: MockMutation<PushListItemInput, ListPush>;
+  readonly #publishMessage: MockMutation<PublishMessageInput, MessagePublication>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#getKey = newQuery<GetKeyInput, KeyLookup>(GetKeyDefinition).default(getKeyDefault());
+    this.#setKey = newMutation<SetKeyInput, KeyWrite>(SetKeyDefinition).default(setKeyDefault());
+    this.#deleteKey = newMutation<DeleteKeyInput, KeyDeletion>(DeleteKeyDefinition).default(deleteKeyDefault());
+    this.#listKeys = newQuery<ListKeysInput, KeyList>(ListKeysDefinition).default(listKeysDefault());
+    this.#getListLength = newQuery<GetListLengthInput, ListLength>(GetListLengthDefinition).default(getListLengthDefault());
+    this.#getInfo = newQuery<GetInfoInput, DatabaseInfo>(GetInfoDefinition).default(getInfoDefault());
+    this.#pushListItem = newMutation<PushListItemInput, ListPush>(PushListItemDefinition).default(pushListItemDefault());
+    this.#publishMessage = newMutation<PublishMessageInput, MessagePublication>(PublishMessageDefinition).default(publishMessageDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   getKey(): MockQuery<GetKeyInput, KeyLookup> { return this.#getKey; }
+  setKey(): MockMutation<SetKeyInput, KeyWrite> { return this.#setKey; }
+  deleteKey(): MockMutation<DeleteKeyInput, KeyDeletion> { return this.#deleteKey; }
+  listKeys(): MockQuery<ListKeysInput, KeyList> { return this.#listKeys; }
+  getListLength(): MockQuery<GetListLengthInput, ListLength> { return this.#getListLength; }
+  getInfo(): MockQuery<GetInfoInput, DatabaseInfo> { return this.#getInfo; }
+  pushListItem(): MockMutation<PushListItemInput, ListPush> { return this.#pushListItem; }
+  publishMessage(): MockMutation<PublishMessageInput, MessagePublication> { return this.#publishMessage; }
   assertNoFailures(): void {
     this.#getKey.assertNoFailures();
+    this.#setKey.assertNoFailures();
+    this.#deleteKey.assertNoFailures();
+    this.#listKeys.assertNoFailures();
+    this.#getListLength.assertNoFailures();
+    this.#getInfo.assertNoFailures();
+    this.#pushListItem.assertNoFailures();
+    this.#publishMessage.assertNoFailures();
   }
 }

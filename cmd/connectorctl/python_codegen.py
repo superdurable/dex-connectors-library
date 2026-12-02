@@ -833,11 +833,17 @@ def render_steps():
             "    if connection is None or connection.reference.name != connection_name:",
             f"        raise ValueError({quoted(metadata['displayName'] + ' Step connection name must match its connection reference')})",
         ]
+        # The set branch shadows the built-in function in its generated factory.
+        annotation_keys = (
+            "{*annotations}"
+            if any(snake(branch["id"]) == "set" for branch in operation["branches"])
+            else "set(annotations)"
+        )
         lines += [
             "    if isinstance(annotations, StepAnnotations):",
             "        step_annotations = annotations",
             "    else:",
-            '        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:',
+            f'        if not isinstance(annotations, Mapping) or {annotation_keys} != {{"groupId", "groupLabel", "explanation"}}:',
             f"            raise ValueError({quoted(metadata['displayName'] + ' Step annotations require groupId, groupLabel, and explanation')})",
             "        if any(not isinstance(value, str) for value in annotations.values()):",
             f"            raise ValueError({quoted(metadata['displayName'] + ' Step annotations must be strings')})",

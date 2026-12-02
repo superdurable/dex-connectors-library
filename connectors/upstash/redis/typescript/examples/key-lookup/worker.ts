@@ -7,12 +7,22 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, KeyLookupFlow } from './flow.js';
+import { SetKeyFlow, DeleteKeyFlow, ListKeysFlow, GetListLengthFlow, GetInfoFlow, PushListItemFlow, PublishMessageFlow } from './operations.js';
 
 /** Serve the key discovery Flow with its static project connection. */
 export async function runUpstashRedisWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new KeyLookupFlow(connection)]);
+  const registry = new Registry([
+    new KeyLookupFlow(connection),
+    new SetKeyFlow(connection),
+    new DeleteKeyFlow(connection),
+    new ListKeysFlow(connection),
+    new GetListLengthFlow(connection),
+    new GetInfoFlow(connection),
+    new PushListItemFlow(connection),
+    new PublishMessageFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-redis-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

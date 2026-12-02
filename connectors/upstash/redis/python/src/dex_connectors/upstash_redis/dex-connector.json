@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-upstash-redis",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -57,6 +57,366 @@
         },
         "required": [
           "key"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_set_key_step",
+      "kind": "mutation",
+      "operationId": "setKey",
+      "inputType": "SetKeyInput",
+      "description": "Replace a Redis string value, optionally with an expiration.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "set",
+          "field": "set",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetKeyInput replaces a Redis string and optionally sets its absolute expiration.",
+        "properties": {
+          "expireAtUnixSeconds": {
+            "description": "ExpireAtUnixSeconds is a positive Unix time in seconds; zero keeps the key indefinitely.",
+            "type": "integer"
+          },
+          "key": {
+            "description": "Key is the exact case-sensitive Redis key.",
+            "type": "string"
+          },
+          "value": {
+            "description": "Value is the complete replacement string, including an empty string.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expireAtUnixSeconds",
+          "key",
+          "value"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_key_step",
+      "kind": "mutation",
+      "operationId": "deleteKey",
+      "inputType": "DeleteKeyInput",
+      "description": "Delete one Redis key if present.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteKeyInput identifies one key to remove.",
+        "properties": {
+          "key": {
+            "description": "Key is the exact case-sensitive Redis key.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_keys_step",
+      "kind": "query",
+      "operationId": "listKeys",
+      "inputType": "ListKeysInput",
+      "description": "List Redis keys matching a glob pattern.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListKeysInput supplies a Redis glob pattern.",
+        "properties": {
+          "pattern": {
+            "description": "Pattern is a Redis glob pattern such as orders:*; blank matches all keys.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pattern"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_list_length_step",
+      "kind": "query",
+      "operationId": "getListLength",
+      "inputType": "GetListLengthInput",
+      "description": "Read the number of elements in a Redis list.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetListLengthInput identifies one Redis list.",
+        "properties": {
+          "key": {
+            "description": "Key is the exact case-sensitive Redis list key.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_info_step",
+      "kind": "query",
+      "operationId": "getInfo",
+      "inputType": "GetInfoInput",
+      "description": "Read the Redis server INFO report.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetInfoInput requests the Redis server INFO report.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_push_list_item_step",
+      "kind": "mutation",
+      "operationId": "pushListItem",
+      "inputType": "PushListItemInput",
+      "description": "Push one string onto the left or right end of a Redis list.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "pushed",
+          "field": "pushed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PushListItemInput selects a list end and one value to append.",
+        "properties": {
+          "direction": {
+            "description": "Direction is left or right; blank chooses right.",
+            "type": "string"
+          },
+          "key": {
+            "description": "Key is the exact case-sensitive Redis list key.",
+            "type": "string"
+          },
+          "value": {
+            "description": "Value is the string pushed onto the list, including an empty string.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "direction",
+          "key",
+          "value"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_publish_message_step",
+      "kind": "mutation",
+      "operationId": "publishMessage",
+      "inputType": "PublishMessageInput",
+      "description": "Publish one message to a Redis channel.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "published",
+          "field": "published",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PublishMessageInput identifies a channel and one message.",
+        "properties": {
+          "channel": {
+            "description": "Channel is the exact Redis channel name.",
+            "type": "string"
+          },
+          "message": {
+            "description": "Message is the string delivered to current subscribers.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channel",
+          "message"
         ],
         "type": "object"
       }
