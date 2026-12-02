@@ -2,12 +2,221 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "braze";
 /** Provider identity for named connections. */
 export const ProviderID = "braze";
+
+/** Branch IDs for triggerCampaignSend. */
+export const TriggerCampaignSendBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Braze accepted the targeted campaign dispatch. */
+export const TriggerCampaignSendBranchSent = TriggerCampaignSendBranch.Sent;
+/** Braze conclusively rejected the dispatch. */
+export const TriggerCampaignSendBranchProviderRejected = TriggerCampaignSendBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const TriggerCampaignSendBranchDefect = TriggerCampaignSendBranch.Defect;
+/** The campaign may have been dispatched after the send cap. */
+export const TriggerCampaignSendBranchUncertain = TriggerCampaignSendBranch.Uncertain;
+/** Manifest definition for triggerCampaignSend. */
+export const TriggerCampaignSendDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "triggerCampaignSend" },
+  branches: [
+    { id: "sent", description: "Braze accepted the targeted campaign dispatch." },
+    { id: "providerRejected", description: "Braze conclusively rejected the dispatch.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The campaign may have been dispatched after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for triggerCampaignSend. */
+export const TriggerCampaignSendMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for triggerCanvasSend. */
+export const TriggerCanvasSendBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Braze accepted the targeted Canvas dispatch. */
+export const TriggerCanvasSendBranchSent = TriggerCanvasSendBranch.Sent;
+/** Braze conclusively rejected the dispatch. */
+export const TriggerCanvasSendBranchProviderRejected = TriggerCanvasSendBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const TriggerCanvasSendBranchDefect = TriggerCanvasSendBranch.Defect;
+/** The Canvas may have been dispatched after the send cap. */
+export const TriggerCanvasSendBranchUncertain = TriggerCanvasSendBranch.Uncertain;
+/** Manifest definition for triggerCanvasSend. */
+export const TriggerCanvasSendDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "triggerCanvasSend" },
+  branches: [
+    { id: "sent", description: "Braze accepted the targeted Canvas dispatch." },
+    { id: "providerRejected", description: "Braze conclusively rejected the dispatch.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The Canvas may have been dispatched after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for triggerCanvasSend. */
+export const TriggerCanvasSendMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateUserProfile. */
+export const UpdateUserProfileBranch = {
+  Accepted: "accepted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Braze queued the profile update. */
+export const UpdateUserProfileBranchAccepted = UpdateUserProfileBranch.Accepted;
+/** Braze conclusively rejected the update. */
+export const UpdateUserProfileBranchProviderRejected = UpdateUserProfileBranch.ProviderRejected;
+/** Braze returned malformed or oversized JSON. */
+export const UpdateUserProfileBranchInvalidResponse = UpdateUserProfileBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateUserProfileBranchDefect = UpdateUserProfileBranch.Defect;
+/** Manifest definition for updateUserProfile. */
+export const UpdateUserProfileDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateUserProfile" },
+  branches: [
+    { id: "accepted", description: "Braze queued the profile update." },
+    { id: "providerRejected", description: "Braze conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Braze returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateUserProfile. */
+export const UpdateUserProfileMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteUserProfile. */
+export const DeleteUserProfileBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Braze queued the user deletion. */
+export const DeleteUserProfileBranchDeleted = DeleteUserProfileBranch.Deleted;
+/** Braze conclusively rejected the deletion. */
+export const DeleteUserProfileBranchProviderRejected = DeleteUserProfileBranch.ProviderRejected;
+/** Braze returned malformed or oversized JSON. */
+export const DeleteUserProfileBranchInvalidResponse = DeleteUserProfileBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteUserProfileBranchDefect = DeleteUserProfileBranch.Defect;
+/** Manifest definition for deleteUserProfile. */
+export const DeleteUserProfileDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteUserProfile" },
+  branches: [
+    { id: "deleted", description: "Braze queued the user deletion." },
+    { id: "providerRejected", description: "Braze conclusively rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Braze returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteUserProfile. */
+export const DeleteUserProfileMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listCampaigns. */
+export const ListCampaignsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Braze returned campaign identities. */
+export const ListCampaignsBranchListed = ListCampaignsBranch.Listed;
+/** Braze conclusively rejected the request. */
+export const ListCampaignsBranchProviderRejected = ListCampaignsBranch.ProviderRejected;
+/** Braze returned malformed or oversized JSON. */
+export const ListCampaignsBranchInvalidResponse = ListCampaignsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListCampaignsBranchDefect = ListCampaignsBranch.Defect;
+/** Manifest definition for listCampaigns. */
+export const ListCampaignsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCampaigns" },
+  branches: [
+    { id: "listed", description: "Braze returned campaign identities." },
+    { id: "providerRejected", description: "Braze conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Braze returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCampaigns. */
+export const ListCampaignsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listCanvases. */
+export const ListCanvasesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Braze returned Canvas identities. */
+export const ListCanvasesBranchListed = ListCanvasesBranch.Listed;
+/** Braze conclusively rejected the request. */
+export const ListCanvasesBranchProviderRejected = ListCanvasesBranch.ProviderRejected;
+/** Braze returned malformed or oversized JSON. */
+export const ListCanvasesBranchInvalidResponse = ListCanvasesBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListCanvasesBranchDefect = ListCanvasesBranch.Defect;
+/** Manifest definition for listCanvases. */
+export const ListCanvasesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCanvases" },
+  branches: [
+    { id: "listed", description: "Braze returned Canvas identities." },
+    { id: "providerRejected", description: "Braze conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Braze returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCanvases. */
+export const ListCanvasesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listSegments. */
+export const ListSegmentsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Braze returned segment identities. */
+export const ListSegmentsBranchListed = ListSegmentsBranch.Listed;
+/** Braze conclusively rejected the request. */
+export const ListSegmentsBranchProviderRejected = ListSegmentsBranch.ProviderRejected;
+/** Braze returned malformed or oversized JSON. */
+export const ListSegmentsBranchInvalidResponse = ListSegmentsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListSegmentsBranchDefect = ListSegmentsBranch.Defect;
+/** Manifest definition for listSegments. */
+export const ListSegmentsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSegments" },
+  branches: [
+    { id: "listed", description: "Braze returned segment identities." },
+    { id: "providerRejected", description: "Braze conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Braze returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSegments. */
+export const ListSegmentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
 /** Branch IDs for getUserProfile. */
 export const GetUserProfileBranch = {

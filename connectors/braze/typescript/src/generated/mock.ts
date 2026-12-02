@@ -2,13 +2,84 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetUserProfileInput, UserProfile } from './models.js';
-import { GetUserProfileInputSchema, UserProfileSchema } from './models.js';
-import { ProviderID, ConnectorID, GetUserProfileDefinition } from './definitions.js';
+import type { TriggerCampaignSendInput, TargetedSendResult, TriggerCanvasSendInput, UpdateUserProfileInput, UserWriteResult, DeleteUserProfileInput, UserDeleteResult, ListCampaignsInput, CampaignIdentity, CampaignsList, ListCanvasesInput, CanvasIdentity, CanvasesList, ListSegmentsInput, SegmentIdentity, SegmentsList, GetUserProfileInput, UserProfile } from './models.js';
+import { TriggerCampaignSendInputSchema, TargetedSendResultSchema, TriggerCanvasSendInputSchema, UpdateUserProfileInputSchema, UserWriteResultSchema, DeleteUserProfileInputSchema, UserDeleteResultSchema, ListCampaignsInputSchema, CampaignIdentitySchema, CampaignsListSchema, ListCanvasesInputSchema, CanvasIdentitySchema, CanvasesListSchema, ListSegmentsInputSchema, SegmentIdentitySchema, SegmentsListSchema, GetUserProfileInputSchema, UserProfileSchema } from './models.js';
+import { ProviderID, ConnectorID, TriggerCampaignSendDefinition, TriggerCanvasSendDefinition, UpdateUserProfileDefinition, DeleteUserProfileDefinition, ListCampaignsDefinition, ListCanvasesDefinition, ListSegmentsDefinition, GetUserProfileDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for TriggerCampaignSendInput in scripted cases. */
+export const emptyTriggerCampaignSendInput: TriggerCampaignSendInput = TriggerCampaignSendInputSchema.parse({
+  "campaignId": '',
+  "externalId": '',
+});
+/** Go zero value for TargetedSendResult in scripted cases. */
+export const emptyTargetedSendResult: TargetedSendResult = TargetedSendResultSchema.parse({
+  "dispatchId": '',
+});
+/** Go zero value for TriggerCanvasSendInput in scripted cases. */
+export const emptyTriggerCanvasSendInput: TriggerCanvasSendInput = TriggerCanvasSendInputSchema.parse({
+  "canvasId": '',
+  "externalId": '',
+});
+/** Go zero value for UpdateUserProfileInput in scripted cases. */
+export const emptyUpdateUserProfileInput: UpdateUserProfileInput = UpdateUserProfileInputSchema.parse({
+  "externalId": '',
+});
+/** Go zero value for UserWriteResult in scripted cases. */
+export const emptyUserWriteResult: UserWriteResult = UserWriteResultSchema.parse({
+  "externalId": '',
+});
+/** Go zero value for DeleteUserProfileInput in scripted cases. */
+export const emptyDeleteUserProfileInput: DeleteUserProfileInput = DeleteUserProfileInputSchema.parse({
+  "externalId": '',
+});
+/** Go zero value for UserDeleteResult in scripted cases. */
+export const emptyUserDeleteResult: UserDeleteResult = UserDeleteResultSchema.parse({
+  "externalId": '',
+  "deleted": 0,
+});
+/** Go zero value for ListCampaignsInput in scripted cases. */
+export const emptyListCampaignsInput: ListCampaignsInput = ListCampaignsInputSchema.parse({
+  "page": 0,
+});
+/** Go zero value for CampaignIdentity in scripted cases. */
+export const emptyCampaignIdentity: CampaignIdentity = CampaignIdentitySchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for CampaignsList in scripted cases. */
+export const emptyCampaignsList: CampaignsList = CampaignsListSchema.parse({
+  "campaigns": [],
+});
+/** Go zero value for ListCanvasesInput in scripted cases. */
+export const emptyListCanvasesInput: ListCanvasesInput = ListCanvasesInputSchema.parse({
+  "page": 0,
+});
+/** Go zero value for CanvasIdentity in scripted cases. */
+export const emptyCanvasIdentity: CanvasIdentity = CanvasIdentitySchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for CanvasesList in scripted cases. */
+export const emptyCanvasesList: CanvasesList = CanvasesListSchema.parse({
+  "canvases": [],
+});
+/** Go zero value for ListSegmentsInput in scripted cases. */
+export const emptyListSegmentsInput: ListSegmentsInput = ListSegmentsInputSchema.parse({
+  "page": 0,
+});
+/** Go zero value for SegmentIdentity in scripted cases. */
+export const emptySegmentIdentity: SegmentIdentity = SegmentIdentitySchema.parse({
+  "id": '',
+  "name": '',
+  "analyticsTrackingEnabled": false,
+});
+/** Go zero value for SegmentsList in scripted cases. */
+export const emptySegmentsList: SegmentsList = SegmentsListSchema.parse({
+  "segments": [],
+});
 /** Go zero value for GetUserProfileInput in scripted cases. */
 export const emptyGetUserProfileInput: GetUserProfileInput = GetUserProfileInputSchema.parse({
   "externalId": '',
@@ -17,6 +88,132 @@ export const emptyGetUserProfileInput: GetUserProfileInput = GetUserProfileInput
 export const emptyUserProfile: UserProfile = UserProfileSchema.parse({
   "externalId": '',
 });
+
+/** Script the sent branch. */
+export function triggerCampaignSendSent(value: TargetedSendResult, failure?: Failure): Case<TargetedSendResult> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function triggerCampaignSendProviderRejected(value: TargetedSendResult, failure?: Failure): Case<TargetedSendResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function triggerCampaignSendDefect(value: TargetedSendResult, failure?: Failure): Case<TargetedSendResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of triggerCampaignSend. */
+export function triggerCampaignSendRetry(failure: Failure, retryAfterMs = 0): Case<TargetedSendResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain triggerCampaignSend attempt. */
+export function triggerCampaignSendUncertain(value: TargetedSendResult, failure: Failure): Case<TargetedSendResult> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for triggerCampaignSend. */
+export function triggerCampaignSendSentDefault(): Case<TargetedSendResult> {
+  const value = TargetedSendResultSchema.parse({"dispatchId":"sample-dispatch-1"});
+  return branchCase("sent", value);
+}
+/** Default triggerCampaignSend scenario. */
+export function triggerCampaignSendDefault(): Case<TargetedSendResult> { return triggerCampaignSendSentDefault(); }
+
+/** Script the sent branch. */
+export function triggerCanvasSendSent(value: TargetedSendResult, failure?: Failure): Case<TargetedSendResult> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function triggerCanvasSendProviderRejected(value: TargetedSendResult, failure?: Failure): Case<TargetedSendResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function triggerCanvasSendDefect(value: TargetedSendResult, failure?: Failure): Case<TargetedSendResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of triggerCanvasSend. */
+export function triggerCanvasSendRetry(failure: Failure, retryAfterMs = 0): Case<TargetedSendResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain triggerCanvasSend attempt. */
+export function triggerCanvasSendUncertain(value: TargetedSendResult, failure: Failure): Case<TargetedSendResult> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for triggerCanvasSend. */
+export function triggerCanvasSendSentDefault(): Case<TargetedSendResult> {
+  const value = TargetedSendResultSchema.parse({"dispatchId":"sample-dispatch-2"});
+  return branchCase("sent", value);
+}
+/** Default triggerCanvasSend scenario. */
+export function triggerCanvasSendDefault(): Case<TargetedSendResult> { return triggerCanvasSendSentDefault(); }
+
+/** Script the accepted branch. */
+export function updateUserProfileAccepted(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("accepted", value, failure); }
+/** Script the providerRejected branch. */
+export function updateUserProfileProviderRejected(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateUserProfileInvalidResponse(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateUserProfileDefect(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateUserProfile. */
+export function updateUserProfileRetry(failure: Failure, retryAfterMs = 0): Case<UserWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario acceptedDefault for updateUserProfile. */
+export function updateUserProfileAcceptedDefault(): Case<UserWriteResult> {
+  const value = UserWriteResultSchema.parse({"externalId":"sample-user-1"});
+  return branchCase("accepted", value);
+}
+/** Default updateUserProfile scenario. */
+export function updateUserProfileDefault(): Case<UserWriteResult> { return updateUserProfileAcceptedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteUserProfileDeleted(value: UserDeleteResult, failure?: Failure): Case<UserDeleteResult> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteUserProfileProviderRejected(value: UserDeleteResult, failure?: Failure): Case<UserDeleteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteUserProfileInvalidResponse(value: UserDeleteResult, failure?: Failure): Case<UserDeleteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteUserProfileDefect(value: UserDeleteResult, failure?: Failure): Case<UserDeleteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteUserProfile. */
+export function deleteUserProfileRetry(failure: Failure, retryAfterMs = 0): Case<UserDeleteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteUserProfile. */
+export function deleteUserProfileDeletedDefault(): Case<UserDeleteResult> {
+  const value = UserDeleteResultSchema.parse({"deleted":1,"externalId":"sample-user-1"});
+  return branchCase("deleted", value);
+}
+/** Default deleteUserProfile scenario. */
+export function deleteUserProfileDefault(): Case<UserDeleteResult> { return deleteUserProfileDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listCampaignsListed(value: CampaignsList, failure?: Failure): Case<CampaignsList> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCampaignsProviderRejected(value: CampaignsList, failure?: Failure): Case<CampaignsList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCampaignsInvalidResponse(value: CampaignsList, failure?: Failure): Case<CampaignsList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCampaignsDefect(value: CampaignsList, failure?: Failure): Case<CampaignsList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCampaigns. */
+export function listCampaignsRetry(failure: Failure, retryAfterMs = 0): Case<CampaignsList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCampaigns. */
+export function listCampaignsListedDefault(): Case<CampaignsList> {
+  const value = CampaignsListSchema.parse({"campaigns":[{"id":"sample-campaign-1","name":"Sample campaign"}]});
+  return branchCase("listed", value);
+}
+/** Default listCampaigns scenario. */
+export function listCampaignsDefault(): Case<CampaignsList> { return listCampaignsListedDefault(); }
+
+/** Script the listed branch. */
+export function listCanvasesListed(value: CanvasesList, failure?: Failure): Case<CanvasesList> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCanvasesProviderRejected(value: CanvasesList, failure?: Failure): Case<CanvasesList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCanvasesInvalidResponse(value: CanvasesList, failure?: Failure): Case<CanvasesList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCanvasesDefect(value: CanvasesList, failure?: Failure): Case<CanvasesList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCanvases. */
+export function listCanvasesRetry(failure: Failure, retryAfterMs = 0): Case<CanvasesList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCanvases. */
+export function listCanvasesListedDefault(): Case<CanvasesList> {
+  const value = CanvasesListSchema.parse({"canvases":[{"id":"sample-canvas-1","name":"Sample Canvas"}]});
+  return branchCase("listed", value);
+}
+/** Default listCanvases scenario. */
+export function listCanvasesDefault(): Case<CanvasesList> { return listCanvasesListedDefault(); }
+
+/** Script the listed branch. */
+export function listSegmentsListed(value: SegmentsList, failure?: Failure): Case<SegmentsList> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSegmentsProviderRejected(value: SegmentsList, failure?: Failure): Case<SegmentsList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSegmentsInvalidResponse(value: SegmentsList, failure?: Failure): Case<SegmentsList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSegmentsDefect(value: SegmentsList, failure?: Failure): Case<SegmentsList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSegments. */
+export function listSegmentsRetry(failure: Failure, retryAfterMs = 0): Case<SegmentsList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSegments. */
+export function listSegmentsListedDefault(): Case<SegmentsList> {
+  const value = SegmentsListSchema.parse({"segments":[{"analyticsTrackingEnabled":true,"id":"sample-segment-1","name":"Sample segment"}]});
+  return branchCase("listed", value);
+}
+/** Default listSegments scenario. */
+export function listSegmentsDefault(): Case<SegmentsList> { return listSegmentsListedDefault(); }
 
 /** Script the found branch. */
 export function getUserProfileFound(value: UserProfile, failure?: Failure): Case<UserProfile> { return branchCase("found", value, failure); }
@@ -45,17 +242,45 @@ export function getUserProfileUserMissing(): Case<UserProfile> {
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #triggerCampaignSend: MockMutation<TriggerCampaignSendInput, TargetedSendResult>;
+  readonly #triggerCanvasSend: MockMutation<TriggerCanvasSendInput, TargetedSendResult>;
+  readonly #updateUserProfile: MockMutation<UpdateUserProfileInput, UserWriteResult>;
+  readonly #deleteUserProfile: MockMutation<DeleteUserProfileInput, UserDeleteResult>;
+  readonly #listCampaigns: MockQuery<ListCampaignsInput, CampaignsList>;
+  readonly #listCanvases: MockQuery<ListCanvasesInput, CanvasesList>;
+  readonly #listSegments: MockQuery<ListSegmentsInput, SegmentsList>;
   readonly #getUserProfile: MockQuery<GetUserProfileInput, UserProfile>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#triggerCampaignSend = newMutation<TriggerCampaignSendInput, TargetedSendResult>(TriggerCampaignSendDefinition).default(triggerCampaignSendDefault());
+    this.#triggerCanvasSend = newMutation<TriggerCanvasSendInput, TargetedSendResult>(TriggerCanvasSendDefinition).default(triggerCanvasSendDefault());
+    this.#updateUserProfile = newMutation<UpdateUserProfileInput, UserWriteResult>(UpdateUserProfileDefinition).default(updateUserProfileDefault());
+    this.#deleteUserProfile = newMutation<DeleteUserProfileInput, UserDeleteResult>(DeleteUserProfileDefinition).default(deleteUserProfileDefault());
+    this.#listCampaigns = newQuery<ListCampaignsInput, CampaignsList>(ListCampaignsDefinition).default(listCampaignsDefault());
+    this.#listCanvases = newQuery<ListCanvasesInput, CanvasesList>(ListCanvasesDefinition).default(listCanvasesDefault());
+    this.#listSegments = newQuery<ListSegmentsInput, SegmentsList>(ListSegmentsDefinition).default(listSegmentsDefault());
     this.#getUserProfile = newQuery<GetUserProfileInput, UserProfile>(GetUserProfileDefinition).default(getUserProfileDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  triggerCampaignSend(): MockMutation<TriggerCampaignSendInput, TargetedSendResult> { return this.#triggerCampaignSend; }
+  triggerCanvasSend(): MockMutation<TriggerCanvasSendInput, TargetedSendResult> { return this.#triggerCanvasSend; }
+  updateUserProfile(): MockMutation<UpdateUserProfileInput, UserWriteResult> { return this.#updateUserProfile; }
+  deleteUserProfile(): MockMutation<DeleteUserProfileInput, UserDeleteResult> { return this.#deleteUserProfile; }
+  listCampaigns(): MockQuery<ListCampaignsInput, CampaignsList> { return this.#listCampaigns; }
+  listCanvases(): MockQuery<ListCanvasesInput, CanvasesList> { return this.#listCanvases; }
+  listSegments(): MockQuery<ListSegmentsInput, SegmentsList> { return this.#listSegments; }
   getUserProfile(): MockQuery<GetUserProfileInput, UserProfile> { return this.#getUserProfile; }
   assertNoFailures(): void {
+    this.#triggerCampaignSend.assertNoFailures();
+    this.#triggerCanvasSend.assertNoFailures();
+    this.#updateUserProfile.assertNoFailures();
+    this.#deleteUserProfile.assertNoFailures();
+    this.#listCampaigns.assertNoFailures();
+    this.#listCanvases.assertNoFailures();
+    this.#listSegments.assertNoFailures();
     this.#getUserProfile.assertNoFailures();
   }
 }

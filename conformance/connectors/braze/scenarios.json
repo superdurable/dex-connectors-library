@@ -2597,6 +2597,82 @@
           "state": "claimed"
         }
       }
+    },
+    {
+      "callId": "57929502-202e-5eb7-83a6-de0b7334237f",
+      "exchanges": [
+        {
+          "body": "{\"message\":\"success\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/users/track",
+          "requestBody": {
+            "attributes": [
+              {
+                "email": "büro@example.com",
+                "external_id": "sample-user-1",
+                "first_name": "Avery",
+                "last_name": "Reader"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-rest-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "accepted",
+        "failureKind": "",
+        "output": {
+          "externalId": "sample-user-1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "57929502-202e-5eb7-83a6-de0b7334237f",
+      "input": {
+        "email": "büro@example.com",
+        "externalId": "sample-user-1",
+        "firstName": "Avery",
+        "lastName": "Reader"
+      },
+      "name": "updateUserProfile-international-address",
+      "operation": "updateUserProfile"
+    },
+    {
+      "callId": "57929502-202e-5eb7-83a6-de0b7334237f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "externalId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "57929502-202e-5eb7-83a6-de0b7334237f",
+      "input": {
+        "email": "a@",
+        "externalId": "sample-user-1"
+      },
+      "name": "updateUserProfile-missing-address-domain",
+      "operation": "updateUserProfile"
     }
   ],
   "schemaVersion": 1

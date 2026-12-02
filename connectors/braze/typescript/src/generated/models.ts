@@ -64,6 +64,106 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** TriggerCampaignSendInput targets one existing user in an API-triggered campaign. */
+export interface TriggerCampaignSendInput {
+  /** CampaignID comes from a campaign configured for API-triggered delivery. */
+  "campaignId": string;
+  /** ExternalID is the existing user's external ID. */
+  "externalId": string;
+}
+/** TargetedSendResult contains the Braze dispatch identifier. */
+export interface TargetedSendResult {
+  /** DispatchID identifies Braze's accepted transmission. */
+  "dispatchId": string;
+}
+/** TriggerCanvasSendInput targets one existing user in an API-triggered Canvas. */
+export interface TriggerCanvasSendInput {
+  /** CanvasID comes from a Canvas configured for API-triggered delivery. */
+  "canvasId": string;
+  /** ExternalID is the existing user's external ID. */
+  "externalId": string;
+}
+/** UpdateUserProfileInput sets only supplied absolute attributes on one external user. */
+export interface UpdateUserProfileInput {
+  /** ExternalID identifies the profile and may create it when absent. */
+  "externalId": string;
+  /** FirstName replaces the given name when supplied. */
+  "firstName"?: string | undefined;
+  /** LastName replaces the family name when supplied. */
+  "lastName"?: string | undefined;
+  /** Email replaces the contact email when supplied. */
+  "email"?: string | undefined;
+}
+/** UserWriteResult identifies the profile whose update Braze accepted for processing. */
+export interface UserWriteResult {
+  /** ExternalID is the submitted application user ID. */
+  "externalId": string;
+}
+/** DeleteUserProfileInput selects one user profile for permanent deletion. */
+export interface DeleteUserProfileInput {
+  /** ExternalID is the application's user ID. */
+  "externalId": string;
+}
+/** UserDeleteResult reports how many user profiles Braze queued for deletion. */
+export interface UserDeleteResult {
+  /** ExternalID is the submitted application user ID. */
+  "externalId": string;
+  /** Deleted is the number of matched profiles. */
+  "deleted": number;
+}
+/** ListCampaignsInput selects one page of up to 100 campaigns, beginning at zero. */
+export interface ListCampaignsInput {
+  /** Page is a non-negative zero-based page number. */
+  "page": number;
+}
+/** CampaignIdentity contains the public identity of a campaign. */
+export interface CampaignIdentity {
+  /** ID is the campaign API identifier. */
+  "id": string;
+  /** Name is the campaign display name. */
+  "name": string;
+}
+/** CampaignsList contains one campaign page. */
+export interface CampaignsList {
+  /** Campaigns is the page of campaign identities. */
+  "campaigns": Array<CampaignIdentity> | null;
+}
+/** ListCanvasesInput selects one page of up to 100 Canvases, beginning at zero. */
+export interface ListCanvasesInput {
+  /** Page is a non-negative zero-based page number. */
+  "page": number;
+}
+/** CanvasIdentity contains the public identity of a Canvas. */
+export interface CanvasIdentity {
+  /** ID is the Canvas API identifier. */
+  "id": string;
+  /** Name is the Canvas display name. */
+  "name": string;
+}
+/** CanvasesList contains one Canvas page. */
+export interface CanvasesList {
+  /** Canvases is the page of Canvas identities. */
+  "canvases": Array<CanvasIdentity> | null;
+}
+/** ListSegmentsInput selects one page of up to 100 segments, beginning at zero. */
+export interface ListSegmentsInput {
+  /** Page is a non-negative zero-based page number. */
+  "page": number;
+}
+/** SegmentIdentity contains the public identity and tracking setting of a segment. */
+export interface SegmentIdentity {
+  /** ID is the segment API identifier. */
+  "id": string;
+  /** Name is the segment display name. */
+  "name": string;
+  /** AnalyticsTrackingEnabled reports whether Braze tracks segment analytics. */
+  "analyticsTrackingEnabled": boolean;
+}
+/** SegmentsList contains one segment page. */
+export interface SegmentsList {
+  /** Segments is the page of segment identities. */
+  "segments": Array<SegmentIdentity> | null;
+}
 /** GetUserProfileInput selects a Braze user by the application's external ID. */
 export interface GetUserProfileInput {
   /** ExternalID is a non-secret stable application user ID. */
@@ -82,6 +182,96 @@ export interface UserProfile {
   /** Email is the optional email address. */
   "email"?: string | undefined;
 }
+
+/** Runtime validator for TriggerCampaignSendInput. */
+export const TriggerCampaignSendInputSchema = z.strictObject({
+  "campaignId": z.string(),
+  "externalId": z.string(),
+}) satisfies z.ZodType<TriggerCampaignSendInput>;
+
+/** Runtime validator for TargetedSendResult. */
+export const TargetedSendResultSchema = z.strictObject({
+  "dispatchId": z.string(),
+}) satisfies z.ZodType<TargetedSendResult>;
+
+/** Runtime validator for TriggerCanvasSendInput. */
+export const TriggerCanvasSendInputSchema = z.strictObject({
+  "canvasId": z.string(),
+  "externalId": z.string(),
+}) satisfies z.ZodType<TriggerCanvasSendInput>;
+
+/** Runtime validator for UpdateUserProfileInput. */
+export const UpdateUserProfileInputSchema = z.strictObject({
+  "externalId": z.string(),
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+  "email": z.string().optional(),
+}) satisfies z.ZodType<UpdateUserProfileInput>;
+
+/** Runtime validator for UserWriteResult. */
+export const UserWriteResultSchema = z.strictObject({
+  "externalId": z.string(),
+}) satisfies z.ZodType<UserWriteResult>;
+
+/** Runtime validator for DeleteUserProfileInput. */
+export const DeleteUserProfileInputSchema = z.strictObject({
+  "externalId": z.string(),
+}) satisfies z.ZodType<DeleteUserProfileInput>;
+
+/** Runtime validator for UserDeleteResult. */
+export const UserDeleteResultSchema = z.strictObject({
+  "externalId": z.string(),
+  "deleted": z.number().int(),
+}) satisfies z.ZodType<UserDeleteResult>;
+
+/** Runtime validator for ListCampaignsInput. */
+export const ListCampaignsInputSchema = z.strictObject({
+  "page": z.number().int(),
+}) satisfies z.ZodType<ListCampaignsInput>;
+
+/** Runtime validator for CampaignIdentity. */
+export const CampaignIdentitySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CampaignIdentity>;
+
+/** Runtime validator for CampaignsList. */
+export const CampaignsListSchema = z.strictObject({
+  "campaigns": z.array(CampaignIdentitySchema).nullable(),
+}) satisfies z.ZodType<CampaignsList>;
+
+/** Runtime validator for ListCanvasesInput. */
+export const ListCanvasesInputSchema = z.strictObject({
+  "page": z.number().int(),
+}) satisfies z.ZodType<ListCanvasesInput>;
+
+/** Runtime validator for CanvasIdentity. */
+export const CanvasIdentitySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CanvasIdentity>;
+
+/** Runtime validator for CanvasesList. */
+export const CanvasesListSchema = z.strictObject({
+  "canvases": z.array(CanvasIdentitySchema).nullable(),
+}) satisfies z.ZodType<CanvasesList>;
+
+/** Runtime validator for ListSegmentsInput. */
+export const ListSegmentsInputSchema = z.strictObject({
+  "page": z.number().int(),
+}) satisfies z.ZodType<ListSegmentsInput>;
+
+/** Runtime validator for SegmentIdentity. */
+export const SegmentIdentitySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "analyticsTrackingEnabled": z.boolean(),
+}) satisfies z.ZodType<SegmentIdentity>;
+
+/** Runtime validator for SegmentsList. */
+export const SegmentsListSchema = z.strictObject({
+  "segments": z.array(SegmentIdentitySchema).nullable(),
+}) satisfies z.ZodType<SegmentsList>;
 
 /** Runtime validator for GetUserProfileInput. */
 export const GetUserProfileInputSchema = z.strictObject({
