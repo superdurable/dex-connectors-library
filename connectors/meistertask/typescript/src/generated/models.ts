@@ -115,6 +115,13 @@ export interface DeletedChecklistItem {
   /** ChecklistItemID is the ID submitted for deletion. */
   "checklistItemId": string;
 }
+/** CreateChecklistItemInput names a new checklist. */
+export interface CreateChecklistItemInput {
+  /** ChecklistID is the positive parent checklist ID. */
+  "checklistId": string;
+  /** Name is the nonempty checklist name. */
+  "name": string;
+}
 /** ListTaskChecklistsInput selects a task and one page of checklists. */
 export interface ListTaskChecklistsInput {
   /** TaskID is the positive parent task ID. */
@@ -161,6 +168,13 @@ export interface DeleteChecklistInput {
 export interface DeletedChecklist {
   /** ChecklistID is the ID submitted for deletion. */
   "checklistId": string;
+}
+/** CreateTaskChecklistInput names a new checklist. */
+export interface CreateTaskChecklistInput {
+  /** TaskID is the positive parent task ID. */
+  "taskId": string;
+  /** Name is the nonempty checklist name. */
+  "name": string;
 }
 /** ListProjectLabelsInput identifies a project. */
 export interface ListProjectLabelsInput {
@@ -214,6 +228,13 @@ export interface RemovedTaskLabel {
   /** TaskLabelID is the ID submitted for deletion. */
   "taskLabelId": string;
 }
+/** AddTaskLabelInput attaches one project label to a task. */
+export interface AddTaskLabelInput {
+  /** TaskID is the positive parent task ID. */
+  "taskId": string;
+  /** LabelID is the positive project label ID. */
+  "labelId": string;
+}
 /** ListCommentsInput selects a task and one page of comments. */
 export interface ListCommentsInput {
   /** TaskID is the positive parent task ID. */
@@ -253,6 +274,13 @@ export interface DeleteCommentInput {
 export interface DeletedComment {
   /** CommentID is the ID submitted for deletion. */
   "commentId": string;
+}
+/** CreateCommentInput adds Markdown text to one task. */
+export interface CreateCommentInput {
+  /** TaskID is the positive parent task ID. */
+  "taskId": string;
+  /** Text is the nonempty Markdown comment text. */
+  "text": string;
 }
 /** ListSectionsInput selects one page of sections. */
 export interface ListSectionsInput {
@@ -295,6 +323,13 @@ export interface UpdateSectionInput {
   /** Status is 1 active or 2 trashed. */
   "status"?: number | undefined;
 }
+/** CreateSectionInput names a new section. */
+export interface CreateSectionInput {
+  /** ProjectID is the positive parent project ID. */
+  "projectId": string;
+  /** Name is the nonempty section name. */
+  "name": string;
+}
 /** ListProjectsInput selects one page of projects. */
 export interface ListProjectsInput {
   /** Page is one-based; zero selects the first page. */
@@ -335,6 +370,13 @@ export interface UpdateProjectInput {
   "notes"?: string | undefined;
   /** Status is 1 active, 4 trashed, or 5 archived. */
   "status"?: number | undefined;
+}
+/** CreateProjectInput names a new project. */
+export interface CreateProjectInput {
+  /** Name is the nonempty project name. */
+  "name": string;
+  /** Notes is optional plain-text project detail; blank omits it. */
+  "notes": string;
 }
 /** ListTasksInput selects one page from the MeisterTask tasks collection. */
 export interface ListTasksInput {
@@ -383,6 +425,15 @@ export interface UpdateTaskInput {
   /** Due replaces the due date with an RFC 3339 timestamp. */
   "due"?: string | undefined;
 }
+/** CreateTaskInput names a task and its parent section. */
+export interface CreateTaskInput {
+  /** SectionID is the positive section ID from MeisterTask. */
+  "sectionId": string;
+  /** Name is the nonempty new task name. */
+  "name": string;
+  /** Notes is optional plain-text task detail; blank creates no notes. */
+  "notes": string;
+}
 
 /** Runtime validator for ListChecklistItemsInput. */
 export const ListChecklistItemsInputSchema = z.strictObject({
@@ -427,6 +478,12 @@ export const DeletedChecklistItemSchema = z.strictObject({
   "checklistItemId": z.string(),
 }) satisfies z.ZodType<DeletedChecklistItem>;
 
+/** Runtime validator for CreateChecklistItemInput. */
+export const CreateChecklistItemInputSchema = z.strictObject({
+  "checklistId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateChecklistItemInput>;
+
 /** Runtime validator for ListTaskChecklistsInput. */
 export const ListTaskChecklistsInputSchema = z.strictObject({
   "taskId": z.string(),
@@ -467,6 +524,12 @@ export const DeleteChecklistInputSchema = z.strictObject({
 export const DeletedChecklistSchema = z.strictObject({
   "checklistId": z.string(),
 }) satisfies z.ZodType<DeletedChecklist>;
+
+/** Runtime validator for CreateTaskChecklistInput. */
+export const CreateTaskChecklistInputSchema = z.strictObject({
+  "taskId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateTaskChecklistInput>;
 
 /** Runtime validator for ListProjectLabelsInput. */
 export const ListProjectLabelsInputSchema = z.strictObject({
@@ -514,6 +577,12 @@ export const RemovedTaskLabelSchema = z.strictObject({
   "taskLabelId": z.string(),
 }) satisfies z.ZodType<RemovedTaskLabel>;
 
+/** Runtime validator for AddTaskLabelInput. */
+export const AddTaskLabelInputSchema = z.strictObject({
+  "taskId": z.string(),
+  "labelId": z.string(),
+}) satisfies z.ZodType<AddTaskLabelInput>;
+
 /** Runtime validator for ListCommentsInput. */
 export const ListCommentsInputSchema = z.strictObject({
   "taskId": z.string(),
@@ -549,6 +618,12 @@ export const DeletedCommentSchema = z.strictObject({
   "commentId": z.string(),
 }) satisfies z.ZodType<DeletedComment>;
 
+/** Runtime validator for CreateCommentInput. */
+export const CreateCommentInputSchema = z.strictObject({
+  "taskId": z.string(),
+  "text": z.string(),
+}) satisfies z.ZodType<CreateCommentInput>;
+
 /** Runtime validator for ListSectionsInput. */
 export const ListSectionsInputSchema = z.strictObject({
   "page": z.number().int(),
@@ -582,6 +657,12 @@ export const UpdateSectionInputSchema = z.strictObject({
   "status": z.number().int().optional(),
 }) satisfies z.ZodType<UpdateSectionInput>;
 
+/** Runtime validator for CreateSectionInput. */
+export const CreateSectionInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateSectionInput>;
+
 /** Runtime validator for ListProjectsInput. */
 export const ListProjectsInputSchema = z.strictObject({
   "page": z.number().int(),
@@ -614,6 +695,12 @@ export const UpdateProjectInputSchema = z.strictObject({
   "notes": z.string().optional(),
   "status": z.number().int().optional(),
 }) satisfies z.ZodType<UpdateProjectInput>;
+
+/** Runtime validator for CreateProjectInput. */
+export const CreateProjectInputSchema = z.strictObject({
+  "name": z.string(),
+  "notes": z.string(),
+}) satisfies z.ZodType<CreateProjectInput>;
 
 /** Runtime validator for ListTasksInput. */
 export const ListTasksInputSchema = z.strictObject({
@@ -650,3 +737,10 @@ export const UpdateTaskInputSchema = z.strictObject({
   "sectionId": z.number().int().optional(),
   "due": z.string().optional(),
 }) satisfies z.ZodType<UpdateTaskInput>;
+
+/** Runtime validator for CreateTaskInput. */
+export const CreateTaskInputSchema = z.strictObject({
+  "sectionId": z.string(),
+  "name": z.string(),
+  "notes": z.string(),
+}) satisfies z.ZodType<CreateTaskInput>;

@@ -17,7 +17,7 @@ from dex_connectors.sdk import (
 )
 
 from ..connection import Connection
-from ..models import ChecklistItemSummary, ChecklistItemsPage, ChecklistSummary, CommentSummary, CommentsPage, DeleteChecklistInput, DeleteChecklistItemInput, DeleteCommentInput, DeletedChecklist, DeletedChecklistItem, DeletedComment, GetChecklistInput, GetChecklistItemInput, GetCommentInput, GetProjectInput, GetSectionInput, GetTaskInput, ListChecklistItemsInput, ListCommentsInput, ListProjectLabelsInput, ListProjectsInput, ListSectionsInput, ListTaskChecklistsInput, ListTaskLabelsInput, ListTasksInput, ProjectLabels, ProjectSummary, ProjectsPage, RemoveTaskLabelInput, RemovedTaskLabel, SectionSummary, SectionsPage, TaskChecklistsPage, TaskLabels, TaskSummary, TasksPage, UpdateChecklistInput, UpdateChecklistItemInput, UpdateProjectInput, UpdateSectionInput, UpdateTaskInput
+from ..models import AddTaskLabelInput, ChecklistItemSummary, ChecklistItemsPage, ChecklistSummary, CommentSummary, CommentsPage, CreateChecklistItemInput, CreateCommentInput, CreateProjectInput, CreateSectionInput, CreateTaskChecklistInput, CreateTaskInput, DeleteChecklistInput, DeleteChecklistItemInput, DeleteCommentInput, DeletedChecklist, DeletedChecklistItem, DeletedComment, GetChecklistInput, GetChecklistItemInput, GetCommentInput, GetProjectInput, GetSectionInput, GetTaskInput, ListChecklistItemsInput, ListCommentsInput, ListProjectLabelsInput, ListProjectsInput, ListSectionsInput, ListTaskChecklistsInput, ListTaskLabelsInput, ListTasksInput, ProjectLabels, ProjectSummary, ProjectsPage, RemoveTaskLabelInput, RemovedTaskLabel, SectionSummary, SectionsPage, TaskChecklistsPage, TaskLabelSummary, TaskLabels, TaskSummary, TasksPage, UpdateChecklistInput, UpdateChecklistItemInput, UpdateProjectInput, UpdateSectionInput, UpdateTaskInput
 
 StepInput = TypeVar("StepInput")
 
@@ -139,6 +139,8 @@ def new_update_checklist_item_step(
     defect: dex.StepTarget[MutationResult[ChecklistItemSummary]] | None = None,
     result_attribute: dex.Attribute[MutationResult[ChecklistItemSummary]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateChecklistItemInput, ChecklistItemSummary]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("MeisterTask Step connection name must match its connection reference")
@@ -191,6 +193,8 @@ def new_delete_checklist_item_step(
     defect: dex.StepTarget[MutationResult[DeletedChecklistItem]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedChecklistItem]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteChecklistItemInput, DeletedChecklistItem]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("MeisterTask Step connection name must match its connection reference")
@@ -226,6 +230,58 @@ def new_delete_checklist_item_step(
     )
 
 setattr(new_delete_checklist_item_step, '__module__', 'dex_connectors.meistertask.steps')
+
+def new_create_checklist_item_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateChecklistItemInput],
+    created: dex.StepTarget[MutationResult[ChecklistItemSummary]],
+    provider_rejected: dex.StepTarget[MutationResult[ChecklistItemSummary]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[ChecklistItemSummary]] | None = None,
+    defect: dex.StepTarget[MutationResult[ChecklistItemSummary]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[ChecklistItemSummary]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateChecklistItemInput, ChecklistItemSummary]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("MeisterTask Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("MeisterTask Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("MeisterTask Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_checklist_item"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_checklist_item_step, '__module__', 'dex_connectors.meistertask.steps')
 
 def new_list_task_checklists_step(
     *,
@@ -345,6 +401,8 @@ def new_update_checklist_step(
     defect: dex.StepTarget[MutationResult[ChecklistSummary]] | None = None,
     result_attribute: dex.Attribute[MutationResult[ChecklistSummary]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateChecklistInput, ChecklistSummary]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("MeisterTask Step connection name must match its connection reference")
@@ -397,6 +455,8 @@ def new_delete_checklist_step(
     defect: dex.StepTarget[MutationResult[DeletedChecklist]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedChecklist]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteChecklistInput, DeletedChecklist]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("MeisterTask Step connection name must match its connection reference")
@@ -432,6 +492,58 @@ def new_delete_checklist_step(
     )
 
 setattr(new_delete_checklist_step, '__module__', 'dex_connectors.meistertask.steps')
+
+def new_create_task_checklist_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateTaskChecklistInput],
+    created: dex.StepTarget[MutationResult[ChecklistSummary]],
+    provider_rejected: dex.StepTarget[MutationResult[ChecklistSummary]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[ChecklistSummary]] | None = None,
+    defect: dex.StepTarget[MutationResult[ChecklistSummary]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[ChecklistSummary]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateTaskChecklistInput, ChecklistSummary]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("MeisterTask Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("MeisterTask Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("MeisterTask Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_task_checklist"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_task_checklist_step, '__module__', 'dex_connectors.meistertask.steps')
 
 def new_list_project_labels_step(
     *,
@@ -547,6 +659,8 @@ def new_remove_task_label_step(
     defect: dex.StepTarget[MutationResult[RemovedTaskLabel]] | None = None,
     result_attribute: dex.Attribute[MutationResult[RemovedTaskLabel]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, RemoveTaskLabelInput, RemovedTaskLabel]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("MeisterTask Step connection name must match its connection reference")
@@ -582,6 +696,58 @@ def new_remove_task_label_step(
     )
 
 setattr(new_remove_task_label_step, '__module__', 'dex_connectors.meistertask.steps')
+
+def new_add_task_label_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], AddTaskLabelInput],
+    added: dex.StepTarget[MutationResult[TaskLabelSummary]],
+    provider_rejected: dex.StepTarget[MutationResult[TaskLabelSummary]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[TaskLabelSummary]] | None = None,
+    defect: dex.StepTarget[MutationResult[TaskLabelSummary]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[TaskLabelSummary]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, AddTaskLabelInput, TaskLabelSummary]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("MeisterTask Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("MeisterTask Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("MeisterTask Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "added": added,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "add_task_label"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_add_task_label_step, '__module__', 'dex_connectors.meistertask.steps')
 
 def new_list_comments_step(
     *,
@@ -700,6 +866,8 @@ def new_delete_comment_step(
     defect: dex.StepTarget[MutationResult[DeletedComment]] | None = None,
     result_attribute: dex.Attribute[MutationResult[DeletedComment]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, DeleteCommentInput, DeletedComment]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("MeisterTask Step connection name must match its connection reference")
@@ -735,6 +903,58 @@ def new_delete_comment_step(
     )
 
 setattr(new_delete_comment_step, '__module__', 'dex_connectors.meistertask.steps')
+
+def new_create_comment_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateCommentInput],
+    created: dex.StepTarget[MutationResult[CommentSummary]],
+    provider_rejected: dex.StepTarget[MutationResult[CommentSummary]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[CommentSummary]] | None = None,
+    defect: dex.StepTarget[MutationResult[CommentSummary]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[CommentSummary]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateCommentInput, CommentSummary]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("MeisterTask Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("MeisterTask Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("MeisterTask Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_comment"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_comment_step, '__module__', 'dex_connectors.meistertask.steps')
 
 def new_list_sections_step(
     *,
@@ -854,6 +1074,8 @@ def new_update_section_step(
     defect: dex.StepTarget[MutationResult[SectionSummary]] | None = None,
     result_attribute: dex.Attribute[MutationResult[SectionSummary]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateSectionInput, SectionSummary]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("MeisterTask Step connection name must match its connection reference")
@@ -891,6 +1113,58 @@ def new_update_section_step(
     )
 
 setattr(new_update_section_step, '__module__', 'dex_connectors.meistertask.steps')
+
+def new_create_section_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateSectionInput],
+    created: dex.StepTarget[MutationResult[SectionSummary]],
+    provider_rejected: dex.StepTarget[MutationResult[SectionSummary]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[SectionSummary]] | None = None,
+    defect: dex.StepTarget[MutationResult[SectionSummary]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[SectionSummary]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateSectionInput, SectionSummary]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("MeisterTask Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("MeisterTask Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("MeisterTask Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_section"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_section_step, '__module__', 'dex_connectors.meistertask.steps')
 
 def new_list_projects_step(
     *,
@@ -1010,6 +1284,8 @@ def new_update_project_step(
     defect: dex.StepTarget[MutationResult[ProjectSummary]] | None = None,
     result_attribute: dex.Attribute[MutationResult[ProjectSummary]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateProjectInput, ProjectSummary]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("MeisterTask Step connection name must match its connection reference")
@@ -1047,6 +1323,58 @@ def new_update_project_step(
     )
 
 setattr(new_update_project_step, '__module__', 'dex_connectors.meistertask.steps')
+
+def new_create_project_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateProjectInput],
+    created: dex.StepTarget[MutationResult[ProjectSummary]],
+    provider_rejected: dex.StepTarget[MutationResult[ProjectSummary]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[ProjectSummary]] | None = None,
+    defect: dex.StepTarget[MutationResult[ProjectSummary]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[ProjectSummary]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateProjectInput, ProjectSummary]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("MeisterTask Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("MeisterTask Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("MeisterTask Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_project"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_project_step, '__module__', 'dex_connectors.meistertask.steps')
 
 def new_list_tasks_step(
     *,
@@ -1166,6 +1494,8 @@ def new_update_task_step(
     defect: dex.StepTarget[MutationResult[TaskSummary]] | None = None,
     result_attribute: dex.Attribute[MutationResult[TaskSummary]] | None = None,
     step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
 ) -> MutationStep[StepInput, UpdateTaskInput, TaskSummary]:
     if connection is None or connection.reference.name != connection_name:
         raise ValueError("MeisterTask Step connection name must match its connection reference")
@@ -1203,6 +1533,58 @@ def new_update_task_step(
     )
 
 setattr(new_update_task_step, '__module__', 'dex_connectors.meistertask.steps')
+
+def new_create_task_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateTaskInput],
+    created: dex.StepTarget[MutationResult[TaskSummary]],
+    provider_rejected: dex.StepTarget[MutationResult[TaskSummary]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[TaskSummary]] | None = None,
+    defect: dex.StepTarget[MutationResult[TaskSummary]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[TaskSummary]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateTaskInput, TaskSummary]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("MeisterTask Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("MeisterTask Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("MeisterTask Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_task"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_task_step, '__module__', 'dex_connectors.meistertask.steps')
 
 
 def _bound_operation(connection: Connection, operation_name: str) -> Any:

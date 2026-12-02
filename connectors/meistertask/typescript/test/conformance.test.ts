@@ -6,35 +6,9 @@ import { RetryError, runMutation, SecretString, StaticCredentialProvider, type C
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { MeisterTaskClient } from '../src/client.js';
 import * as models from '../src/generated/models.js';
-import { answerRecordedRequest, invokeProductionMutation, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
+import { answerRecordedRequest, invokeProductionMutation, loadScenarios, replay, scenarioCall, type ExchangeRecorder, type HeartbeatContext, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
-const operations = new Set([
-  'updateChecklistItem',
-  'deleteChecklistItem',
-  'updateChecklist',
-  'deleteChecklist',
-  'removeTaskLabel',
-  'deleteComment',
-  'updateSection',
-  'updateProject',
-  'updateTask',
-
-  'getChecklist',
-  'getChecklistItem',
-  'getComment',
-  'getProject',
-  'getSection',
-  'getTask',
-  'listChecklistItems',
-  'listComments',
-  'listProjectLabels',
-  'listProjects',
-  'listSections',
-  'listTaskChecklists',
-  'listTaskLabels',
-  'listTasks',
-]);
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/meistertask/scenarios.json', import.meta.url)).filter(scenario => operations.has(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/meistertask/scenarios.json', import.meta.url));
 const connection = { provider: 'meistertask', name: 'meistertask' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeMeisterTask, '/api'));
 
@@ -43,16 +17,13 @@ function productionMutation<Input, Output>(operation: Mutation<Input, Output>, c
     recording => runMutation(recording as Mutation<Input, Output>, call, input), error => error instanceof RetryError);
 }
 
-async function invokeMeisterTask(scenario: Scenario, recorder: ExchangeRecorder) {
+async function invokeMeisterTask(scenario: Scenario, recorder: ExchangeRecorder, context: HeartbeatContext) {
   const credentials: Array<[typeof connection, { apiToken: SecretString }]> = [[connection, { apiToken: new SecretString('sample-meistertask-api-token') }]];
   const client = new MeisterTaskClient({ baseUrl: 'http://127.0.0.1:12345/api' }, new StaticCredentialProvider(credentials), {
     send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
   });
-  const call: Call = {
-    context: { flowId: 'meistertask-conformance', cancellationSignal: new AbortController().signal } as Call['context'],
-    id: scenario.callId, connection, operation: { connectorId: 'meistertask', operationId: scenario.operation },
-    reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false,
-  };
+  const call = scenarioCall(scenario, connection, 'meistertask', context,
+    { reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false }) as Call;
   if (scenario.operation === 'getTask') return client.getTask().invoke(call, models.GetTaskInputSchema.parse(scenario.input));
   if (scenario.operation === 'listChecklistItems') return client.listChecklistItems().invoke(call, models.ListChecklistItemsInputSchema.parse(scenario.input));
   if (scenario.operation === 'getChecklistItem') return client.getChecklistItem().invoke(call, models.GetChecklistItemInputSchema.parse(scenario.input));
@@ -76,5 +47,12 @@ async function invokeMeisterTask(scenario: Scenario, recorder: ExchangeRecorder)
   if (scenario.operation === 'updateSection') return productionMutation(client.updateSection(), call, models.UpdateSectionInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'updateProject') return productionMutation(client.updateProject(), call, models.UpdateProjectInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'updateTask') return productionMutation(client.updateTask(), call, models.UpdateTaskInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createChecklistItem') return productionMutation(client.createChecklistItem(), call, models.CreateChecklistItemInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createTaskChecklist') return productionMutation(client.createTaskChecklist(), call, models.CreateTaskChecklistInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'addTaskLabel') return productionMutation(client.addTaskLabel(), call, models.AddTaskLabelInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createComment') return productionMutation(client.createComment(), call, models.CreateCommentInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createSection') return productionMutation(client.createSection(), call, models.CreateSectionInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createProject') return productionMutation(client.createProject(), call, models.CreateProjectInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createTask') return productionMutation(client.createTask(), call, models.CreateTaskInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown MeisterTask operation ${scenario.operation}`);
 }

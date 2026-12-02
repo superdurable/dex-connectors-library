@@ -25,6 +25,7 @@ abstract class ResourceQuery<Input, Output> implements Query<Input, Output> {
     if (exchange.status === 404 && this.branch === 'found') return this.terminal('notFound', 'NOT_FOUND', 'MeisterTask did not expose the resource');
     if (exchange.status !== 200) return this.terminal('providerRejected', 'PROVIDER_REJECTION', 'MeisterTask rejected the request');
     if (exchange.error === 'tooLarge') return this.terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'MeisterTask response exceeded the configured limit');
+    if (exchange.error) return this.retry('TRANSPORT', 'MeisterTask response was interrupted');
     try {
       return newQueryBranch(this.branch, decode(decodeProviderJSON(exchange.body)));
     } catch {
@@ -131,7 +132,8 @@ function decodeProjectLabelSummary(value: unknown, requested = "", parent = ""):
   };
 }
 
-function decodeTaskLabelSummary(value: unknown, requested = "", parent = ""): models.TaskLabelSummary {
+/** Verify tasklabel response metadata. */
+export function decodeTaskLabelSummary(value: unknown, requested = "", parent = ""): models.TaskLabelSummary {
   const raw = metadata(value);
   return { id: resourceID(raw, "id", requested),
     taskId: resourceID(raw, "task_id", parent),
@@ -139,7 +141,8 @@ function decodeTaskLabelSummary(value: unknown, requested = "", parent = ""): mo
   };
 }
 
-function decodeCommentSummary(value: unknown, requested = "", parent = ""): models.CommentSummary {
+/** Verify comment response metadata. */
+export function decodeCommentSummary(value: unknown, requested = "", parent = ""): models.CommentSummary {
   const raw = metadata(value);
   return { id: resourceID(raw, "id", requested),
     taskId: resourceID(raw, "task_id", parent),

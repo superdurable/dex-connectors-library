@@ -11,9 +11,10 @@ import { decodeChecklistItemSummary, decodeChecklistSummary, decodeProjectSummar
 type Payload = Record<string, string | number>;
 const refusalStatuses = new Set([400, 401, 403, 404, 411, 413, 414, 415, 422]);
 
-abstract class SafeMutation<Input, Output> implements Mutation<Input, Output> {
-  constructor(private readonly client: MeisterTaskClient, private readonly contract: MutationDefinition,
-    private readonly empty: () => Output, private readonly branch: string) {}
+/** Shared connector identity and outcome classification for repeat-safe mutations. */
+export abstract class SafeMutation<Input, Output> implements Mutation<Input, Output> {
+  constructor(protected readonly client: MeisterTaskClient, protected readonly contract: MutationDefinition,
+    protected readonly empty: () => Output, protected readonly branch: string) {}
 
   /** Return the manifest-generated Mutation definition. */
   definition(): MutationDefinition { return this.contract; }
@@ -41,23 +42,25 @@ abstract class SafeMutation<Input, Output> implements Mutation<Input, Output> {
     if (response.error === 'tooLarge') return method === 'PUT'
       ? this.retry('RESPONSE_TOO_LARGE', 'MeisterTask response exceeded the configured limit')
       : this.retry('TRANSPORT', 'MeisterTask response was interrupted');
+    if (response.error) return this.retry('TRANSPORT', 'MeisterTask response was interrupted');
     try { return newMutationBranch(this.branch, decode(response.body)); }
     catch { return this.retry('PROTOCOL', 'MeisterTask write response did not confirm the result'); }
   }
 
   protected defect(): MutationAttempt<Output> { return this.terminal('defect', 'VALIDATION', 'MeisterTask mutation input is invalid'); }
-  private terminal(branch: string, kind: Failure['kind'], message: string): MutationAttempt<Output> {
+  protected terminal(branch: string, kind: Failure['kind'], message: string): MutationAttempt<Output> {
     return newMutationBranch(branch, this.empty(), {}, this.failure(kind, message));
   }
-  private retry(kind: Failure['kind'], message: string, delay = 0): MutationAttempt<Output> {
+  protected retry(kind: Failure['kind'], message: string, delay = 0): MutationAttempt<Output> {
     return newMutationRetry(this.failure(kind, message), delay);
   }
-  private failure(kind: Failure['kind'], message: string): Failure {
+  protected failure(kind: Failure['kind'], message: string): Failure {
     return { provider: 'meistertask', operation: this.contract.operation.operationId, kind, message };
   }
 }
 
-function isDefiniteRefusal(status: number, body: Uint8Array): boolean {
+/** Confirm explicit rejection in an eligible provider response. */
+export function isDefiniteRefusal(status: number, body: Uint8Array): boolean {
   if (!refusalStatuses.has(status)) return false;
   let parsed: unknown;
   try { parsed = JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return false; }
@@ -75,7 +78,8 @@ function isEmptyObject(value: unknown): boolean {
   return value != null && typeof value === 'object' && !Array.isArray(value) && !Object.keys(value).length;
 }
 
-function isValidID(value: string | number): boolean {
+/** Validate a decimal MeisterTask resource identifier. */
+export function isValidID(value: string | number): boolean {
   return /^[1-9][0-9]{0,9}$/.test(String(value)) && Number(value) <= 2147483647;
 }
 

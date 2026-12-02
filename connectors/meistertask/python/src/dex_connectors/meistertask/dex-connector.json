@@ -232,6 +232,60 @@
       }
     },
     {
+      "name": "new_create_checklist_item_step",
+      "kind": "mutation",
+      "operationId": "createChecklistItem",
+      "inputType": "CreateChecklistItemInput",
+      "description": "Create a named item in a checklist.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateChecklistItemInput names a new checklist.",
+        "properties": {
+          "checklistId": {
+            "description": "ChecklistID is the positive parent checklist ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the nonempty checklist name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "checklistId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_task_checklists_step",
       "kind": "query",
       "operationId": "listTaskChecklists",
@@ -452,6 +506,60 @@
       }
     },
     {
+      "name": "new_create_task_checklist_step",
+      "kind": "mutation",
+      "operationId": "createTaskChecklist",
+      "inputType": "CreateTaskChecklistInput",
+      "description": "Create a named checklist on a task.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTaskChecklistInput names a new checklist.",
+        "properties": {
+          "name": {
+            "description": "Name is the nonempty checklist name.",
+            "type": "string"
+          },
+          "taskId": {
+            "description": "TaskID is the positive parent task ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_project_labels_step",
       "kind": "query",
       "operationId": "listProjectLabels",
@@ -594,6 +702,60 @@
         },
         "required": [
           "taskLabelId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_add_task_label_step",
+      "kind": "mutation",
+      "operationId": "addTaskLabel",
+      "inputType": "AddTaskLabelInput",
+      "description": "Attach one project label to a task.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "added",
+          "field": "added",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "AddTaskLabelInput attaches one project label to a task.",
+        "properties": {
+          "labelId": {
+            "description": "LabelID is the positive project label ID.",
+            "type": "string"
+          },
+          "taskId": {
+            "description": "TaskID is the positive parent task ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "labelId",
+          "taskId"
         ],
         "type": "object"
       }
@@ -756,6 +918,60 @@
         },
         "required": [
           "commentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_comment_step",
+      "kind": "mutation",
+      "operationId": "createComment",
+      "inputType": "CreateCommentInput",
+      "description": "Add a Markdown comment to a task.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCommentInput adds Markdown text to one task.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID is the positive parent task ID.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is the nonempty Markdown comment text.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId",
+          "text"
         ],
         "type": "object"
       }
@@ -936,6 +1152,60 @@
       }
     },
     {
+      "name": "new_create_section_step",
+      "kind": "mutation",
+      "operationId": "createSection",
+      "inputType": "CreateSectionInput",
+      "description": "Create a named section in a project.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateSectionInput names a new section.",
+        "properties": {
+          "name": {
+            "description": "Name is the nonempty section name.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the positive parent project ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_list_projects_step",
       "kind": "query",
       "operationId": "listProjects",
@@ -1110,6 +1380,60 @@
         },
         "required": [
           "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_project_step",
+      "kind": "mutation",
+      "operationId": "createProject",
+      "inputType": "CreateProjectInput",
+      "description": "Create a named project.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateProjectInput names a new project.",
+        "properties": {
+          "name": {
+            "description": "Name is the nonempty project name.",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Notes is optional plain-text project detail; blank omits it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "notes"
         ],
         "type": "object"
       }
@@ -1301,6 +1625,65 @@
         },
         "required": [
           "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_task_step",
+      "kind": "mutation",
+      "operationId": "createTask",
+      "inputType": "CreateTaskInput",
+      "description": "Create a named task in a project section.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTaskInput names a task and its parent section.",
+        "properties": {
+          "name": {
+            "description": "Name is the nonempty new task name.",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Notes is optional plain-text task detail; blank creates no notes.",
+            "type": "string"
+          },
+          "sectionId": {
+            "description": "SectionID is the positive section ID from MeisterTask.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "notes",
+          "sectionId"
         ],
         "type": "object"
       }

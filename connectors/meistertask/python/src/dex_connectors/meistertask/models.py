@@ -4,11 +4,18 @@
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
+from ._generated.models import AddTaskLabelInput as AddTaskLabelInput
 from ._generated.models import ChecklistItemsPage as ChecklistItemsPage
 from ._generated.models import ChecklistItemSummary as ChecklistItemSummary
 from ._generated.models import ChecklistSummary as ChecklistSummary
 from ._generated.models import CommentsPage as CommentsPage
 from ._generated.models import CommentSummary as CommentSummary
+from ._generated.models import CreateChecklistItemInput as CreateChecklistItemInput
+from ._generated.models import CreateCommentInput as CreateCommentInput
+from ._generated.models import CreateProjectInput as CreateProjectInput
+from ._generated.models import CreateSectionInput as CreateSectionInput
+from ._generated.models import CreateTaskChecklistInput as CreateTaskChecklistInput
+from ._generated.models import CreateTaskInput as CreateTaskInput
 from ._generated.models import DeleteChecklistInput as DeleteChecklistInput
 from ._generated.models import DeleteChecklistItemInput as DeleteChecklistItemInput
 from ._generated.models import DeleteCommentInput as DeleteCommentInput

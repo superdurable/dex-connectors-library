@@ -104,6 +104,18 @@ class DeletedChecklistItem:
 setattr(DeletedChecklistItem, '__module__', 'dex_connectors.meistertask.models')
 
 
+# CreateChecklistItemInput names a new checklist.
+@dataclass(frozen=True, slots=True)
+class CreateChecklistItemInput:
+    # ChecklistID is the positive parent checklist ID.
+    checklist_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'checklistId'})
+    # Name is the nonempty checklist name.
+    name: str = ''
+
+
+setattr(CreateChecklistItemInput, '__module__', 'dex_connectors.meistertask.models')
+
+
 # ListTaskChecklistsInput selects a task and one page of checklists.
 @dataclass(frozen=True, slots=True)
 class ListTaskChecklistsInput:
@@ -189,6 +201,18 @@ class DeletedChecklist:
 
 
 setattr(DeletedChecklist, '__module__', 'dex_connectors.meistertask.models')
+
+
+# CreateTaskChecklistInput names a new checklist.
+@dataclass(frozen=True, slots=True)
+class CreateTaskChecklistInput:
+    # TaskID is the positive parent task ID.
+    task_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskId'})
+    # Name is the nonempty checklist name.
+    name: str = ''
+
+
+setattr(CreateTaskChecklistInput, '__module__', 'dex_connectors.meistertask.models')
 
 
 # ListProjectLabelsInput identifies a project.
@@ -293,6 +317,18 @@ class RemovedTaskLabel:
 setattr(RemovedTaskLabel, '__module__', 'dex_connectors.meistertask.models')
 
 
+# AddTaskLabelInput attaches one project label to a task.
+@dataclass(frozen=True, slots=True)
+class AddTaskLabelInput:
+    # TaskID is the positive parent task ID.
+    task_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskId'})
+    # LabelID is the positive project label ID.
+    label_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'labelId'})
+
+
+setattr(AddTaskLabelInput, '__module__', 'dex_connectors.meistertask.models')
+
+
 # ListCommentsInput selects a task and one page of comments.
 @dataclass(frozen=True, slots=True)
 class ListCommentsInput:
@@ -368,6 +404,18 @@ class DeletedComment:
 setattr(DeletedComment, '__module__', 'dex_connectors.meistertask.models')
 
 
+# CreateCommentInput adds Markdown text to one task.
+@dataclass(frozen=True, slots=True)
+class CreateCommentInput:
+    # TaskID is the positive parent task ID.
+    task_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskId'})
+    # Text is the nonempty Markdown comment text.
+    text: str = ''
+
+
+setattr(CreateCommentInput, '__module__', 'dex_connectors.meistertask.models')
+
+
 # ListSectionsInput selects one page of sections.
 @dataclass(frozen=True, slots=True)
 class ListSectionsInput:
@@ -439,6 +487,18 @@ class UpdateSectionInput:
 setattr(UpdateSectionInput, '__module__', 'dex_connectors.meistertask.models')
 
 
+# CreateSectionInput names a new section.
+@dataclass(frozen=True, slots=True)
+class CreateSectionInput:
+    # ProjectID is the positive parent project ID.
+    project_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'projectId'})
+    # Name is the nonempty section name.
+    name: str = ''
+
+
+setattr(CreateSectionInput, '__module__', 'dex_connectors.meistertask.models')
+
+
 # ListProjectsInput selects one page of projects.
 @dataclass(frozen=True, slots=True)
 class ListProjectsInput:
@@ -508,6 +568,18 @@ class UpdateProjectInput:
 
 
 setattr(UpdateProjectInput, '__module__', 'dex_connectors.meistertask.models')
+
+
+# CreateProjectInput names a new project.
+@dataclass(frozen=True, slots=True)
+class CreateProjectInput:
+    # Name is the nonempty project name.
+    name: str = ''
+    # Notes is optional plain-text project detail; blank omits it.
+    notes: str = ''
+
+
+setattr(CreateProjectInput, '__module__', 'dex_connectors.meistertask.models')
 
 
 # ListTasksInput selects one page from the MeisterTask tasks collection.
@@ -585,3 +657,17 @@ class UpdateTaskInput:
 
 
 setattr(UpdateTaskInput, '__module__', 'dex_connectors.meistertask.models')
+
+
+# CreateTaskInput names a task and its parent section.
+@dataclass(frozen=True, slots=True)
+class CreateTaskInput:
+    # SectionID is the positive section ID from MeisterTask.
+    section_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'sectionId'})
+    # Name is the nonempty new task name.
+    name: str = ''
+    # Notes is optional plain-text task detail; blank creates no notes.
+    notes: str = ''
+
+
+setattr(CreateTaskInput, '__module__', 'dex_connectors.meistertask.models')

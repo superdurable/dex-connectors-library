@@ -100,6 +100,7 @@ export const UpdateChecklistItemDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateChecklistItem. */
 export const UpdateChecklistItemMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -129,9 +130,41 @@ export const DeleteChecklistItemDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteChecklistItem. */
 export const DeleteChecklistItemMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createChecklistItem. */
+export const CreateChecklistItemBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the checklist item outcome. */
+export const CreateChecklistItemBranchCreated = CreateChecklistItemBranch.Created;
+/** MeisterTask conclusively rejected the request. */
+export const CreateChecklistItemBranchProviderRejected = CreateChecklistItemBranch.ProviderRejected;
+/** Creation may have succeeded; inspect checklist items before manual retry. */
+export const CreateChecklistItemBranchUncertain = CreateChecklistItemBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateChecklistItemBranchDefect = CreateChecklistItemBranch.Defect;
+/** Manifest definition for createChecklistItem. */
+export const CreateChecklistItemDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createChecklistItem" },
+  branches: [
+    { id: "created", description: "MeisterTask returned the checklist item outcome." },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded; inspect checklist items before manual retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createChecklistItem. */
+export const CreateChecklistItemMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listTaskChecklists. */
 export const ListTaskChecklistsBranch = {
@@ -224,6 +257,7 @@ export const UpdateChecklistDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateChecklist. */
 export const UpdateChecklistMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -253,9 +287,41 @@ export const DeleteChecklistDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteChecklist. */
 export const DeleteChecklistMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createTaskChecklist. */
+export const CreateTaskChecklistBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the checklist outcome. */
+export const CreateTaskChecklistBranchCreated = CreateTaskChecklistBranch.Created;
+/** MeisterTask conclusively rejected the request. */
+export const CreateTaskChecklistBranchProviderRejected = CreateTaskChecklistBranch.ProviderRejected;
+/** Creation may have succeeded; inspect task checklists before manual retry. */
+export const CreateTaskChecklistBranchUncertain = CreateTaskChecklistBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateTaskChecklistBranchDefect = CreateTaskChecklistBranch.Defect;
+/** Manifest definition for createTaskChecklist. */
+export const CreateTaskChecklistDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTaskChecklist" },
+  branches: [
+    { id: "created", description: "MeisterTask returned the checklist outcome." },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded; inspect task checklists before manual retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTaskChecklist. */
+export const CreateTaskChecklistMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listProjectLabels. */
 export const ListProjectLabelsBranch = {
@@ -340,9 +406,41 @@ export const RemoveTaskLabelDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for removeTaskLabel. */
 export const RemoveTaskLabelMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for addTaskLabel. */
+export const AddTaskLabelBranch = {
+  Added: "added",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the label outcome. */
+export const AddTaskLabelBranchAdded = AddTaskLabelBranch.Added;
+/** MeisterTask conclusively rejected the request. */
+export const AddTaskLabelBranchProviderRejected = AddTaskLabelBranch.ProviderRejected;
+/** Attachment may have succeeded; inspect task labels before manual retry. */
+export const AddTaskLabelBranchUncertain = AddTaskLabelBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const AddTaskLabelBranchDefect = AddTaskLabelBranch.Defect;
+/** Manifest definition for addTaskLabel. */
+export const AddTaskLabelDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "addTaskLabel" },
+  branches: [
+    { id: "added", description: "MeisterTask returned the label outcome." },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "uncertain", description: "Attachment may have succeeded; inspect task labels before manual retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for addTaskLabel. */
+export const AddTaskLabelMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listComments. */
 export const ListCommentsBranch = {
@@ -431,9 +529,41 @@ export const DeleteCommentDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteComment. */
 export const DeleteCommentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createComment. */
+export const CreateCommentBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the comment outcome. */
+export const CreateCommentBranchCreated = CreateCommentBranch.Created;
+/** MeisterTask conclusively rejected the request. */
+export const CreateCommentBranchProviderRejected = CreateCommentBranch.ProviderRejected;
+/** Creation may have succeeded; inspect task comments before manual retry. */
+export const CreateCommentBranchUncertain = CreateCommentBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateCommentBranchDefect = CreateCommentBranch.Defect;
+/** Manifest definition for createComment. */
+export const CreateCommentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createComment" },
+  branches: [
+    { id: "created", description: "MeisterTask returned the comment outcome." },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded; inspect task comments before manual retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createComment. */
+export const CreateCommentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listSections. */
 export const ListSectionsBranch = {
@@ -526,9 +656,41 @@ export const UpdateSectionDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateSection. */
 export const UpdateSectionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createSection. */
+export const CreateSectionBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the section. */
+export const CreateSectionBranchCreated = CreateSectionBranch.Created;
+/** MeisterTask conclusively rejected the request. */
+export const CreateSectionBranchProviderRejected = CreateSectionBranch.ProviderRejected;
+/** Creation may have succeeded; inspect sections before manual retry. */
+export const CreateSectionBranchUncertain = CreateSectionBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateSectionBranchDefect = CreateSectionBranch.Defect;
+/** Manifest definition for createSection. */
+export const CreateSectionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createSection" },
+  branches: [
+    { id: "created", description: "MeisterTask returned the section." },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded; inspect sections before manual retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createSection. */
+export const CreateSectionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listProjects. */
 export const ListProjectsBranch = {
@@ -621,9 +783,41 @@ export const UpdateProjectDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateProject. */
 export const UpdateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createProject. */
+export const CreateProjectBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the project. */
+export const CreateProjectBranchCreated = CreateProjectBranch.Created;
+/** MeisterTask conclusively rejected the request. */
+export const CreateProjectBranchProviderRejected = CreateProjectBranch.ProviderRejected;
+/** Creation may have succeeded; inspect projects before manual retry. */
+export const CreateProjectBranchUncertain = CreateProjectBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateProjectBranchDefect = CreateProjectBranch.Defect;
+/** Manifest definition for createProject. */
+export const CreateProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createProject" },
+  branches: [
+    { id: "created", description: "MeisterTask returned the project." },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded; inspect projects before manual retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createProject. */
+export const CreateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listTasks. */
 export const ListTasksBranch = {
@@ -716,6 +910,38 @@ export const UpdateTaskDefinition: MutationDefinition = {
     { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for updateTask. */
 export const UpdateTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createTask. */
+export const CreateTaskBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the created task. */
+export const CreateTaskBranchCreated = CreateTaskBranch.Created;
+/** MeisterTask conclusively rejected creation. */
+export const CreateTaskBranchProviderRejected = CreateTaskBranch.ProviderRejected;
+/** Creation may have succeeded; inspect the section before manual retry. */
+export const CreateTaskBranchUncertain = CreateTaskBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateTaskBranchDefect = CreateTaskBranch.Defect;
+/** Manifest definition for createTask. */
+export const CreateTaskDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTask" },
+  branches: [
+    { id: "created", description: "MeisterTask returned the created task." },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected creation.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded; inspect the section before manual retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createTask. */
+export const CreateTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

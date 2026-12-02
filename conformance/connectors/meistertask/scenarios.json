@@ -1089,6 +1089,197 @@
       "operation": "createTask"
     },
     {
+      "attempts": 2,
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/sections/7/tasks",
+          "requestBody": {
+            "name": "Task Name",
+            "notes": "Details"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"id\":15,\"status\":1,\"name\":\"Task Name\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/sections/7/tasks",
+          "requestBody": {
+            "name": "Task Name",
+            "notes": "Details"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+          "providerId": "15",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "15",
+          "name": "Task Name",
+          "status": "1"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "input": {
+        "name": "Task Name",
+        "notes": "Details",
+        "sectionId": "7"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+            "state": "canResend"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createTask-unavailableThenSuccess",
+      "operation": "createTask"
+    },
+    {
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [
+        {
+          "body": "{\"id\":15,\"status\":1,\"name\":\"Task Name\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tasks/15",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": "15",
+          "name": "Task Name",
+          "status": "1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "input": {
+        "name": "Task Name",
+        "notes": "Details",
+        "sectionId": "7"
+      },
+      "name": "createTask-checkpointReadBack",
+      "operation": "createTask",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+          "providerId": "15",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tasks/15",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "input": {
+        "name": "Task Name",
+        "notes": "Details",
+        "sectionId": "7"
+      },
+      "name": "createTask-storedIDUnavailable",
+      "operation": "createTask",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+          "providerId": "15",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
       "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
       "exchanges": [
         {
@@ -2774,6 +2965,81 @@
       "callId": "937f7ee8-b044-5dc9-b2b2-4a9d4342883b",
       "exchanges": [
         {
+          "body": "{\"id\":123,\"name\":\"Example Project\",\"status\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/projects/123",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": "123",
+          "name": "Example Project",
+          "status": "1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "937f7ee8-b044-5dc9-b2b2-4a9d4342883b",
+      "input": {
+        "name": "Example Project",
+        "notes": "Details"
+      },
+      "name": "createProject-checkpointReadBack",
+      "operation": "createProject",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "937f7ee8-b044-5dc9-b2b2-4a9d4342883b",
+          "providerId": "123",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "937f7ee8-b044-5dc9-b2b2-4a9d4342883b",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "937f7ee8-b044-5dc9-b2b2-4a9d4342883b",
+      "input": {
+        "name": "",
+        "notes": "Details"
+      },
+      "name": "createProject-defect",
+      "operation": "createProject"
+    },
+    {
+      "callId": "937f7ee8-b044-5dc9-b2b2-4a9d4342883b",
+      "exchanges": [
+        {
           "body": "{\"error\":\"invalid request\"}",
           "headers": {},
           "keyMode": "absent",
@@ -4104,6 +4370,83 @@
       "callId": "506494c7-2849-5b4c-8e98-f43f35c7b26d",
       "exchanges": [
         {
+          "body": "{\"id\":72,\"name\":\"Example Section\",\"status\":1,\"project_id\":123}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/sections/72",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": "72",
+          "name": "Example Section",
+          "projectId": "123",
+          "status": "1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "506494c7-2849-5b4c-8e98-f43f35c7b26d",
+      "input": {
+        "name": "Example Section",
+        "projectId": "123"
+      },
+      "name": "createSection-checkpointReadBack",
+      "operation": "createSection",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "506494c7-2849-5b4c-8e98-f43f35c7b26d",
+          "providerId": "72",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "506494c7-2849-5b4c-8e98-f43f35c7b26d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "projectId": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "506494c7-2849-5b4c-8e98-f43f35c7b26d",
+      "input": {
+        "name": "",
+        "projectId": "123"
+      },
+      "name": "createSection-defect",
+      "operation": "createSection"
+    },
+    {
+      "callId": "506494c7-2849-5b4c-8e98-f43f35c7b26d",
+      "exchanges": [
+        {
           "body": "{\"error\":\"invalid request\"}",
           "headers": {},
           "keyMode": "absent",
@@ -5292,6 +5635,81 @@
       "callId": "369c3ff7-4da7-576f-9516-6e7c2ba8bcf5",
       "exchanges": [
         {
+          "body": "{\"id\":2,\"task_id\":15,\"person_id\":7,\"text\":\"Looks good\",\"text_html\":\"\u003cp\u003eLooks good\u003c/p\u003e\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/comments/2",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": "2",
+          "personId": "7",
+          "taskId": "15"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "369c3ff7-4da7-576f-9516-6e7c2ba8bcf5",
+      "input": {
+        "taskId": "15",
+        "text": "Looks good"
+      },
+      "name": "createComment-checkpointReadBack",
+      "operation": "createComment",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "369c3ff7-4da7-576f-9516-6e7c2ba8bcf5",
+          "providerId": "2",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "369c3ff7-4da7-576f-9516-6e7c2ba8bcf5",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "personId": "",
+          "taskId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "369c3ff7-4da7-576f-9516-6e7c2ba8bcf5",
+      "input": {
+        "taskId": "15",
+        "text": ""
+      },
+      "name": "createComment-defect",
+      "operation": "createComment"
+    },
+    {
+      "callId": "369c3ff7-4da7-576f-9516-6e7c2ba8bcf5",
+      "exchanges": [
+        {
           "body": "{\"error\":\"invalid request\"}",
           "headers": {},
           "keyMode": "absent",
@@ -6373,6 +6791,127 @@
         "taskId": "15"
       },
       "name": "addTaskLabel-success",
+      "operation": "addTaskLabel"
+    },
+    {
+      "callId": "c1277c19-3e1b-57c0-9db0-3d7d76d7c9c2",
+      "exchanges": [
+        {
+          "body": "[null,{\"id\":364,\"task_id\":15,\"label_id\":25}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tasks/15/task_labels",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "added",
+        "failureKind": "",
+        "output": {
+          "id": "364",
+          "labelId": "25",
+          "taskId": "15"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c1277c19-3e1b-57c0-9db0-3d7d76d7c9c2",
+      "input": {
+        "labelId": "25",
+        "taskId": "15"
+      },
+      "name": "addTaskLabel-checkpointReadBack",
+      "operation": "addTaskLabel",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "c1277c19-3e1b-57c0-9db0-3d7d76d7c9c2",
+          "providerId": "364",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "c1277c19-3e1b-57c0-9db0-3d7d76d7c9c2",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tasks/15/task_labels",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ]
+          },
+          "status": 503
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c1277c19-3e1b-57c0-9db0-3d7d76d7c9c2",
+      "input": {
+        "labelId": "25",
+        "taskId": "15"
+      },
+      "name": "addTaskLabel-storedAttachmentUnavailable",
+      "operation": "addTaskLabel",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "c1277c19-3e1b-57c0-9db0-3d7d76d7c9c2",
+          "providerId": "364",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "c1277c19-3e1b-57c0-9db0-3d7d76d7c9c2",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "labelId": "",
+          "taskId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c1277c19-3e1b-57c0-9db0-3d7d76d7c9c2",
+      "input": {
+        "labelId": "0",
+        "taskId": "15"
+      },
+      "name": "addTaskLabel-defect",
       "operation": "addTaskLabel"
     },
     {
@@ -7890,6 +8429,81 @@
         "taskId": "15"
       },
       "name": "createTaskChecklist-success",
+      "operation": "createTaskChecklist"
+    },
+    {
+      "callId": "acd19a49-0d80-58b5-a384-13be390bbaaa",
+      "exchanges": [
+        {
+          "body": "{\"id\":20,\"task_id\":15,\"project_id\":123,\"name\":\"Steps\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/checklists/20",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "id": "20",
+          "name": "Steps",
+          "taskId": "15"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "acd19a49-0d80-58b5-a384-13be390bbaaa",
+      "input": {
+        "name": "Steps",
+        "taskId": "15"
+      },
+      "name": "createTaskChecklist-checkpointReadBack",
+      "operation": "createTaskChecklist",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "acd19a49-0d80-58b5-a384-13be390bbaaa",
+          "providerId": "20",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "acd19a49-0d80-58b5-a384-13be390bbaaa",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "taskId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "acd19a49-0d80-58b5-a384-13be390bbaaa",
+      "input": {
+        "name": "",
+        "taskId": "15"
+      },
+      "name": "createTaskChecklist-defect",
       "operation": "createTaskChecklist"
     },
     {
@@ -9526,6 +10140,83 @@
         "name": "Step One"
       },
       "name": "createChecklistItem-success",
+      "operation": "createChecklistItem"
+    },
+    {
+      "callId": "e81a33f0-d0ca-52fd-a6bc-2d35690a237f",
+      "exchanges": [
+        {
+          "body": "{\"id\":27,\"checklist_id\":20,\"name\":\"Step One\",\"status\":1,\"sequence\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/checklist_items/27",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "checklistId": "20",
+          "id": "27",
+          "name": "Step One",
+          "status": "1"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e81a33f0-d0ca-52fd-a6bc-2d35690a237f",
+      "input": {
+        "checklistId": "20",
+        "name": "Step One"
+      },
+      "name": "createChecklistItem-checkpointReadBack",
+      "operation": "createChecklistItem",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "e81a33f0-d0ca-52fd-a6bc-2d35690a237f",
+          "providerId": "27",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "e81a33f0-d0ca-52fd-a6bc-2d35690a237f",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "checklistId": "",
+          "id": "",
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e81a33f0-d0ca-52fd-a6bc-2d35690a237f",
+      "input": {
+        "checklistId": "20",
+        "name": ""
+      },
+      "name": "createChecklistItem-defect",
       "operation": "createChecklistItem"
     },
     {

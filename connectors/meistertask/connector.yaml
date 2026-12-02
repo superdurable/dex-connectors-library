@@ -13,12 +13,12 @@ spec:
     python:
       version: v0.2.0
       package: dex-connector-meistertask
-      operations: [listChecklistItems, getChecklistItem, updateChecklistItem, deleteChecklistItem, listTaskChecklists, getChecklist, updateChecklist, deleteChecklist, listProjectLabels, listTaskLabels, removeTaskLabel, listComments, getComment, deleteComment, listSections, getSection, updateSection, listProjects, getProject, updateProject, listTasks, getTask, updateTask]
+      operations: [listChecklistItems, getChecklistItem, updateChecklistItem, deleteChecklistItem, createChecklistItem, listTaskChecklists, getChecklist, updateChecklist, deleteChecklist, createTaskChecklist, listProjectLabels, listTaskLabels, removeTaskLabel, addTaskLabel, listComments, getComment, deleteComment, createComment, listSections, getSection, updateSection, createSection, listProjects, getProject, updateProject, createProject, listTasks, getTask, updateTask, createTask]
       triggers: []
     typescript:
       version: v0.2.0
       package: "@superdurable/connector-meistertask"
-      operations: [listChecklistItems, getChecklistItem, updateChecklistItem, deleteChecklistItem, listTaskChecklists, getChecklist, updateChecklist, deleteChecklist, listProjectLabels, listTaskLabels, removeTaskLabel, listComments, getComment, deleteComment, listSections, getSection, updateSection, listProjects, getProject, updateProject, listTasks, getTask, updateTask]
+      operations: [listChecklistItems, getChecklistItem, updateChecklistItem, deleteChecklistItem, createChecklistItem, listTaskChecklists, getChecklist, updateChecklist, deleteChecklist, createTaskChecklist, listProjectLabels, listTaskLabels, removeTaskLabel, addTaskLabel, listComments, getComment, deleteComment, createComment, listSections, getSection, updateSection, createSection, listProjects, getProject, updateProject, createProject, listTasks, getTask, updateTask, createTask]
       triggers: []
   codegen:
     go:

@@ -12,7 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.meistertask import new_project_connection
 
-from . import operations, safe_flows
+from . import limited_flows, operations, safe_flows
 from .flow import CONNECTION_NAME, TaskInspectionFlow
 
 
@@ -48,6 +48,13 @@ async def run_task() -> None:
                 safe_flows.UpdateSectionFlow(connection),
                 safe_flows.UpdateProjectFlow(connection),
                 safe_flows.UpdateTaskFlow(connection),
+                limited_flows.CreateChecklistItemFlow(connection),
+                limited_flows.CreateTaskChecklistFlow(connection),
+                limited_flows.AddTaskLabelFlow(connection),
+                limited_flows.CreateCommentFlow(connection),
+                limited_flows.CreateSectionFlow(connection),
+                limited_flows.CreateProjectFlow(connection),
+                limited_flows.CreateTaskFlow(connection),
             ],
             allow_async_handlers=True,
         )

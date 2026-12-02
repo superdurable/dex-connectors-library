@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetTaskDefinition } from './generated/definitions.js';
 import type { Config, Credentials, TaskSummary, GetTaskInput } from './generated/models.js';
 
+import * as limited from './limited.js';
 import * as mutations from './mutations.js';
 import * as queries from './queries.js';
 
@@ -21,7 +22,8 @@ interface Exchange {
   status: number;
   body: Uint8Array;
   retryAfterMs: number;
-  error?: 'credential' | 'request' | 'tooLarge';
+  error?: 'credential' | 'request' | 'tooLarge' | 'interrupted';
+  isProvablyNotSent?: boolean;
 }
 
 /** Authenticated MeisterTask REST API client for task metadata. */
@@ -69,6 +71,14 @@ export class MeisterTaskClient {
   /** Bind the updateProject Mutation. */ updateProject(): mutations.UpdateProjectOperation { return new mutations.UpdateProjectOperation(this); }
   /** Bind the updateTask Mutation. */ updateTask(): mutations.UpdateTaskOperation { return new mutations.UpdateTaskOperation(this); }
 
+  /** Bind the createChecklistItem Mutation. */ createChecklistItem(): limited.CreateChecklistItemOperation { return new limited.CreateChecklistItemOperation(this); }
+  /** Bind the createTaskChecklist Mutation. */ createTaskChecklist(): limited.CreateTaskChecklistOperation { return new limited.CreateTaskChecklistOperation(this); }
+  /** Bind the addTaskLabel Mutation. */ addTaskLabel(): limited.AddTaskLabelOperation { return new limited.AddTaskLabelOperation(this); }
+  /** Bind the createComment Mutation. */ createComment(): limited.CreateCommentOperation { return new limited.CreateCommentOperation(this); }
+  /** Bind the createSection Mutation. */ createSection(): limited.CreateSectionOperation { return new limited.CreateSectionOperation(this); }
+  /** Bind the createProject Mutation. */ createProject(): limited.CreateProjectOperation { return new limited.CreateProjectOperation(this); }
+  /** Bind the createTask Mutation. */ createTask(): limited.CreateTaskOperation { return new limited.CreateTaskOperation(this); }
+
   /** Resolve the API token and send one bounded task lookup. */
   async get(call: Call, taskID: string): Promise<Exchange> {
     return this.getPath(call, `/tasks/${encodeURIComponent(taskID)}`);
@@ -79,23 +89,28 @@ export class MeisterTaskClient {
     return this.request(call, 'GET', path);
   }
 
-  /** Resolve credentials and send one bounded request to a connector-owned endpoint. */
-  async request(call: Call, method: 'GET' | 'PUT' | 'DELETE' | 'POST', path: string,
-    payload?: Record<string, string | number>): Promise<Exchange> {
-    if (!path.startsWith('/')) return emptyExchange('request');
-    let apiToken: string;
+  /** Resolve the current API token without sending a provider request. */
+  async resolveToken(call: Call): Promise<SecretString | undefined> {
     try {
       const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
-      apiToken = credentials.apiToken instanceof SecretString ? credentials.apiToken.reveal() : '';
-    } catch { return emptyExchange('credential'); }
-    if (!apiToken || !isHeaderSafeCredential(apiToken)) return emptyExchange('credential');
+      return credentials.apiToken instanceof SecretString ? credentials.apiToken.reveal() ? credentials.apiToken : undefined : undefined;
+    } catch { return undefined; }
+  }
+
+  /** Send one bounded request to a connector-owned endpoint. */
+  async request(call: Call, method: 'GET' | 'PUT' | 'DELETE' | 'POST', path: string,
+    payload?: Record<string, string | number>, apiToken?: SecretString, signal = call.context.cancellationSignal): Promise<Exchange> {
+    if (!path.startsWith('/')) return emptyExchange('request');
+    apiToken ??= await this.resolveToken(call);
+    const token = apiToken?.reveal();
+    if (!token || !isHeaderSafeCredential(token)) return emptyExchange('credential');
     const request: ProviderRequest = {
       url: `${this.baseURL}${path}`, method,
-      headers: { Accept: 'application/json', Authorization: `Bearer ${apiToken}`, ...(payload ? { 'Content-Type': 'application/json' } : {}) },
+      headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, ...(payload ? { 'Content-Type': 'application/json' } : {}) },
       ...(payload ? { body: Buffer.from(JSON.stringify(payload)) } : {}),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     let response: ProviderResponse;
     let isTooLarge = false;
@@ -104,6 +119,12 @@ export class MeisterTaskClient {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
         isTooLarge = true;
+      } else if (error instanceof ProviderTransportError) {
+        if (error.status !== undefined) {
+          return { status: error.status, body: new Uint8Array(),
+            retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')), error: 'interrupted' };
+        }
+        return { ...emptyExchange('request'), isProvablyNotSent: error.isProvablyNotSent };
       } else return emptyExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
@@ -129,6 +150,7 @@ export class GetTaskOperation implements Query<GetTaskInput, TaskSummary> {
     if (exchange.status === 404) return terminal('notFound', 'NOT_FOUND', 'MeisterTask did not expose the task');
     if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `MeisterTask rejected HTTP ${exchange.status}`);
     if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'MeisterTask response exceeded the configured limit');
+    if (exchange.error) return retry('TRANSPORT', 'MeisterTask response was interrupted');
     const taskSummary = decodeTask(exchange.body, input.taskId);
     if (!taskSummary) return terminal('invalidResponse', 'PROTOCOL', 'MeisterTask returned invalid task JSON');
     return newQueryBranch('found', taskSummary);

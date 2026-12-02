@@ -9,6 +9,7 @@ from dex_connectors.sdk import (
     MutationDefinition,
     OperationRef,
     QueryDefinition,
+    RepeatOnUnknown,
     RetryPolicy,
     StepDefaults,
     default_connector_step_execute_retry_policy,
@@ -20,25 +21,34 @@ LIST_CHECKLIST_ITEMS_OPERATION_ID = "listChecklistItems"
 GET_CHECKLIST_ITEM_OPERATION_ID = "getChecklistItem"
 UPDATE_CHECKLIST_ITEM_OPERATION_ID = "updateChecklistItem"
 DELETE_CHECKLIST_ITEM_OPERATION_ID = "deleteChecklistItem"
+CREATE_CHECKLIST_ITEM_OPERATION_ID = "createChecklistItem"
 LIST_TASK_CHECKLISTS_OPERATION_ID = "listTaskChecklists"
 GET_CHECKLIST_OPERATION_ID = "getChecklist"
 UPDATE_CHECKLIST_OPERATION_ID = "updateChecklist"
 DELETE_CHECKLIST_OPERATION_ID = "deleteChecklist"
+CREATE_TASK_CHECKLIST_OPERATION_ID = "createTaskChecklist"
 LIST_PROJECT_LABELS_OPERATION_ID = "listProjectLabels"
 LIST_TASK_LABELS_OPERATION_ID = "listTaskLabels"
 REMOVE_TASK_LABEL_OPERATION_ID = "removeTaskLabel"
+ADD_TASK_LABEL_OPERATION_ID = "addTaskLabel"
 LIST_COMMENTS_OPERATION_ID = "listComments"
 GET_COMMENT_OPERATION_ID = "getComment"
 DELETE_COMMENT_OPERATION_ID = "deleteComment"
+CREATE_COMMENT_OPERATION_ID = "createComment"
 LIST_SECTIONS_OPERATION_ID = "listSections"
 GET_SECTION_OPERATION_ID = "getSection"
 UPDATE_SECTION_OPERATION_ID = "updateSection"
+CREATE_SECTION_OPERATION_ID = "createSection"
 LIST_PROJECTS_OPERATION_ID = "listProjects"
 GET_PROJECT_OPERATION_ID = "getProject"
 UPDATE_PROJECT_OPERATION_ID = "updateProject"
+CREATE_PROJECT_OPERATION_ID = "createProject"
 LIST_TASKS_OPERATION_ID = "listTasks"
 GET_TASK_OPERATION_ID = "getTask"
 UPDATE_TASK_OPERATION_ID = "updateTask"
+CREATE_TASK_OPERATION_ID = "createTask"
+ADDED = "added"
+CREATED = "created"
 DEFECT = "defect"
 DELETED = "deleted"
 FOUND = "found"
@@ -47,6 +57,7 @@ LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
 REMOVED = "removed"
+UNCERTAIN = "uncertain"
 UPDATED = "updated"
 
 LIST_CHECKLIST_ITEMS_DEFINITION = QueryDefinition(
@@ -94,6 +105,7 @@ UPDATE_CHECKLIST_ITEM_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_CHECKLIST_ITEM_DEFINITION = MutationDefinition(
@@ -109,6 +121,24 @@ DELETE_CHECKLIST_ITEM_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CREATE_CHECKLIST_ITEM_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_CHECKLIST_ITEM_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "MeisterTask returned the checklist item outcome.", False),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(UNCERTAIN, "Creation may have succeeded; inspect checklist items before manual retry.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 LIST_TASK_CHECKLISTS_DEFINITION = QueryDefinition(
@@ -156,6 +186,7 @@ UPDATE_CHECKLIST_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 DELETE_CHECKLIST_DEFINITION = MutationDefinition(
@@ -171,6 +202,24 @@ DELETE_CHECKLIST_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CREATE_TASK_CHECKLIST_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_TASK_CHECKLIST_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "MeisterTask returned the checklist outcome.", False),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(UNCERTAIN, "Creation may have succeeded; inspect task checklists before manual retry.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 LIST_PROJECT_LABELS_DEFINITION = QueryDefinition(
@@ -216,6 +265,24 @@ REMOVE_TASK_LABEL_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+ADD_TASK_LABEL_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, ADD_TASK_LABEL_OPERATION_ID),
+    (
+        BranchDefinition(ADDED, "MeisterTask returned the label outcome.", False),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(UNCERTAIN, "Attachment may have succeeded; inspect task labels before manual retry.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 LIST_COMMENTS_DEFINITION = QueryDefinition(
@@ -262,6 +329,24 @@ DELETE_COMMENT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CREATE_COMMENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_COMMENT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "MeisterTask returned the comment outcome.", False),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(UNCERTAIN, "Creation may have succeeded; inspect task comments before manual retry.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 LIST_SECTIONS_DEFINITION = QueryDefinition(
@@ -309,6 +394,24 @@ UPDATE_SECTION_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CREATE_SECTION_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_SECTION_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "MeisterTask returned the section.", False),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(UNCERTAIN, "Creation may have succeeded; inspect sections before manual retry.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 LIST_PROJECTS_DEFINITION = QueryDefinition(
@@ -356,6 +459,24 @@ UPDATE_PROJECT_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CREATE_PROJECT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_PROJECT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "MeisterTask returned the project.", False),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(UNCERTAIN, "Creation may have succeeded; inspect projects before manual retry.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 LIST_TASKS_DEFINITION = QueryDefinition(
@@ -403,4 +524,22 @@ UPDATE_TASK_DEFINITION = MutationDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CREATE_TASK_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_TASK_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "MeisterTask returned the created task.", False),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected creation.", True),
+        BranchDefinition(UNCERTAIN, "Creation may have succeeded; inspect the section before manual retry.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )

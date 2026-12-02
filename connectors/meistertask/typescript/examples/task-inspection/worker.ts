@@ -7,6 +7,7 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import * as operations from './operations.js';
+import * as limitedFlows from './limited-flows.js';
 import * as safeFlows from './safe-flows.js';
 import { ConnectionName, TaskInspectionFlow } from './flow.js';
 
@@ -38,6 +39,13 @@ export async function runMeisterTaskTask(signal: AbortSignal): Promise<void> {
     new safeFlows.UpdateSectionFlow(connection),
     new safeFlows.UpdateProjectFlow(connection),
     new safeFlows.UpdateTaskFlow(connection),
+    new limitedFlows.CreateChecklistItemFlow(connection),
+    new limitedFlows.CreateTaskChecklistFlow(connection),
+    new limitedFlows.AddTaskLabelFlow(connection),
+    new limitedFlows.CreateCommentFlow(connection),
+    new limitedFlows.CreateSectionFlow(connection),
+    new limitedFlows.CreateProjectFlow(connection),
+    new limitedFlows.CreateTaskFlow(connection),
   ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-meistertask-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });

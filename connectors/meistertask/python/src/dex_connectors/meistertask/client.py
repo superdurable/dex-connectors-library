@@ -37,7 +37,7 @@ from ._generated.definitions import GET_TASK_DEFINITION
 from .models import GetTaskInput, TaskSummary
 
 if TYPE_CHECKING:
-    from . import mutations, queries
+    from . import limited, mutations, queries
 
 
 @dataclass(frozen=True, slots=True)
@@ -48,6 +48,7 @@ class _Exchange:
     body: bytes = b""
     retry_after: float = 0
     error: str = ""
+    provably_not_sent: bool = False
 
 
 def _failure(kind: FailureKind, message: str) -> Failure:
@@ -247,6 +248,48 @@ class Client:
 
         return UpdateTaskOperation(self)
 
+    def create_checklist_item(self) -> limited.CreateChecklistItemOperation:
+        """Bind the createChecklistItem Mutation to this client."""
+        from .limited import CreateChecklistItemOperation
+
+        return CreateChecklistItemOperation(self)
+
+    def create_task_checklist(self) -> limited.CreateTaskChecklistOperation:
+        """Bind the createTaskChecklist Mutation to this client."""
+        from .limited import CreateTaskChecklistOperation
+
+        return CreateTaskChecklistOperation(self)
+
+    def add_task_label(self) -> limited.AddTaskLabelOperation:
+        """Bind the addTaskLabel Mutation to this client."""
+        from .limited import AddTaskLabelOperation
+
+        return AddTaskLabelOperation(self)
+
+    def create_comment(self) -> limited.CreateCommentOperation:
+        """Bind the createComment Mutation to this client."""
+        from .limited import CreateCommentOperation
+
+        return CreateCommentOperation(self)
+
+    def create_section(self) -> limited.CreateSectionOperation:
+        """Bind the createSection Mutation to this client."""
+        from .limited import CreateSectionOperation
+
+        return CreateSectionOperation(self)
+
+    def create_project(self) -> limited.CreateProjectOperation:
+        """Bind the createProject Mutation to this client."""
+        from .limited import CreateProjectOperation
+
+        return CreateProjectOperation(self)
+
+    def create_task(self) -> limited.CreateTaskOperation:
+        """Bind the createTask Mutation to this client."""
+        from .limited import CreateTaskOperation
+
+        return CreateTaskOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
@@ -258,15 +301,26 @@ class Client:
     async def _get_path(self, call: Call, path: str) -> _Exchange:
         return await self._request(call, "GET", path)
 
-    async def _request(
-        self, call: Call, method: str, path: str, payload: dict[str, str | int] | None = None
-    ) -> _Exchange:
+    async def _resolve_token(self, call: Call) -> str | None:
         try:
             credential = await self.credentials.resolve(call)
-            api_token = credential.api_token.reveal()
+            token = credential.api_token.reveal()
         except (ValueError, LookupError, OSError, AttributeError):
-            return _Exchange(error="credential")
-        if not is_header_safe_credential(api_token):
+            return None
+        return token or None
+
+    async def _request(
+        self,
+        call: Call,
+        method: str,
+        path: str,
+        payload: dict[str, str | int] | None = None,
+        *,
+        api_token: str | None = None,
+    ) -> _Exchange:
+        if api_token is None:
+            api_token = await self._resolve_token(call)
+        if api_token is None or not is_header_safe_credential(api_token):
             return _Exchange(error="credential")
         try:
             request = self.http_client.build_request(
@@ -276,7 +330,9 @@ class Client:
                 headers={"Accept": "application/json", "Authorization": "Bearer " + api_token},
             )
             response, _ = await send_traced(self.http_client, request)
-        except (ProviderTransportError, httpx.HTTPError, ValueError):
+        except ProviderTransportError as error:
+            return _Exchange(error="request", provably_not_sent=error.provably_not_sent)
+        except (httpx.HTTPError, ValueError):
             return _Exchange(error="request")
         try:
             retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))

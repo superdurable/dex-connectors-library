@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Run MeisterTask repeat-safe writes through a real Dex Worker."""
+"""Run MeisterTask writes through a real Dex Worker."""
 
 import asyncio
 import json
@@ -17,10 +17,18 @@ import pytest
 from dex_connectors.sdk import ConnectionRef, SecretString, StaticCredentialProvider
 
 from dex_connectors.meistertask import (
+    AddTaskLabelInput,
     ChecklistItemSummary,
     ChecklistSummary,
     Client,
+    CommentSummary,
     Config,
+    CreateChecklistItemInput,
+    CreateCommentInput,
+    CreateProjectInput,
+    CreateSectionInput,
+    CreateTaskChecklistInput,
+    CreateTaskInput,
     Credentials,
     DeleteChecklistInput,
     DeleteChecklistItemInput,
@@ -32,6 +40,7 @@ from dex_connectors.meistertask import (
     RemovedTaskLabel,
     RemoveTaskLabelInput,
     SectionSummary,
+    TaskLabelSummary,
     TaskSummary,
     UpdateChecklistInput,
     UpdateChecklistItemInput,
@@ -41,7 +50,7 @@ from dex_connectors.meistertask import (
     new_connection,
 )
 
-from . import safe_flows
+from . import limited_flows, safe_flows
 from .flow import CONNECTION_NAME
 
 ROOT = Path(__file__).parents[5]
@@ -51,7 +60,7 @@ from connector_scenarios import ExchangeRecorder, load_scenarios  # type: ignore
 
 @pytest.mark.asyncio
 async def test_meistertask_mutation_flows(tmp_path: Path) -> None:
-    """Verify each repeat-safe mutation through a real Dex Worker."""
+    """Verify each MeisterTask mutation through a real Dex Worker."""
     scenarios = {
         case["name"]: case
         for case in load_scenarios(ROOT / "conformance/connectors/meistertask/scenarios.json")
@@ -73,6 +82,7 @@ async def test_meistertask_mutation_flows(tmp_path: Path) -> None:
         )
         connection = new_connection(provider, reference)
         update_task = safe_flows.UpdateTaskFlow(connection)
+        create_task = limited_flows.CreateTaskFlow(connection)
         flows: list[tuple[dex.Flow[Any], type[object], type[object], str]] = [
             (
                 safe_flows.UpdateChecklistItemFlow(connection),
@@ -128,9 +138,57 @@ async def test_meistertask_mutation_flows(tmp_path: Path) -> None:
                 TaskSummary,
                 "updateTask-updated",
             ),
+            (
+                limited_flows.CreateChecklistItemFlow(connection),
+                CreateChecklistItemInput,
+                ChecklistItemSummary,
+                "createChecklistItem-success",
+            ),
+            (
+                limited_flows.CreateTaskChecklistFlow(connection),
+                CreateTaskChecklistInput,
+                ChecklistSummary,
+                "createTaskChecklist-success",
+            ),
+            (
+                limited_flows.AddTaskLabelFlow(connection),
+                AddTaskLabelInput,
+                TaskLabelSummary,
+                "addTaskLabel-success",
+            ),
+            (
+                limited_flows.CreateCommentFlow(connection),
+                CreateCommentInput,
+                CommentSummary,
+                "createComment-success",
+            ),
+            (
+                limited_flows.CreateSectionFlow(connection),
+                CreateSectionInput,
+                SectionSummary,
+                "createSection-success",
+            ),
+            (
+                limited_flows.CreateProjectFlow(connection),
+                CreateProjectInput,
+                ProjectSummary,
+                "createProject-success",
+            ),
+            (
+                create_task,
+                CreateTaskInput,
+                TaskSummary,
+                "createTask-created",
+            ),
         ]
         registry = dex.Registry([flow for flow, _, _, _ in flows], allow_async_handlers=True)
         flows.append((update_task, UpdateTaskInput, TaskSummary, "updateTask-serverFailureThenSuccess"))
+        flows.extend(
+            [
+                (create_task, CreateTaskInput, TaskSummary, "createTask-unavailableThenSuccess"),
+                (create_task, CreateTaskInput, TaskSummary, "createTask-uncertain"),
+            ]
+        )
         cache = dex.open_blob_cache(dex.BlobCacheConfig(str(tmp_path / "blobs"), 1 << 24))
         worker = dex.AsyncWorker(registry, cache, dex.WorkerOptions(server_address=server_address))
         worker_task = asyncio.create_task(worker.start())
@@ -149,6 +207,10 @@ async def test_meistertask_mutation_flows(tmp_path: Path) -> None:
                     await client.start_flow(flow, flow_id, flow_input)
                     result = await asyncio.wait_for(client.wait_for_flow(flow_id, timedelta(seconds=30)), 40)
                     recorder.assert_complete()
+                    if case["expected"]["uncertain"]:
+                        assert result.status == dex.FlowStatus.FAILED
+                        assert "uncertain" in (result.error_message or "")
+                        continue
                     assert result.status == dex.FlowStatus.COMPLETED, f"{name}: {result.error_message}"
                     encoded = codecs.resolve(output_type).encode(result.single_output(output_type))
                     assert isinstance(encoded.data, (str, bytes))

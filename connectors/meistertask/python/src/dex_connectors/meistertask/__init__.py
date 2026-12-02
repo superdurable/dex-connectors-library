@@ -1,15 +1,31 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""MeisterTask Queries and repeat-safe Mutations for Dex Flows."""
+"""MeisterTask Queries and Mutations for Dex Flows."""
 
 from .client import Client, Config, Credentials, GetTaskOperation
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
+from .limited import (
+    AddTaskLabelOperation,
+    CreateChecklistItemOperation,
+    CreateCommentOperation,
+    CreateProjectOperation,
+    CreateSectionOperation,
+    CreateTaskChecklistOperation,
+    CreateTaskOperation,
+)
 from .models import (
+    AddTaskLabelInput,
     ChecklistItemsPage,
     ChecklistItemSummary,
     ChecklistSummary,
     CommentsPage,
     CommentSummary,
+    CreateChecklistItemInput,
+    CreateCommentInput,
+    CreateProjectInput,
+    CreateSectionInput,
+    CreateTaskChecklistInput,
+    CreateTaskInput,
     DeleteChecklistInput,
     DeleteChecklistItemInput,
     DeleteCommentInput,
@@ -76,6 +92,13 @@ from .queries import (
     ListTasksOperation,
 )
 from .steps import (
+    new_add_task_label_step,
+    new_create_checklist_item_step,
+    new_create_comment_step,
+    new_create_project_step,
+    new_create_section_step,
+    new_create_task_checklist_step,
+    new_create_task_step,
     new_delete_checklist_item_step,
     new_delete_checklist_step,
     new_delete_comment_step,
@@ -102,6 +125,27 @@ from .steps import (
 )
 
 __all__ = [
+    "AddTaskLabelOperation",
+    "CreateChecklistItemOperation",
+    "CreateCommentOperation",
+    "CreateProjectOperation",
+    "CreateSectionOperation",
+    "CreateTaskChecklistOperation",
+    "CreateTaskOperation",
+    "new_add_task_label_step",
+    "new_create_checklist_item_step",
+    "new_create_comment_step",
+    "new_create_project_step",
+    "new_create_section_step",
+    "new_create_task_checklist_step",
+    "new_create_task_step",
+    "AddTaskLabelInput",
+    "CreateChecklistItemInput",
+    "CreateCommentInput",
+    "CreateProjectInput",
+    "CreateSectionInput",
+    "CreateTaskChecklistInput",
+    "CreateTaskInput",
     "DeleteChecklistItemOperation",
     "DeleteChecklistOperation",
     "DeleteCommentOperation",
