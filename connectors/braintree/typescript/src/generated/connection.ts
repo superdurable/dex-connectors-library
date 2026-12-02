@@ -4,11 +4,23 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetTransactionInput, TransactionProfile } from './models.js';
+import type { GetDisputeInput, DisputeProfile, SearchDisputesInput, DisputesPage, SearchTransactionsInput, TransactionsPage, GetCustomerInput, CustomerProfile, GetPaymentMethodInput, PaymentMethodProfile, GetRefundInput, RefundProfile, GetTransactionInput, TransactionProfile } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getDispute through this connection. */
+  getDispute(): Query<GetDisputeInput, DisputeProfile>;
+  /** Invoke searchDisputes through this connection. */
+  searchDisputes(): Query<SearchDisputesInput, DisputesPage>;
+  /** Invoke searchTransactions through this connection. */
+  searchTransactions(): Query<SearchTransactionsInput, TransactionsPage>;
+  /** Invoke getCustomer through this connection. */
+  getCustomer(): Query<GetCustomerInput, CustomerProfile>;
+  /** Invoke getPaymentMethod through this connection. */
+  getPaymentMethod(): Query<GetPaymentMethodInput, PaymentMethodProfile>;
+  /** Invoke getRefund through this connection. */
+  getRefund(): Query<GetRefundInput, RefundProfile>;
   /** Invoke getTransaction through this connection. */
   getTransaction(): Query<GetTransactionInput, TransactionProfile>;
 }

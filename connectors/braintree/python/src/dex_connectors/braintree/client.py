@@ -9,7 +9,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 
 import httpx
 from dex_connectors.sdk import (
@@ -41,6 +41,17 @@ _GET_TRANSACTION_GRAPHQL = (
     "query GetTransaction($id: ID!) { node(id: $id) { __typename ... on Transaction { id status } } }"
 )
 _API_VERSION = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}\Z")
+
+
+if TYPE_CHECKING:
+    from .queries import (
+        GetCustomerOperation,
+        GetDisputeOperation,
+        GetPaymentMethodOperation,
+        GetRefundOperation,
+        SearchDisputesOperation,
+        SearchTransactionsOperation,
+    )
 
 
 class _GraphQLRejection(Exception):
@@ -181,12 +192,51 @@ class Client:
         """Bind the getTransaction Query to this client."""
         return GetTransactionOperation(self)
 
+    def get_dispute(self) -> GetDisputeOperation:
+        """Bind the getDispute Query to this client."""
+        from .queries import GetDisputeOperation
+
+        return GetDisputeOperation(self)
+
+    def search_disputes(self) -> SearchDisputesOperation:
+        """Bind the searchDisputes Query to this client."""
+        from .queries import SearchDisputesOperation
+
+        return SearchDisputesOperation(self)
+
+    def search_transactions(self) -> SearchTransactionsOperation:
+        """Bind the searchTransactions Query to this client."""
+        from .queries import SearchTransactionsOperation
+
+        return SearchTransactionsOperation(self)
+
+    def get_customer(self) -> GetCustomerOperation:
+        """Bind the getCustomer Query to this client."""
+        from .queries import GetCustomerOperation
+
+        return GetCustomerOperation(self)
+
+    def get_payment_method(self) -> GetPaymentMethodOperation:
+        """Bind the getPaymentMethod Query to this client."""
+        from .queries import GetPaymentMethodOperation
+
+        return GetPaymentMethodOperation(self)
+
+    def get_refund(self) -> GetRefundOperation:
+        """Bind the getRefund Query to this client."""
+        from .queries import GetRefundOperation
+
+        return GetRefundOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get(self, call: Call, input: GetTransactionInput) -> _Exchange:
+        return await self._graphql(call, _GET_TRANSACTION_GRAPHQL, {"id": input.transaction_id})
+
+    async def _graphql(self, call: Call, query: str, variables: dict[str, Any]) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             public_key = credential.public_key
@@ -210,7 +260,7 @@ class Client:
                     "Braintree-Version": self.api_version,
                     "Authorization": "Basic " + basic,
                 },
-                json={"query": _GET_TRANSACTION_GRAPHQL, "variables": {"id": input.transaction_id}},
+                json={"query": query, "variables": variables},
             )
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):

@@ -3,9 +3,11 @@
 
 import { Buffer } from 'node:buffer';
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetTransactionDefinition } from './generated/definitions.js';
 import type { Config, Credentials, TransactionProfile, GetTransactionInput } from './generated/models.js';
+
+import { GetDisputeOperation, SearchDisputesOperation, SearchTransactionsOperation, GetCustomerOperation, GetPaymentMethodOperation, GetRefundOperation } from './queries.js';
 
 const emptyTransaction = (): TransactionProfile => ({ id: '', status: '' });
 const getTransactionGraphQL = 'query GetTransaction($id: ID!) { node(id: $id) { __typename ... on Transaction { id status } } }';
@@ -14,14 +16,15 @@ export interface BraintreeClientOptions {
   /** Provider sender; omitted uses the SDK transport. */ send?: (request: ProviderRequest) => Promise<ProviderResponse>;
 }
 
-interface Exchange {
+/** Bounded GraphQL response metadata. @internal */
+export interface Exchange {
   status: number;
   body: Uint8Array;
   retryAfterMs: number;
-  error?: 'credential' | 'request' | 'tooLarge';
+  error?: 'credential' | 'request' | 'tooLarge' | 'interrupted';
 }
 
-/** Authenticated Braintree GraphQL client for transaction lookups. */
+/** Authenticated Braintree GraphQL client. */
 export class BraintreeClient {
   private readonly baseURL: string;
   private readonly timeoutMs: number;
@@ -45,12 +48,24 @@ export class BraintreeClient {
 
   /** Bind the getTransaction Query. */ getTransaction(): GetTransactionOperation { return new GetTransactionOperation(this); }
 
+  /** Bind the getDispute Query. */ getDispute(): GetDisputeOperation { return new GetDisputeOperation(this); }
+  /** Bind the searchDisputes Query. */ searchDisputes(): SearchDisputesOperation { return new SearchDisputesOperation(this); }
+  /** Bind the searchTransactions Query. */ searchTransactions(): SearchTransactionsOperation { return new SearchTransactionsOperation(this); }
+  /** Bind the getCustomer Query. */ getCustomer(): GetCustomerOperation { return new GetCustomerOperation(this); }
+  /** Bind the getPaymentMethod Query. */ getPaymentMethod(): GetPaymentMethodOperation { return new GetPaymentMethodOperation(this); }
+  /** Bind the getRefund Query. */ getRefund(): GetRefundOperation { return new GetRefundOperation(this); }
+
   /** Resolve credentials and send one bounded transaction lookup. */
   async get(call: Call, input: GetTransactionInput): Promise<Exchange> {
+    return this.graphQL(call, getTransactionGraphQL, { id: input.transactionId });
+  }
+
+  /** Resolve credentials and send one bounded GraphQL request. @internal */
+  async graphQL(call: Call, query: string, variables: Record<string, unknown>, signal = call.context.cancellationSignal): Promise<Exchange> {
     let publicKey: string;
     let privateKey: string;
     try {
-      const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
+      const credentials = await this.credentials.resolve(call, signal);
       publicKey = credentials.publicKey;
       privateKey = credentials.privateKey instanceof SecretString ? credentials.privateKey.reveal() : '';
     } catch { return emptyExchange('credential'); }
@@ -60,10 +75,10 @@ export class BraintreeClient {
     const request: ProviderRequest = {
       url: url.toString(), method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'Braintree-Version': this.apiVersion, Authorization: authorization },
-      body: new TextEncoder().encode(JSON.stringify({ query: getTransactionGraphQL, variables: { id: input.transactionId } })),
+      body: new TextEncoder().encode(JSON.stringify({ query, variables })),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     let response: ProviderResponse;
     let isTooLarge = false;
@@ -72,6 +87,9 @@ export class BraintreeClient {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
         isTooLarge = true;
+      } else if (error instanceof ProviderTransportError && error.status !== undefined) {
+        return { status: error.status, body: new Uint8Array(),
+          retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')), error: 'interrupted' };
       } else return emptyExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
@@ -96,6 +114,8 @@ export class GetTransactionOperation implements Query<GetTransactionInput, Trans
     if (exchange.status === 408 || exchange.status >= 500) return retry('AVAILABILITY', 'Braintree is temporarily unavailable', exchange.retryAfterMs);
     if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Braintree rejected HTTP ${exchange.status}`);
     if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'Braintree response exceeded the configured limit');
+    if (exchange.error === 'interrupted') return retry('TRANSPORT', 'Braintree response was interrupted');
+
     const transaction = decodeTransaction(exchange.body, input.transactionId);
     if (transaction === 'rejected') return terminal('providerRejected', 'PROVIDER_REJECTION', 'Braintree rejected the GraphQL query');
     if (transaction === 'unavailable') return retry('AVAILABILITY', 'Braintree reported a temporary GraphQL failure', exchange.retryAfterMs);
@@ -107,7 +127,8 @@ export class GetTransactionOperation implements Query<GetTransactionInput, Trans
   }
 }
 
-function isValidGraphQLID(value: unknown): value is string {
+/** Validate a Braintree GraphQL ID without interpreting its contents. @internal */
+export function isValidGraphQLID(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0 && value.trim() === value &&
     new TextEncoder().encode(value).length <= 128 && ![...value].some(character => character.codePointAt(0)! < 0x20 || character.codePointAt(0)! === 0x7f) &&
     !/(?:[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF])/.test(value);
@@ -120,11 +141,12 @@ function header(headers: ProviderResponse['headers'], name: string): string {
   const entry = Object.entries(headers).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1];
   return Array.isArray(entry) ? entry[0] ?? '' : entry ?? '';
 }
-function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
+/** Recognize a GraphQL object. @internal */
+export function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 type GraphQLErrorOutcome = 'graphQLNotFound' | 'rateLimited' | 'unavailable' | 'rejected';
 
 /** Let any definite rejection win, then retryable classes, then NOT_FOUND. */
-function classifyGraphQLErrors(errors: unknown[]): GraphQLErrorOutcome {
+export function classifyGraphQLErrors(errors: unknown[]): GraphQLErrorOutcome {
   const precedence: GraphQLErrorOutcome[] = ['graphQLNotFound', 'rateLimited', 'unavailable'];
   let outcome = 0;
   for (const error of errors) {

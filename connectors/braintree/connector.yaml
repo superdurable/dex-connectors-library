@@ -11,14 +11,14 @@ spec:
   provider: braintree
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-braintree
-      operations: [getTransaction]
+      operations: [getDispute, searchDisputes, searchTransactions, getCustomer, getPaymentMethod, getRefund, getTransaction]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-braintree'
-      operations: [getTransaction]
+      operations: [getDispute, searchDisputes, searchTransactions, getCustomer, getPaymentMethod, getRefund, getTransaction]
       triggers: []
   codegen:
     go:

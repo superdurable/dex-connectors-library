@@ -75,10 +75,61 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetTransactionInput selects one Braintree GraphQL node by ID. */
-export interface GetTransactionInput {
-  /** TransactionID is the GraphQL transaction ID, not a legacy SDK ID. */
-  "transactionId": string;
+/** GetDisputeInput identifies one GraphQL dispute. */
+export interface GetDisputeInput {
+  /** DisputeID is the GraphQL ID, not the Control Panel case number. */
+  "disputeId": string;
+}
+/** DisputeEvidenceProfile identifies one evidence record without file contents. */
+export interface DisputeEvidenceProfile {
+  /** ID is the GraphQL evidence ID. */
+  "id": string;
+  /** Category is the provider evidence category. */
+  "category"?: string | undefined;
+  /** Content is text evidence; file evidence does not expose content. */
+  "content"?: string | undefined;
+}
+/** DisputeProfile shows a dispute's status and evidence identifiers. */
+export interface DisputeProfile {
+  /** ID is the GraphQL dispute ID. */
+  "id": string;
+  /** Status is the current dispute status. */
+  "status": string;
+  /** ReplyByDate is the provider deadline, when supplied. */
+  "replyByDate"?: string | undefined;
+  /** Evidence lists attached evidence; text content may contain personal data. */
+  "evidence"?: Array<DisputeEvidenceProfile> | undefined;
+}
+/** SearchDisputesInput filters by exact dispute ID or status. */
+export interface SearchDisputesInput {
+  /** DisputeID is an optional exact GraphQL ID. */
+  "disputeId"?: string | undefined;
+  /** Status is an optional DisputeStatus enum such as OPEN. */
+  "status"?: string | undefined;
+  /** First is 1 through 100; zero uses 50. */
+  "first"?: number | undefined;
+  /** After is the previous page's end cursor. */
+  "after"?: string | undefined;
+}
+/** DisputesPage contains one provider search page. */
+export interface DisputesPage {
+  /** Disputes are the matching dispute profiles. */
+  "disputes": Array<DisputeProfile> | null;
+  /** HasNextPage indicates another page. */
+  "hasNextPage": boolean;
+  /** EndCursor is used as After on the next request. */
+  "endCursor"?: string | undefined;
+}
+/** SearchTransactionsInput filters by exact GraphQL transaction or order ID. */
+export interface SearchTransactionsInput {
+  /** TransactionID is an optional exact GraphQL ID. */
+  "transactionId"?: string | undefined;
+  /** OrderID is an optional exact merchant order ID. */
+  "orderId"?: string | undefined;
+  /** First is the page size from 1 through 100; zero uses 50. */
+  "first"?: number | undefined;
+  /** After is the previous page's end cursor; blank starts at the first page. */
+  "after"?: string | undefined;
 }
 /** TransactionProfile contains a transaction's ID and current payment status. */
 export interface TransactionProfile {
@@ -87,14 +138,153 @@ export interface TransactionProfile {
   /** Status is the Braintree PaymentStatus enum value. */
   "status": string;
 }
+/** TransactionsPage contains one Braintree search result page. */
+export interface TransactionsPage {
+  /** Transactions contains the matching transaction profiles. */
+  "transactions": Array<TransactionProfile> | null;
+  /** HasNextPage indicates another provider page. */
+  "hasNextPage": boolean;
+  /** EndCursor is passed as After for the next page. */
+  "endCursor"?: string | undefined;
+}
+/** GetCustomerInput identifies a customer by its GraphQL ID. */
+export interface GetCustomerInput {
+  /** CustomerID is a GraphQL ID, not a legacy SDK ID. */
+  "customerId": string;
+}
+/** CustomerProfile contains a Braintree customer's contact identity. */
+export interface CustomerProfile {
+  /** ID is the GraphQL customer ID. */
+  "id": string;
+  /** FirstName is the customer's given name, when supplied. */
+  "firstName": string;
+  /** LastName is the customer's family name, when supplied. */
+  "lastName": string;
+  /** Email is the customer's email, when supplied. */
+  "email": string;
+}
+/** GetPaymentMethodInput identifies a payment method by its GraphQL ID. */
+export interface GetPaymentMethodInput {
+  /** PaymentMethodID is a GraphQL ID, not a legacy SDK ID. */
+  "paymentMethodId": string;
+}
+/** PaymentMethodProfile contains a payment method's ID and usage. */
+export interface PaymentMethodProfile {
+  /** ID is the GraphQL payment method ID. */
+  "id": string;
+  /** Usage is SINGLE_USE or MULTI_USE when supplied. */
+  "usage": string;
+}
+/** GetRefundInput identifies a refund by its GraphQL ID. */
+export interface GetRefundInput {
+  /** RefundID is a GraphQL ID, not a legacy SDK ID. */
+  "refundId": string;
+}
+/** RefundProfile contains a refund's ID and status. */
+export interface RefundProfile {
+  /** ID is the GraphQL refund ID. */
+  "id": string;
+  /** Status is the current PaymentStatus when supplied. */
+  "status": string;
+}
+/** GetTransactionInput selects one Braintree GraphQL node by ID. */
+export interface GetTransactionInput {
+  /** TransactionID is the GraphQL transaction ID, not a legacy SDK ID. */
+  "transactionId": string;
+}
 
-/** Runtime validator for GetTransactionInput. */
-export const GetTransactionInputSchema = z.strictObject({
-  "transactionId": z.string(),
-}) satisfies z.ZodType<GetTransactionInput>;
+/** Runtime validator for GetDisputeInput. */
+export const GetDisputeInputSchema = z.strictObject({
+  "disputeId": z.string(),
+}) satisfies z.ZodType<GetDisputeInput>;
+
+/** Runtime validator for DisputeEvidenceProfile. */
+export const DisputeEvidenceProfileSchema = z.strictObject({
+  "id": z.string(),
+  "category": z.string().optional(),
+  "content": z.string().optional(),
+}) satisfies z.ZodType<DisputeEvidenceProfile>;
+
+/** Runtime validator for DisputeProfile. */
+export const DisputeProfileSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+  "replyByDate": z.string().optional(),
+  "evidence": z.array(DisputeEvidenceProfileSchema).optional(),
+}) satisfies z.ZodType<DisputeProfile>;
+
+/** Runtime validator for SearchDisputesInput. */
+export const SearchDisputesInputSchema = z.strictObject({
+  "disputeId": z.string().optional(),
+  "status": z.string().optional(),
+  "first": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<SearchDisputesInput>;
+
+/** Runtime validator for DisputesPage. */
+export const DisputesPageSchema = z.strictObject({
+  "disputes": z.array(DisputeProfileSchema).nullable(),
+  "hasNextPage": z.boolean(),
+  "endCursor": z.string().optional(),
+}) satisfies z.ZodType<DisputesPage>;
+
+/** Runtime validator for SearchTransactionsInput. */
+export const SearchTransactionsInputSchema = z.strictObject({
+  "transactionId": z.string().optional(),
+  "orderId": z.string().optional(),
+  "first": z.number().int().optional(),
+  "after": z.string().optional(),
+}) satisfies z.ZodType<SearchTransactionsInput>;
 
 /** Runtime validator for TransactionProfile. */
 export const TransactionProfileSchema = z.strictObject({
   "id": z.string(),
   "status": z.string(),
 }) satisfies z.ZodType<TransactionProfile>;
+
+/** Runtime validator for TransactionsPage. */
+export const TransactionsPageSchema = z.strictObject({
+  "transactions": z.array(TransactionProfileSchema).nullable(),
+  "hasNextPage": z.boolean(),
+  "endCursor": z.string().optional(),
+}) satisfies z.ZodType<TransactionsPage>;
+
+/** Runtime validator for GetCustomerInput. */
+export const GetCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+}) satisfies z.ZodType<GetCustomerInput>;
+
+/** Runtime validator for CustomerProfile. */
+export const CustomerProfileSchema = z.strictObject({
+  "id": z.string(),
+  "firstName": z.string(),
+  "lastName": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<CustomerProfile>;
+
+/** Runtime validator for GetPaymentMethodInput. */
+export const GetPaymentMethodInputSchema = z.strictObject({
+  "paymentMethodId": z.string(),
+}) satisfies z.ZodType<GetPaymentMethodInput>;
+
+/** Runtime validator for PaymentMethodProfile. */
+export const PaymentMethodProfileSchema = z.strictObject({
+  "id": z.string(),
+  "usage": z.string(),
+}) satisfies z.ZodType<PaymentMethodProfile>;
+
+/** Runtime validator for GetRefundInput. */
+export const GetRefundInputSchema = z.strictObject({
+  "refundId": z.string(),
+}) satisfies z.ZodType<GetRefundInput>;
+
+/** Runtime validator for RefundProfile. */
+export const RefundProfileSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<RefundProfile>;
+
+/** Runtime validator for GetTransactionInput. */
+export const GetTransactionInputSchema = z.strictObject({
+  "transactionId": z.string(),
+}) satisfies z.ZodType<GetTransactionInput>;

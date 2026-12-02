@@ -2,4 +2,10 @@
 # SPDX-License-Identifier: MIT
 """Operation-specific Braintree Step factory."""
 
+from ._generated.steps import new_get_customer_step as new_get_customer_step
+from ._generated.steps import new_get_dispute_step as new_get_dispute_step
+from ._generated.steps import new_get_payment_method_step as new_get_payment_method_step
+from ._generated.steps import new_get_refund_step as new_get_refund_step
 from ._generated.steps import new_get_transaction_step as new_get_transaction_step
+from ._generated.steps import new_search_disputes_step as new_search_disputes_step
+from ._generated.steps import new_search_transactions_step as new_search_transactions_step

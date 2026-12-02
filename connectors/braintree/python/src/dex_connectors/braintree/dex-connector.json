@@ -4,9 +4,351 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-braintree",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_get_dispute_step",
+      "kind": "query",
+      "operationId": "getDispute",
+      "inputType": "GetDisputeInput",
+      "description": "Read one dispute and its evidence.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDisputeInput identifies one GraphQL dispute.",
+        "properties": {
+          "disputeId": {
+            "description": "DisputeID is the GraphQL ID, not the Control Panel case number.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "disputeId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_search_disputes_step",
+      "kind": "query",
+      "operationId": "searchDisputes",
+      "inputType": "SearchDisputesInput",
+      "description": "Search disputes by ID or status.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchDisputesInput filters by exact dispute ID or status.",
+        "properties": {
+          "after": {
+            "description": "After is the previous page's end cursor.",
+            "type": "string"
+          },
+          "disputeId": {
+            "description": "DisputeID is an optional exact GraphQL ID.",
+            "type": "string"
+          },
+          "first": {
+            "description": "First is 1 through 100; zero uses 50.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status is an optional DisputeStatus enum such as OPEN.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_search_transactions_step",
+      "kind": "query",
+      "operationId": "searchTransactions",
+      "inputType": "SearchTransactionsInput",
+      "description": "Search transactions by ID or order ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "searched",
+          "field": "searched",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchTransactionsInput filters by exact GraphQL transaction or order ID.",
+        "properties": {
+          "after": {
+            "description": "After is the previous page's end cursor; blank starts at the first page.",
+            "type": "string"
+          },
+          "first": {
+            "description": "First is the page size from 1 through 100; zero uses 50.",
+            "type": "integer"
+          },
+          "orderId": {
+            "description": "OrderID is an optional exact merchant order ID.",
+            "type": "string"
+          },
+          "transactionId": {
+            "description": "TransactionID is an optional exact GraphQL ID.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_customer_step",
+      "kind": "query",
+      "operationId": "getCustomer",
+      "inputType": "GetCustomerInput",
+      "description": "Read a Braintree customer ID, name, and email.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCustomerInput identifies a customer by its GraphQL ID.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is a GraphQL ID, not a legacy SDK ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_payment_method_step",
+      "kind": "query",
+      "operationId": "getPaymentMethod",
+      "inputType": "GetPaymentMethodInput",
+      "description": "Read a Braintree payment method ID and usage.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPaymentMethodInput identifies a payment method by its GraphQL ID.",
+        "properties": {
+          "paymentMethodId": {
+            "description": "PaymentMethodID is a GraphQL ID, not a legacy SDK ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentMethodId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_refund_step",
+      "kind": "query",
+      "operationId": "getRefund",
+      "inputType": "GetRefundInput",
+      "description": "Read a Braintree refund ID and status.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetRefundInput identifies a refund by its GraphQL ID.",
+        "properties": {
+          "refundId": {
+            "description": "RefundID is a GraphQL ID, not a legacy SDK ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "refundId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_get_transaction_step",
       "kind": "query",

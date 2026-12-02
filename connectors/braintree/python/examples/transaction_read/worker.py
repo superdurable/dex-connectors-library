@@ -12,17 +12,29 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.braintree import new_project_connection
 
+from . import operations
 from .flow import CONNECTION_NAME, TransactionReadFlow
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Braintree reads."""
+    """Load the named Dex Web connection and serve Braintree Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([TransactionReadFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                TransactionReadFlow(connection),
+                operations.GetDisputeFlow(connection),
+                operations.SearchDisputesFlow(connection),
+                operations.SearchTransactionsFlow(connection),
+                operations.GetCustomerFlow(connection),
+                operations.GetPaymentMethodFlow(connection),
+                operations.GetRefundFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-braintree-worker-inspection-blobs"),

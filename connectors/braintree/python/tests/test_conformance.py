@@ -17,7 +17,16 @@ import connector_scenarios as conformance  # type: ignore[import-not-found]  # n
 SCENARIOS = [
     scenario
     for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/braintree/scenarios.json")
-    if scenario["operation"] == "getTransaction"
+    if scenario["operation"]
+    in {
+        "getTransaction",
+        "getDispute",
+        "searchDisputes",
+        "searchTransactions",
+        "getCustomer",
+        "getPaymentMethod",
+        "getRefund",
+    }
 ]
 CONNECTION = sdk.ConnectionRef("braintree", "braintree")
 TEST_CREDENTIALS = braintree.Credentials("sample-public-key", sdk.SecretString("sample-private-key"))

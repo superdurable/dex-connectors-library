@@ -9,26 +9,68 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_TRANSACTION_DEFINITION
-from ..models import GetTransactionInput, TransactionProfile
+from .definitions import CONNECTOR_ID, GET_CUSTOMER_DEFINITION, GET_DISPUTE_DEFINITION, GET_PAYMENT_METHOD_DEFINITION, GET_REFUND_DEFINITION, GET_TRANSACTION_DEFINITION, SEARCH_DISPUTES_DEFINITION, SEARCH_TRANSACTIONS_DEFINITION
+from ..models import CustomerProfile, DisputeProfile, DisputesPage, GetCustomerInput, GetDisputeInput, GetPaymentMethodInput, GetRefundInput, GetTransactionInput, PaymentMethodProfile, RefundProfile, SearchDisputesInput, SearchTransactionsInput, TransactionProfile, TransactionsPage
 
 class Connection:
 
-    __slots__ = ('_get_transaction', '_client', 'reference')
+    __slots__ = ('_get_dispute', '_search_disputes', '_search_transactions', '_get_customer', '_get_payment_method', '_get_refund', '_get_transaction', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        get_dispute: Query[GetDisputeInput, DisputeProfile],
+        search_disputes: Query[SearchDisputesInput, DisputesPage],
+        search_transactions: Query[SearchTransactionsInput, TransactionsPage],
+        get_customer: Query[GetCustomerInput, CustomerProfile],
+        get_payment_method: Query[GetPaymentMethodInput, PaymentMethodProfile],
+        get_refund: Query[GetRefundInput, RefundProfile],
         get_transaction: Query[GetTransactionInput, TransactionProfile],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_transaction is None:
+        if reference.provider != CONNECTOR_ID or get_dispute is None or search_disputes is None or search_transactions is None or get_customer is None or get_payment_method is None or get_refund is None or get_transaction is None:
             raise ValueError("Braintree connection provider and operations are required")
+        if get_dispute.definition().operation != GET_DISPUTE_DEFINITION.operation:
+            raise ValueError("Braintree connection operation identity differs")
+        if search_disputes.definition().operation != SEARCH_DISPUTES_DEFINITION.operation:
+            raise ValueError("Braintree connection operation identity differs")
+        if search_transactions.definition().operation != SEARCH_TRANSACTIONS_DEFINITION.operation:
+            raise ValueError("Braintree connection operation identity differs")
+        if get_customer.definition().operation != GET_CUSTOMER_DEFINITION.operation:
+            raise ValueError("Braintree connection operation identity differs")
+        if get_payment_method.definition().operation != GET_PAYMENT_METHOD_DEFINITION.operation:
+            raise ValueError("Braintree connection operation identity differs")
+        if get_refund.definition().operation != GET_REFUND_DEFINITION.operation:
+            raise ValueError("Braintree connection operation identity differs")
         if get_transaction.definition().operation != GET_TRANSACTION_DEFINITION.operation:
             raise ValueError("Braintree connection operation identity differs")
         self.reference = reference
+        self._get_dispute = get_dispute
+        self._search_disputes = search_disputes
+        self._search_transactions = search_transactions
+        self._get_customer = get_customer
+        self._get_payment_method = get_payment_method
+        self._get_refund = get_refund
         self._get_transaction = get_transaction
         self._client = client
+
+    def get_dispute(self) -> Query[GetDisputeInput, DisputeProfile]:
+        return self._get_dispute
+
+    def search_disputes(self) -> Query[SearchDisputesInput, DisputesPage]:
+        return self._search_disputes
+
+    def search_transactions(self) -> Query[SearchTransactionsInput, TransactionsPage]:
+        return self._search_transactions
+
+    def get_customer(self) -> Query[GetCustomerInput, CustomerProfile]:
+        return self._get_customer
+
+    def get_payment_method(self) -> Query[GetPaymentMethodInput, PaymentMethodProfile]:
+        return self._get_payment_method
+
+    def get_refund(self) -> Query[GetRefundInput, RefundProfile]:
+        return self._get_refund
 
     def get_transaction(self) -> Query[GetTransactionInput, TransactionProfile]:
         return self._get_transaction
@@ -49,16 +91,22 @@ setattr(Connection, '__module__', 'dex_connectors.braintree.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Braintree client is required")
-    return Connection(reference, client.get_transaction(), client)
+    return Connection(reference, client.get_dispute(), client.search_disputes(), client.search_transactions(), client.get_customer(), client.get_payment_method(), client.get_refund(), client.get_transaction(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.braintree.connection')
 
 
 def new_connection_with_operations(
+    get_dispute: Query[GetDisputeInput, DisputeProfile],
+    search_disputes: Query[SearchDisputesInput, DisputesPage],
+    search_transactions: Query[SearchTransactionsInput, TransactionsPage],
+    get_customer: Query[GetCustomerInput, CustomerProfile],
+    get_payment_method: Query[GetPaymentMethodInput, PaymentMethodProfile],
+    get_refund: Query[GetRefundInput, RefundProfile],
     get_transaction: Query[GetTransactionInput, TransactionProfile],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_transaction)
+    return Connection(reference, get_dispute, search_disputes, search_transactions, get_customer, get_payment_method, get_refund, get_transaction)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.braintree.connection')
 

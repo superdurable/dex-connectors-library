@@ -9,6 +9,204 @@ export const ConnectorID = "braintree";
 /** Provider identity for named connections. */
 export const ProviderID = "braintree";
 
+/** Branch IDs for getDispute. */
+export const GetDisputeBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Braintree returned the requested result. */
+export const GetDisputeBranchFound = GetDisputeBranch.Found;
+/** The dispute or evidence was not found. */
+export const GetDisputeBranchNotFound = GetDisputeBranch.NotFound;
+/** Braintree definitively rejected the request. */
+export const GetDisputeBranchProviderRejected = GetDisputeBranch.ProviderRejected;
+/** Braintree returned invalid dispute JSON. */
+export const GetDisputeBranchInvalidResponse = GetDisputeBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetDisputeBranchDefect = GetDisputeBranch.Defect;
+/** Manifest definition for getDispute. */
+export const GetDisputeDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getDispute" },
+  branches: [
+    { id: "found", description: "Braintree returned the requested result." },
+    { id: "notFound", description: "The dispute or evidence was not found.", optional: true },
+    { id: "providerRejected", description: "Braintree definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Braintree returned invalid dispute JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getDispute. */
+export const GetDisputeMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchDisputes. */
+export const SearchDisputesBranch = {
+  Searched: "searched",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Braintree returned the requested result. */
+export const SearchDisputesBranchSearched = SearchDisputesBranch.Searched;
+/** The dispute or evidence was not found. */
+export const SearchDisputesBranchNotFound = SearchDisputesBranch.NotFound;
+/** Braintree definitively rejected the request. */
+export const SearchDisputesBranchProviderRejected = SearchDisputesBranch.ProviderRejected;
+/** Braintree returned invalid dispute JSON. */
+export const SearchDisputesBranchInvalidResponse = SearchDisputesBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const SearchDisputesBranchDefect = SearchDisputesBranch.Defect;
+/** Manifest definition for searchDisputes. */
+export const SearchDisputesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchDisputes" },
+  branches: [
+    { id: "searched", description: "Braintree returned the requested result." },
+    { id: "notFound", description: "The dispute or evidence was not found.", optional: true },
+    { id: "providerRejected", description: "Braintree definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Braintree returned invalid dispute JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchDisputes. */
+export const SearchDisputesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for searchTransactions. */
+export const SearchTransactionsBranch = {
+  Searched: "searched",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Braintree returned the requested result. */
+export const SearchTransactionsBranchSearched = SearchTransactionsBranch.Searched;
+/** The selected resource was not found. */
+export const SearchTransactionsBranchNotFound = SearchTransactionsBranch.NotFound;
+/** Braintree definitively rejected the request. */
+export const SearchTransactionsBranchProviderRejected = SearchTransactionsBranch.ProviderRejected;
+/** Braintree returned invalid search JSON. */
+export const SearchTransactionsBranchInvalidResponse = SearchTransactionsBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const SearchTransactionsBranchDefect = SearchTransactionsBranch.Defect;
+/** Manifest definition for searchTransactions. */
+export const SearchTransactionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "searchTransactions" },
+  branches: [
+    { id: "searched", description: "Braintree returned the requested result." },
+    { id: "notFound", description: "The selected resource was not found.", optional: true },
+    { id: "providerRejected", description: "Braintree definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Braintree returned invalid search JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for searchTransactions. */
+export const SearchTransactionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getCustomer. */
+export const GetCustomerBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Braintree returned the customer. */
+export const GetCustomerBranchFound = GetCustomerBranch.Found;
+/** The node is absent or has another type. */
+export const GetCustomerBranchNotFound = GetCustomerBranch.NotFound;
+/** Braintree definitively rejected the query. */
+export const GetCustomerBranchProviderRejected = GetCustomerBranch.ProviderRejected;
+/** Braintree returned malformed or oversized JSON. */
+export const GetCustomerBranchInvalidResponse = GetCustomerBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetCustomerBranchDefect = GetCustomerBranch.Defect;
+/** Manifest definition for getCustomer. */
+export const GetCustomerDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getCustomer" },
+  branches: [
+    { id: "found", description: "Braintree returned the customer." },
+    { id: "notFound", description: "The node is absent or has another type.", optional: true },
+    { id: "providerRejected", description: "Braintree definitively rejected the query.", optional: true },
+    { id: "invalidResponse", description: "Braintree returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getCustomer. */
+export const GetCustomerMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getPaymentMethod. */
+export const GetPaymentMethodBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Braintree returned the payment method. */
+export const GetPaymentMethodBranchFound = GetPaymentMethodBranch.Found;
+/** The node is absent or has another type. */
+export const GetPaymentMethodBranchNotFound = GetPaymentMethodBranch.NotFound;
+/** Braintree definitively rejected the query. */
+export const GetPaymentMethodBranchProviderRejected = GetPaymentMethodBranch.ProviderRejected;
+/** Braintree returned malformed or oversized JSON. */
+export const GetPaymentMethodBranchInvalidResponse = GetPaymentMethodBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetPaymentMethodBranchDefect = GetPaymentMethodBranch.Defect;
+/** Manifest definition for getPaymentMethod. */
+export const GetPaymentMethodDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPaymentMethod" },
+  branches: [
+    { id: "found", description: "Braintree returned the payment method." },
+    { id: "notFound", description: "The node is absent or has another type.", optional: true },
+    { id: "providerRejected", description: "Braintree definitively rejected the query.", optional: true },
+    { id: "invalidResponse", description: "Braintree returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPaymentMethod. */
+export const GetPaymentMethodMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getRefund. */
+export const GetRefundBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Braintree returned the refund. */
+export const GetRefundBranchFound = GetRefundBranch.Found;
+/** The node is absent or has another type. */
+export const GetRefundBranchNotFound = GetRefundBranch.NotFound;
+/** Braintree definitively rejected the query. */
+export const GetRefundBranchProviderRejected = GetRefundBranch.ProviderRejected;
+/** Braintree returned malformed or oversized JSON. */
+export const GetRefundBranchInvalidResponse = GetRefundBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetRefundBranchDefect = GetRefundBranch.Defect;
+/** Manifest definition for getRefund. */
+export const GetRefundDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getRefund" },
+  branches: [
+    { id: "found", description: "Braintree returned the refund." },
+    { id: "notFound", description: "The node is absent or has another type.", optional: true },
+    { id: "providerRejected", description: "Braintree definitively rejected the query.", optional: true },
+    { id: "invalidResponse", description: "Braintree returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getRefund. */
+export const GetRefundMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for getTransaction. */
 export const GetTransactionBranch = {
   Found: "found",
