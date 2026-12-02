@@ -8,6 +8,261 @@
   },
   "factories": [
     {
+      "name": "newCreateTopicStep",
+      "kind": "mutation",
+      "operationId": "createTopic",
+      "inputType": "CreateTopicInput",
+      "description": "Create or return a standard SNS topic with the supplied name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTopicInput names a standard topic; an existing owned name returns its ARN.",
+        "properties": {
+          "name": {
+            "description": "Name is the console Topics > Create topic name, 1–256 letters, digits, underscores, or hyphens.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteTopicStep",
+      "kind": "mutation",
+      "operationId": "deleteTopic",
+      "inputType": "TopicARNInput",
+      "description": "Delete a topic and its subscriptions by ARN; repeated deletion succeeds.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TopicARNInput names the topic to delete in the connection's Region.",
+        "properties": {
+          "topicARN": {
+            "description": "TopicARN is the complete ARN shown in SNS Console > Topics > selected topic.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topicARN"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSetTopicAttributeStep",
+      "kind": "mutation",
+      "operationId": "setTopicAttribute",
+      "inputType": "SetTopicAttributeInput",
+      "description": "Replace one SNS topic attribute with an absolute value.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetTopicAttributeInput replaces one supported topic attribute.",
+        "properties": {
+          "attributeName": {
+            "description": "AttributeName is one of DisplayName, TracingConfig, or MaximumMessageSize.",
+            "type": "string"
+          },
+          "attributeValue": {
+            "description": "AttributeValue is the full replacement value, not an incremental change.",
+            "type": "string"
+          },
+          "topicARN": {
+            "description": "TopicARN is the complete ARN shown in SNS Console > Topics > selected topic.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attributeName",
+          "attributeValue",
+          "topicARN"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetTopicAttributesStep",
+      "kind": "query",
+      "operationId": "getTopicAttributes",
+      "inputType": "TopicARNInput",
+      "description": "Read one topic's non-secret SNS settings.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "missing",
+          "field": "missing",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TopicARNInput names the topic to delete in the connection's Region.",
+        "properties": {
+          "topicARN": {
+            "description": "TopicARN is the complete ARN shown in SNS Console > Topics > selected topic.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topicARN"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newPublishMessageStep",
+      "kind": "mutation",
+      "operationId": "publishMessage",
+      "inputType": "PublishMessageInput",
+      "description": "Publish one UTF-8 message to a topic; duplicate delivery is possible after an unknown outcome.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "published",
+          "field": "published",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PublishMessageInput sends a plain UTF-8 message to a regional SNS topic.",
+        "properties": {
+          "message": {
+            "description": "Message is the UTF-8 message body, at most 256 KiB with the topic's default size limit.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is optional and appears in email notifications; at most 100 characters.",
+            "type": "string"
+          },
+          "topicARN": {
+            "description": "TopicARN is the complete ARN from SNS Console > Topics > selected topic.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "message",
+          "subject",
+          "topicARN"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListTopicsStep",
       "kind": "query",
       "operationId": "listTopics",
@@ -51,6 +306,316 @@
         },
         "required": [
           "nextToken"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSubscribeEndpointStep",
+      "kind": "mutation",
+      "operationId": "subscribeEndpoint",
+      "inputType": "SubscribeEndpointInput",
+      "description": "Subscribe one HTTPS, email, SQS, or Lambda endpoint to a topic with bounded possible requests.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "subscribed",
+          "field": "subscribed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SubscribeEndpointInput names a topic and a delivery destination.",
+        "properties": {
+          "endpoint": {
+            "description": "Endpoint is a public HTTPS URL, email address, SQS ARN, or Lambda ARN matching Protocol.",
+            "type": "string"
+          },
+          "protocol": {
+            "description": "Protocol is https, email, sqs, or lambda.",
+            "type": "string"
+          },
+          "topicARN": {
+            "description": "TopicARN is the complete ARN from SNS Console > Topics.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "endpoint",
+          "protocol",
+          "topicARN"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSubscriptionsByTopicStep",
+      "kind": "query",
+      "operationId": "listSubscriptionsByTopic",
+      "inputType": "ListSubscriptionsByTopicInput",
+      "description": "List one page of subscriptions for a topic.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "page",
+          "field": "page",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSubscriptionsByTopicInput selects a topic and one list page.",
+        "properties": {
+          "nextToken": {
+            "description": "NextToken resumes a previous page; blank starts at the beginning.",
+            "type": "string"
+          },
+          "topicARN": {
+            "description": "TopicARN is the topic ARN from SNS Console > Topics.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "topicARN"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSubscriptionsStep",
+      "kind": "query",
+      "operationId": "listSubscriptions",
+      "inputType": "ListSubscriptionsInput",
+      "description": "List one page of account subscriptions.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "page",
+          "field": "page",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSubscriptionsInput selects one account subscription page.",
+        "properties": {
+          "nextToken": {
+            "description": "NextToken resumes a previous page; blank starts at the beginning.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetSubscriptionAttributesStep",
+      "kind": "query",
+      "operationId": "getSubscriptionAttributes",
+      "inputType": "SubscriptionARNInput",
+      "description": "Read non-secret SNS subscription attributes.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "missing",
+          "field": "missing",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SubscriptionARNInput names one SNS subscription.",
+        "properties": {
+          "subscriptionARN": {
+            "description": "SubscriptionARN is copied from SNS Console > Subscriptions.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscriptionARN"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSetSubscriptionAttributeStep",
+      "kind": "mutation",
+      "operationId": "setSubscriptionAttribute",
+      "inputType": "SetSubscriptionAttributeInput",
+      "description": "Replace one subscription delivery or filter attribute.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetSubscriptionAttributeInput replaces one delivery or filter setting.",
+        "properties": {
+          "attributeName": {
+            "description": "AttributeName is RawMessageDelivery, FilterPolicy, or FilterPolicyScope.",
+            "type": "string"
+          },
+          "attributeValue": {
+            "description": "AttributeValue is the complete replacement; blank is invalid.",
+            "type": "string"
+          },
+          "subscriptionARN": {
+            "description": "SubscriptionARN is copied from SNS Console > Subscriptions.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "attributeName",
+          "attributeValue",
+          "subscriptionARN"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUnsubscribeEndpointStep",
+      "kind": "mutation",
+      "operationId": "unsubscribeEndpoint",
+      "inputType": "SubscriptionARNInput",
+      "description": "Delete a subscription; absence is success.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "unsubscribed",
+          "field": "unsubscribed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SubscriptionARNInput names one SNS subscription.",
+        "properties": {
+          "subscriptionARN": {
+            "description": "SubscriptionARN is copied from SNS Console > Subscriptions.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "subscriptionARN"
         ],
         "type": "object"
       }

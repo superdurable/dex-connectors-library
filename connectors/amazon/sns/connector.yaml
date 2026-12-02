@@ -13,12 +13,12 @@ spec:
     python:
       version: v0.2.0
       package: dex-connector-amazon-sns
-      operations: [listTopics]
+      operations: [createTopic, deleteTopic, setTopicAttribute, getTopicAttributes, publishMessage, listTopics, subscribeEndpoint, listSubscriptionsByTopic, listSubscriptions, getSubscriptionAttributes, setSubscriptionAttribute, unsubscribeEndpoint]
       triggers: [notificationReceived]
     typescript:
       version: v0.2.0
       package: '@superdurable/connector-amazon-sns'
-      operations: [listTopics]
+      operations: [createTopic, deleteTopic, setTopicAttribute, getTopicAttributes, publishMessage, listTopics, subscribeEndpoint, listSubscriptionsByTopic, listSubscriptions, getSubscriptionAttributes, setSubscriptionAttribute, unsubscribeEndpoint]
       triggers: [notificationReceived]
   codegen:
     go:

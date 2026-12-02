@@ -13,16 +13,45 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.amazon_sns import new_project_connection
 
 from .flow import CONNECTION_NAME, TopicListingFlow
+from .operations import (
+    CreateTopicFlow,
+    DeleteTopicFlow,
+    GetSubscriptionAttributesFlow,
+    GetTopicAttributesFlow,
+    ListSubscriptionsByTopicFlow,
+    ListSubscriptionsFlow,
+    PublishMessageFlow,
+    SetSubscriptionAttributeFlow,
+    SetTopicAttributeFlow,
+    SubscribeEndpointFlow,
+    UnsubscribeEndpointFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Amazon SNS reads."""
+    """Load the named Dex Web connection and serve Amazon SNS Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([TopicListingFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                TopicListingFlow(connection),
+                CreateTopicFlow(connection),
+                DeleteTopicFlow(connection),
+                SetTopicAttributeFlow(connection),
+                GetTopicAttributesFlow(connection),
+                PublishMessageFlow(connection),
+                SubscribeEndpointFlow(connection),
+                ListSubscriptionsByTopicFlow(connection),
+                ListSubscriptionsFlow(connection),
+                GetSubscriptionAttributesFlow(connection),
+                SetSubscriptionAttributeFlow(connection),
+                UnsubscribeEndpointFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-sns-topic-listing-blobs"),

@@ -2,15 +2,37 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListTopicsInput, TopicPage } from './models.js';
+import type { CreateTopicInput, TopicIdentity, TopicARNInput, SetTopicAttributeInput, TopicAttributes, PublishMessageInput, PublishedMessage, ListTopicsInput, TopicPage, SubscribeEndpointInput, SubscriptionIdentity, ListSubscriptionsByTopicInput, SubscriptionPage, ListSubscriptionsInput, SubscriptionARNInput, SubscriptionAttributes, SetSubscriptionAttributeInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke createTopic through this connection. */
+  createTopic(): Mutation<CreateTopicInput, TopicIdentity>;
+  /** Invoke deleteTopic through this connection. */
+  deleteTopic(): Mutation<TopicARNInput, TopicIdentity>;
+  /** Invoke setTopicAttribute through this connection. */
+  setTopicAttribute(): Mutation<SetTopicAttributeInput, TopicIdentity>;
+  /** Invoke getTopicAttributes through this connection. */
+  getTopicAttributes(): Query<TopicARNInput, TopicAttributes>;
+  /** Invoke publishMessage through this connection. */
+  publishMessage(): Mutation<PublishMessageInput, PublishedMessage>;
   /** Invoke listTopics through this connection. */
   listTopics(): Query<ListTopicsInput, TopicPage>;
+  /** Invoke subscribeEndpoint through this connection. */
+  subscribeEndpoint(): Mutation<SubscribeEndpointInput, SubscriptionIdentity>;
+  /** Invoke listSubscriptionsByTopic through this connection. */
+  listSubscriptionsByTopic(): Query<ListSubscriptionsByTopicInput, SubscriptionPage>;
+  /** Invoke listSubscriptions through this connection. */
+  listSubscriptions(): Query<ListSubscriptionsInput, SubscriptionPage>;
+  /** Invoke getSubscriptionAttributes through this connection. */
+  getSubscriptionAttributes(): Query<SubscriptionARNInput, SubscriptionAttributes>;
+  /** Invoke setSubscriptionAttribute through this connection. */
+  setSubscriptionAttribute(): Mutation<SetSubscriptionAttributeInput, SubscriptionIdentity>;
+  /** Invoke unsubscribeEndpoint through this connection. */
+  unsubscribeEndpoint(): Mutation<SubscriptionARNInput, SubscriptionIdentity>;
 }
 
 /** Named connector connection kept outside Flow state. */

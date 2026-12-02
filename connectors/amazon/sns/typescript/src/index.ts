@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { AmazonSNSClient, ListTopicsOperation, type AmazonSNSClientOptions } from './client.js';
 export * from './trigger.js';
+export { CreateTopicOperation, DeleteTopicOperation, SetTopicAttributeOperation, GetTopicAttributesOperation, PublishMessageOperation, SubscribeEndpointOperation, ListSubscriptionsByTopicOperation, ListSubscriptionsOperation, GetSubscriptionAttributesOperation, SetSubscriptionAttributeOperation, UnsubscribeEndpointOperation } from './management.js';

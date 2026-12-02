@@ -2,10 +2,153 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListTopicsInput, TopicPage } from './models.js';
+import type { CreateTopicInput, TopicIdentity, TopicARNInput, SetTopicAttributeInput, TopicAttributes, PublishMessageInput, PublishedMessage, ListTopicsInput, TopicPage, SubscribeEndpointInput, SubscriptionIdentity, ListSubscriptionsByTopicInput, SubscriptionPage, ListSubscriptionsInput, SubscriptionARNInput, SubscriptionAttributes, SetSubscriptionAttributeInput } from './models.js';
+
+/** Configuration for the createTopic connector Step. */
+export interface CreateTopicStepConfig<StepInput, OperationInput = CreateTopicInput, OperationOutput = TopicIdentity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createTopic(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** AWS created or found the named topic. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** AWS conclusively rejected the topic name or permissions. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The topic name or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createTopic Step from a named connection. */
+export function newCreateTopicStep<StepInput, OperationInput = CreateTopicInput, OperationOutput = TopicIdentity>(configuration: CreateTopicStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createTopic(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteTopic connector Step. */
+export interface DeleteTopicStepConfig<StepInput, OperationInput = TopicARNInput, OperationOutput = TopicIdentity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteTopic(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** AWS deleted the topic or it was already absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** AWS conclusively rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The topic ARN or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteTopic Step from a named connection. */
+export function newDeleteTopicStep<StepInput, OperationInput = TopicARNInput, OperationOutput = TopicIdentity>(configuration: DeleteTopicStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteTopic(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the setTopicAttribute connector Step. */
+export interface SetTopicAttributeStepConfig<StepInput, OperationInput = SetTopicAttributeInput, OperationOutput = TopicIdentity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ setTopicAttribute(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** AWS replaced the attribute. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** AWS conclusively rejected the attribute update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The topic ARN, attribute, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the setTopicAttribute Step from a named connection. */
+export function newSetTopicAttributeStep<StepInput, OperationInput = SetTopicAttributeInput, OperationOutput = TopicIdentity>(configuration: SetTopicAttributeStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.setTopicAttribute(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getTopicAttributes connector Step. */
+export interface GetTopicAttributesStepConfig<StepInput, OperationInput = TopicARNInput, OperationOutput = TopicAttributes> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getTopicAttributes(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SNS returned the topic's attributes. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The topic is absent. */
+  missing?: StepTarget<QueryResult<OperationOutput>>;
+  /** SNS refused the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** SNS returned invalid attribute XML. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The topic ARN or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getTopicAttributes Step from a named connection. */
+export function newGetTopicAttributesStep<StepInput, OperationInput = TopicARNInput, OperationOutput = TopicAttributes>(configuration: GetTopicAttributesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, missing, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getTopicAttributes(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(missing ? [goToBranch("missing", missing)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the publishMessage connector Step. */
+export interface PublishMessageStepConfig<StepInput, OperationInput = PublishMessageInput, OperationOutput = PublishedMessage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ publishMessage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** AWS accepted the message. */
+  published: StepTarget<MutationResult<OperationOutput>>;
+  /** AWS conclusively rejected the message. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** AWS may have accepted the message but did not return a usable ID. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The topic ARN, message, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the publishMessage Step from a named connection. */
+export function newPublishMessageStep<StepInput, OperationInput = PublishMessageInput, OperationOutput = PublishedMessage>(configuration: PublishMessageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, published, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.publishMessage(), connection: connection.reference, branches: [
+    goToBranch("published", published),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listTopics connector Step. */
 export interface ListTopicsStepConfig<StepInput, OperationInput = ListTopicsInput, OperationOutput = TopicPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -31,6 +174,177 @@ export function newListTopicsStep<StepInput, OperationInput = ListTopicsInput, O
     goToBranch("page", page),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the subscribeEndpoint connector Step. */
+export interface SubscribeEndpointStepConfig<StepInput, OperationInput = SubscribeEndpointInput, OperationOutput = SubscriptionIdentity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ subscribeEndpoint(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SNS accepted the subscription. */
+  subscribed: StepTarget<MutationResult<OperationOutput>>;
+  /** SNS conclusively rejected the endpoint or topic. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The subscription may exist but the capped sends could not confirm it. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The topic, protocol, endpoint, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the subscribeEndpoint Step from a named connection. */
+export function newSubscribeEndpointStep<StepInput, OperationInput = SubscribeEndpointInput, OperationOutput = SubscriptionIdentity>(configuration: SubscribeEndpointStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, subscribed, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.subscribeEndpoint(), connection: connection.reference, branches: [
+    goToBranch("subscribed", subscribed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listSubscriptionsByTopic connector Step. */
+export interface ListSubscriptionsByTopicStepConfig<StepInput, OperationInput = ListSubscriptionsByTopicInput, OperationOutput = SubscriptionPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSubscriptionsByTopic(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SNS returned one page of subscriptions. */
+  page: StepTarget<QueryResult<OperationOutput>>;
+  /** SNS refused the listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** SNS returned malformed subscription XML. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The topic ARN or token is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSubscriptionsByTopic Step from a named connection. */
+export function newListSubscriptionsByTopicStep<StepInput, OperationInput = ListSubscriptionsByTopicInput, OperationOutput = SubscriptionPage>(configuration: ListSubscriptionsByTopicStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, page, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSubscriptionsByTopic(), connection: connection.reference, branches: [
+    goToBranch("page", page),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listSubscriptions connector Step. */
+export interface ListSubscriptionsStepConfig<StepInput, OperationInput = ListSubscriptionsInput, OperationOutput = SubscriptionPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSubscriptions(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SNS returned one page of account subscriptions. */
+  page: StepTarget<QueryResult<OperationOutput>>;
+  /** SNS refused the listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** SNS returned malformed subscription XML. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The token or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSubscriptions Step from a named connection. */
+export function newListSubscriptionsStep<StepInput, OperationInput = ListSubscriptionsInput, OperationOutput = SubscriptionPage>(configuration: ListSubscriptionsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, page, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSubscriptions(), connection: connection.reference, branches: [
+    goToBranch("page", page),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getSubscriptionAttributes connector Step. */
+export interface GetSubscriptionAttributesStepConfig<StepInput, OperationInput = SubscriptionARNInput, OperationOutput = SubscriptionAttributes> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getSubscriptionAttributes(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SNS returned subscription attributes. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The subscription is absent. */
+  missing?: StepTarget<QueryResult<OperationOutput>>;
+  /** SNS refused the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** SNS returned invalid attributes. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The subscription ARN or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getSubscriptionAttributes Step from a named connection. */
+export function newGetSubscriptionAttributesStep<StepInput, OperationInput = SubscriptionARNInput, OperationOutput = SubscriptionAttributes>(configuration: GetSubscriptionAttributesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, missing, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSubscriptionAttributes(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(missing ? [goToBranch("missing", missing)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the setSubscriptionAttribute connector Step. */
+export interface SetSubscriptionAttributeStepConfig<StepInput, OperationInput = SetSubscriptionAttributeInput, OperationOutput = SubscriptionIdentity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ setSubscriptionAttribute(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SNS accepted the absolute replacement. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** SNS refused the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The subscription ARN or attribute is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the setSubscriptionAttribute Step from a named connection. */
+export function newSetSubscriptionAttributeStep<StepInput, OperationInput = SetSubscriptionAttributeInput, OperationOutput = SubscriptionIdentity>(configuration: SetSubscriptionAttributeStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.setSubscriptionAttribute(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the unsubscribeEndpoint connector Step. */
+export interface UnsubscribeEndpointStepConfig<StepInput, OperationInput = SubscriptionARNInput, OperationOutput = SubscriptionIdentity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ unsubscribeEndpoint(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The subscription is absent. */
+  unsubscribed: StepTarget<MutationResult<OperationOutput>>;
+  /** SNS refused the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The subscription ARN is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the unsubscribeEndpoint Step from a named connection. */
+export function newUnsubscribeEndpointStep<StepInput, OperationInput = SubscriptionARNInput, OperationOutput = SubscriptionIdentity>(configuration: UnsubscribeEndpointStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, unsubscribed, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.unsubscribeEndpoint(), connection: connection.reference, branches: [
+    goToBranch("unsubscribed", unsubscribed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

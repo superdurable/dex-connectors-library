@@ -12,6 +12,7 @@ from pathlib import Path
 
 COMPATIBILITY_MODELS = {
     "algolia": {"SaveObjectInput"},
+    "amazon_sns": {"SNSNotification"},
     "brevo": {"ContactWriteResult"},
     "buffer": {"EditPostInput"},
     "cloudflare": {"CachePurge"},
@@ -178,23 +179,23 @@ def compare_models(package_directory: Path) -> None:
                 for key, value in generated_field.metadata.items()
                 if key != "dex_json_name"
             }
-            if public_metadata != generated_metadata:
-                raise AssertionError(
-                    f"{package_name}.{model_name}.{wire_name} JSON metadata differs"
-                )
             public_type = public_hints.get(public_field.name, public_field.type)
             generated_type = generated_hints.get(
                 generated_field.name, generated_field.type
             )
-            actual = {
+            actual: dict[str, object] = {
                 "publicType": repr(wire_shape(public_type)),
                 "generatedType": repr(wire_shape(generated_type)),
                 "publicDefault": repr(field_default_shape(public_field)),
                 "generatedDefault": repr(field_default_shape(generated_field)),
             }
+            if public_metadata != generated_metadata:
+                actual["publicMetadata"] = public_metadata
+                actual["generatedMetadata"] = generated_metadata
             key = f"{package_name}.{model_name}.{wire_name}"
             if (
-                actual["publicType"] == actual["generatedType"]
+                public_metadata == generated_metadata
+                and actual["publicType"] == actual["generatedType"]
                 and actual["publicDefault"] == actual["generatedDefault"]
             ):
                 if key in EXPECTED_DEVIATIONS:

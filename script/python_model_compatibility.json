@@ -5,6 +5,34 @@
     "publicDefault": "('default', ())",
     "publicType": "('map', 'str', 'str')"
   },
+  "amazon_sns.SNSNotification.message": {
+    "generatedDefault": "('default', '')",
+    "generatedType": "'str'",
+    "publicDefault": "('required',)",
+    "publicType": "'str'"
+  },
+  "amazon_sns.SNSNotification.messageID": {
+    "generatedDefault": "('default', '')",
+    "generatedType": "'str'",
+    "publicDefault": "('required',)",
+    "publicType": "'str'"
+  },
+  "amazon_sns.SNSNotification.publishedAt": {
+    "generatedDefault": "('default', datetime.datetime(1, 1, 1, 0, 0, tzinfo=datetime.timezone.utc))",
+    "generatedMetadata": {
+      "dex_json_format": "rfc3339"
+    },
+    "generatedType": "'datetime'",
+    "publicDefault": "('required',)",
+    "publicMetadata": {},
+    "publicType": "'str'"
+  },
+  "amazon_sns.SNSNotification.topicARN": {
+    "generatedDefault": "('default', '')",
+    "generatedType": "'str'",
+    "publicDefault": "('required',)",
+    "publicType": "'str'"
+  },
   "buffer.EditPostInput.assets": {
     "generatedDefault": "('default', ('tuple', ()))",
     "generatedType": "('sequence', ('record', (('thumbnailOffsetMs', ('optional', 'int')), ('thumbnailUrl', 'str'), ('title', 'str'), ('type', 'str'), ('url', 'str'))))",

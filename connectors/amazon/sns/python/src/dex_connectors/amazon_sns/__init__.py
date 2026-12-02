@@ -1,11 +1,56 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Amazon SNS key Queries for Dex Flows."""
+"""Amazon SNS operations and notification delivery for Dex Flows."""
 
 from .client import Client, Config, Credentials, ListTopicsOperation
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import ListTopicsInput, TopicPage
-from .steps import new_list_topics_step
+from .management import (
+    CreateTopicOperation,
+    DeleteTopicOperation,
+    GetSubscriptionAttributesOperation,
+    GetTopicAttributesOperation,
+    ListSubscriptionsByTopicOperation,
+    ListSubscriptionsOperation,
+    PublishMessageOperation,
+    SetSubscriptionAttributeOperation,
+    SetTopicAttributeOperation,
+    SubscribeEndpointOperation,
+    UnsubscribeEndpointOperation,
+)
+from .models import (
+    CreateTopicInput,
+    ListSubscriptionsByTopicInput,
+    ListSubscriptionsInput,
+    ListTopicsInput,
+    PublishedMessage,
+    PublishMessageInput,
+    SetSubscriptionAttributeInput,
+    SetTopicAttributeInput,
+    SubscribeEndpointInput,
+    SubscriptionARNInput,
+    SubscriptionAttributes,
+    SubscriptionIdentity,
+    SubscriptionPage,
+    SubscriptionSummary,
+    TopicARNInput,
+    TopicAttributes,
+    TopicIdentity,
+    TopicPage,
+)
+from .steps import (
+    new_create_topic_step,
+    new_delete_topic_step,
+    new_get_subscription_attributes_step,
+    new_get_topic_attributes_step,
+    new_list_subscriptions_by_topic_step,
+    new_list_subscriptions_step,
+    new_list_topics_step,
+    new_publish_message_step,
+    new_set_subscription_attribute_step,
+    new_set_topic_attribute_step,
+    new_subscribe_endpoint_step,
+    new_unsubscribe_endpoint_step,
+)
 from .triggers import (
     NOTIFICATION_RECEIVED_TRIGGER_DEFINITION,
     NotificationReceivedEndpointRunner,
@@ -21,6 +66,44 @@ from .triggers import (
 )
 
 __all__ = [
+    "CreateTopicInput",
+    "ListSubscriptionsByTopicInput",
+    "ListSubscriptionsInput",
+    "PublishMessageInput",
+    "PublishedMessage",
+    "SetSubscriptionAttributeInput",
+    "SetTopicAttributeInput",
+    "SubscribeEndpointInput",
+    "SubscriptionARNInput",
+    "SubscriptionAttributes",
+    "SubscriptionIdentity",
+    "SubscriptionPage",
+    "SubscriptionSummary",
+    "TopicARNInput",
+    "TopicAttributes",
+    "TopicIdentity",
+    "new_create_topic_step",
+    "new_delete_topic_step",
+    "new_set_topic_attribute_step",
+    "new_get_topic_attributes_step",
+    "new_publish_message_step",
+    "new_subscribe_endpoint_step",
+    "new_list_subscriptions_by_topic_step",
+    "new_list_subscriptions_step",
+    "new_get_subscription_attributes_step",
+    "new_set_subscription_attribute_step",
+    "new_unsubscribe_endpoint_step",
+    "CreateTopicOperation",
+    "DeleteTopicOperation",
+    "SetTopicAttributeOperation",
+    "GetTopicAttributesOperation",
+    "PublishMessageOperation",
+    "SubscribeEndpointOperation",
+    "ListSubscriptionsByTopicOperation",
+    "ListSubscriptionsOperation",
+    "GetSubscriptionAttributesOperation",
+    "SetSubscriptionAttributeOperation",
+    "UnsubscribeEndpointOperation",
     "NOTIFICATION_RECEIVED_TRIGGER_DEFINITION",
     "SNSNotification",
     "NotificationReceivedTriggerConfiguration",

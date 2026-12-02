@@ -1,5 +1,7 @@
 # Amazon SNS connector
 
+Go, Python, and TypeScript expose all 12 operations and the signed notification Trigger. The [Python](python/examples/topic_listing/README.md) and [TypeScript](typescript/examples/topic-listing/README.md) Workers register the topic, publishing, and subscription Flows.
+
 `listTopics` reads one page of topic ARNs through the [Amazon SNS ListTopics API](https://docs.aws.amazon.com/sns/latest/api/API_ListTopics.html). Pass an empty `nextToken` for the first page, then pass the returned `nextToken` to read the next page. The `page` branch returns `TopicPage {topicARNs, nextToken}`; an empty list is a valid page. SNS returns up to 100 topics per request.
 
 Go also supports `createTopic` (safe: SNS returns the existing ARN for an owned name), `deleteTopic` (safe, also removes subscriptions), `setTopicAttribute` (safe absolute replacement), `getTopicAttributes` (safe query), and `publishMessage` (limited to three possible sends). `publishMessage` sends a plain UTF-8 body to a topic using a signed POST, returns `messageID` when accepted, and can return `uncertain` after an unknown outcome because SNS offers no message deduplication for standard topics. Its message is limited to 256 KiB, the default SNS topic limit; a topic with a different limit may reject it. Optional non-happy branches fail a Flow when unwired. Rate limits, transport failures, HTTP 408, and server failures retry under each operation's repeat tier. Requests use AWS Signature Version 4.

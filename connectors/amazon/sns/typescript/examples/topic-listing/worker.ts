@@ -7,12 +7,25 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, TopicListingFlow } from './flow.js';
+import { CreateTopicFlow, DeleteTopicFlow, SetTopicAttributeFlow, GetTopicAttributesFlow, PublishMessageFlow, SubscribeEndpointFlow, ListSubscriptionsByTopicFlow, ListSubscriptionsFlow, GetSubscriptionAttributesFlow, SetSubscriptionAttributeFlow, UnsubscribeEndpointFlow } from './operations.js';
 
-/** Serve the topic listing Flow with its static project connection. */
+/** Serve the Amazon SNS Flows with its static project connection. */
 export async function runAmazonSNSWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new TopicListingFlow(connection)]);
+  const registry = new Registry([new TopicListingFlow(connection),
+    new CreateTopicFlow(connection),
+    new DeleteTopicFlow(connection),
+    new SetTopicAttributeFlow(connection),
+    new GetTopicAttributesFlow(connection),
+    new PublishMessageFlow(connection),
+    new SubscribeEndpointFlow(connection),
+    new ListSubscriptionsByTopicFlow(connection),
+    new ListSubscriptionsFlow(connection),
+    new GetSubscriptionAttributesFlow(connection),
+    new SetSubscriptionAttributeFlow(connection),
+    new UnsubscribeEndpointFlow(connection)
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-sns-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {
