@@ -5,7 +5,7 @@
 import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListContactViewsInput, ContactViews, GetContactInput, ContactMetadata } from './models.js';
+import type { ListContactViewsInput, ContactViews, GetContactInput, ContactMetadata, ListContactsInput, ContactsPage, ListAccountViewsInput, CRMViews, GetAccountInput, CRMRecordMetadata, ListAccountsInput, CRMRecordsPage, ListDealViewsInput, GetDealInput, ListDealsInput, GetAppointmentInput, AppointmentMetadata, ListAppointmentsInput, AppointmentPage, GetSalesActivityInput, SalesActivityMetadata, ListSalesActivitiesInput, SalesActivityPage } from './models.js';
 
 /** Configuration for the listContactViews connector Step. */
 export interface ListContactViewsStepConfig<StepInput, OperationInput = ListContactViewsInput, OperationOutput = ContactViews> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -60,6 +60,335 @@ export function newGetContactStep<StepInput, OperationInput = GetContactInput, O
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getContact(), connection: connection.reference, branches: [
     goToBranch("found", found),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listContacts connector Step. */
+export interface ListContactsStepConfig<StepInput, OperationInput = ListContactsInput, OperationOutput = ContactsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listContacts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Freshsales returned the contact page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The contact view is unavailable. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales conclusively rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listContacts Step from a named connection. */
+export function newListContactsStep<StepInput, OperationInput = ListContactsInput, OperationOutput = ContactsPage>(configuration: ListContactsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listContacts(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listAccountViews connector Step. */
+export interface ListAccountViewsStepConfig<StepInput, OperationInput = ListAccountViewsInput, OperationOutput = CRMViews> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAccountViews(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Freshsales confirmed the listAccountViews outcome. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAccountViews Step from a named connection. */
+export function newListAccountViewsStep<StepInput, OperationInput = ListAccountViewsInput, OperationOutput = CRMViews>(configuration: ListAccountViewsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAccountViews(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getAccount connector Step. */
+export interface GetAccountStepConfig<StepInput, OperationInput = GetAccountInput, OperationOutput = CRMRecordMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getAccount(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Freshsales confirmed the getAccount outcome. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getAccount Step from a named connection. */
+export function newGetAccountStep<StepInput, OperationInput = GetAccountInput, OperationOutput = CRMRecordMetadata>(configuration: GetAccountStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getAccount(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listAccounts connector Step. */
+export interface ListAccountsStepConfig<StepInput, OperationInput = ListAccountsInput, OperationOutput = CRMRecordsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAccounts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Freshsales confirmed the listAccounts outcome. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAccounts Step from a named connection. */
+export function newListAccountsStep<StepInput, OperationInput = ListAccountsInput, OperationOutput = CRMRecordsPage>(configuration: ListAccountsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAccounts(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listDealViews connector Step. */
+export interface ListDealViewsStepConfig<StepInput, OperationInput = ListDealViewsInput, OperationOutput = CRMViews> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listDealViews(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Freshsales confirmed the listDealViews outcome. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listDealViews Step from a named connection. */
+export function newListDealViewsStep<StepInput, OperationInput = ListDealViewsInput, OperationOutput = CRMViews>(configuration: ListDealViewsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listDealViews(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getDeal connector Step. */
+export interface GetDealStepConfig<StepInput, OperationInput = GetDealInput, OperationOutput = CRMRecordMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getDeal(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Freshsales confirmed the getDeal outcome. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getDeal Step from a named connection. */
+export function newGetDealStep<StepInput, OperationInput = GetDealInput, OperationOutput = CRMRecordMetadata>(configuration: GetDealStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getDeal(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listDeals connector Step. */
+export interface ListDealsStepConfig<StepInput, OperationInput = ListDealsInput, OperationOutput = CRMRecordsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listDeals(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Freshsales confirmed the listDeals outcome. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales could not complete the requested operation. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listDeals Step from a named connection. */
+export function newListDealsStep<StepInput, OperationInput = ListDealsInput, OperationOutput = CRMRecordsPage>(configuration: ListDealsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listDeals(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getAppointment connector Step. */
+export interface GetAppointmentStepConfig<StepInput, OperationInput = GetAppointmentInput, OperationOutput = AppointmentMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getAppointment(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Freshsales confirmed the getAppointment outcome. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The appointment is absent. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales returned invalid appointment data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The request input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getAppointment Step from a named connection. */
+export function newGetAppointmentStep<StepInput, OperationInput = GetAppointmentInput, OperationOutput = AppointmentMetadata>(configuration: GetAppointmentStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getAppointment(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listAppointments connector Step. */
+export interface ListAppointmentsStepConfig<StepInput, OperationInput = ListAppointmentsInput, OperationOutput = AppointmentPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAppointments(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Freshsales confirmed the listAppointments outcome. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales returned invalid appointment data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The request input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAppointments Step from a named connection. */
+export function newListAppointmentsStep<StepInput, OperationInput = ListAppointmentsInput, OperationOutput = AppointmentPage>(configuration: ListAppointmentsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAppointments(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getSalesActivity connector Step. */
+export interface GetSalesActivityStepConfig<StepInput, OperationInput = GetSalesActivityInput, OperationOutput = SalesActivityMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getSalesActivity(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Freshsales confirmed the getSalesActivity outcome. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The sales activity is absent. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales returned invalid sales activity data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The request input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getSalesActivity Step from a named connection. */
+export function newGetSalesActivityStep<StepInput, OperationInput = GetSalesActivityInput, OperationOutput = SalesActivityMetadata>(configuration: GetSalesActivityStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getSalesActivity(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listSalesActivities connector Step. */
+export interface ListSalesActivitiesStepConfig<StepInput, OperationInput = ListSalesActivitiesInput, OperationOutput = SalesActivityPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listSalesActivities(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Freshsales confirmed the listSalesActivities outcome. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Freshsales returned invalid sales activity data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The request input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listSalesActivities Step from a named connection. */
+export function newListSalesActivitiesStep<StepInput, OperationInput = ListSalesActivitiesInput, OperationOutput = SalesActivityPage>(configuration: ListSalesActivitiesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listSalesActivities(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),

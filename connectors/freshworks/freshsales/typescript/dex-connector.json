@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-freshworks-freshsales",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -99,6 +99,564 @@
         "required": [
           "contactId"
         ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListContactsStep",
+      "kind": "query",
+      "operationId": "listContacts",
+      "inputType": "ListContactsInput",
+      "description": "List one page of contacts from an accessible view.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactsInput selects a one-based page from a Freshsales contact view.",
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "viewId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "viewId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListAccountViewsStep",
+      "kind": "query",
+      "operationId": "listAccountViews",
+      "inputType": "ListAccountViewsInput",
+      "description": "List available sales account views.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAccountViewsInput requests accessible sales account views.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetAccountStep",
+      "kind": "query",
+      "operationId": "getAccount",
+      "inputType": "GetAccountInput",
+      "description": "Read one sales account identity and name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetAccountInput identifies one sales account.",
+        "properties": {
+          "accountId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "accountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListAccountsStep",
+      "kind": "query",
+      "operationId": "listAccounts",
+      "inputType": "ListAccountsInput",
+      "description": "List one page of sales accounts from a view.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAccountsInput selects a one-based page of a sales account view.",
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "viewId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "viewId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListDealViewsStep",
+      "kind": "query",
+      "operationId": "listDealViews",
+      "inputType": "ListDealViewsInput",
+      "description": "List available deal views.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListDealViewsInput requests accessible deal views.",
+        "properties": {},
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetDealStep",
+      "kind": "query",
+      "operationId": "getDeal",
+      "inputType": "GetDealInput",
+      "description": "Read one deal identity and name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDealInput identifies one deal.",
+        "properties": {
+          "dealId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "dealId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListDealsStep",
+      "kind": "query",
+      "operationId": "listDeals",
+      "inputType": "ListDealsInput",
+      "description": "List one page of deals from a view.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListDealsInput selects a one-based page of a deal view.",
+        "properties": {
+          "page": {
+            "type": "integer"
+          },
+          "viewId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "viewId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetAppointmentStep",
+      "kind": "query",
+      "operationId": "getAppointment",
+      "inputType": "GetAppointmentInput",
+      "description": "Read one appointment by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetAppointmentInput identifies one appointment.",
+        "properties": {
+          "appointmentId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "appointmentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListAppointmentsStep",
+      "kind": "query",
+      "operationId": "listAppointments",
+      "inputType": "ListAppointmentsInput",
+      "description": "List appointments with the required provider filter.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListAppointmentsInput selects open or completed appointments and a one-based page.",
+        "properties": {
+          "filter": {
+            "type": "string"
+          },
+          "page": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "filter"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetSalesActivityStep",
+      "kind": "query",
+      "operationId": "getSalesActivity",
+      "inputType": "GetSalesActivityInput",
+      "description": "Read one sales activity by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSalesActivityInput identifies one sales activity.",
+        "properties": {
+          "salesActivityId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "salesActivityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSalesActivitiesStep",
+      "kind": "query",
+      "operationId": "listSalesActivities",
+      "inputType": "ListSalesActivitiesInput",
+      "description": "List one page of sales activities.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSalesActivitiesInput selects a one-based page.",
+        "properties": {
+          "page": {
+            "type": "integer"
+          }
+        },
         "type": "object"
       }
     }

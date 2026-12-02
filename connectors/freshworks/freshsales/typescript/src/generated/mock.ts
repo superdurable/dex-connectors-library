@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListContactViewsInput, ContactViewMetadata, ContactViews, GetContactInput, ContactMetadata } from './models.js';
-import { ListContactViewsInputSchema, ContactViewMetadataSchema, ContactViewsSchema, GetContactInputSchema, ContactMetadataSchema } from './models.js';
-import { ProviderID, ListContactViewsDefinition, GetContactDefinition } from './definitions.js';
+import type { ListContactViewsInput, ContactViewMetadata, ContactViews, GetContactInput, ContactMetadata, ListContactsInput, ContactsPage, ListAccountViewsInput, CRMViewMetadata, CRMViews, GetAccountInput, CRMRecordMetadata, ListAccountsInput, CRMRecordsPage, ListDealViewsInput, GetDealInput, ListDealsInput, GetAppointmentInput, AppointmentMetadata, ListAppointmentsInput, AppointmentPage, GetSalesActivityInput, SalesActivityMetadata, ListSalesActivitiesInput, SalesActivityPage } from './models.js';
+import { ListContactViewsInputSchema, ContactViewMetadataSchema, ContactViewsSchema, GetContactInputSchema, ContactMetadataSchema, ListContactsInputSchema, ContactsPageSchema, ListAccountViewsInputSchema, CRMViewMetadataSchema, CRMViewsSchema, GetAccountInputSchema, CRMRecordMetadataSchema, ListAccountsInputSchema, CRMRecordsPageSchema, ListDealViewsInputSchema, GetDealInputSchema, ListDealsInputSchema, GetAppointmentInputSchema, AppointmentMetadataSchema, ListAppointmentsInputSchema, AppointmentPageSchema, GetSalesActivityInputSchema, SalesActivityMetadataSchema, ListSalesActivitiesInputSchema, SalesActivityPageSchema } from './models.js';
+import { ProviderID, ListContactViewsDefinition, GetContactDefinition, ListContactsDefinition, ListAccountViewsDefinition, GetAccountDefinition, ListAccountsDefinition, ListDealViewsDefinition, GetDealDefinition, ListDealsDefinition, GetAppointmentDefinition, ListAppointmentsDefinition, GetSalesActivityDefinition, ListSalesActivitiesDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListContactViewsInput in scripted cases. */
@@ -31,6 +31,97 @@ export const emptyContactMetadata: ContactMetadata = ContactMetadataSchema.parse
   "firstName": '',
   "lastName": '',
   "emailAddress": '',
+});
+/** Go zero value for ListContactsInput in scripted cases. */
+export const emptyListContactsInput: ListContactsInput = ListContactsInputSchema.parse({
+  "viewId": '',
+});
+/** Go zero value for ContactsPage in scripted cases. */
+export const emptyContactsPage: ContactsPage = ContactsPageSchema.parse({
+  "contacts": [],
+  "page": 0,
+  "total": 0,
+});
+/** Go zero value for ListAccountViewsInput in scripted cases. */
+export const emptyListAccountViewsInput: ListAccountViewsInput = ListAccountViewsInputSchema.parse({
+});
+/** Go zero value for CRMViewMetadata in scripted cases. */
+export const emptyCRMViewMetadata: CRMViewMetadata = CRMViewMetadataSchema.parse({
+  "id": 0,
+  "name": '',
+});
+/** Go zero value for CRMViews in scripted cases. */
+export const emptyCRMViews: CRMViews = CRMViewsSchema.parse({
+  "views": [],
+});
+/** Go zero value for GetAccountInput in scripted cases. */
+export const emptyGetAccountInput: GetAccountInput = GetAccountInputSchema.parse({
+  "accountId": '',
+});
+/** Go zero value for CRMRecordMetadata in scripted cases. */
+export const emptyCRMRecordMetadata: CRMRecordMetadata = CRMRecordMetadataSchema.parse({
+  "id": 0,
+  "name": '',
+});
+/** Go zero value for ListAccountsInput in scripted cases. */
+export const emptyListAccountsInput: ListAccountsInput = ListAccountsInputSchema.parse({
+  "viewId": '',
+});
+/** Go zero value for CRMRecordsPage in scripted cases. */
+export const emptyCRMRecordsPage: CRMRecordsPage = CRMRecordsPageSchema.parse({
+  "records": [],
+  "page": 0,
+  "total": 0,
+});
+/** Go zero value for ListDealViewsInput in scripted cases. */
+export const emptyListDealViewsInput: ListDealViewsInput = ListDealViewsInputSchema.parse({
+});
+/** Go zero value for GetDealInput in scripted cases. */
+export const emptyGetDealInput: GetDealInput = GetDealInputSchema.parse({
+  "dealId": '',
+});
+/** Go zero value for ListDealsInput in scripted cases. */
+export const emptyListDealsInput: ListDealsInput = ListDealsInputSchema.parse({
+  "viewId": '',
+});
+/** Go zero value for GetAppointmentInput in scripted cases. */
+export const emptyGetAppointmentInput: GetAppointmentInput = GetAppointmentInputSchema.parse({
+  "appointmentId": '',
+});
+/** Go zero value for AppointmentMetadata in scripted cases. */
+export const emptyAppointmentMetadata: AppointmentMetadata = AppointmentMetadataSchema.parse({
+  "id": 0,
+  "title": '',
+  "fromDate": '',
+  "endDate": '',
+});
+/** Go zero value for ListAppointmentsInput in scripted cases. */
+export const emptyListAppointmentsInput: ListAppointmentsInput = ListAppointmentsInputSchema.parse({
+  "filter": '',
+});
+/** Go zero value for AppointmentPage in scripted cases. */
+export const emptyAppointmentPage: AppointmentPage = AppointmentPageSchema.parse({
+  "appointments": [],
+  "total": 0,
+});
+/** Go zero value for GetSalesActivityInput in scripted cases. */
+export const emptyGetSalesActivityInput: GetSalesActivityInput = GetSalesActivityInputSchema.parse({
+  "salesActivityId": '',
+});
+/** Go zero value for SalesActivityMetadata in scripted cases. */
+export const emptySalesActivityMetadata: SalesActivityMetadata = SalesActivityMetadataSchema.parse({
+  "id": 0,
+  "title": '',
+  "startDate": '',
+  "endDate": '',
+});
+/** Go zero value for ListSalesActivitiesInput in scripted cases. */
+export const emptyListSalesActivitiesInput: ListSalesActivitiesInput = ListSalesActivitiesInputSchema.parse({
+});
+/** Go zero value for SalesActivityPage in scripted cases. */
+export const emptySalesActivityPage: SalesActivityPage = SalesActivityPageSchema.parse({
+  "activities": [],
+  "total": 0,
 });
 
 /** Script the listed branch. */
@@ -71,23 +162,279 @@ export function getContactFoundDefault(): Case<ContactMetadata> {
 /** Default getContact scenario. */
 export function getContactDefault(): Case<ContactMetadata> { return getContactFoundDefault(); }
 
+/** Script the listed branch. */
+export function listContactsListed(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listContactsNotFound(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listContactsProviderRejected(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContactsInvalidResponse(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContactsDefect(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContacts. */
+export function listContactsRetry(failure: Failure, retryAfterMs = 0): Case<ContactsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listContacts. */
+export function listContactsListedDefault(): Case<ContactsPage> {
+  const value = ContactsPageSchema.parse({"contacts":[{"emailAddress":"ada@example.com","firstName":"Ada","id":144,"lastName":"Lovelace"}],"page":1,"total":1});
+  return branchCase("listed", value);
+}
+/** Default listContacts scenario. */
+export function listContactsDefault(): Case<ContactsPage> { return listContactsListedDefault(); }
+
+/** Script the listed branch. */
+export function listAccountViewsListed(value: CRMViews, failure?: Failure): Case<CRMViews> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAccountViewsProviderRejected(value: CRMViews, failure?: Failure): Case<CRMViews> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAccountViewsInvalidResponse(value: CRMViews, failure?: Failure): Case<CRMViews> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAccountViewsDefect(value: CRMViews, failure?: Failure): Case<CRMViews> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAccountViews. */
+export function listAccountViewsRetry(failure: Failure, retryAfterMs = 0): Case<CRMViews> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAccountViews. */
+export function listAccountViewsListedDefault(): Case<CRMViews> {
+  const value = CRMViewsSchema.parse({"views":[{"id":1,"name":"All Accounts"}]});
+  return branchCase("listed", value);
+}
+/** Default listAccountViews scenario. */
+export function listAccountViewsDefault(): Case<CRMViews> { return listAccountViewsListedDefault(); }
+
+/** Script the found branch. */
+export function getAccountFound(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getAccountNotFound(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getAccountProviderRejected(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getAccountInvalidResponse(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getAccountDefect(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getAccount. */
+export function getAccountRetry(failure: Failure, retryAfterMs = 0): Case<CRMRecordMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getAccount. */
+export function getAccountFoundDefault(): Case<CRMRecordMetadata> {
+  const value = CRMRecordMetadataSchema.parse({"id":301,"name":"Acme"});
+  return branchCase("found", value);
+}
+/** Default getAccount scenario. */
+export function getAccountDefault(): Case<CRMRecordMetadata> { return getAccountFoundDefault(); }
+
+/** Script the listed branch. */
+export function listAccountsListed(value: CRMRecordsPage, failure?: Failure): Case<CRMRecordsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listAccountsNotFound(value: CRMRecordsPage, failure?: Failure): Case<CRMRecordsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listAccountsProviderRejected(value: CRMRecordsPage, failure?: Failure): Case<CRMRecordsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAccountsInvalidResponse(value: CRMRecordsPage, failure?: Failure): Case<CRMRecordsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAccountsDefect(value: CRMRecordsPage, failure?: Failure): Case<CRMRecordsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAccounts. */
+export function listAccountsRetry(failure: Failure, retryAfterMs = 0): Case<CRMRecordsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAccounts. */
+export function listAccountsListedDefault(): Case<CRMRecordsPage> {
+  const value = CRMRecordsPageSchema.parse({"page":1,"records":[{"id":301,"name":"Acme"}],"total":1});
+  return branchCase("listed", value);
+}
+/** Default listAccounts scenario. */
+export function listAccountsDefault(): Case<CRMRecordsPage> { return listAccountsListedDefault(); }
+
+/** Script the listed branch. */
+export function listDealViewsListed(value: CRMViews, failure?: Failure): Case<CRMViews> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listDealViewsProviderRejected(value: CRMViews, failure?: Failure): Case<CRMViews> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listDealViewsInvalidResponse(value: CRMViews, failure?: Failure): Case<CRMViews> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listDealViewsDefect(value: CRMViews, failure?: Failure): Case<CRMViews> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listDealViews. */
+export function listDealViewsRetry(failure: Failure, retryAfterMs = 0): Case<CRMViews> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listDealViews. */
+export function listDealViewsListedDefault(): Case<CRMViews> {
+  const value = CRMViewsSchema.parse({"views":[{"id":1,"name":"All Deals"}]});
+  return branchCase("listed", value);
+}
+/** Default listDealViews scenario. */
+export function listDealViewsDefault(): Case<CRMViews> { return listDealViewsListedDefault(); }
+
+/** Script the found branch. */
+export function getDealFound(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getDealNotFound(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getDealProviderRejected(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getDealInvalidResponse(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getDealDefect(value: CRMRecordMetadata, failure?: Failure): Case<CRMRecordMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getDeal. */
+export function getDealRetry(failure: Failure, retryAfterMs = 0): Case<CRMRecordMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getDeal. */
+export function getDealFoundDefault(): Case<CRMRecordMetadata> {
+  const value = CRMRecordMetadataSchema.parse({"id":401,"name":"Expansion Deal"});
+  return branchCase("found", value);
+}
+/** Default getDeal scenario. */
+export function getDealDefault(): Case<CRMRecordMetadata> { return getDealFoundDefault(); }
+
+/** Script the listed branch. */
+export function listDealsListed(value: CRMRecordsPage, failure?: Failure): Case<CRMRecordsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listDealsNotFound(value: CRMRecordsPage, failure?: Failure): Case<CRMRecordsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listDealsProviderRejected(value: CRMRecordsPage, failure?: Failure): Case<CRMRecordsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listDealsInvalidResponse(value: CRMRecordsPage, failure?: Failure): Case<CRMRecordsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listDealsDefect(value: CRMRecordsPage, failure?: Failure): Case<CRMRecordsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listDeals. */
+export function listDealsRetry(failure: Failure, retryAfterMs = 0): Case<CRMRecordsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listDeals. */
+export function listDealsListedDefault(): Case<CRMRecordsPage> {
+  const value = CRMRecordsPageSchema.parse({"page":1,"records":[{"id":401,"name":"Expansion Deal"}],"total":1});
+  return branchCase("listed", value);
+}
+/** Default listDeals scenario. */
+export function listDealsDefault(): Case<CRMRecordsPage> { return listDealsListedDefault(); }
+
+/** Script the found branch. */
+export function getAppointmentFound(value: AppointmentMetadata, failure?: Failure): Case<AppointmentMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getAppointmentNotFound(value: AppointmentMetadata, failure?: Failure): Case<AppointmentMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getAppointmentProviderRejected(value: AppointmentMetadata, failure?: Failure): Case<AppointmentMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getAppointmentInvalidResponse(value: AppointmentMetadata, failure?: Failure): Case<AppointmentMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getAppointmentDefect(value: AppointmentMetadata, failure?: Failure): Case<AppointmentMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getAppointment. */
+export function getAppointmentRetry(failure: Failure, retryAfterMs = 0): Case<AppointmentMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getAppointment. */
+export function getAppointmentFoundDefault(): Case<AppointmentMetadata> {
+  const value = AppointmentMetadataSchema.parse({"endDate":"2026-11-20T11:00:00Z","fromDate":"2026-11-20T10:00:00Z","id":601,"title":"Expansion Appointment"});
+  return branchCase("found", value);
+}
+/** Default getAppointment scenario. */
+export function getAppointmentDefault(): Case<AppointmentMetadata> { return getAppointmentFoundDefault(); }
+
+/** Script the listed branch. */
+export function listAppointmentsListed(value: AppointmentPage, failure?: Failure): Case<AppointmentPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAppointmentsProviderRejected(value: AppointmentPage, failure?: Failure): Case<AppointmentPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAppointmentsInvalidResponse(value: AppointmentPage, failure?: Failure): Case<AppointmentPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAppointmentsDefect(value: AppointmentPage, failure?: Failure): Case<AppointmentPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAppointments. */
+export function listAppointmentsRetry(failure: Failure, retryAfterMs = 0): Case<AppointmentPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAppointments. */
+export function listAppointmentsListedDefault(): Case<AppointmentPage> {
+  const value = AppointmentPageSchema.parse({"appointments":[{"endDate":"2026-11-20T11:00:00Z","fromDate":"2026-11-20T10:00:00Z","id":601,"title":"Expansion Appointment"}],"total":1});
+  return branchCase("listed", value);
+}
+/** Default listAppointments scenario. */
+export function listAppointmentsDefault(): Case<AppointmentPage> { return listAppointmentsListedDefault(); }
+
+/** Script the found branch. */
+export function getSalesActivityFound(value: SalesActivityMetadata, failure?: Failure): Case<SalesActivityMetadata> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getSalesActivityNotFound(value: SalesActivityMetadata, failure?: Failure): Case<SalesActivityMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getSalesActivityProviderRejected(value: SalesActivityMetadata, failure?: Failure): Case<SalesActivityMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSalesActivityInvalidResponse(value: SalesActivityMetadata, failure?: Failure): Case<SalesActivityMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSalesActivityDefect(value: SalesActivityMetadata, failure?: Failure): Case<SalesActivityMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSalesActivity. */
+export function getSalesActivityRetry(failure: Failure, retryAfterMs = 0): Case<SalesActivityMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getSalesActivity. */
+export function getSalesActivityFoundDefault(): Case<SalesActivityMetadata> {
+  const value = SalesActivityMetadataSchema.parse({"endDate":"2026-11-20T11:00:00Z","id":701,"startDate":"2026-11-20T10:00:00Z","title":"Expansion Call"});
+  return branchCase("found", value);
+}
+/** Default getSalesActivity scenario. */
+export function getSalesActivityDefault(): Case<SalesActivityMetadata> { return getSalesActivityFoundDefault(); }
+
+/** Script the listed branch. */
+export function listSalesActivitiesListed(value: SalesActivityPage, failure?: Failure): Case<SalesActivityPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSalesActivitiesProviderRejected(value: SalesActivityPage, failure?: Failure): Case<SalesActivityPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSalesActivitiesInvalidResponse(value: SalesActivityPage, failure?: Failure): Case<SalesActivityPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSalesActivitiesDefect(value: SalesActivityPage, failure?: Failure): Case<SalesActivityPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSalesActivities. */
+export function listSalesActivitiesRetry(failure: Failure, retryAfterMs = 0): Case<SalesActivityPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSalesActivities. */
+export function listSalesActivitiesListedDefault(): Case<SalesActivityPage> {
+  const value = SalesActivityPageSchema.parse({"activities":[{"endDate":"2026-11-20T11:00:00Z","id":701,"startDate":"2026-11-20T10:00:00Z","title":"Expansion Call"}],"total":1});
+  return branchCase("listed", value);
+}
+/** Default listSalesActivities scenario. */
+export function listSalesActivitiesDefault(): Case<SalesActivityPage> { return listSalesActivitiesListedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listContactViews: MockQuery<ListContactViewsInput, ContactViews>;
   readonly #getContact: MockQuery<GetContactInput, ContactMetadata>;
+  readonly #listContacts: MockQuery<ListContactsInput, ContactsPage>;
+  readonly #listAccountViews: MockQuery<ListAccountViewsInput, CRMViews>;
+  readonly #getAccount: MockQuery<GetAccountInput, CRMRecordMetadata>;
+  readonly #listAccounts: MockQuery<ListAccountsInput, CRMRecordsPage>;
+  readonly #listDealViews: MockQuery<ListDealViewsInput, CRMViews>;
+  readonly #getDeal: MockQuery<GetDealInput, CRMRecordMetadata>;
+  readonly #listDeals: MockQuery<ListDealsInput, CRMRecordsPage>;
+  readonly #getAppointment: MockQuery<GetAppointmentInput, AppointmentMetadata>;
+  readonly #listAppointments: MockQuery<ListAppointmentsInput, AppointmentPage>;
+  readonly #getSalesActivity: MockQuery<GetSalesActivityInput, SalesActivityMetadata>;
+  readonly #listSalesActivities: MockQuery<ListSalesActivitiesInput, SalesActivityPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listContactViews = newQuery<ListContactViewsInput, ContactViews>(ListContactViewsDefinition).default(listContactViewsDefault());
     this.#getContact = newQuery<GetContactInput, ContactMetadata>(GetContactDefinition).default(getContactDefault());
+    this.#listContacts = newQuery<ListContactsInput, ContactsPage>(ListContactsDefinition).default(listContactsDefault());
+    this.#listAccountViews = newQuery<ListAccountViewsInput, CRMViews>(ListAccountViewsDefinition).default(listAccountViewsDefault());
+    this.#getAccount = newQuery<GetAccountInput, CRMRecordMetadata>(GetAccountDefinition).default(getAccountDefault());
+    this.#listAccounts = newQuery<ListAccountsInput, CRMRecordsPage>(ListAccountsDefinition).default(listAccountsDefault());
+    this.#listDealViews = newQuery<ListDealViewsInput, CRMViews>(ListDealViewsDefinition).default(listDealViewsDefault());
+    this.#getDeal = newQuery<GetDealInput, CRMRecordMetadata>(GetDealDefinition).default(getDealDefault());
+    this.#listDeals = newQuery<ListDealsInput, CRMRecordsPage>(ListDealsDefinition).default(listDealsDefault());
+    this.#getAppointment = newQuery<GetAppointmentInput, AppointmentMetadata>(GetAppointmentDefinition).default(getAppointmentDefault());
+    this.#listAppointments = newQuery<ListAppointmentsInput, AppointmentPage>(ListAppointmentsDefinition).default(listAppointmentsDefault());
+    this.#getSalesActivity = newQuery<GetSalesActivityInput, SalesActivityMetadata>(GetSalesActivityDefinition).default(getSalesActivityDefault());
+    this.#listSalesActivities = newQuery<ListSalesActivitiesInput, SalesActivityPage>(ListSalesActivitiesDefinition).default(listSalesActivitiesDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   listContactViews(): MockQuery<ListContactViewsInput, ContactViews> { return this.#listContactViews; }
   getContact(): MockQuery<GetContactInput, ContactMetadata> { return this.#getContact; }
+  listContacts(): MockQuery<ListContactsInput, ContactsPage> { return this.#listContacts; }
+  listAccountViews(): MockQuery<ListAccountViewsInput, CRMViews> { return this.#listAccountViews; }
+  getAccount(): MockQuery<GetAccountInput, CRMRecordMetadata> { return this.#getAccount; }
+  listAccounts(): MockQuery<ListAccountsInput, CRMRecordsPage> { return this.#listAccounts; }
+  listDealViews(): MockQuery<ListDealViewsInput, CRMViews> { return this.#listDealViews; }
+  getDeal(): MockQuery<GetDealInput, CRMRecordMetadata> { return this.#getDeal; }
+  listDeals(): MockQuery<ListDealsInput, CRMRecordsPage> { return this.#listDeals; }
+  getAppointment(): MockQuery<GetAppointmentInput, AppointmentMetadata> { return this.#getAppointment; }
+  listAppointments(): MockQuery<ListAppointmentsInput, AppointmentPage> { return this.#listAppointments; }
+  getSalesActivity(): MockQuery<GetSalesActivityInput, SalesActivityMetadata> { return this.#getSalesActivity; }
+  listSalesActivities(): MockQuery<ListSalesActivitiesInput, SalesActivityPage> { return this.#listSalesActivities; }
   assertNoFailures(): void {
     this.#listContactViews.assertNoFailures();
     this.#getContact.assertNoFailures();
+    this.#listContacts.assertNoFailures();
+    this.#listAccountViews.assertNoFailures();
+    this.#getAccount.assertNoFailures();
+    this.#listAccounts.assertNoFailures();
+    this.#listDealViews.assertNoFailures();
+    this.#getDeal.assertNoFailures();
+    this.#listDeals.assertNoFailures();
+    this.#getAppointment.assertNoFailures();
+    this.#listAppointments.assertNoFailures();
+    this.#getSalesActivity.assertNoFailures();
+    this.#listSalesActivities.assertNoFailures();
   }
 }

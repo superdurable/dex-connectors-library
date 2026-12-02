@@ -2,8 +2,28 @@
 # SPDX-License-Identifier: MIT
 """Go-derived Freshsales input and output dataclasses."""
 
+from ._generated.models import AppointmentMetadata as AppointmentMetadata
+from ._generated.models import AppointmentPage as AppointmentPage
 from ._generated.models import ContactMetadata as ContactMetadata
+from ._generated.models import ContactsPage as ContactsPage
 from ._generated.models import ContactViewMetadata as ContactViewMetadata
 from ._generated.models import ContactViews as ContactViews
+from ._generated.models import CRMRecordMetadata as CRMRecordMetadata
+from ._generated.models import CRMRecordsPage as CRMRecordsPage
+from ._generated.models import CRMViewMetadata as CRMViewMetadata
+from ._generated.models import CRMViews as CRMViews
+from ._generated.models import GetAccountInput as GetAccountInput
+from ._generated.models import GetAppointmentInput as GetAppointmentInput
 from ._generated.models import GetContactInput as GetContactInput
+from ._generated.models import GetDealInput as GetDealInput
+from ._generated.models import GetSalesActivityInput as GetSalesActivityInput
+from ._generated.models import ListAccountsInput as ListAccountsInput
+from ._generated.models import ListAccountViewsInput as ListAccountViewsInput
+from ._generated.models import ListAppointmentsInput as ListAppointmentsInput
+from ._generated.models import ListContactsInput as ListContactsInput
 from ._generated.models import ListContactViewsInput as ListContactViewsInput
+from ._generated.models import ListDealsInput as ListDealsInput
+from ._generated.models import ListDealViewsInput as ListDealViewsInput
+from ._generated.models import ListSalesActivitiesInput as ListSalesActivitiesInput
+from ._generated.models import SalesActivityMetadata as SalesActivityMetadata
+from ._generated.models import SalesActivityPage as SalesActivityPage

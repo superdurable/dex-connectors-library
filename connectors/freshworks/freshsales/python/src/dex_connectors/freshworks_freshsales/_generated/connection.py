@@ -9,29 +9,73 @@ from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_CONTACT_DEFINITION, LIST_CONTACT_VIEWS_DEFINITION
-from ..models import ContactMetadata, ContactViews, GetContactInput, ListContactViewsInput
+from .definitions import CONNECTOR_ID, GET_ACCOUNT_DEFINITION, GET_APPOINTMENT_DEFINITION, GET_CONTACT_DEFINITION, GET_DEAL_DEFINITION, GET_SALES_ACTIVITY_DEFINITION, LIST_ACCOUNTS_DEFINITION, LIST_ACCOUNT_VIEWS_DEFINITION, LIST_APPOINTMENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_VIEWS_DEFINITION, LIST_DEALS_DEFINITION, LIST_DEAL_VIEWS_DEFINITION, LIST_SALES_ACTIVITIES_DEFINITION
+from ..models import AppointmentMetadata, AppointmentPage, CRMRecordMetadata, CRMRecordsPage, CRMViews, ContactMetadata, ContactViews, ContactsPage, GetAccountInput, GetAppointmentInput, GetContactInput, GetDealInput, GetSalesActivityInput, ListAccountViewsInput, ListAccountsInput, ListAppointmentsInput, ListContactViewsInput, ListContactsInput, ListDealViewsInput, ListDealsInput, ListSalesActivitiesInput, SalesActivityMetadata, SalesActivityPage
 
 class Connection:
 
-    __slots__ = ('_list_contact_views', '_get_contact', '_client', 'reference')
+    __slots__ = ('_list_contact_views', '_get_contact', '_list_contacts', '_list_account_views', '_get_account', '_list_accounts', '_list_deal_views', '_get_deal', '_list_deals', '_get_appointment', '_list_appointments', '_get_sales_activity', '_list_sales_activities', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_contact_views: Query[ListContactViewsInput, ContactViews],
         get_contact: Query[GetContactInput, ContactMetadata],
+        list_contacts: Query[ListContactsInput, ContactsPage],
+        list_account_views: Query[ListAccountViewsInput, CRMViews],
+        get_account: Query[GetAccountInput, CRMRecordMetadata],
+        list_accounts: Query[ListAccountsInput, CRMRecordsPage],
+        list_deal_views: Query[ListDealViewsInput, CRMViews],
+        get_deal: Query[GetDealInput, CRMRecordMetadata],
+        list_deals: Query[ListDealsInput, CRMRecordsPage],
+        get_appointment: Query[GetAppointmentInput, AppointmentMetadata],
+        list_appointments: Query[ListAppointmentsInput, AppointmentPage],
+        get_sales_activity: Query[GetSalesActivityInput, SalesActivityMetadata],
+        list_sales_activities: Query[ListSalesActivitiesInput, SalesActivityPage],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_contact_views is None or get_contact is None:
+        if reference.provider != CONNECTOR_ID or list_contact_views is None or get_contact is None or list_contacts is None or list_account_views is None or get_account is None or list_accounts is None or list_deal_views is None or get_deal is None or list_deals is None or get_appointment is None or list_appointments is None or get_sales_activity is None or list_sales_activities is None:
             raise ValueError("Freshsales connection provider and operations are required")
         if list_contact_views.definition().operation != LIST_CONTACT_VIEWS_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
         if get_contact.definition().operation != GET_CONTACT_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
+        if list_contacts.definition().operation != LIST_CONTACTS_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
+        if list_account_views.definition().operation != LIST_ACCOUNT_VIEWS_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
+        if get_account.definition().operation != GET_ACCOUNT_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
+        if list_accounts.definition().operation != LIST_ACCOUNTS_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
+        if list_deal_views.definition().operation != LIST_DEAL_VIEWS_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
+        if get_deal.definition().operation != GET_DEAL_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
+        if list_deals.definition().operation != LIST_DEALS_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
+        if get_appointment.definition().operation != GET_APPOINTMENT_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
+        if list_appointments.definition().operation != LIST_APPOINTMENTS_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
+        if get_sales_activity.definition().operation != GET_SALES_ACTIVITY_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
+        if list_sales_activities.definition().operation != LIST_SALES_ACTIVITIES_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
         self.reference = reference
         self._list_contact_views = list_contact_views
         self._get_contact = get_contact
+        self._list_contacts = list_contacts
+        self._list_account_views = list_account_views
+        self._get_account = get_account
+        self._list_accounts = list_accounts
+        self._list_deal_views = list_deal_views
+        self._get_deal = get_deal
+        self._list_deals = list_deals
+        self._get_appointment = get_appointment
+        self._list_appointments = list_appointments
+        self._get_sales_activity = get_sales_activity
+        self._list_sales_activities = list_sales_activities
         self._client = client
 
     def list_contact_views(self) -> Query[ListContactViewsInput, ContactViews]:
@@ -39,6 +83,39 @@ class Connection:
 
     def get_contact(self) -> Query[GetContactInput, ContactMetadata]:
         return self._get_contact
+
+    def list_contacts(self) -> Query[ListContactsInput, ContactsPage]:
+        return self._list_contacts
+
+    def list_account_views(self) -> Query[ListAccountViewsInput, CRMViews]:
+        return self._list_account_views
+
+    def get_account(self) -> Query[GetAccountInput, CRMRecordMetadata]:
+        return self._get_account
+
+    def list_accounts(self) -> Query[ListAccountsInput, CRMRecordsPage]:
+        return self._list_accounts
+
+    def list_deal_views(self) -> Query[ListDealViewsInput, CRMViews]:
+        return self._list_deal_views
+
+    def get_deal(self) -> Query[GetDealInput, CRMRecordMetadata]:
+        return self._get_deal
+
+    def list_deals(self) -> Query[ListDealsInput, CRMRecordsPage]:
+        return self._list_deals
+
+    def get_appointment(self) -> Query[GetAppointmentInput, AppointmentMetadata]:
+        return self._get_appointment
+
+    def list_appointments(self) -> Query[ListAppointmentsInput, AppointmentPage]:
+        return self._list_appointments
+
+    def get_sales_activity(self) -> Query[GetSalesActivityInput, SalesActivityMetadata]:
+        return self._get_sales_activity
+
+    def list_sales_activities(self) -> Query[ListSalesActivitiesInput, SalesActivityPage]:
+        return self._list_sales_activities
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +133,7 @@ setattr(Connection, '__module__', 'dex_connectors.freshworks_freshsales.connecti
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Freshsales client is required")
-    return Connection(reference, client.list_contact_views(), client.get_contact(), client)
+    return Connection(reference, client.list_contact_views(), client.get_contact(), client.list_contacts(), client.list_account_views(), client.get_account(), client.list_accounts(), client.list_deal_views(), client.get_deal(), client.list_deals(), client.get_appointment(), client.list_appointments(), client.get_sales_activity(), client.list_sales_activities(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.freshworks_freshsales.connection')
 
@@ -64,9 +141,20 @@ setattr(new_connection, '__module__', 'dex_connectors.freshworks_freshsales.conn
 def new_connection_with_operations(
     list_contact_views: Query[ListContactViewsInput, ContactViews],
     get_contact: Query[GetContactInput, ContactMetadata],
+    list_contacts: Query[ListContactsInput, ContactsPage],
+    list_account_views: Query[ListAccountViewsInput, CRMViews],
+    get_account: Query[GetAccountInput, CRMRecordMetadata],
+    list_accounts: Query[ListAccountsInput, CRMRecordsPage],
+    list_deal_views: Query[ListDealViewsInput, CRMViews],
+    get_deal: Query[GetDealInput, CRMRecordMetadata],
+    list_deals: Query[ListDealsInput, CRMRecordsPage],
+    get_appointment: Query[GetAppointmentInput, AppointmentMetadata],
+    list_appointments: Query[ListAppointmentsInput, AppointmentPage],
+    get_sales_activity: Query[GetSalesActivityInput, SalesActivityMetadata],
+    list_sales_activities: Query[ListSalesActivitiesInput, SalesActivityPage],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_contact_views, get_contact)
+    return Connection(reference, list_contact_views, get_contact, list_contacts, list_account_views, get_account, list_accounts, list_deal_views, get_deal, list_deals, get_appointment, list_appointments, get_sales_activity, list_sales_activities)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.freshworks_freshsales.connection')
 

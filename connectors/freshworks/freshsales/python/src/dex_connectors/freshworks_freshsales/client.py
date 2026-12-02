@@ -6,7 +6,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any, TypeVar
+from typing import TYPE_CHECKING, Any, TypeVar
 
 import httpx
 from dex_connectors.sdk import (
@@ -33,6 +33,9 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_CONTACT_DEFINITION, LIST_CONTACT_VIEWS_DEFINITION
 from .models import ContactMetadata, ContactViewMetadata, ContactViews, GetContactInput, ListContactViewsInput
+
+if TYPE_CHECKING:
+    from . import queries
 
 Output = TypeVar("Output")
 USER_AGENT = "Dex Connector (https://superdurable.io)"
@@ -93,6 +96,72 @@ class Client:
         """Bind the contact metadata Query."""
         return GetContactOperation(self)
 
+    def list_contacts(self) -> "queries.ListContactsOperation":
+        """Bind the listContacts Query."""
+        from .queries import ListContactsOperation
+
+        return ListContactsOperation(self)
+
+    def list_account_views(self) -> "queries.ListAccountViewsOperation":
+        """Bind the listAccountViews Query."""
+        from .queries import ListAccountViewsOperation
+
+        return ListAccountViewsOperation(self)
+
+    def get_account(self) -> "queries.GetAccountOperation":
+        """Bind the getAccount Query."""
+        from .queries import GetAccountOperation
+
+        return GetAccountOperation(self)
+
+    def list_accounts(self) -> "queries.ListAccountsOperation":
+        """Bind the listAccounts Query."""
+        from .queries import ListAccountsOperation
+
+        return ListAccountsOperation(self)
+
+    def list_deal_views(self) -> "queries.ListDealViewsOperation":
+        """Bind the listDealViews Query."""
+        from .queries import ListDealViewsOperation
+
+        return ListDealViewsOperation(self)
+
+    def get_deal(self) -> "queries.GetDealOperation":
+        """Bind the getDeal Query."""
+        from .queries import GetDealOperation
+
+        return GetDealOperation(self)
+
+    def list_deals(self) -> "queries.ListDealsOperation":
+        """Bind the listDeals Query."""
+        from .queries import ListDealsOperation
+
+        return ListDealsOperation(self)
+
+    def get_appointment(self) -> "queries.GetAppointmentOperation":
+        """Bind the getAppointment Query."""
+        from .queries import GetAppointmentOperation
+
+        return GetAppointmentOperation(self)
+
+    def list_appointments(self) -> "queries.ListAppointmentsOperation":
+        """Bind the listAppointments Query."""
+        from .queries import ListAppointmentsOperation
+
+        return ListAppointmentsOperation(self)
+
+    def get_sales_activity(self) -> "queries.GetSalesActivityOperation":
+        """Bind the getSalesActivity Query."""
+        from .queries import GetSalesActivityOperation
+
+        return GetSalesActivityOperation(self)
+
+    def list_sales_activities(self) -> "queries.ListSalesActivitiesOperation":
+        """Bind the listSalesActivities Query."""
+        from .queries import ListSalesActivitiesOperation
+
+        return ListSalesActivitiesOperation(self)
+
     async def aclose(self) -> None:
         """Close the transport when this client created it."""
         if self._owns_client:
@@ -107,7 +176,9 @@ class Client:
                 raise ValueError("invalid Freshsales API key")
         except (ValueError, LookupError, OSError, AttributeError):
             return _failure(
-                operation, "defect", FailureKind.AUTHENTICATION,
+                operation,
+                "defect",
+                FailureKind.AUTHENTICATION,
                 "connection credentials are unavailable or invalid",
             )
         try:
@@ -135,14 +206,24 @@ class Client:
             retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
             if status == 429:
                 return _Outcome(
-                    "", Failure(FailureKind.RATE_LIMIT, "freshsales", operation,
-                                "Freshsales rate limited the request"),
-                    True, retry_after,
+                    "",
+                    Failure(
+                        FailureKind.RATE_LIMIT, "freshsales", operation, "Freshsales rate limited the request"
+                    ),
+                    True,
+                    retry_after,
                 )
             if status == 408 or status >= 500:
                 return _Outcome(
-                    "", Failure(FailureKind.AVAILABILITY, "freshsales", operation,
-                                "Freshsales is temporarily unavailable"), True, retry_after,
+                    "",
+                    Failure(
+                        FailureKind.AVAILABILITY,
+                        "freshsales",
+                        operation,
+                        "Freshsales is temporarily unavailable",
+                    ),
+                    True,
+                    retry_after,
                 )
             if status == 404 and has_not_found:
                 return _failure(
@@ -150,20 +231,27 @@ class Client:
                 )
             if status != 200:
                 return _failure(
-                    operation, "providerRejected", FailureKind.PROVIDER_REJECTION,
+                    operation,
+                    "providerRejected",
+                    FailureKind.PROVIDER_REJECTION,
                     f"Freshsales rejected HTTP {status}",
                 )
             try:
                 body = await read_bounded_body(response, self.max_response_bytes)
             except BodyTooLargeError:
                 return _failure(
-                    operation, "invalidResponse", FailureKind.RESPONSE_TOO_LARGE,
+                    operation,
+                    "invalidResponse",
+                    FailureKind.RESPONSE_TOO_LARGE,
                     "Freshsales response exceeded the configured limit",
                 )
             except ProviderTransportError:
                 return _Outcome(
-                    "", Failure(FailureKind.TRANSPORT, "freshsales", operation,
-                                "Freshsales response was interrupted"), True,
+                    "",
+                    Failure(
+                        FailureKind.TRANSPORT, "freshsales", operation, "Freshsales response was interrupted"
+                    ),
+                    True,
                 )
             try:
                 return json.loads(body)
@@ -196,9 +284,13 @@ class ListContactViewsOperation:
             return _invalid("listContactViews", empty)
         views = []
         for item in filters:
-            if (not isinstance(item, dict) or type(item.get("id")) is not int
-                    or item["id"] <= 0 or not isinstance(item.get("name"), str)
-                    or not item["name"]):
+            if (
+                not isinstance(item, dict)
+                or type(item.get("id")) is not int
+                or item["id"] <= 0
+                or not isinstance(item.get("name"), str)
+                or not item["name"]
+            ):
                 return _invalid("listContactViews", empty)
             views.append(ContactViewMetadata(item["id"], item["name"]))
         return QueryAttempt.branch_result("listed", ContactViews(tuple(views)), Receipt())
@@ -219,7 +311,9 @@ class GetContactOperation:
         empty = ContactMetadata()
         if not isinstance(input, GetContactInput) or not _valid_contact_id(input.contact_id):
             return _failure(
-                "getContact", "defect", FailureKind.VALIDATION,
+                "getContact",
+                "defect",
+                FailureKind.VALIDATION,
                 "contact ID must be a positive decimal identifier",
             ).with_empty(empty)
         response = await self.client.get(call, "getContact", f"/contacts/{input.contact_id}", True)
@@ -248,6 +342,8 @@ def _contact_metadata(value: Any) -> ContactMetadata | None:
         if value.get(key) is not None and not isinstance(value[key], str):
             return None
     return ContactMetadata(
-        value["id"], value.get("first_name") or "", value.get("last_name") or "",
+        value["id"],
+        value.get("first_name") or "",
+        value.get("last_name") or "",
         value.get("email") or "",
     )

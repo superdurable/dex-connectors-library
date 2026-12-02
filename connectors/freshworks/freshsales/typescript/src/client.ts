@@ -6,6 +6,8 @@ import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProvide
 import { GetContactDefinition, ListContactViewsDefinition } from './generated/definitions.js';
 import type { Config, ContactMetadata, ContactViewMetadata, ContactViews, Credentials, GetContactInput, ListContactViewsInput } from './generated/models.js';
 
+import * as queries from './queries.js';
+
 const emptyViews = (): ContactViews => ({ views: [] });
 const emptyContact = (): ContactMetadata => ({ id: 0, firstName: '', lastName: '', emailAddress: '' });
 const userAgent = 'Dex Connector (https://superdurable.io)';
@@ -43,6 +45,18 @@ export class FreshsalesClient {
 
   /** Bind the contact view Query. */ listContactViews(): ListContactViewsOperation { return new ListContactViewsOperation(this); }
   /** Bind the contact metadata Query. */ getContact(): GetContactOperation { return new GetContactOperation(this); }
+
+  /** Bind the listContacts Query. */ listContacts(): queries.ListContactsOperation { return new queries.ListContactsOperation(this); }
+  /** Bind the listAccountViews Query. */ listAccountViews(): queries.ListAccountViewsOperation { return new queries.ListAccountViewsOperation(this); }
+  /** Bind the getAccount Query. */ getAccount(): queries.GetAccountOperation { return new queries.GetAccountOperation(this); }
+  /** Bind the listAccounts Query. */ listAccounts(): queries.ListAccountsOperation { return new queries.ListAccountsOperation(this); }
+  /** Bind the listDealViews Query. */ listDealViews(): queries.ListDealViewsOperation { return new queries.ListDealViewsOperation(this); }
+  /** Bind the getDeal Query. */ getDeal(): queries.GetDealOperation { return new queries.GetDealOperation(this); }
+  /** Bind the listDeals Query. */ listDeals(): queries.ListDealsOperation { return new queries.ListDealsOperation(this); }
+  /** Bind the getAppointment Query. */ getAppointment(): queries.GetAppointmentOperation { return new queries.GetAppointmentOperation(this); }
+  /** Bind the listAppointments Query. */ listAppointments(): queries.ListAppointmentsOperation { return new queries.ListAppointmentsOperation(this); }
+  /** Bind the getSalesActivity Query. */ getSalesActivity(): queries.GetSalesActivityOperation { return new queries.GetSalesActivityOperation(this); }
+  /** Bind the listSalesActivities Query. */ listSalesActivities(): queries.ListSalesActivitiesOperation { return new queries.ListSalesActivitiesOperation(this); }
 
   /** Send one read and classify transport, HTTP, and response-size outcomes. */
   async exchange(call: Call, operation: string, path: string, hasNotFound: boolean): Promise<ProviderOutcome> {
@@ -117,8 +131,11 @@ export class GetContactOperation implements Query<GetContactInput, ContactMetada
 }
 
 function isValidContactID(input: GetContactInput): boolean {
-  if (!input || typeof input.contactId !== 'string' || !/^[0-9]+$/.test(input.contactId)) return false;
-  const significantDigits = input.contactId.replace(/^0+/, '');
+  return isValidDecimalID(input?.contactId);
+}
+export function isValidDecimalID(value: unknown): boolean {
+  if (typeof value !== 'string' || !/^[0-9]+$/.test(value)) return false;
+  const significantDigits = value.replace(/^0+/, '');
   return significantDigits.length > 0 && significantDigits.length <= 19 && BigInt(significantDigits) <= 9223372036854775807n;
 }
 function decodeContact(value: unknown): ContactMetadata | undefined {
@@ -130,10 +147,10 @@ function decodeContact(value: unknown): ContactMetadata | undefined {
   return { id: value.id, firstName, lastName, emailAddress };
 }
 function optionalString(value: unknown): string | undefined { return value === undefined || value === null ? '' : typeof value === 'string' ? value : undefined; }
-function isPositiveSafeInteger(value: unknown): value is number { return typeof value === 'number' && Number.isSafeInteger(value) && value > 0; }
+export function isPositiveSafeInteger(value: unknown): value is number { return typeof value === 'number' && Number.isSafeInteger(value) && value > 0; }
 function failure(operation: string, kind: Failure['kind'], message: string): Failure { return { provider: 'freshsales', operation, kind, message }; }
-function terminal<Output>(operation: string, branch: string, kind: Failure['kind'], message: string, empty: Output): QueryAttempt<Output> { return newQueryBranch(branch, empty, {}, failure(operation, kind, message)); }
-function invalid<Output>(operation: string, empty: Output): QueryAttempt<Output> { return terminal(operation, 'invalidResponse', 'PROTOCOL', 'Freshsales returned invalid JSON', empty); }
-function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
-function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
+export function terminal<Output>(operation: string, branch: string, kind: Failure['kind'], message: string, empty: Output): QueryAttempt<Output> { return newQueryBranch(branch, empty, {}, failure(operation, kind, message)); }
+export function invalid<Output>(operation: string, empty: Output): QueryAttempt<Output> { return terminal(operation, 'invalidResponse', 'PROTOCOL', 'Freshsales returned invalid JSON', empty); }
+export function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
+export function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
 function headerValue(value: string | string[] | undefined): string { return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }

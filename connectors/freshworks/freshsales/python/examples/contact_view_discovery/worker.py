@@ -12,6 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.freshworks_freshsales import new_project_connection
 
+from . import reads
 from .flow import CONNECTION_NAME, ContactViewDiscoveryFlow
 
 
@@ -22,7 +23,23 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ContactViewDiscoveryFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ContactViewDiscoveryFlow(connection),
+                reads.ListContactsFlow(connection),
+                reads.ListAccountViewsFlow(connection),
+                reads.GetAccountFlow(connection),
+                reads.ListAccountsFlow(connection),
+                reads.ListDealViewsFlow(connection),
+                reads.GetDealFlow(connection),
+                reads.ListDealsFlow(connection),
+                reads.GetAppointmentFlow(connection),
+                reads.ListAppointmentsFlow(connection),
+                reads.GetSalesActivityFlow(connection),
+                reads.ListSalesActivitiesFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-freshsales-contact-view-discovery-blobs"),

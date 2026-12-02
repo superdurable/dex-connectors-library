@@ -95,6 +95,102 @@ export interface ContactMetadata {
   /** EmailAddress is the contact's email address when available. */
   "emailAddress": string;
 }
+/** ListContactsInput selects a one-based page from a Freshsales contact view. */
+export interface ListContactsInput {
+  "viewId": string;
+  "page"?: number | undefined;
+}
+/** ContactsPage contains one page of contact identities and the provider total. */
+export interface ContactsPage {
+  "contacts": Array<ContactMetadata> | null;
+  "page": number;
+  "total": number;
+}
+/** ListAccountViewsInput requests accessible sales account views. */
+export interface ListAccountViewsInput {
+}
+/** CRMViewMetadata identifies a provider filter view. */
+export interface CRMViewMetadata {
+  "id": number;
+  "name": string;
+}
+/** CRMViews lists provider filter views. */
+export interface CRMViews {
+  "views": Array<CRMViewMetadata> | null;
+}
+/** GetAccountInput identifies one sales account. */
+export interface GetAccountInput {
+  "accountId": string;
+}
+/** CRMRecordMetadata contains a sales account or deal identity and name. */
+export interface CRMRecordMetadata {
+  "id": number;
+  "name": string;
+}
+/** ListAccountsInput selects a one-based page of a sales account view. */
+export interface ListAccountsInput {
+  "viewId": string;
+  "page"?: number | undefined;
+}
+/** CRMRecordsPage contains one page of sales accounts or deals. */
+export interface CRMRecordsPage {
+  "records": Array<CRMRecordMetadata> | null;
+  "page": number;
+  "total": number;
+}
+/** ListDealViewsInput requests accessible deal views. */
+export interface ListDealViewsInput {
+}
+/** GetDealInput identifies one deal. */
+export interface GetDealInput {
+  "dealId": string;
+}
+/** ListDealsInput selects a one-based page of a deal view. */
+export interface ListDealsInput {
+  "viewId": string;
+  "page"?: number | undefined;
+}
+/** GetAppointmentInput identifies one appointment. */
+export interface GetAppointmentInput {
+  "appointmentId": string;
+}
+/** AppointmentMetadata contains the provider identity and scheduled time range. */
+export interface AppointmentMetadata {
+  "id": number;
+  "title": string;
+  "fromDate": string;
+  "endDate": string;
+}
+/** ListAppointmentsInput selects open or completed appointments and a one-based page. */
+export interface ListAppointmentsInput {
+  "filter": string;
+  "page"?: number | undefined;
+}
+/** AppointmentPage contains one filtered page and the provider total. */
+export interface AppointmentPage {
+  "appointments": Array<AppointmentMetadata> | null;
+  "total": number;
+}
+/** GetSalesActivityInput identifies one sales activity. */
+export interface GetSalesActivityInput {
+  "salesActivityId": string;
+}
+/** SalesActivityMetadata contains the provider identity and scheduled time range. */
+export interface SalesActivityMetadata {
+  "id": number;
+  "title": string;
+  "startDate": string;
+  "endDate": string;
+}
+/** ListSalesActivitiesInput selects a one-based page. */
+export interface ListSalesActivitiesInput {
+  "page"?: number | undefined;
+}
+/** SalesActivityPage contains one page and the provider total. */
+export interface SalesActivityPage {
+  "activities": Array<SalesActivityMetadata> | null;
+  "total": number;
+}
 
 /** Runtime validator for ListContactViewsInput. */
 export const ListContactViewsInputSchema = z.strictObject({
@@ -123,3 +219,119 @@ export const ContactMetadataSchema = z.strictObject({
   "lastName": z.string(),
   "emailAddress": z.string(),
 }) satisfies z.ZodType<ContactMetadata>;
+
+/** Runtime validator for ListContactsInput. */
+export const ListContactsInputSchema = z.strictObject({
+  "viewId": z.string(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListContactsInput>;
+
+/** Runtime validator for ContactsPage. */
+export const ContactsPageSchema = z.strictObject({
+  "contacts": z.array(ContactMetadataSchema).nullable(),
+  "page": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<ContactsPage>;
+
+/** Runtime validator for ListAccountViewsInput. */
+export const ListAccountViewsInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListAccountViewsInput>;
+
+/** Runtime validator for CRMViewMetadata. */
+export const CRMViewMetadataSchema = z.strictObject({
+  "id": z.number().int(),
+  "name": z.string(),
+}) satisfies z.ZodType<CRMViewMetadata>;
+
+/** Runtime validator for CRMViews. */
+export const CRMViewsSchema = z.strictObject({
+  "views": z.array(CRMViewMetadataSchema).nullable(),
+}) satisfies z.ZodType<CRMViews>;
+
+/** Runtime validator for GetAccountInput. */
+export const GetAccountInputSchema = z.strictObject({
+  "accountId": z.string(),
+}) satisfies z.ZodType<GetAccountInput>;
+
+/** Runtime validator for CRMRecordMetadata. */
+export const CRMRecordMetadataSchema = z.strictObject({
+  "id": z.number().int(),
+  "name": z.string(),
+}) satisfies z.ZodType<CRMRecordMetadata>;
+
+/** Runtime validator for ListAccountsInput. */
+export const ListAccountsInputSchema = z.strictObject({
+  "viewId": z.string(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListAccountsInput>;
+
+/** Runtime validator for CRMRecordsPage. */
+export const CRMRecordsPageSchema = z.strictObject({
+  "records": z.array(CRMRecordMetadataSchema).nullable(),
+  "page": z.number().int(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<CRMRecordsPage>;
+
+/** Runtime validator for ListDealViewsInput. */
+export const ListDealViewsInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListDealViewsInput>;
+
+/** Runtime validator for GetDealInput. */
+export const GetDealInputSchema = z.strictObject({
+  "dealId": z.string(),
+}) satisfies z.ZodType<GetDealInput>;
+
+/** Runtime validator for ListDealsInput. */
+export const ListDealsInputSchema = z.strictObject({
+  "viewId": z.string(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListDealsInput>;
+
+/** Runtime validator for GetAppointmentInput. */
+export const GetAppointmentInputSchema = z.strictObject({
+  "appointmentId": z.string(),
+}) satisfies z.ZodType<GetAppointmentInput>;
+
+/** Runtime validator for AppointmentMetadata. */
+export const AppointmentMetadataSchema = z.strictObject({
+  "id": z.number().int(),
+  "title": z.string(),
+  "fromDate": z.string(),
+  "endDate": z.string(),
+}) satisfies z.ZodType<AppointmentMetadata>;
+
+/** Runtime validator for ListAppointmentsInput. */
+export const ListAppointmentsInputSchema = z.strictObject({
+  "filter": z.string(),
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListAppointmentsInput>;
+
+/** Runtime validator for AppointmentPage. */
+export const AppointmentPageSchema = z.strictObject({
+  "appointments": z.array(AppointmentMetadataSchema).nullable(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<AppointmentPage>;
+
+/** Runtime validator for GetSalesActivityInput. */
+export const GetSalesActivityInputSchema = z.strictObject({
+  "salesActivityId": z.string(),
+}) satisfies z.ZodType<GetSalesActivityInput>;
+
+/** Runtime validator for SalesActivityMetadata. */
+export const SalesActivityMetadataSchema = z.strictObject({
+  "id": z.number().int(),
+  "title": z.string(),
+  "startDate": z.string(),
+  "endDate": z.string(),
+}) satisfies z.ZodType<SalesActivityMetadata>;
+
+/** Runtime validator for ListSalesActivitiesInput. */
+export const ListSalesActivitiesInputSchema = z.strictObject({
+  "page": z.number().int().optional(),
+}) satisfies z.ZodType<ListSalesActivitiesInput>;
+
+/** Runtime validator for SalesActivityPage. */
+export const SalesActivityPageSchema = z.strictObject({
+  "activities": z.array(SalesActivityMetadataSchema).nullable(),
+  "total": z.number().int(),
+}) satisfies z.ZodType<SalesActivityPage>;

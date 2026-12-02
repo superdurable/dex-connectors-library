@@ -7,3 +7,16 @@ export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
 export { FreshsalesClient, GetContactOperation, ListContactViewsOperation, type FreshsalesClientOptions } from './client.js';
+export {
+  ListContactsOperation,
+  ListAccountViewsOperation,
+  GetAccountOperation,
+  ListAccountsOperation,
+  ListDealViewsOperation,
+  GetDealOperation,
+  ListDealsOperation,
+  GetAppointmentOperation,
+  ListAppointmentsOperation,
+  GetSalesActivityOperation,
+  ListSalesActivitiesOperation,
+} from './queries.js';

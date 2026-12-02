@@ -70,3 +70,350 @@ export const GetContactDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getContact. */
 export const GetContactMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listContacts. */
+export const ListContactsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Freshsales returned the contact page. */
+export const ListContactsBranchListed = ListContactsBranch.Listed;
+/** The contact view is unavailable. */
+export const ListContactsBranchNotFound = ListContactsBranch.NotFound;
+/** Freshsales conclusively rejected the request. */
+export const ListContactsBranchProviderRejected = ListContactsBranch.ProviderRejected;
+/** Freshsales returned malformed or oversized JSON. */
+export const ListContactsBranchInvalidResponse = ListContactsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListContactsBranchDefect = ListContactsBranch.Defect;
+/** Manifest definition for listContacts. */
+export const ListContactsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listContacts" },
+  branches: [
+    { id: "listed", description: "Freshsales returned the contact page." },
+    { id: "notFound", description: "The contact view is unavailable.", optional: true },
+    { id: "providerRejected", description: "Freshsales conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Freshsales returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listContacts. */
+export const ListContactsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listAccountViews. */
+export const ListAccountViewsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the listAccountViews outcome. */
+export const ListAccountViewsBranchListed = ListAccountViewsBranch.Listed;
+/** Freshsales could not complete the requested operation. */
+export const ListAccountViewsBranchProviderRejected = ListAccountViewsBranch.ProviderRejected;
+/** Freshsales could not complete the requested operation. */
+export const ListAccountViewsBranchInvalidResponse = ListAccountViewsBranch.InvalidResponse;
+/** Freshsales could not complete the requested operation. */
+export const ListAccountViewsBranchDefect = ListAccountViewsBranch.Defect;
+/** Manifest definition for listAccountViews. */
+export const ListAccountViewsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAccountViews" },
+  branches: [
+    { id: "listed", description: "Freshsales confirmed the listAccountViews outcome." },
+    { id: "providerRejected", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "invalidResponse", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "defect", description: "Freshsales could not complete the requested operation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAccountViews. */
+export const ListAccountViewsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getAccount. */
+export const GetAccountBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the getAccount outcome. */
+export const GetAccountBranchFound = GetAccountBranch.Found;
+/** Freshsales could not complete the requested operation. */
+export const GetAccountBranchNotFound = GetAccountBranch.NotFound;
+/** Freshsales could not complete the requested operation. */
+export const GetAccountBranchProviderRejected = GetAccountBranch.ProviderRejected;
+/** Freshsales could not complete the requested operation. */
+export const GetAccountBranchInvalidResponse = GetAccountBranch.InvalidResponse;
+/** Freshsales could not complete the requested operation. */
+export const GetAccountBranchDefect = GetAccountBranch.Defect;
+/** Manifest definition for getAccount. */
+export const GetAccountDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getAccount" },
+  branches: [
+    { id: "found", description: "Freshsales confirmed the getAccount outcome." },
+    { id: "notFound", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "providerRejected", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "invalidResponse", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "defect", description: "Freshsales could not complete the requested operation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getAccount. */
+export const GetAccountMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listAccounts. */
+export const ListAccountsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the listAccounts outcome. */
+export const ListAccountsBranchListed = ListAccountsBranch.Listed;
+/** Freshsales could not complete the requested operation. */
+export const ListAccountsBranchNotFound = ListAccountsBranch.NotFound;
+/** Freshsales could not complete the requested operation. */
+export const ListAccountsBranchProviderRejected = ListAccountsBranch.ProviderRejected;
+/** Freshsales could not complete the requested operation. */
+export const ListAccountsBranchInvalidResponse = ListAccountsBranch.InvalidResponse;
+/** Freshsales could not complete the requested operation. */
+export const ListAccountsBranchDefect = ListAccountsBranch.Defect;
+/** Manifest definition for listAccounts. */
+export const ListAccountsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAccounts" },
+  branches: [
+    { id: "listed", description: "Freshsales confirmed the listAccounts outcome." },
+    { id: "notFound", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "providerRejected", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "invalidResponse", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "defect", description: "Freshsales could not complete the requested operation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAccounts. */
+export const ListAccountsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listDealViews. */
+export const ListDealViewsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the listDealViews outcome. */
+export const ListDealViewsBranchListed = ListDealViewsBranch.Listed;
+/** Freshsales could not complete the requested operation. */
+export const ListDealViewsBranchProviderRejected = ListDealViewsBranch.ProviderRejected;
+/** Freshsales could not complete the requested operation. */
+export const ListDealViewsBranchInvalidResponse = ListDealViewsBranch.InvalidResponse;
+/** Freshsales could not complete the requested operation. */
+export const ListDealViewsBranchDefect = ListDealViewsBranch.Defect;
+/** Manifest definition for listDealViews. */
+export const ListDealViewsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listDealViews" },
+  branches: [
+    { id: "listed", description: "Freshsales confirmed the listDealViews outcome." },
+    { id: "providerRejected", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "invalidResponse", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "defect", description: "Freshsales could not complete the requested operation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listDealViews. */
+export const ListDealViewsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getDeal. */
+export const GetDealBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the getDeal outcome. */
+export const GetDealBranchFound = GetDealBranch.Found;
+/** Freshsales could not complete the requested operation. */
+export const GetDealBranchNotFound = GetDealBranch.NotFound;
+/** Freshsales could not complete the requested operation. */
+export const GetDealBranchProviderRejected = GetDealBranch.ProviderRejected;
+/** Freshsales could not complete the requested operation. */
+export const GetDealBranchInvalidResponse = GetDealBranch.InvalidResponse;
+/** Freshsales could not complete the requested operation. */
+export const GetDealBranchDefect = GetDealBranch.Defect;
+/** Manifest definition for getDeal. */
+export const GetDealDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getDeal" },
+  branches: [
+    { id: "found", description: "Freshsales confirmed the getDeal outcome." },
+    { id: "notFound", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "providerRejected", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "invalidResponse", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "defect", description: "Freshsales could not complete the requested operation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getDeal. */
+export const GetDealMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listDeals. */
+export const ListDealsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the listDeals outcome. */
+export const ListDealsBranchListed = ListDealsBranch.Listed;
+/** Freshsales could not complete the requested operation. */
+export const ListDealsBranchNotFound = ListDealsBranch.NotFound;
+/** Freshsales could not complete the requested operation. */
+export const ListDealsBranchProviderRejected = ListDealsBranch.ProviderRejected;
+/** Freshsales could not complete the requested operation. */
+export const ListDealsBranchInvalidResponse = ListDealsBranch.InvalidResponse;
+/** Freshsales could not complete the requested operation. */
+export const ListDealsBranchDefect = ListDealsBranch.Defect;
+/** Manifest definition for listDeals. */
+export const ListDealsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listDeals" },
+  branches: [
+    { id: "listed", description: "Freshsales confirmed the listDeals outcome." },
+    { id: "notFound", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "providerRejected", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "invalidResponse", description: "Freshsales could not complete the requested operation.", optional: true },
+    { id: "defect", description: "Freshsales could not complete the requested operation.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listDeals. */
+export const ListDealsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getAppointment. */
+export const GetAppointmentBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the getAppointment outcome. */
+export const GetAppointmentBranchFound = GetAppointmentBranch.Found;
+/** The appointment is absent. */
+export const GetAppointmentBranchNotFound = GetAppointmentBranch.NotFound;
+/** Freshsales rejected the request. */
+export const GetAppointmentBranchProviderRejected = GetAppointmentBranch.ProviderRejected;
+/** Freshsales returned invalid appointment data. */
+export const GetAppointmentBranchInvalidResponse = GetAppointmentBranch.InvalidResponse;
+/** The request input or connection is invalid. */
+export const GetAppointmentBranchDefect = GetAppointmentBranch.Defect;
+/** Manifest definition for getAppointment. */
+export const GetAppointmentDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getAppointment" },
+  branches: [
+    { id: "found", description: "Freshsales confirmed the getAppointment outcome." },
+    { id: "notFound", description: "The appointment is absent.", optional: true },
+    { id: "providerRejected", description: "Freshsales rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Freshsales returned invalid appointment data.", optional: true },
+    { id: "defect", description: "The request input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getAppointment. */
+export const GetAppointmentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listAppointments. */
+export const ListAppointmentsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the listAppointments outcome. */
+export const ListAppointmentsBranchListed = ListAppointmentsBranch.Listed;
+/** Freshsales rejected the request. */
+export const ListAppointmentsBranchProviderRejected = ListAppointmentsBranch.ProviderRejected;
+/** Freshsales returned invalid appointment data. */
+export const ListAppointmentsBranchInvalidResponse = ListAppointmentsBranch.InvalidResponse;
+/** The request input or connection is invalid. */
+export const ListAppointmentsBranchDefect = ListAppointmentsBranch.Defect;
+/** Manifest definition for listAppointments. */
+export const ListAppointmentsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAppointments" },
+  branches: [
+    { id: "listed", description: "Freshsales confirmed the listAppointments outcome." },
+    { id: "providerRejected", description: "Freshsales rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Freshsales returned invalid appointment data.", optional: true },
+    { id: "defect", description: "The request input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAppointments. */
+export const ListAppointmentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getSalesActivity. */
+export const GetSalesActivityBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the getSalesActivity outcome. */
+export const GetSalesActivityBranchFound = GetSalesActivityBranch.Found;
+/** The sales activity is absent. */
+export const GetSalesActivityBranchNotFound = GetSalesActivityBranch.NotFound;
+/** Freshsales rejected the request. */
+export const GetSalesActivityBranchProviderRejected = GetSalesActivityBranch.ProviderRejected;
+/** Freshsales returned invalid sales activity data. */
+export const GetSalesActivityBranchInvalidResponse = GetSalesActivityBranch.InvalidResponse;
+/** The request input or connection is invalid. */
+export const GetSalesActivityBranchDefect = GetSalesActivityBranch.Defect;
+/** Manifest definition for getSalesActivity. */
+export const GetSalesActivityDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSalesActivity" },
+  branches: [
+    { id: "found", description: "Freshsales confirmed the getSalesActivity outcome." },
+    { id: "notFound", description: "The sales activity is absent.", optional: true },
+    { id: "providerRejected", description: "Freshsales rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Freshsales returned invalid sales activity data.", optional: true },
+    { id: "defect", description: "The request input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSalesActivity. */
+export const GetSalesActivityMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listSalesActivities. */
+export const ListSalesActivitiesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Freshsales confirmed the listSalesActivities outcome. */
+export const ListSalesActivitiesBranchListed = ListSalesActivitiesBranch.Listed;
+/** Freshsales rejected the request. */
+export const ListSalesActivitiesBranchProviderRejected = ListSalesActivitiesBranch.ProviderRejected;
+/** Freshsales returned invalid sales activity data. */
+export const ListSalesActivitiesBranchInvalidResponse = ListSalesActivitiesBranch.InvalidResponse;
+/** The request input or connection is invalid. */
+export const ListSalesActivitiesBranchDefect = ListSalesActivitiesBranch.Defect;
+/** Manifest definition for listSalesActivities. */
+export const ListSalesActivitiesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSalesActivities" },
+  branches: [
+    { id: "listed", description: "Freshsales confirmed the listSalesActivities outcome." },
+    { id: "providerRejected", description: "Freshsales rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Freshsales returned invalid sales activity data.", optional: true },
+    { id: "defect", description: "The request input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSalesActivities. */
+export const ListSalesActivitiesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;

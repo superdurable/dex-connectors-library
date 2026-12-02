@@ -29,3 +29,5 @@ dexcli visualize flow.ts --language typescript --schema-version 2.0 --lint app -
 ```
 
 The generated FDG must report `valid: true` with no diagnostics.
+
+The same Worker registers the additional read Flows in [reads.ts](reads.ts). Their inputs include positive decimal record or view IDs and one-based page numbers where applicable. Use the Flow type declared in that file with a unique Flow ID.

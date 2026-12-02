@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListContactViewsInput, ContactViews, GetContactInput, ContactMetadata } from './models.js';
+import type { ListContactViewsInput, ContactViews, GetContactInput, ContactMetadata, ListContactsInput, ContactsPage, ListAccountViewsInput, CRMViews, GetAccountInput, CRMRecordMetadata, ListAccountsInput, CRMRecordsPage, ListDealViewsInput, GetDealInput, ListDealsInput, GetAppointmentInput, AppointmentMetadata, ListAppointmentsInput, AppointmentPage, GetSalesActivityInput, SalesActivityMetadata, ListSalesActivitiesInput, SalesActivityPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,28 @@ export interface Operations {
   listContactViews(): Query<ListContactViewsInput, ContactViews>;
   /** Invoke getContact through this connection. */
   getContact(): Query<GetContactInput, ContactMetadata>;
+  /** Invoke listContacts through this connection. */
+  listContacts(): Query<ListContactsInput, ContactsPage>;
+  /** Invoke listAccountViews through this connection. */
+  listAccountViews(): Query<ListAccountViewsInput, CRMViews>;
+  /** Invoke getAccount through this connection. */
+  getAccount(): Query<GetAccountInput, CRMRecordMetadata>;
+  /** Invoke listAccounts through this connection. */
+  listAccounts(): Query<ListAccountsInput, CRMRecordsPage>;
+  /** Invoke listDealViews through this connection. */
+  listDealViews(): Query<ListDealViewsInput, CRMViews>;
+  /** Invoke getDeal through this connection. */
+  getDeal(): Query<GetDealInput, CRMRecordMetadata>;
+  /** Invoke listDeals through this connection. */
+  listDeals(): Query<ListDealsInput, CRMRecordsPage>;
+  /** Invoke getAppointment through this connection. */
+  getAppointment(): Query<GetAppointmentInput, AppointmentMetadata>;
+  /** Invoke listAppointments through this connection. */
+  listAppointments(): Query<ListAppointmentsInput, AppointmentPage>;
+  /** Invoke getSalesActivity through this connection. */
+  getSalesActivity(): Query<GetSalesActivityInput, SalesActivityMetadata>;
+  /** Invoke listSalesActivities through this connection. */
+  listSalesActivities(): Query<ListSalesActivitiesInput, SalesActivityPage>;
 }
 
 /** Named connector connection kept outside Flow state. */

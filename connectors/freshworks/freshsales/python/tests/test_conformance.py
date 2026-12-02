@@ -19,7 +19,22 @@ SCENARIOS = [
     for scenario in conformance.load_scenarios(
         ROOT / "conformance/connectors/freshworks/freshsales/scenarios.json"
     )
-    if scenario["operation"] in {"listContactViews", "getContact"}
+    if scenario["operation"]
+    in {
+        "listContactViews",
+        "getContact",
+        "listContacts",
+        "listAccountViews",
+        "getAccount",
+        "listAccounts",
+        "listDealViews",
+        "getDeal",
+        "listDeals",
+        "getAppointment",
+        "listAppointments",
+        "getSalesActivity",
+        "listSalesActivities",
+    }
 ]
 CONNECTION = sdk.ConnectionRef("freshsales", "freshsales")
 TEST_CREDENTIALS = freshsales.Credentials(sdk.SecretString("test-token"))
@@ -30,7 +45,7 @@ ADAPTER = conformance.PythonOperationAdapter(
     lambda http_client, recorder: freshsales.Client(
         freshsales.Config(base_url="http://127.0.0.1:8848/crm/sales/api"),
         conformance.static_credentials(CONNECTION, TEST_CREDENTIALS)
-        if recorder.scenario["name"] != "listContactViews-defect"
+        if recorder.scenario["expected"]["failureKind"] != "AUTHENTICATION"
         else conformance.static_credentials(sdk.ConnectionRef("freshsales", "missing"), TEST_CREDENTIALS),
         http_client,
     ),
