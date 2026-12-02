@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { OracleNetSuiteClient, type OracleNetSuiteClientOptions } from './client.js';
 export { GetCustomerOperation } from './operations.js';
+export { ListCustomersOperation, CreateCustomerOperation, UpdateCustomerOperation, DeleteCustomerOperation, ListVendorsOperation, GetVendorOperation, CreateVendorOperation, UpdateVendorOperation, DeleteVendorOperation } from './management.js';

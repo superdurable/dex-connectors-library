@@ -5356,6 +5356,172 @@
       },
       "name": "createVendor-contradictory-success-retry",
       "operation": "createVendor"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"id\":\"107\"}],\"totalResults\":9223372036854775807,\"hasMore\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/rest/record/v1/customer",
+          "query": {
+            "limit": [
+              "1"
+            ],
+            "offset": [
+              "9007199254740993"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-oracle-netsuite-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "hasMore": false,
+          "items": [
+            {
+              "id": "107"
+            }
+          ],
+          "totalResults": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1,
+        "offset": 9007199254740993
+      },
+      "name": "listCustomers-exact-integer-pagination",
+      "operation": "listCustomers"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000001",
+      "exchanges": [
+        {
+          "body": "{\"items\":[{\"id\":\"107\"}],\"totalResults\":9223372036854775807,\"hasMore\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/services/rest/record/v1/vendor",
+          "query": {
+            "limit": [
+              "1"
+            ],
+            "offset": [
+              "9007199254740993"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-oracle-netsuite-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "hasMore": false,
+          "items": [
+            {
+              "id": "107"
+            }
+          ],
+          "totalResults": 9223372036854775807
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "limit": 1,
+        "offset": 9007199254740993
+      },
+      "name": "listVendors-exact-integer-pagination",
+      "operation": "listVendors"
+    },
+    {
+      "callId": "d6186920-244f-5dca-a548-4889492cff18",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Location": "/services/rest/record/v1/vendor/107"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/services/rest/record/v1/vendor",
+          "requestBody": {
+            "companyName": "Meridian",
+            "entityId": "VEND107",
+            "externalId": "dex-d6186920-244f-5dca-a548-4889492cff18"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-oracle-netsuite-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 204
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "singleDispatchMarkers": {
+            "d6186920-244f-5dca-a548-4889492cff18": {
+              "attempt": 1,
+              "callId": "d6186920-244f-5dca-a548-4889492cff18",
+              "providerId": "107",
+              "sendCount": 1,
+              "state": "claimed"
+            }
+          }
+        },
+        "output": {
+          "entityId": "VEND107",
+          "id": "107"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d6186920-244f-5dca-a548-4889492cff18",
+      "input": {
+        "companyName": "Meridian",
+        "entityId": "VEND107",
+        "subsidiaryId": ""
+      },
+      "name": "createVendor-without-subsidiary",
+      "operation": "createVendor"
     }
   ],
   "schemaVersion": 1

@@ -7,12 +7,23 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, CustomerFlow } from './flow.js';
+import { ListCustomersFlow, CreateCustomerFlow, UpdateCustomerFlow, DeleteCustomerFlow, ListVendorsFlow, GetVendorFlow, CreateVendorFlow, UpdateVendorFlow, DeleteVendorFlow } from './operations.js';
 
 /** Run the customer example with its static project connection. */
 export async function runWorkerWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new CustomerFlow(connection)]);
+  const registry = new Registry([new CustomerFlow(connection),
+    new ListCustomersFlow(connection),
+    new CreateCustomerFlow(connection),
+    new UpdateCustomerFlow(connection),
+    new DeleteCustomerFlow(connection),
+    new ListVendorsFlow(connection),
+    new GetVendorFlow(connection),
+    new CreateVendorFlow(connection),
+    new UpdateVendorFlow(connection),
+    new DeleteVendorFlow(connection)
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-oracle-netsuite-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

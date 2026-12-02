@@ -4,9 +4,63 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-oracle-netsuite",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newListCustomersStep",
+      "kind": "query",
+      "operationId": "listCustomers",
+      "inputType": "ListCustomersInput",
+      "description": "List customer records with offset pagination.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCustomersInput selects one page of customer records.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the page size from 1 to 1000.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based result offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit",
+          "offset"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newGetCustomerStep",
       "kind": "query",
@@ -57,6 +111,438 @@
         },
         "required": [
           "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateCustomerStep",
+      "kind": "mutation",
+      "operationId": "createCustomer",
+      "inputType": "CreateCustomerInput",
+      "description": "Create a company customer.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCustomerInput supplies a company customer and its subsidiary.",
+        "properties": {
+          "companyName": {
+            "description": "CompanyName is the customer's company name.",
+            "type": "string"
+          },
+          "entityId": {
+            "description": "EntityID is the non-secret displayed customer identifier.",
+            "type": "string"
+          },
+          "subsidiaryId": {
+            "description": "SubsidiaryID is the numeric internal ID of the subsidiary.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "companyName",
+          "entityId",
+          "subsidiaryId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateCustomerStep",
+      "kind": "mutation",
+      "operationId": "updateCustomer",
+      "inputType": "UpdateCustomerInput",
+      "description": "Replace a customer's displayed entity ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCustomerInput replaces one customer's displayed ID.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is the numeric internal customer ID.",
+            "type": "string"
+          },
+          "entityId": {
+            "description": "EntityID is the new displayed customer identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId",
+          "entityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteCustomerStep",
+      "kind": "mutation",
+      "operationId": "deleteCustomer",
+      "inputType": "GetCustomerInput",
+      "description": "Delete a customer by internal ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCustomerInput identifies a customer by its internal NetSuite ID.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID is the non-secret numeric internal ID shown on the customer record.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customerId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListVendorsStep",
+      "kind": "query",
+      "operationId": "listVendors",
+      "inputType": "ListVendorsInput",
+      "description": "List vendor records with offset pagination.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListVendorsInput selects one page of vendor records.",
+        "properties": {
+          "limit": {
+            "description": "Limit is the page size from 1 to 1000.",
+            "type": "integer"
+          },
+          "offset": {
+            "description": "Offset is the zero-based result offset.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "limit",
+          "offset"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetVendorStep",
+      "kind": "query",
+      "operationId": "getVendor",
+      "inputType": "GetVendorInput",
+      "description": "Read one vendor internal ID and entity name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetVendorInput identifies a vendor by its internal NetSuite ID.",
+        "properties": {
+          "vendorId": {
+            "description": "VendorID is the non-secret numeric internal ID shown on the vendor record.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vendorId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateVendorStep",
+      "kind": "mutation",
+      "operationId": "createVendor",
+      "inputType": "CreateVendorInput",
+      "description": "Create a company vendor.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateVendorInput supplies a company vendor and its subsidiary.",
+        "properties": {
+          "companyName": {
+            "description": "CompanyName is the vendor's company name.",
+            "type": "string"
+          },
+          "entityId": {
+            "description": "EntityID is the non-secret displayed vendor identifier.",
+            "type": "string"
+          },
+          "subsidiaryId": {
+            "description": "SubsidiaryID is the optional numeric subsidiary ID for OneWorld accounts.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "companyName",
+          "entityId",
+          "subsidiaryId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateVendorStep",
+      "kind": "mutation",
+      "operationId": "updateVendor",
+      "inputType": "UpdateVendorInput",
+      "description": "Replace a vendor's displayed entity ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateVendorInput replaces one vendor's displayed ID.",
+        "properties": {
+          "entityId": {
+            "description": "EntityID is the new displayed vendor identifier.",
+            "type": "string"
+          },
+          "vendorId": {
+            "description": "VendorID is the numeric internal vendor ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "entityId",
+          "vendorId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteVendorStep",
+      "kind": "mutation",
+      "operationId": "deleteVendor",
+      "inputType": "GetVendorInput",
+      "description": "Delete a vendor by internal ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetVendorInput identifies a vendor by its internal NetSuite ID.",
+        "properties": {
+          "vendorId": {
+            "description": "VendorID is the non-secret numeric internal ID shown on the vendor record.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "vendorId"
         ],
         "type": "object"
       }

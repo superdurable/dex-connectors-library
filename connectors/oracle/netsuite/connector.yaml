@@ -11,14 +11,15 @@ spec:
   provider: oracle-netsuite
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-oracle-netsuite
-      operations: [getCustomer]
+      operations: [listCustomers, getCustomer, createCustomer, updateCustomer, deleteCustomer, listVendors, getVendor, createVendor, updateVendor, deleteVendor]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-oracle-netsuite'
-      operations: [getCustomer]
+      exactIntegerModels: [ListCustomersInput, CustomerList, ListVendorsInput, VendorList]
+      operations: [listCustomers, getCustomer, createCustomer, updateCustomer, deleteCustomer, listVendors, getVendor, createVendor, updateVendor, deleteVendor]
       triggers: []
   codegen:
     go:
