@@ -517,7 +517,7 @@ func AppendRowProviderRejected(value spreadsheet.RowWriteResult, failure *sdkgo.
 	return connectormock.Branch(spreadsheet.AppendRowBranchProviderRejected, value, failure)
 }
 
-// AppendRowInvalidResponse selects the invalidResponse branch: Google returned malformed append metadata.
+// AppendRowInvalidResponse selects the invalidResponse branch: Retired. Malformed append metadata leaves the write unconfirmed.
 func AppendRowInvalidResponse(value spreadsheet.RowWriteResult, failure *sdkgo.Failure) connectormock.Case[spreadsheet.RowWriteResult] {
 	return connectormock.Branch(spreadsheet.AppendRowBranchInvalidResponse, value, failure)
 }

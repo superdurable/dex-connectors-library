@@ -13,6 +13,16 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.google_spreadsheet import new_project_connection
 
 from .flow import CONNECTION_NAME, ContactFlow
+from .operations import (
+    AppendRowFlow,
+    ClearValuesFlow,
+    CreateSheetFlow,
+    CreateSpreadsheetFlow,
+    DeleteSheetFlow,
+    DeleteSpreadsheetFlow,
+    GetSpreadsheetFlow,
+    UpdateRowFlow,
+)
 
 
 async def main() -> None:
@@ -24,7 +34,20 @@ async def main() -> None:
     )
     cache = dex.open_blob_cache(dex.BlobCacheConfig(str(cache_directory), 1 << 30))
     try:
-        registry = dex.Registry([ContactFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ContactFlow(connection),
+                GetSpreadsheetFlow(connection),
+                CreateSpreadsheetFlow(connection),
+                DeleteSpreadsheetFlow(connection),
+                CreateSheetFlow(connection),
+                DeleteSheetFlow(connection),
+                ClearValuesFlow(connection),
+                AppendRowFlow(connection),
+                UpdateRowFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         address = os.environ.get("DEX_FLOW_SERVICE_ADDRESS", "localhost:8801")
         async with dex.AsyncWorker(registry, cache, dex.WorkerOptions(server_address=address)) as worker:
             await worker.start()

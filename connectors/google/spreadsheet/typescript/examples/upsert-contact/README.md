@@ -24,3 +24,21 @@ or newer. After `npm run build`, make the package visible to the analyzer with
 then from `examples/upsert-contact/` run
 `dexcli visualize flow/workflow.ts --language typescript --schema-version 2.0 --lint app --json --out - --open=false`.
 Live Google OAuth and Sheets behavior have not been exercised.
+
+
+## Spreadsheet, tab, and row operations
+
+The Worker also registers the eight Flows in [`operations.ts`](operations.ts). Start each Flow by type with a unique Flow ID. Replace example IDs and ranges with values from an app-accessible test spreadsheet. Deleting a spreadsheet removes its Drive file. Deleting a tab or clearing a range removes data from the workbook.
+
+| Flow type | Example input |
+| --- | --- |
+| `GoogleSheetsGetSpreadsheetTypeScript` | `{"spreadsheetId":"test-sheet-id"}` |
+| `GoogleSheetsCreateSpreadsheetTypeScript` | `{"title":"Dex test spreadsheet"}` |
+| `GoogleSheetsDeleteSpreadsheetTypeScript` | `{"spreadsheetId":"test-sheet-id"}` |
+| `GoogleSheetsCreateSheetTypeScript` | `{"spreadsheetId":"test-sheet-id","title":"Contacts"}` |
+| `GoogleSheetsDeleteSheetTypeScript` | `{"spreadsheetId":"test-sheet-id","sheetId":1}` |
+| `GoogleSheetsClearValuesTypeScript` | `{"spreadsheetId":"test-sheet-id","range":"Contacts!A2:C3"}` |
+| `GoogleSheetsAppendRowTypeScript` | `{"spreadsheetId":"test-sheet-id","sheetName":"Contacts","values":["Ada","active"]}` |
+| `GoogleSheetsUpdateRowTypeScript` | `{"spreadsheetId":"test-sheet-id","sheetName":"Contacts","rowNumber":2,"values":["Ada","active"]}` |
+
+Set `DEX_FLOW_SERVICE_ADDRESS` to the local Dex gRPC endpoint and run `npm run test:integration`. The mock provider exercises all eight Flows, including an append deferred by HTTP 503.

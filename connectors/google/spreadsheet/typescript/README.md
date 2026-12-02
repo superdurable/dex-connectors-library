@@ -1,6 +1,6 @@
 # Google Sheets connector for TypeScript
 
-This package binds `getValues`, `findRow`, and `upsertRow` to Dex Steps. The
+This package provides all eleven Google Sheets operations as Dex Steps and the polled `rowAdded` Trigger. The custom `newConnectionWithOperations` constructor in version 0.3.0 requires all eleven operation handlers. The
 `google-sheets-contacts` example in `examples/upsert-contact/` is a runnable
 Flow that reads a stable contact key and replaces or appends a row. The upsert
 uses a durable single dispatch fence before an append and confirms an unknown
@@ -17,7 +17,7 @@ in Flow input or persisted Attributes.
 Run `npm run check` for the package suite and
 `DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:<dex-port> npm run test:integration` against
 `dexcli dev`. The integration test starts a local Sheets stand-in on an OS
-assigned port and exercises the example through a real Dex Worker and Client.
+assigned port and exercises the example through a real Dex Worker and Client. The suite also runs all eight document, tab, and row Flows against recorded Google responses.
 Live Google OAuth consent, spreadsheet selection, and API writes are unverified.
 
 ## rowAdded Trigger

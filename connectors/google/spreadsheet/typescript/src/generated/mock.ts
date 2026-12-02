@@ -4,11 +4,62 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetValuesInput, GetValuesOutput, FindRowInput, FindRowOutput, UpsertRowInput, UpsertRowOutput } from './models.js';
-import { GetValuesInputSchema, GetValuesOutputSchema, FindRowInputSchema, FindRowOutputSchema, UpsertRowInputSchema, UpsertRowOutputSchema } from './models.js';
-import { ProviderID, ConnectorID, GetValuesDefinition, FindRowDefinition, UpsertRowDefinition } from './definitions.js';
+import type { GetSpreadsheetInput, SpreadsheetTab, SpreadsheetInfo, CreateSpreadsheetInput, DeleteSpreadsheetInput, DeletedSpreadsheet, CreateSheetInput, DeleteSheetInput, DeletedSheet, ClearValuesInput, ClearedValues, GetValuesInput, GetValuesOutput, FindRowInput, FindRowOutput, AppendRowInput, RowWriteResult, UpdateRowInput, UpsertRowInput, UpsertRowOutput } from './models.js';
+import { GetSpreadsheetInputSchema, SpreadsheetTabSchema, SpreadsheetInfoSchema, CreateSpreadsheetInputSchema, DeleteSpreadsheetInputSchema, DeletedSpreadsheetSchema, CreateSheetInputSchema, DeleteSheetInputSchema, DeletedSheetSchema, ClearValuesInputSchema, ClearedValuesSchema, GetValuesInputSchema, GetValuesOutputSchema, FindRowInputSchema, FindRowOutputSchema, AppendRowInputSchema, RowWriteResultSchema, UpdateRowInputSchema, UpsertRowInputSchema, UpsertRowOutputSchema } from './models.js';
+import { ProviderID, ConnectorID, GetSpreadsheetDefinition, CreateSpreadsheetDefinition, DeleteSpreadsheetDefinition, CreateSheetDefinition, DeleteSheetDefinition, ClearValuesDefinition, GetValuesDefinition, FindRowDefinition, AppendRowDefinition, UpdateRowDefinition, UpsertRowDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for GetSpreadsheetInput in scripted cases. */
+export const emptyGetSpreadsheetInput: GetSpreadsheetInput = GetSpreadsheetInputSchema.parse({
+  "spreadsheetId": '',
+});
+/** Go zero value for SpreadsheetTab in scripted cases. */
+export const emptySpreadsheetTab: SpreadsheetTab = SpreadsheetTabSchema.parse({
+  "sheetId": 0,
+  "title": '',
+});
+/** Go zero value for SpreadsheetInfo in scripted cases. */
+export const emptySpreadsheetInfo: SpreadsheetInfo = SpreadsheetInfoSchema.parse({
+  "spreadsheetId": '',
+  "title": '',
+});
+/** Go zero value for CreateSpreadsheetInput in scripted cases. */
+export const emptyCreateSpreadsheetInput: CreateSpreadsheetInput = CreateSpreadsheetInputSchema.parse({
+  "title": '',
+});
+/** Go zero value for DeleteSpreadsheetInput in scripted cases. */
+export const emptyDeleteSpreadsheetInput: DeleteSpreadsheetInput = DeleteSpreadsheetInputSchema.parse({
+  "spreadsheetId": '',
+});
+/** Go zero value for DeletedSpreadsheet in scripted cases. */
+export const emptyDeletedSpreadsheet: DeletedSpreadsheet = DeletedSpreadsheetSchema.parse({
+  "spreadsheetId": '',
+});
+/** Go zero value for CreateSheetInput in scripted cases. */
+export const emptyCreateSheetInput: CreateSheetInput = CreateSheetInputSchema.parse({
+  "spreadsheetId": '',
+  "title": '',
+});
+/** Go zero value for DeleteSheetInput in scripted cases. */
+export const emptyDeleteSheetInput: DeleteSheetInput = DeleteSheetInputSchema.parse({
+  "spreadsheetId": '',
+  "sheetId": 0,
+});
+/** Go zero value for DeletedSheet in scripted cases. */
+export const emptyDeletedSheet: DeletedSheet = DeletedSheetSchema.parse({
+  "spreadsheetId": '',
+  "sheetId": 0,
+});
+/** Go zero value for ClearValuesInput in scripted cases. */
+export const emptyClearValuesInput: ClearValuesInput = ClearValuesInputSchema.parse({
+  "spreadsheetId": '',
+  "range": '',
+});
+/** Go zero value for ClearedValues in scripted cases. */
+export const emptyClearedValues: ClearedValues = ClearedValuesSchema.parse({
+  "spreadsheetId": '',
+  "clearedRange": '',
+});
 /** Go zero value for GetValuesInput in scripted cases. */
 export const emptyGetValuesInput: GetValuesInput = GetValuesInputSchema.parse({
   "spreadsheetId": '',
@@ -30,6 +81,24 @@ export const emptyFindRowInput: FindRowInput = FindRowInputSchema.parse({
 /** Go zero value for FindRowOutput in scripted cases. */
 export const emptyFindRowOutput: FindRowOutput = FindRowOutputSchema.parse({
 });
+/** Go zero value for AppendRowInput in scripted cases. */
+export const emptyAppendRowInput: AppendRowInput = AppendRowInputSchema.parse({
+  "spreadsheetId": '',
+  "sheetName": '',
+  "values": [],
+});
+/** Go zero value for RowWriteResult in scripted cases. */
+export const emptyRowWriteResult: RowWriteResult = RowWriteResultSchema.parse({
+  "rowNumber": 0,
+  "updatedRange": '',
+});
+/** Go zero value for UpdateRowInput in scripted cases. */
+export const emptyUpdateRowInput: UpdateRowInput = UpdateRowInputSchema.parse({
+  "spreadsheetId": '',
+  "sheetName": '',
+  "rowNumber": 0,
+  "values": [],
+});
 /** Go zero value for UpsertRowInput in scripted cases. */
 export const emptyUpsertRowInput: UpsertRowInput = UpsertRowInputSchema.parse({
   "spreadsheetId": '',
@@ -44,6 +113,118 @@ export const emptyUpsertRowOutput: UpsertRowOutput = UpsertRowOutputSchema.parse
   "rowNumber": 0,
   "updatedRange": '',
 });
+
+/** Script the found branch. */
+export function getSpreadsheetFound(value: SpreadsheetInfo, failure?: Failure): Case<SpreadsheetInfo> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getSpreadsheetNotFound(value: SpreadsheetInfo, failure?: Failure): Case<SpreadsheetInfo> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getSpreadsheetProviderRejected(value: SpreadsheetInfo, failure?: Failure): Case<SpreadsheetInfo> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSpreadsheetInvalidResponse(value: SpreadsheetInfo, failure?: Failure): Case<SpreadsheetInfo> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSpreadsheetDefect(value: SpreadsheetInfo, failure?: Failure): Case<SpreadsheetInfo> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSpreadsheet. */
+export function getSpreadsheetRetry(failure: Failure, retryAfterMs = 0): Case<SpreadsheetInfo> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getSpreadsheet. */
+export function getSpreadsheetFoundDefault(): Case<SpreadsheetInfo> {
+  const value = SpreadsheetInfoSchema.parse({"sheets":[{"sheetId":1,"title":"Contacts"}],"spreadsheetId":"sample-spreadsheet","title":"Contacts"});
+  return branchCase("found", value);
+}
+/** Default getSpreadsheet scenario. */
+export function getSpreadsheetDefault(): Case<SpreadsheetInfo> { return getSpreadsheetFoundDefault(); }
+
+/** Script the created branch. */
+export function createSpreadsheetCreated(value: SpreadsheetInfo, failure?: Failure): Case<SpreadsheetInfo> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createSpreadsheetProviderRejected(value: SpreadsheetInfo, failure?: Failure): Case<SpreadsheetInfo> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createSpreadsheetDefect(value: SpreadsheetInfo, failure?: Failure): Case<SpreadsheetInfo> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createSpreadsheet. */
+export function createSpreadsheetRetry(failure: Failure, retryAfterMs = 0): Case<SpreadsheetInfo> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createSpreadsheet attempt. */
+export function createSpreadsheetUncertain(value: SpreadsheetInfo, failure: Failure): Case<SpreadsheetInfo> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createSpreadsheet. */
+export function createSpreadsheetCreatedDefault(): Case<SpreadsheetInfo> {
+  const value = SpreadsheetInfoSchema.parse({"sheets":[{"sheetId":1,"title":"Sheet1"}],"spreadsheetId":"sample-spreadsheet","title":"Contacts"});
+  return branchCase("created", value);
+}
+/** Default createSpreadsheet scenario. */
+export function createSpreadsheetDefault(): Case<SpreadsheetInfo> { return createSpreadsheetCreatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteSpreadsheetDeleted(value: DeletedSpreadsheet, failure?: Failure): Case<DeletedSpreadsheet> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteSpreadsheetProviderRejected(value: DeletedSpreadsheet, failure?: Failure): Case<DeletedSpreadsheet> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteSpreadsheetDefect(value: DeletedSpreadsheet, failure?: Failure): Case<DeletedSpreadsheet> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteSpreadsheet. */
+export function deleteSpreadsheetRetry(failure: Failure, retryAfterMs = 0): Case<DeletedSpreadsheet> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteSpreadsheet. */
+export function deleteSpreadsheetDeletedDefault(): Case<DeletedSpreadsheet> {
+  const value = DeletedSpreadsheetSchema.parse({"spreadsheetId":"sample-spreadsheet"});
+  return branchCase("deleted", value);
+}
+/** Default deleteSpreadsheet scenario. */
+export function deleteSpreadsheetDefault(): Case<DeletedSpreadsheet> { return deleteSpreadsheetDeletedDefault(); }
+
+/** Script the created branch. */
+export function createSheetCreated(value: SpreadsheetTab, failure?: Failure): Case<SpreadsheetTab> { return branchCase("created", value, failure); }
+/** Script the notFound branch. */
+export function createSheetNotFound(value: SpreadsheetTab, failure?: Failure): Case<SpreadsheetTab> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function createSheetProviderRejected(value: SpreadsheetTab, failure?: Failure): Case<SpreadsheetTab> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createSheetInvalidResponse(value: SpreadsheetTab, failure?: Failure): Case<SpreadsheetTab> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createSheetDefect(value: SpreadsheetTab, failure?: Failure): Case<SpreadsheetTab> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createSheet. */
+export function createSheetRetry(failure: Failure, retryAfterMs = 0): Case<SpreadsheetTab> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario createdDefault for createSheet. */
+export function createSheetCreatedDefault(): Case<SpreadsheetTab> {
+  const value = SpreadsheetTabSchema.parse({"sheetId":1,"title":"Contacts"});
+  return branchCase("created", value);
+}
+/** Default createSheet scenario. */
+export function createSheetDefault(): Case<SpreadsheetTab> { return createSheetCreatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteSheetDeleted(value: DeletedSheet, failure?: Failure): Case<DeletedSheet> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteSheetNotFound(value: DeletedSheet, failure?: Failure): Case<DeletedSheet> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteSheetProviderRejected(value: DeletedSheet, failure?: Failure): Case<DeletedSheet> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteSheetDefect(value: DeletedSheet, failure?: Failure): Case<DeletedSheet> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteSheet. */
+export function deleteSheetRetry(failure: Failure, retryAfterMs = 0): Case<DeletedSheet> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteSheet. */
+export function deleteSheetDeletedDefault(): Case<DeletedSheet> {
+  const value = DeletedSheetSchema.parse({"sheetId":1,"spreadsheetId":"sample-spreadsheet"});
+  return branchCase("deleted", value);
+}
+/** Default deleteSheet scenario. */
+export function deleteSheetDefault(): Case<DeletedSheet> { return deleteSheetDeletedDefault(); }
+
+/** Script the cleared branch. */
+export function clearValuesCleared(value: ClearedValues, failure?: Failure): Case<ClearedValues> { return branchCase("cleared", value, failure); }
+/** Script the notFound branch. */
+export function clearValuesNotFound(value: ClearedValues, failure?: Failure): Case<ClearedValues> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function clearValuesProviderRejected(value: ClearedValues, failure?: Failure): Case<ClearedValues> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function clearValuesInvalidResponse(value: ClearedValues, failure?: Failure): Case<ClearedValues> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function clearValuesDefect(value: ClearedValues, failure?: Failure): Case<ClearedValues> { return branchCase("defect", value, failure); }
+/** Script a safe retry of clearValues. */
+export function clearValuesRetry(failure: Failure, retryAfterMs = 0): Case<ClearedValues> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario clearedDefault for clearValues. */
+export function clearValuesClearedDefault(): Case<ClearedValues> {
+  const value = ClearedValuesSchema.parse({"clearedRange":"Contacts!A2:C3","spreadsheetId":"sample-spreadsheet"});
+  return branchCase("cleared", value);
+}
+/** Default clearValues scenario. */
+export function clearValuesDefault(): Case<ClearedValues> { return clearValuesClearedDefault(); }
 
 /** Script the read branch. */
 export function getValuesRead(value: GetValuesOutput, failure?: Failure): Case<GetValuesOutput> { return branchCase("read", value, failure); }
@@ -112,6 +293,46 @@ export function findRowFindRejected(): Case<FindRowOutput> {
   return branchCase("providerRejected", value, { kind: "AUTHORIZATION", provider: ConnectorID, operation: "findRow", message: "Google Sheets rejected the row lookup." });
 }
 
+/** Script the appended branch. */
+export function appendRowAppended(value: RowWriteResult, failure?: Failure): Case<RowWriteResult> { return branchCase("appended", value, failure); }
+/** Script the notFound branch. */
+export function appendRowNotFound(value: RowWriteResult, failure?: Failure): Case<RowWriteResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function appendRowProviderRejected(value: RowWriteResult, failure?: Failure): Case<RowWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function appendRowInvalidResponse(value: RowWriteResult, failure?: Failure): Case<RowWriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function appendRowDefect(value: RowWriteResult, failure?: Failure): Case<RowWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of appendRow. */
+export function appendRowRetry(failure: Failure, retryAfterMs = 0): Case<RowWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain appendRow attempt. */
+export function appendRowUncertain(value: RowWriteResult, failure: Failure): Case<RowWriteResult> { return uncertainCase(value, failure); }
+/** Manifest scenario appendedDefault for appendRow. */
+export function appendRowAppendedDefault(): Case<RowWriteResult> {
+  const value = RowWriteResultSchema.parse({"rowNumber":2,"updatedRange":"Contacts!A2:C2"});
+  return branchCase("appended", value);
+}
+/** Default appendRow scenario. */
+export function appendRowDefault(): Case<RowWriteResult> { return appendRowAppendedDefault(); }
+
+/** Script the updated branch. */
+export function updateRowUpdated(value: RowWriteResult, failure?: Failure): Case<RowWriteResult> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateRowNotFound(value: RowWriteResult, failure?: Failure): Case<RowWriteResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateRowProviderRejected(value: RowWriteResult, failure?: Failure): Case<RowWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateRowDefect(value: RowWriteResult, failure?: Failure): Case<RowWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateRow. */
+export function updateRowRetry(failure: Failure, retryAfterMs = 0): Case<RowWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateRow. */
+export function updateRowUpdatedDefault(): Case<RowWriteResult> {
+  const value = RowWriteResultSchema.parse({"rowNumber":2,"updatedRange":"Contacts!A2:C2"});
+  return branchCase("updated", value);
+}
+/** Default updateRow scenario. */
+export function updateRowDefault(): Case<RowWriteResult> { return updateRowUpdatedDefault(); }
+
 /** Script the upserted branch. */
 export function upsertRowUpserted(value: UpsertRowOutput, failure?: Failure): Case<UpsertRowOutput> { return branchCase("upserted", value, failure); }
 /** Script the conflict branch. */
@@ -146,25 +367,57 @@ export function upsertRowWriteRejected(): Case<UpsertRowOutput> {
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #getSpreadsheet: MockQuery<GetSpreadsheetInput, SpreadsheetInfo>;
+  readonly #createSpreadsheet: MockMutation<CreateSpreadsheetInput, SpreadsheetInfo>;
+  readonly #deleteSpreadsheet: MockMutation<DeleteSpreadsheetInput, DeletedSpreadsheet>;
+  readonly #createSheet: MockMutation<CreateSheetInput, SpreadsheetTab>;
+  readonly #deleteSheet: MockMutation<DeleteSheetInput, DeletedSheet>;
+  readonly #clearValues: MockMutation<ClearValuesInput, ClearedValues>;
   readonly #getValues: MockQuery<GetValuesInput, GetValuesOutput>;
   readonly #findRow: MockQuery<FindRowInput, FindRowOutput>;
+  readonly #appendRow: MockMutation<AppendRowInput, RowWriteResult>;
+  readonly #updateRow: MockMutation<UpdateRowInput, RowWriteResult>;
   readonly #upsertRow: MockMutation<UpsertRowInput, UpsertRowOutput>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#getSpreadsheet = newQuery<GetSpreadsheetInput, SpreadsheetInfo>(GetSpreadsheetDefinition).default(getSpreadsheetDefault());
+    this.#createSpreadsheet = newMutation<CreateSpreadsheetInput, SpreadsheetInfo>(CreateSpreadsheetDefinition).default(createSpreadsheetDefault());
+    this.#deleteSpreadsheet = newMutation<DeleteSpreadsheetInput, DeletedSpreadsheet>(DeleteSpreadsheetDefinition).default(deleteSpreadsheetDefault());
+    this.#createSheet = newMutation<CreateSheetInput, SpreadsheetTab>(CreateSheetDefinition).default(createSheetDefault());
+    this.#deleteSheet = newMutation<DeleteSheetInput, DeletedSheet>(DeleteSheetDefinition).default(deleteSheetDefault());
+    this.#clearValues = newMutation<ClearValuesInput, ClearedValues>(ClearValuesDefinition).default(clearValuesDefault());
     this.#getValues = newQuery<GetValuesInput, GetValuesOutput>(GetValuesDefinition).default(getValuesDefault());
     this.#findRow = newQuery<FindRowInput, FindRowOutput>(FindRowDefinition).default(findRowDefault());
+    this.#appendRow = newMutation<AppendRowInput, RowWriteResult>(AppendRowDefinition).default(appendRowDefault());
+    this.#updateRow = newMutation<UpdateRowInput, RowWriteResult>(UpdateRowDefinition).default(updateRowDefault());
     this.#upsertRow = newMutation<UpsertRowInput, UpsertRowOutput>(UpsertRowDefinition).default(upsertRowDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  getSpreadsheet(): MockQuery<GetSpreadsheetInput, SpreadsheetInfo> { return this.#getSpreadsheet; }
+  createSpreadsheet(): MockMutation<CreateSpreadsheetInput, SpreadsheetInfo> { return this.#createSpreadsheet; }
+  deleteSpreadsheet(): MockMutation<DeleteSpreadsheetInput, DeletedSpreadsheet> { return this.#deleteSpreadsheet; }
+  createSheet(): MockMutation<CreateSheetInput, SpreadsheetTab> { return this.#createSheet; }
+  deleteSheet(): MockMutation<DeleteSheetInput, DeletedSheet> { return this.#deleteSheet; }
+  clearValues(): MockMutation<ClearValuesInput, ClearedValues> { return this.#clearValues; }
   getValues(): MockQuery<GetValuesInput, GetValuesOutput> { return this.#getValues; }
   findRow(): MockQuery<FindRowInput, FindRowOutput> { return this.#findRow; }
+  appendRow(): MockMutation<AppendRowInput, RowWriteResult> { return this.#appendRow; }
+  updateRow(): MockMutation<UpdateRowInput, RowWriteResult> { return this.#updateRow; }
   upsertRow(): MockMutation<UpsertRowInput, UpsertRowOutput> { return this.#upsertRow; }
   assertNoFailures(): void {
+    this.#getSpreadsheet.assertNoFailures();
+    this.#createSpreadsheet.assertNoFailures();
+    this.#deleteSpreadsheet.assertNoFailures();
+    this.#createSheet.assertNoFailures();
+    this.#deleteSheet.assertNoFailures();
+    this.#clearValues.assertNoFailures();
     this.#getValues.assertNoFailures();
     this.#findRow.assertNoFailures();
+    this.#appendRow.assertNoFailures();
+    this.#updateRow.assertNoFailures();
     this.#upsertRow.assertNoFailures();
   }
 }

@@ -1,7 +1,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { BodyTooLargeError, ProviderStalledError, ProviderTransportError, sendProviderRequest, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderStalledError, ProviderTransportError, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { ManifestCredentialRefreshDriver } from '@superdurable/connectors-sdk/oauthtoken';
 import { ReauthorizationRequiredError, resolveCredential, resolveCredentialAfterRejection, type Call, type Failure, type ReceiptDraft, type TriggerLogger } from '@superdurable/connectors-sdk';
 import { MaxChangesPerPage } from '@superdurable/connectors-sdk/pollingtrigger';
@@ -9,6 +9,7 @@ import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFou
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import { isCredentialMaterialError, type Config, type CredentialSource, type Credentials } from './generated/models.js';
 import { GetValuesOperation, FindRowOperation, UpsertRowOperation } from './operations.js';
+import { AppendRowOperation, ClearValuesOperation, CreateSheetOperation, CreateSpreadsheetOperation, DeleteSheetOperation, DeleteSpreadsheetOperation, GetSpreadsheetOperation, UpdateRowOperation } from './document_operations.js';
 
 const defaultEndpoint = 'https://sheets.googleapis.com/v4';
 const defaultResponseBytes = 4_194_304;
@@ -49,6 +50,7 @@ export interface SpreadsheetExchange {
 /** Validated Google Sheets client with host-owned refreshing credentials. */
 export class SpreadsheetClient {
   private readonly endpoint: string;
+  private readonly driveBaseUrl: string;
   private readonly maxResponseBytes: number;
   readonly maxRows: number;
   /** Delay between rowAdded polls of each binding, in milliseconds; at least 1000. */ readonly pollIntervalMs: number;
@@ -69,6 +71,7 @@ export class SpreadsheetClient {
     const rawHostname = rawAuthority.replace(/^.*@/, '').replace(/:[0-9]+$/, '');
     if (!parsed.hostname || (parsed.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(rawHostname))) throw new TypeError('Google Sheets endpoint must use HTTPS');
     this.endpoint = endpoint.replace(/\/+$/, '');
+    this.driveBaseUrl = validateBaseURL(config.driveBaseUrl || 'https://www.googleapis.com').replace(/\/+$/, '');
     this.maxResponseBytes = config.maxResponseBytes || defaultResponseBytes;
     this.maxRows = config.maxRows || defaultRows;
     if (!Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes < 1 || !Number.isSafeInteger(this.maxRows) || this.maxRows < 2) throw new TypeError('Google Sheets response and row limits must be positive');
@@ -86,6 +89,23 @@ export class SpreadsheetClient {
   /** Bind the bounded range query. */ getValues(): GetValuesOperation { return new GetValuesOperation(this); }
   /** Bind the stable row query. */ findRow(): FindRowOperation { return new FindRowOperation(this); }
   /** Bind the idempotent row upsert. */ upsertRow(): UpsertRowOperation { return new UpsertRowOperation(this); }
+
+  /** Read the title and tab identities of a spreadsheet. */
+  getSpreadsheet(): GetSpreadsheetOperation { return new GetSpreadsheetOperation(this); }
+  /** Create a spreadsheet with the supplied title. */
+  createSpreadsheet(): CreateSpreadsheetOperation { return new CreateSpreadsheetOperation(this); }
+  /** Delete an app-accessible spreadsheet. */
+  deleteSpreadsheet(): DeleteSpreadsheetOperation { return new DeleteSpreadsheetOperation(this); }
+  /** Create a tab with a stable numeric identity. */
+  createSheet(): CreateSheetOperation { return new CreateSheetOperation(this); }
+  /** Delete a tab by its stable numeric identity. */
+  deleteSheet(): DeleteSheetOperation { return new DeleteSheetOperation(this); }
+  /** Clear the cell values in one spreadsheet range. */
+  clearValues(): ClearValuesOperation { return new ClearValuesOperation(this); }
+  /** Append a row of raw cell values. */
+  appendRow(): AppendRowOperation { return new AppendRowOperation(this); }
+  /** Replace cell values at a known row position. */
+  updateRow(): UpdateRowOperation { return new UpdateRowOperation(this); }
 
   /** Resolve a credential through generated OAuth refresh semantics. */
   async resolve(call: Call): Promise<{ credential?: Credentials; failure?: Failure; reauthorization: boolean }> {
@@ -111,7 +131,27 @@ export class SpreadsheetClient {
 
   /** Make one request, refreshing once on 401 for reads. */
   async request(call: Call, credential: Credentials, method: string, spreadsheetId: string, suffix: string, query: Readonly<Record<string, string | readonly string[]>>, body?: unknown, write = false, signal?: AbortSignal, timeoutMs = 25_000): Promise<{ exchange: SpreadsheetExchange; credential: Credentials }> {
-    const url = `${this.endpoint}/spreadsheets/${goPathEscape(spreadsheetId)}${suffix}?${goQueryEncode(query)}`;
+    const target = `${this.endpoint}/spreadsheets/${goPathEscape(spreadsheetId)}${suffix}`;
+    return this.requestURL(call, credential, method, target, query, body, write, signal, timeoutMs);
+  }
+
+  /** Issue a single fenced create request against the configured Sheets endpoint. */
+  async createSpreadsheetRequest(call: Call, credential: Credentials, title: string, signal: AbortSignal) {
+    return this.requestURL(call, credential, 'POST', `${this.endpoint}/spreadsheets`, {}, { properties: { title } }, true, signal);
+  }
+
+  /** Delete one file through the configured Google Drive endpoint. */
+  async deleteSpreadsheetRequest(call: Call, credential: Credentials, spreadsheetId: string) {
+    return this.requestURL(call, credential, 'DELETE', `${this.driveBaseUrl}/drive/v3/files/${goPathEscape(spreadsheetId)}`, {});
+  }
+
+  private async requestURL(
+    call: Call, credential: Credentials, method: string, target: string,
+    query: Readonly<Record<string, string | readonly string[]>>, body?: unknown,
+    write = false, signal?: AbortSignal, timeoutMs = 25_000,
+  ): Promise<{ exchange: SpreadsheetExchange; credential: Credentials }> {
+    const encodedQuery = goQueryEncode(query);
+    const url = encodedQuery ? `${target}?${encodedQuery}` : target;
     const payload = body === undefined ? undefined : Buffer.from(JSON.stringify(body));
     for (let attempt = 0; attempt < (write ? 1 : 2); attempt++) {
       const headers: Record<string, string> = { Authorization: `Bearer ${credential.accessToken.reveal()}` };

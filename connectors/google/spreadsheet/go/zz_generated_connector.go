@@ -1020,7 +1020,7 @@ var AppendRowDefinition = sdkgo.MutationDefinition{
 		{ID: AppendRowBranchAppended, Description: "Google appended the row."},
 		{ID: AppendRowBranchNotFound, Description: "The spreadsheet or sheet does not exist.", Optional: true},
 		{ID: AppendRowBranchProviderRejected, Description: "Google rejected the append.", Optional: true},
-		{ID: AppendRowBranchInvalidResponse, Description: "Google returned malformed append metadata.", Optional: true},
+		{ID: AppendRowBranchInvalidResponse, Description: "Retired. Malformed append metadata leaves the write unconfirmed.", Optional: true},
 		{ID: AppendRowBranchUncertain, Description: "The bounded send cap ended without confirmation.", Optional: true},
 		{ID: AppendRowBranchDefect, Description: "Local spreadsheet ID, tab, or values are invalid.", Optional: true},
 	},

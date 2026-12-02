@@ -8,6 +8,7 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { SpreadsheetClient, type SpreadsheetClientOptions } from './client.js';
 export { GetValuesOperation, FindRowOperation, UpsertRowOperation } from './operations.js';
+export { AppendRowOperation, ClearValuesOperation, CreateSheetOperation, CreateSpreadsheetOperation, DeleteSheetOperation, DeleteSpreadsheetOperation, GetSpreadsheetOperation, UpdateRowOperation } from './document_operations.js';
 export { MaxRowAddedPollPageSize } from './client.js';
 export {
   RowAddedEventSchema, RowAddedTriggerConfigurationSchema, RowAddedTriggerDefinition, UISheetTabPickerPortSpreadsheetID, UISheetTabPickerPortTab,

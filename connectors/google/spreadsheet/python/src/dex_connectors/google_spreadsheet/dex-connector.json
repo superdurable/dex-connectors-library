@@ -4,9 +4,328 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-google-spreadsheet",
-    "version": "0.2.1"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "new_get_spreadsheet_step",
+      "kind": "query",
+      "operationId": "getSpreadsheet",
+      "inputType": "GetSpreadsheetInput",
+      "description": "Read spreadsheet title and sheet tabs without grid data.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSpreadsheetInput identifies a spreadsheet selected by the application.",
+        "properties": {
+          "spreadsheetId": {
+            "description": "SpreadsheetID is the ID from a spreadsheet URL or Google Picker.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "spreadsheetId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_spreadsheet_step",
+      "kind": "mutation",
+      "operationId": "createSpreadsheet",
+      "inputType": "CreateSpreadsheetInput",
+      "description": "Create a spreadsheet with a title; duplicate creation is bounded by a send cap.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateSpreadsheetInput names a new spreadsheet.",
+        "properties": {
+          "title": {
+            "description": "Title is the non-empty spreadsheet title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_spreadsheet_step",
+      "kind": "mutation",
+      "operationId": "deleteSpreadsheet",
+      "inputType": "DeleteSpreadsheetInput",
+      "description": "Permanently delete an app-accessible spreadsheet file through Google Drive.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSpreadsheetInput identifies an app-accessible spreadsheet to remove.",
+        "properties": {
+          "spreadsheetId": {
+            "description": "SpreadsheetID is the ID from a spreadsheet URL or Google Picker.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "spreadsheetId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_sheet_step",
+      "kind": "mutation",
+      "operationId": "createSheet",
+      "inputType": "CreateSheetInput",
+      "description": "Add a worksheet tab with a stable call-derived sheet ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateSheetInput names a tab in an existing spreadsheet.",
+        "properties": {
+          "spreadsheetId": {
+            "description": "SpreadsheetID identifies the document.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title names the new tab.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "spreadsheetId",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_sheet_step",
+      "kind": "mutation",
+      "operationId": "deleteSheet",
+      "inputType": "DeleteSheetInput",
+      "description": "Delete a worksheet tab by its stable numeric ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteSheetInput identifies a tab by Google's stable numeric ID.",
+        "properties": {
+          "sheetId": {
+            "description": "SheetID identifies the tab within the document.",
+            "type": "integer"
+          },
+          "spreadsheetId": {
+            "description": "SpreadsheetID identifies the document.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sheetId",
+          "spreadsheetId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_clear_values_step",
+      "kind": "mutation",
+      "operationId": "clearValues",
+      "inputType": "ClearValuesInput",
+      "description": "Clear values in a selected A1 range without changing formatting.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "cleared",
+          "field": "cleared",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ClearValuesInput selects an A1 range to clear.",
+        "properties": {
+          "range": {
+            "description": "Range is A1 notation, including the tab name.",
+            "type": "string"
+          },
+          "spreadsheetId": {
+            "description": "SpreadsheetID identifies the document.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "range",
+          "spreadsheetId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_get_values_step",
       "kind": "query",
@@ -136,6 +455,151 @@
           "keyValue",
           "sheetName",
           "spreadsheetId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_append_row_step",
+      "kind": "mutation",
+      "operationId": "appendRow",
+      "inputType": "AppendRowInput",
+      "description": "Append one row to a worksheet, allowing bounded repeats when the outcome is unknown.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "appended",
+          "field": "appended",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "AppendRowInput contains one row of RAW cell values to append.",
+        "properties": {
+          "sheetName": {
+            "description": "SheetName identifies the worksheet tab.",
+            "type": "string"
+          },
+          "spreadsheetId": {
+            "description": "SpreadsheetID identifies the document.",
+            "type": "string"
+          },
+          "values": {
+            "description": "Values are the cells written from column A.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "sheetName",
+          "spreadsheetId",
+          "values"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_row_step",
+      "kind": "mutation",
+      "operationId": "updateRow",
+      "inputType": "UpdateRowInput",
+      "description": "Replace one row by its stable row position with RAW values.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateRowInput contains an absolute row replacement.",
+        "properties": {
+          "rowNumber": {
+            "description": "RowNumber is the one-based row position.",
+            "type": "integer"
+          },
+          "sheetName": {
+            "description": "SheetName identifies the worksheet tab.",
+            "type": "string"
+          },
+          "spreadsheetId": {
+            "description": "SpreadsheetID identifies the document.",
+            "type": "string"
+          },
+          "values": {
+            "description": "Values are the cells written from column A.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "rowNumber",
+          "sheetName",
+          "spreadsheetId",
+          "values"
         ],
         "type": "object"
       }

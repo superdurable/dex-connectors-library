@@ -10,7 +10,7 @@ import { goPathEscape, type SpreadsheetClient, type SpreadsheetExchange } from '
 const emptyValues = (): GetValuesOutput => ({ range: '', majorDimension: '', values: [] });
 const emptyRow = (): FindRowOutput => ({});
 const emptyUpsert = (): UpsertRowOutput => ({ action: '', rowNumber: 0, updatedRange: '' });
-const quoteSheet = (sheetName: string): string => `'${sheetName.replaceAll("'", "''")}'`;
+export const quoteSheet = (sheetName: string): string => `'${sheetName.replaceAll("'", "''")}'`;
 const isBlank = (value: string): boolean => !value.trim();
 
 /** Read a bounded A1 range from Google Sheets. */
@@ -363,4 +363,4 @@ function upsertOutput(action: string, rowNumber: number, sheetName: string, colu
   let column = ''; for (let position = columnCount; position > 0; position = Math.floor((position - 1) / 26)) column = String.fromCharCode(65 + (position - 1) % 26) + column;
   return { action, rowNumber, updatedRange: `${quoteSheet(sheetName)}!A${rowNumber}:${column}${rowNumber}` };
 }
-function firstRowNumber(updatedRange: string): number { const separator = updatedRange.lastIndexOf('!'); if (separator < 0) return 0; const digits = /[0-9]+/.exec(updatedRange.slice(separator + 1)); const row = Number(digits?.[0] ?? 0); return Number.isSafeInteger(row) && row > 0 ? row : 0; }
+export function firstRowNumber(updatedRange: string): number { const separator = updatedRange.lastIndexOf('!'); if (separator < 0) return 0; const digits = /[0-9]+/.exec(updatedRange.slice(separator + 1)); const row = Number(digits?.[0] ?? 0); return Number.isSafeInteger(row) && row > 0 ? row : 0; }

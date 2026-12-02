@@ -9,6 +9,194 @@ export const ConnectorID = "google-sheets";
 /** Provider identity for named connections. */
 export const ProviderID = "google";
 
+/** Branch IDs for getSpreadsheet. */
+export const GetSpreadsheetBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned spreadsheet metadata. */
+export const GetSpreadsheetBranchFound = GetSpreadsheetBranch.Found;
+/** The spreadsheet is unavailable. */
+export const GetSpreadsheetBranchNotFound = GetSpreadsheetBranch.NotFound;
+/** Google conclusively rejected the read. */
+export const GetSpreadsheetBranchProviderRejected = GetSpreadsheetBranch.ProviderRejected;
+/** Google returned malformed metadata. */
+export const GetSpreadsheetBranchInvalidResponse = GetSpreadsheetBranch.InvalidResponse;
+/** Local spreadsheet ID or credentials are invalid. */
+export const GetSpreadsheetBranchDefect = GetSpreadsheetBranch.Defect;
+/** Manifest definition for getSpreadsheet. */
+export const GetSpreadsheetDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSpreadsheet" },
+  branches: [
+    { id: "found", description: "Google returned spreadsheet metadata." },
+    { id: "notFound", description: "The spreadsheet is unavailable.", optional: true },
+    { id: "providerRejected", description: "Google conclusively rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed metadata.", optional: true },
+    { id: "defect", description: "Local spreadsheet ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSpreadsheet. */
+export const GetSpreadsheetMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createSpreadsheet. */
+export const CreateSpreadsheetBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Google created the spreadsheet. */
+export const CreateSpreadsheetBranchCreated = CreateSpreadsheetBranch.Created;
+/** Google conclusively rejected the create. */
+export const CreateSpreadsheetBranchProviderRejected = CreateSpreadsheetBranch.ProviderRejected;
+/** The send cap was reached without a returned spreadsheet ID. */
+export const CreateSpreadsheetBranchUncertain = CreateSpreadsheetBranch.Uncertain;
+/** Local title or credentials are invalid. */
+export const CreateSpreadsheetBranchDefect = CreateSpreadsheetBranch.Defect;
+/** Manifest definition for createSpreadsheet. */
+export const CreateSpreadsheetDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createSpreadsheet" },
+  branches: [
+    { id: "created", description: "Google created the spreadsheet." },
+    { id: "providerRejected", description: "Google conclusively rejected the create.", optional: true },
+    { id: "uncertain", description: "The send cap was reached without a returned spreadsheet ID.", optional: true },
+    { id: "defect", description: "Local title or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createSpreadsheet. */
+export const CreateSpreadsheetMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteSpreadsheet. */
+export const DeleteSpreadsheetBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Google deleted the spreadsheet or it was already absent. */
+export const DeleteSpreadsheetBranchDeleted = DeleteSpreadsheetBranch.Deleted;
+/** Google conclusively rejected the delete. */
+export const DeleteSpreadsheetBranchProviderRejected = DeleteSpreadsheetBranch.ProviderRejected;
+/** Local spreadsheet ID or credentials are invalid. */
+export const DeleteSpreadsheetBranchDefect = DeleteSpreadsheetBranch.Defect;
+/** Manifest definition for deleteSpreadsheet. */
+export const DeleteSpreadsheetDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteSpreadsheet" },
+  branches: [
+    { id: "deleted", description: "Google deleted the spreadsheet or it was already absent." },
+    { id: "providerRejected", description: "Google conclusively rejected the delete.", optional: true },
+    { id: "defect", description: "Local spreadsheet ID or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteSpreadsheet. */
+export const DeleteSpreadsheetMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createSheet. */
+export const CreateSheetBranch = {
+  Created: "created",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google added the tab. */
+export const CreateSheetBranchCreated = CreateSheetBranch.Created;
+/** The spreadsheet does not exist. */
+export const CreateSheetBranchNotFound = CreateSheetBranch.NotFound;
+/** Google rejected the new tab. */
+export const CreateSheetBranchProviderRejected = CreateSheetBranch.ProviderRejected;
+/** Google returned malformed tab metadata. */
+export const CreateSheetBranchInvalidResponse = CreateSheetBranch.InvalidResponse;
+/** Local spreadsheet ID or title is invalid. */
+export const CreateSheetBranchDefect = CreateSheetBranch.Defect;
+/** Manifest definition for createSheet. */
+export const CreateSheetDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createSheet" },
+  branches: [
+    { id: "created", description: "Google added the tab." },
+    { id: "notFound", description: "The spreadsheet does not exist.", optional: true },
+    { id: "providerRejected", description: "Google rejected the new tab.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed tab metadata.", optional: true },
+    { id: "defect", description: "Local spreadsheet ID or title is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createSheet. */
+export const CreateSheetMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteSheet. */
+export const DeleteSheetBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Google deleted the tab or it was already absent. */
+export const DeleteSheetBranchDeleted = DeleteSheetBranch.Deleted;
+/** The spreadsheet does not exist. */
+export const DeleteSheetBranchNotFound = DeleteSheetBranch.NotFound;
+/** Google rejected the tab deletion. */
+export const DeleteSheetBranchProviderRejected = DeleteSheetBranch.ProviderRejected;
+/** Local spreadsheet or tab ID is invalid. */
+export const DeleteSheetBranchDefect = DeleteSheetBranch.Defect;
+/** Manifest definition for deleteSheet. */
+export const DeleteSheetDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteSheet" },
+  branches: [
+    { id: "deleted", description: "Google deleted the tab or it was already absent." },
+    { id: "notFound", description: "The spreadsheet does not exist.", optional: true },
+    { id: "providerRejected", description: "Google rejected the tab deletion.", optional: true },
+    { id: "defect", description: "Local spreadsheet or tab ID is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteSheet. */
+export const DeleteSheetMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for clearValues. */
+export const ClearValuesBranch = {
+  Cleared: "cleared",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google cleared the range. */
+export const ClearValuesBranchCleared = ClearValuesBranch.Cleared;
+/** The spreadsheet or range does not exist. */
+export const ClearValuesBranchNotFound = ClearValuesBranch.NotFound;
+/** Google rejected the clear. */
+export const ClearValuesBranchProviderRejected = ClearValuesBranch.ProviderRejected;
+/** Google returned malformed clear metadata. */
+export const ClearValuesBranchInvalidResponse = ClearValuesBranch.InvalidResponse;
+/** Local spreadsheet ID or range is invalid. */
+export const ClearValuesBranchDefect = ClearValuesBranch.Defect;
+/** Manifest definition for clearValues. */
+export const ClearValuesDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "clearValues" },
+  branches: [
+    { id: "cleared", description: "Google cleared the range." },
+    { id: "notFound", description: "The spreadsheet or range does not exist.", optional: true },
+    { id: "providerRejected", description: "Google rejected the clear.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed clear metadata.", optional: true },
+    { id: "defect", description: "Local spreadsheet ID or range is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for clearValues. */
+export const ClearValuesMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getValues. */
 export const GetValuesBranch = {
   Read: "read",
@@ -78,6 +266,75 @@ export const FindRowDefinition: QueryDefinition = {
 };
 /** Manifest metadata for findRow. */
 export const FindRowMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for appendRow. */
+export const AppendRowBranch = {
+  Appended: "appended",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Google appended the row. */
+export const AppendRowBranchAppended = AppendRowBranch.Appended;
+/** The spreadsheet or sheet does not exist. */
+export const AppendRowBranchNotFound = AppendRowBranch.NotFound;
+/** Google rejected the append. */
+export const AppendRowBranchProviderRejected = AppendRowBranch.ProviderRejected;
+/** Retired. Malformed append metadata leaves the write unconfirmed. */
+export const AppendRowBranchInvalidResponse = AppendRowBranch.InvalidResponse;
+/** The bounded send cap ended without confirmation. */
+export const AppendRowBranchUncertain = AppendRowBranch.Uncertain;
+/** Local spreadsheet ID, tab, or values are invalid. */
+export const AppendRowBranchDefect = AppendRowBranch.Defect;
+/** Manifest definition for appendRow. */
+export const AppendRowDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "appendRow" },
+  branches: [
+    { id: "appended", description: "Google appended the row." },
+    { id: "notFound", description: "The spreadsheet or sheet does not exist.", optional: true },
+    { id: "providerRejected", description: "Google rejected the append.", optional: true },
+    { id: "invalidResponse", description: "Retired. Malformed append metadata leaves the write unconfirmed.", optional: true },
+    { id: "uncertain", description: "The bounded send cap ended without confirmation.", optional: true },
+    { id: "defect", description: "Local spreadsheet ID, tab, or values are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for appendRow. */
+export const AppendRowMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateRow. */
+export const UpdateRowBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Google replaced the row. */
+export const UpdateRowBranchUpdated = UpdateRowBranch.Updated;
+/** The spreadsheet or sheet does not exist. */
+export const UpdateRowBranchNotFound = UpdateRowBranch.NotFound;
+/** Google rejected the replacement. */
+export const UpdateRowBranchProviderRejected = UpdateRowBranch.ProviderRejected;
+/** Local spreadsheet ID, tab, row, or values are invalid. */
+export const UpdateRowBranchDefect = UpdateRowBranch.Defect;
+/** Manifest definition for updateRow. */
+export const UpdateRowDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateRow" },
+  branches: [
+    { id: "updated", description: "Google replaced the row." },
+    { id: "notFound", description: "The spreadsheet or sheet does not exist.", optional: true },
+    { id: "providerRejected", description: "Google rejected the replacement.", optional: true },
+    { id: "defect", description: "Local spreadsheet ID, tab, row, or values are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateRow. */
+export const UpdateRowMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for upsertRow. */
 export const UpsertRowBranch = {
