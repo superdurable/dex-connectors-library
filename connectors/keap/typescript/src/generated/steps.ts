@@ -5,7 +5,7 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetContactInput, ContactProfile, ListContactsInput, ContactsPage, UpsertContactInput, ContactDeletion, CompanyIDInput, CompanyProfile, ListCompaniesInput, CompaniesPage, UpdateCompanyInput, CompanyDeletion, ContactNoteIDInput, ContactNote, ListContactNotesInput, ContactNotesPage, UpdateContactNoteInput, ContactNoteDeletion, ListContactTagsInput, ContactTagsPage, ContactTagInput, ContactTagChange, OrderIDInput, OrderProfile, ListOrdersInput, OrdersPage, UpdateOrderTitleInput, OrderDeletion, ProductIDInput, ProductProfile, ListProductsInput, ProductsPage, UpdateProductInput, ProductDeletion, ListEmailsInput, EmailsPage, EmailRecordIDInput, EmailRecordDeletion, ListFilesInput, FilesPage, FileIDInput, FileDeletion } from './models.js';
+import type { GetContactInput, ContactProfile, ListContactsInput, ContactsPage, UpsertContactInput, ContactDeletion, CompanyIDInput, CompanyProfile, ListCompaniesInput, CompaniesPage, CompanyNameInput, UpdateCompanyInput, CompanyDeletion, ContactNoteIDInput, ContactNote, ListContactNotesInput, ContactNotesPage, CreateContactNoteInput, UpdateContactNoteInput, ContactNoteDeletion, ListContactTagsInput, ContactTagsPage, ContactTagInput, ContactTagChange, OrderIDInput, OrderProfile, ListOrdersInput, OrdersPage, CreateOrderInput, UpdateOrderTitleInput, OrderDeletion, ProductIDInput, ProductProfile, ListProductsInput, ProductsPage, CreateProductInput, UpdateProductInput, ProductDeletion, ListEmailsInput, EmailsPage, CreateEmailRecordInput, EmailRecord, SendEmailInput, EmailSendReceipt, EmailRecordIDInput, EmailRecordDeletion, ListFilesInput, FilesPage, FileIDInput, FileDeletion } from './models.js';
 
 /** Configuration for the getContact connector Step. */
 export interface GetContactStepConfig<StepInput, OperationInput = GetContactInput, OperationOutput = ContactProfile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -190,6 +190,34 @@ export function newListCompaniesStep<StepInput, OperationInput = ListCompaniesIn
   ] });
 }
 
+/** Configuration for the createCompany connector Step. */
+export interface CreateCompanyStepConfig<StepInput, OperationInput = CompanyNameInput, OperationOutput = CompanyProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createCompany(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap created the company. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the create request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The create outcome cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createCompany Step from a named connection. */
+export function newCreateCompanyStep<StepInput, OperationInput = CompanyNameInput, OperationOutput = CompanyProfile>(configuration: CreateCompanyStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createCompany(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updateCompany connector Step. */
 export interface UpdateCompanyStepConfig<StepInput, OperationInput = UpdateCompanyInput, OperationOutput = CompanyProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -316,6 +344,34 @@ export function newListContactNotesStep<StepInput, OperationInput = ListContactN
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createContactNote connector Step. */
+export interface CreateContactNoteStepConfig<StepInput, OperationInput = CreateContactNoteInput, OperationOutput = ContactNote> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createContactNote(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap created the note. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the note. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The note create outcome cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createContactNote Step from a named connection. */
+export function newCreateContactNoteStep<StepInput, OperationInput = CreateContactNoteInput, OperationOutput = ContactNote>(configuration: CreateContactNoteStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createContactNote(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }
@@ -546,6 +602,34 @@ export function newListOrdersStep<StepInput, OperationInput = ListOrdersInput, O
   ] });
 }
 
+/** Configuration for the createOrder connector Step. */
+export interface CreateOrderStepConfig<StepInput, OperationInput = CreateOrderInput, OperationOutput = OrderProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createOrder(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap created the order. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the order. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The order create outcome cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createOrder Step from a named connection. */
+export function newCreateOrderStep<StepInput, OperationInput = CreateOrderInput, OperationOutput = OrderProfile>(configuration: CreateOrderStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createOrder(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updateOrderTitle connector Step. */
 export interface UpdateOrderTitleStepConfig<StepInput, OperationInput = UpdateOrderTitleInput, OperationOutput = OrderProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -673,6 +757,34 @@ export function newListProductsStep<StepInput, OperationInput = ListProductsInpu
   ] });
 }
 
+/** Configuration for the createProduct connector Step. */
+export interface CreateProductStepConfig<StepInput, OperationInput = CreateProductInput, OperationOutput = ProductProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createProduct(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap created the product. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the product. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The product create outcome cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createProduct Step from a named connection. */
+export function newCreateProductStep<StepInput, OperationInput = CreateProductInput, OperationOutput = ProductProfile>(configuration: CreateProductStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createProduct(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the updateProduct connector Step. */
 export interface UpdateProductStepConfig<StepInput, OperationInput = UpdateProductInput, OperationOutput = ProductProfile> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -765,6 +877,62 @@ export function newListEmailsStep<StepInput, OperationInput = ListEmailsInput, O
     goToBranch("listed", listed),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createEmailRecord connector Step. */
+export interface CreateEmailRecordStepConfig<StepInput, OperationInput = CreateEmailRecordInput, OperationOutput = EmailRecord> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createEmailRecord(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap stored the sent-email record. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the record. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The record-create outcome cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createEmailRecord Step from a named connection. */
+export function newCreateEmailRecordStep<StepInput, OperationInput = CreateEmailRecordInput, OperationOutput = EmailRecord>(configuration: CreateEmailRecordStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createEmailRecord(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendEmail connector Step. */
+export interface SendEmailStepConfig<StepInput, OperationInput = SendEmailInput, OperationOutput = EmailSendReceipt> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendEmail(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Keap accepted the email send. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** Keap rejected the send. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The send outcome cannot be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendEmail Step from a named connection. */
+export function newSendEmailStep<StepInput, OperationInput = SendEmailInput, OperationOutput = EmailSendReceipt>(configuration: SendEmailStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendEmail(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

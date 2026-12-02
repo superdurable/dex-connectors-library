@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetContactInput, ContactProfile, ListContactsInput, ContactsPage, UpsertContactInput, ContactDeletion, CompanyIDInput, CompanyProfile, ListCompaniesInput, CompaniesPage, UpdateCompanyInput, CompanyDeletion, ContactNoteIDInput, ContactNote, ListContactNotesInput, ContactNotesPage, UpdateContactNoteInput, ContactNoteDeletion, ListContactTagsInput, ContactTag, ContactTagsPage, ContactTagInput, ContactTagChange, OrderIDInput, OrderProfile, ListOrdersInput, OrdersPage, UpdateOrderTitleInput, OrderDeletion, ProductIDInput, ProductProfile, ListProductsInput, ProductsPage, UpdateProductInput, ProductDeletion, ListEmailsInput, EmailRecord, EmailsPage, EmailRecordIDInput, EmailRecordDeletion, ListFilesInput, FileMetadata, FilesPage, FileIDInput, FileDeletion } from './models.js';
-import { GetContactInputSchema, ContactProfileSchema, ListContactsInputSchema, ContactsPageSchema, UpsertContactInputSchema, ContactDeletionSchema, CompanyIDInputSchema, CompanyProfileSchema, ListCompaniesInputSchema, CompaniesPageSchema, UpdateCompanyInputSchema, CompanyDeletionSchema, ContactNoteIDInputSchema, ContactNoteSchema, ListContactNotesInputSchema, ContactNotesPageSchema, UpdateContactNoteInputSchema, ContactNoteDeletionSchema, ListContactTagsInputSchema, ContactTagSchema, ContactTagsPageSchema, ContactTagInputSchema, ContactTagChangeSchema, OrderIDInputSchema, OrderProfileSchema, ListOrdersInputSchema, OrdersPageSchema, UpdateOrderTitleInputSchema, OrderDeletionSchema, ProductIDInputSchema, ProductProfileSchema, ListProductsInputSchema, ProductsPageSchema, UpdateProductInputSchema, ProductDeletionSchema, ListEmailsInputSchema, EmailRecordSchema, EmailsPageSchema, EmailRecordIDInputSchema, EmailRecordDeletionSchema, ListFilesInputSchema, FileMetadataSchema, FilesPageSchema, FileIDInputSchema, FileDeletionSchema } from './models.js';
-import { ProviderID, GetContactDefinition, ListContactsDefinition, UpsertContactDefinition, DeleteContactDefinition, GetCompanyDefinition, ListCompaniesDefinition, UpdateCompanyDefinition, DeleteCompanyDefinition, GetContactNoteDefinition, ListContactNotesDefinition, UpdateContactNoteDefinition, DeleteContactNoteDefinition, ListContactTagsDefinition, ApplyContactTagDefinition, RemoveContactTagDefinition, GetOrderDefinition, ListOrdersDefinition, UpdateOrderTitleDefinition, DeleteOrderDefinition, GetProductDefinition, ListProductsDefinition, UpdateProductDefinition, DeleteProductDefinition, ListEmailsDefinition, DeleteEmailRecordDefinition, ListFilesDefinition, DeleteFileDefinition } from './definitions.js';
+import type { GetContactInput, ContactProfile, ListContactsInput, ContactsPage, UpsertContactInput, ContactDeletion, CompanyIDInput, CompanyProfile, ListCompaniesInput, CompaniesPage, CompanyNameInput, UpdateCompanyInput, CompanyDeletion, ContactNoteIDInput, ContactNote, ListContactNotesInput, ContactNotesPage, CreateContactNoteInput, UpdateContactNoteInput, ContactNoteDeletion, ListContactTagsInput, ContactTag, ContactTagsPage, ContactTagInput, ContactTagChange, OrderIDInput, OrderProfile, ListOrdersInput, OrdersPage, CreateOrderInput, UpdateOrderTitleInput, OrderDeletion, ProductIDInput, ProductProfile, ListProductsInput, ProductsPage, CreateProductInput, UpdateProductInput, ProductDeletion, ListEmailsInput, EmailRecord, EmailsPage, CreateEmailRecordInput, SendEmailInput, EmailSendReceipt, EmailRecordIDInput, EmailRecordDeletion, ListFilesInput, FileMetadata, FilesPage, FileIDInput, FileDeletion } from './models.js';
+import { GetContactInputSchema, ContactProfileSchema, ListContactsInputSchema, ContactsPageSchema, UpsertContactInputSchema, ContactDeletionSchema, CompanyIDInputSchema, CompanyProfileSchema, ListCompaniesInputSchema, CompaniesPageSchema, CompanyNameInputSchema, UpdateCompanyInputSchema, CompanyDeletionSchema, ContactNoteIDInputSchema, ContactNoteSchema, ListContactNotesInputSchema, ContactNotesPageSchema, CreateContactNoteInputSchema, UpdateContactNoteInputSchema, ContactNoteDeletionSchema, ListContactTagsInputSchema, ContactTagSchema, ContactTagsPageSchema, ContactTagInputSchema, ContactTagChangeSchema, OrderIDInputSchema, OrderProfileSchema, ListOrdersInputSchema, OrdersPageSchema, CreateOrderInputSchema, UpdateOrderTitleInputSchema, OrderDeletionSchema, ProductIDInputSchema, ProductProfileSchema, ListProductsInputSchema, ProductsPageSchema, CreateProductInputSchema, UpdateProductInputSchema, ProductDeletionSchema, ListEmailsInputSchema, EmailRecordSchema, EmailsPageSchema, CreateEmailRecordInputSchema, SendEmailInputSchema, EmailSendReceiptSchema, EmailRecordIDInputSchema, EmailRecordDeletionSchema, ListFilesInputSchema, FileMetadataSchema, FilesPageSchema, FileIDInputSchema, FileDeletionSchema } from './models.js';
+import { ProviderID, GetContactDefinition, ListContactsDefinition, UpsertContactDefinition, DeleteContactDefinition, GetCompanyDefinition, ListCompaniesDefinition, CreateCompanyDefinition, UpdateCompanyDefinition, DeleteCompanyDefinition, GetContactNoteDefinition, ListContactNotesDefinition, CreateContactNoteDefinition, UpdateContactNoteDefinition, DeleteContactNoteDefinition, ListContactTagsDefinition, ApplyContactTagDefinition, RemoveContactTagDefinition, GetOrderDefinition, ListOrdersDefinition, CreateOrderDefinition, UpdateOrderTitleDefinition, DeleteOrderDefinition, GetProductDefinition, ListProductsDefinition, CreateProductDefinition, UpdateProductDefinition, DeleteProductDefinition, ListEmailsDefinition, CreateEmailRecordDefinition, SendEmailDefinition, DeleteEmailRecordDefinition, ListFilesDefinition, DeleteFileDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetContactInput in scripted cases. */
@@ -55,6 +55,10 @@ export const emptyCompaniesPage: CompaniesPage = CompaniesPageSchema.parse({
   "companies": [],
   "nextPageToken": '',
 });
+/** Go zero value for CompanyNameInput in scripted cases. */
+export const emptyCompanyNameInput: CompanyNameInput = CompanyNameInputSchema.parse({
+  "name": '',
+});
 /** Go zero value for UpdateCompanyInput in scripted cases. */
 export const emptyUpdateCompanyInput: UpdateCompanyInput = UpdateCompanyInputSchema.parse({
   "companyId": '',
@@ -85,6 +89,13 @@ export const emptyListContactNotesInput: ListContactNotesInput = ListContactNote
 export const emptyContactNotesPage: ContactNotesPage = ContactNotesPageSchema.parse({
   "notes": [],
   "nextPageToken": '',
+});
+/** Go zero value for CreateContactNoteInput in scripted cases. */
+export const emptyCreateContactNoteInput: CreateContactNoteInput = CreateContactNoteInputSchema.parse({
+  "contactId": '',
+  "userId": '',
+  "title": '',
+  "text": '',
 });
 /** Go zero value for UpdateContactNoteInput in scripted cases. */
 export const emptyUpdateContactNoteInput: UpdateContactNoteInput = UpdateContactNoteInputSchema.parse({
@@ -142,6 +153,15 @@ export const emptyOrdersPage: OrdersPage = OrdersPageSchema.parse({
   "orders": [],
   "nextPageToken": '',
 });
+/** Go zero value for CreateOrderInput in scripted cases. */
+export const emptyCreateOrderInput: CreateOrderInput = CreateOrderInputSchema.parse({
+  "contactId": '',
+  "productId": '',
+  "quantity": 0,
+  "title": '',
+  "orderTime": '',
+  "orderType": '',
+});
 /** Go zero value for UpdateOrderTitleInput in scripted cases. */
 export const emptyUpdateOrderTitleInput: UpdateOrderTitleInput = UpdateOrderTitleInputSchema.parse({
   "orderId": '',
@@ -171,6 +191,12 @@ export const emptyProductsPage: ProductsPage = ProductsPageSchema.parse({
   "products": [],
   "nextPageToken": '',
 });
+/** Go zero value for CreateProductInput in scripted cases. */
+export const emptyCreateProductInput: CreateProductInput = CreateProductInputSchema.parse({
+  "name": '',
+  "shortDescription": '',
+  "priceMinor": 0,
+});
 /** Go zero value for UpdateProductInput in scripted cases. */
 export const emptyUpdateProductInput: UpdateProductInput = UpdateProductInputSchema.parse({
   "productId": '',
@@ -196,6 +222,24 @@ export const emptyEmailRecord: EmailRecord = EmailRecordSchema.parse({
 export const emptyEmailsPage: EmailsPage = EmailsPageSchema.parse({
   "emails": [],
   "nextPageToken": '',
+});
+/** Go zero value for CreateEmailRecordInput in scripted cases. */
+export const emptyCreateEmailRecordInput: CreateEmailRecordInput = CreateEmailRecordInputSchema.parse({
+  "contactId": '',
+  "sentToAddress": '',
+  "subject": '',
+});
+/** Go zero value for SendEmailInput in scripted cases. */
+export const emptySendEmailInput: SendEmailInput = SendEmailInputSchema.parse({
+  "contactId": '',
+  "userId": '',
+  "subject": '',
+  "plainContent": '',
+});
+/** Go zero value for EmailSendReceipt in scripted cases. */
+export const emptyEmailSendReceipt: EmailSendReceipt = EmailSendReceiptSchema.parse({
+  "contactId": '',
+  "accepted": false,
 });
 /** Go zero value for EmailRecordIDInput in scripted cases. */
 export const emptyEmailRecordIDInput: EmailRecordIDInput = EmailRecordIDInputSchema.parse({
@@ -345,6 +389,24 @@ export function listCompaniesListedDefault(): Case<CompaniesPage> {
 /** Default listCompanies scenario. */
 export function listCompaniesDefault(): Case<CompaniesPage> { return listCompaniesListedDefault(); }
 
+/** Script the created branch. */
+export function createCompanyCreated(value: CompanyProfile, failure?: Failure): Case<CompanyProfile> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCompanyProviderRejected(value: CompanyProfile, failure?: Failure): Case<CompanyProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createCompanyDefect(value: CompanyProfile, failure?: Failure): Case<CompanyProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCompany. */
+export function createCompanyRetry(failure: Failure, retryAfterMs = 0): Case<CompanyProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createCompany attempt. */
+export function createCompanyUncertain(value: CompanyProfile, failure: Failure): Case<CompanyProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createCompany. */
+export function createCompanyCreatedDefault(): Case<CompanyProfile> {
+  const value = CompanyProfileSchema.parse({"id":"321","name":"Example Company"});
+  return branchCase("created", value);
+}
+/** Default createCompany scenario. */
+export function createCompanyDefault(): Case<CompanyProfile> { return createCompanyCreatedDefault(); }
+
 /** Script the updated branch. */
 export function updateCompanyUpdated(value: CompanyProfile, failure?: Failure): Case<CompanyProfile> { return branchCase("updated", value, failure); }
 /** Script the notFound branch. */
@@ -424,6 +486,24 @@ export function listContactNotesListedDefault(): Case<ContactNotesPage> {
 }
 /** Default listContactNotes scenario. */
 export function listContactNotesDefault(): Case<ContactNotesPage> { return listContactNotesListedDefault(); }
+
+/** Script the created branch. */
+export function createContactNoteCreated(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createContactNoteProviderRejected(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createContactNoteDefect(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createContactNote. */
+export function createContactNoteRetry(failure: Failure, retryAfterMs = 0): Case<ContactNote> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createContactNote attempt. */
+export function createContactNoteUncertain(value: ContactNote, failure: Failure): Case<ContactNote> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createContactNote. */
+export function createContactNoteCreatedDefault(): Case<ContactNote> {
+  const value = ContactNoteSchema.parse({"contactId":"123","id":"456","text":"Example details","title":"Example note"});
+  return branchCase("created", value);
+}
+/** Default createContactNote scenario. */
+export function createContactNoteDefault(): Case<ContactNote> { return createContactNoteCreatedDefault(); }
 
 /** Script the updated branch. */
 export function updateContactNoteUpdated(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("updated", value, failure); }
@@ -563,6 +643,24 @@ export function listOrdersListedDefault(): Case<OrdersPage> {
 /** Default listOrders scenario. */
 export function listOrdersDefault(): Case<OrdersPage> { return listOrdersListedDefault(); }
 
+/** Script the created branch. */
+export function createOrderCreated(value: OrderProfile, failure?: Failure): Case<OrderProfile> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createOrderProviderRejected(value: OrderProfile, failure?: Failure): Case<OrderProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createOrderDefect(value: OrderProfile, failure?: Failure): Case<OrderProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createOrder. */
+export function createOrderRetry(failure: Failure, retryAfterMs = 0): Case<OrderProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createOrder attempt. */
+export function createOrderUncertain(value: OrderProfile, failure: Failure): Case<OrderProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createOrder. */
+export function createOrderCreatedDefault(): Case<OrderProfile> {
+  const value = OrderProfileSchema.parse({"id":"678","status":"DRAFT","title":"Example order"});
+  return branchCase("created", value);
+}
+/** Default createOrder scenario. */
+export function createOrderDefault(): Case<OrderProfile> { return createOrderCreatedDefault(); }
+
 /** Script the updated branch. */
 export function updateOrderTitleUpdated(value: OrderProfile, failure?: Failure): Case<OrderProfile> { return branchCase("updated", value, failure); }
 /** Script the notFound branch. */
@@ -641,6 +739,24 @@ export function listProductsListedDefault(): Case<ProductsPage> {
 /** Default listProducts scenario. */
 export function listProductsDefault(): Case<ProductsPage> { return listProductsListedDefault(); }
 
+/** Script the created branch. */
+export function createProductCreated(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createProductProviderRejected(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createProductDefect(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createProduct. */
+export function createProductRetry(failure: Failure, retryAfterMs = 0): Case<ProductProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createProduct attempt. */
+export function createProductUncertain(value: ProductProfile, failure: Failure): Case<ProductProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createProduct. */
+export function createProductCreatedDefault(): Case<ProductProfile> {
+  const value = ProductProfileSchema.parse({"id":"901","name":"Example product","priceMinor":1250,"sku":"EXAMPLE-1"});
+  return branchCase("created", value);
+}
+/** Default createProduct scenario. */
+export function createProductDefault(): Case<ProductProfile> { return createProductCreatedDefault(); }
+
 /** Script the updated branch. */
 export function updateProductUpdated(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("updated", value, failure); }
 /** Script the notFound branch. */
@@ -698,6 +814,42 @@ export function listEmailsListedDefault(): Case<EmailsPage> {
 }
 /** Default listEmails scenario. */
 export function listEmailsDefault(): Case<EmailsPage> { return listEmailsListedDefault(); }
+
+/** Script the created branch. */
+export function createEmailRecordCreated(value: EmailRecord, failure?: Failure): Case<EmailRecord> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createEmailRecordProviderRejected(value: EmailRecord, failure?: Failure): Case<EmailRecord> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createEmailRecordDefect(value: EmailRecord, failure?: Failure): Case<EmailRecord> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createEmailRecord. */
+export function createEmailRecordRetry(failure: Failure, retryAfterMs = 0): Case<EmailRecord> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createEmailRecord attempt. */
+export function createEmailRecordUncertain(value: EmailRecord, failure: Failure): Case<EmailRecord> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createEmailRecord. */
+export function createEmailRecordCreatedDefault(): Case<EmailRecord> {
+  const value = EmailRecordSchema.parse({"contactId":"123","id":"801","sentToAddress":"contact@example.com","subject":"Example email"});
+  return branchCase("created", value);
+}
+/** Default createEmailRecord scenario. */
+export function createEmailRecordDefault(): Case<EmailRecord> { return createEmailRecordCreatedDefault(); }
+
+/** Script the sent branch. */
+export function sendEmailSent(value: EmailSendReceipt, failure?: Failure): Case<EmailSendReceipt> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendEmailProviderRejected(value: EmailSendReceipt, failure?: Failure): Case<EmailSendReceipt> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendEmailDefect(value: EmailSendReceipt, failure?: Failure): Case<EmailSendReceipt> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendEmail. */
+export function sendEmailRetry(failure: Failure, retryAfterMs = 0): Case<EmailSendReceipt> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendEmail attempt. */
+export function sendEmailUncertain(value: EmailSendReceipt, failure: Failure): Case<EmailSendReceipt> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendEmail. */
+export function sendEmailSentDefault(): Case<EmailSendReceipt> {
+  const value = EmailSendReceiptSchema.parse({"accepted":true,"contactId":"123"});
+  return branchCase("sent", value);
+}
+/** Default sendEmail scenario. */
+export function sendEmailDefault(): Case<EmailSendReceipt> { return sendEmailSentDefault(); }
 
 /** Script the deleted branch. */
 export function deleteEmailRecordDeleted(value: EmailRecordDeletion, failure?: Failure): Case<EmailRecordDeletion> { return branchCase("deleted", value, failure); }
@@ -765,10 +917,12 @@ export class GeneratedMock implements Operations {
   readonly #deleteContact: MockMutation<GetContactInput, ContactDeletion>;
   readonly #getCompany: MockQuery<CompanyIDInput, CompanyProfile>;
   readonly #listCompanies: MockQuery<ListCompaniesInput, CompaniesPage>;
+  readonly #createCompany: MockMutation<CompanyNameInput, CompanyProfile>;
   readonly #updateCompany: MockMutation<UpdateCompanyInput, CompanyProfile>;
   readonly #deleteCompany: MockMutation<CompanyIDInput, CompanyDeletion>;
   readonly #getContactNote: MockQuery<ContactNoteIDInput, ContactNote>;
   readonly #listContactNotes: MockQuery<ListContactNotesInput, ContactNotesPage>;
+  readonly #createContactNote: MockMutation<CreateContactNoteInput, ContactNote>;
   readonly #updateContactNote: MockMutation<UpdateContactNoteInput, ContactNote>;
   readonly #deleteContactNote: MockMutation<ContactNoteIDInput, ContactNoteDeletion>;
   readonly #listContactTags: MockQuery<ListContactTagsInput, ContactTagsPage>;
@@ -776,13 +930,17 @@ export class GeneratedMock implements Operations {
   readonly #removeContactTag: MockMutation<ContactTagInput, ContactTagChange>;
   readonly #getOrder: MockQuery<OrderIDInput, OrderProfile>;
   readonly #listOrders: MockQuery<ListOrdersInput, OrdersPage>;
+  readonly #createOrder: MockMutation<CreateOrderInput, OrderProfile>;
   readonly #updateOrderTitle: MockMutation<UpdateOrderTitleInput, OrderProfile>;
   readonly #deleteOrder: MockMutation<OrderIDInput, OrderDeletion>;
   readonly #getProduct: MockQuery<ProductIDInput, ProductProfile>;
   readonly #listProducts: MockQuery<ListProductsInput, ProductsPage>;
+  readonly #createProduct: MockMutation<CreateProductInput, ProductProfile>;
   readonly #updateProduct: MockMutation<UpdateProductInput, ProductProfile>;
   readonly #deleteProduct: MockMutation<ProductIDInput, ProductDeletion>;
   readonly #listEmails: MockQuery<ListEmailsInput, EmailsPage>;
+  readonly #createEmailRecord: MockMutation<CreateEmailRecordInput, EmailRecord>;
+  readonly #sendEmail: MockMutation<SendEmailInput, EmailSendReceipt>;
   readonly #deleteEmailRecord: MockMutation<EmailRecordIDInput, EmailRecordDeletion>;
   readonly #listFiles: MockQuery<ListFilesInput, FilesPage>;
   readonly #deleteFile: MockMutation<FileIDInput, FileDeletion>;
@@ -795,10 +953,12 @@ export class GeneratedMock implements Operations {
     this.#deleteContact = newMutation<GetContactInput, ContactDeletion>(DeleteContactDefinition).default(deleteContactDefault());
     this.#getCompany = newQuery<CompanyIDInput, CompanyProfile>(GetCompanyDefinition).default(getCompanyDefault());
     this.#listCompanies = newQuery<ListCompaniesInput, CompaniesPage>(ListCompaniesDefinition).default(listCompaniesDefault());
+    this.#createCompany = newMutation<CompanyNameInput, CompanyProfile>(CreateCompanyDefinition).default(createCompanyDefault());
     this.#updateCompany = newMutation<UpdateCompanyInput, CompanyProfile>(UpdateCompanyDefinition).default(updateCompanyDefault());
     this.#deleteCompany = newMutation<CompanyIDInput, CompanyDeletion>(DeleteCompanyDefinition).default(deleteCompanyDefault());
     this.#getContactNote = newQuery<ContactNoteIDInput, ContactNote>(GetContactNoteDefinition).default(getContactNoteDefault());
     this.#listContactNotes = newQuery<ListContactNotesInput, ContactNotesPage>(ListContactNotesDefinition).default(listContactNotesDefault());
+    this.#createContactNote = newMutation<CreateContactNoteInput, ContactNote>(CreateContactNoteDefinition).default(createContactNoteDefault());
     this.#updateContactNote = newMutation<UpdateContactNoteInput, ContactNote>(UpdateContactNoteDefinition).default(updateContactNoteDefault());
     this.#deleteContactNote = newMutation<ContactNoteIDInput, ContactNoteDeletion>(DeleteContactNoteDefinition).default(deleteContactNoteDefault());
     this.#listContactTags = newQuery<ListContactTagsInput, ContactTagsPage>(ListContactTagsDefinition).default(listContactTagsDefault());
@@ -806,13 +966,17 @@ export class GeneratedMock implements Operations {
     this.#removeContactTag = newMutation<ContactTagInput, ContactTagChange>(RemoveContactTagDefinition).default(removeContactTagDefault());
     this.#getOrder = newQuery<OrderIDInput, OrderProfile>(GetOrderDefinition).default(getOrderDefault());
     this.#listOrders = newQuery<ListOrdersInput, OrdersPage>(ListOrdersDefinition).default(listOrdersDefault());
+    this.#createOrder = newMutation<CreateOrderInput, OrderProfile>(CreateOrderDefinition).default(createOrderDefault());
     this.#updateOrderTitle = newMutation<UpdateOrderTitleInput, OrderProfile>(UpdateOrderTitleDefinition).default(updateOrderTitleDefault());
     this.#deleteOrder = newMutation<OrderIDInput, OrderDeletion>(DeleteOrderDefinition).default(deleteOrderDefault());
     this.#getProduct = newQuery<ProductIDInput, ProductProfile>(GetProductDefinition).default(getProductDefault());
     this.#listProducts = newQuery<ListProductsInput, ProductsPage>(ListProductsDefinition).default(listProductsDefault());
+    this.#createProduct = newMutation<CreateProductInput, ProductProfile>(CreateProductDefinition).default(createProductDefault());
     this.#updateProduct = newMutation<UpdateProductInput, ProductProfile>(UpdateProductDefinition).default(updateProductDefault());
     this.#deleteProduct = newMutation<ProductIDInput, ProductDeletion>(DeleteProductDefinition).default(deleteProductDefault());
     this.#listEmails = newQuery<ListEmailsInput, EmailsPage>(ListEmailsDefinition).default(listEmailsDefault());
+    this.#createEmailRecord = newMutation<CreateEmailRecordInput, EmailRecord>(CreateEmailRecordDefinition).default(createEmailRecordDefault());
+    this.#sendEmail = newMutation<SendEmailInput, EmailSendReceipt>(SendEmailDefinition).default(sendEmailDefault());
     this.#deleteEmailRecord = newMutation<EmailRecordIDInput, EmailRecordDeletion>(DeleteEmailRecordDefinition).default(deleteEmailRecordDefault());
     this.#listFiles = newQuery<ListFilesInput, FilesPage>(ListFilesDefinition).default(listFilesDefault());
     this.#deleteFile = newMutation<FileIDInput, FileDeletion>(DeleteFileDefinition).default(deleteFileDefault());
@@ -826,10 +990,12 @@ export class GeneratedMock implements Operations {
   deleteContact(): MockMutation<GetContactInput, ContactDeletion> { return this.#deleteContact; }
   getCompany(): MockQuery<CompanyIDInput, CompanyProfile> { return this.#getCompany; }
   listCompanies(): MockQuery<ListCompaniesInput, CompaniesPage> { return this.#listCompanies; }
+  createCompany(): MockMutation<CompanyNameInput, CompanyProfile> { return this.#createCompany; }
   updateCompany(): MockMutation<UpdateCompanyInput, CompanyProfile> { return this.#updateCompany; }
   deleteCompany(): MockMutation<CompanyIDInput, CompanyDeletion> { return this.#deleteCompany; }
   getContactNote(): MockQuery<ContactNoteIDInput, ContactNote> { return this.#getContactNote; }
   listContactNotes(): MockQuery<ListContactNotesInput, ContactNotesPage> { return this.#listContactNotes; }
+  createContactNote(): MockMutation<CreateContactNoteInput, ContactNote> { return this.#createContactNote; }
   updateContactNote(): MockMutation<UpdateContactNoteInput, ContactNote> { return this.#updateContactNote; }
   deleteContactNote(): MockMutation<ContactNoteIDInput, ContactNoteDeletion> { return this.#deleteContactNote; }
   listContactTags(): MockQuery<ListContactTagsInput, ContactTagsPage> { return this.#listContactTags; }
@@ -837,13 +1003,17 @@ export class GeneratedMock implements Operations {
   removeContactTag(): MockMutation<ContactTagInput, ContactTagChange> { return this.#removeContactTag; }
   getOrder(): MockQuery<OrderIDInput, OrderProfile> { return this.#getOrder; }
   listOrders(): MockQuery<ListOrdersInput, OrdersPage> { return this.#listOrders; }
+  createOrder(): MockMutation<CreateOrderInput, OrderProfile> { return this.#createOrder; }
   updateOrderTitle(): MockMutation<UpdateOrderTitleInput, OrderProfile> { return this.#updateOrderTitle; }
   deleteOrder(): MockMutation<OrderIDInput, OrderDeletion> { return this.#deleteOrder; }
   getProduct(): MockQuery<ProductIDInput, ProductProfile> { return this.#getProduct; }
   listProducts(): MockQuery<ListProductsInput, ProductsPage> { return this.#listProducts; }
+  createProduct(): MockMutation<CreateProductInput, ProductProfile> { return this.#createProduct; }
   updateProduct(): MockMutation<UpdateProductInput, ProductProfile> { return this.#updateProduct; }
   deleteProduct(): MockMutation<ProductIDInput, ProductDeletion> { return this.#deleteProduct; }
   listEmails(): MockQuery<ListEmailsInput, EmailsPage> { return this.#listEmails; }
+  createEmailRecord(): MockMutation<CreateEmailRecordInput, EmailRecord> { return this.#createEmailRecord; }
+  sendEmail(): MockMutation<SendEmailInput, EmailSendReceipt> { return this.#sendEmail; }
   deleteEmailRecord(): MockMutation<EmailRecordIDInput, EmailRecordDeletion> { return this.#deleteEmailRecord; }
   listFiles(): MockQuery<ListFilesInput, FilesPage> { return this.#listFiles; }
   deleteFile(): MockMutation<FileIDInput, FileDeletion> { return this.#deleteFile; }
@@ -854,10 +1024,12 @@ export class GeneratedMock implements Operations {
     this.#deleteContact.assertNoFailures();
     this.#getCompany.assertNoFailures();
     this.#listCompanies.assertNoFailures();
+    this.#createCompany.assertNoFailures();
     this.#updateCompany.assertNoFailures();
     this.#deleteCompany.assertNoFailures();
     this.#getContactNote.assertNoFailures();
     this.#listContactNotes.assertNoFailures();
+    this.#createContactNote.assertNoFailures();
     this.#updateContactNote.assertNoFailures();
     this.#deleteContactNote.assertNoFailures();
     this.#listContactTags.assertNoFailures();
@@ -865,13 +1037,17 @@ export class GeneratedMock implements Operations {
     this.#removeContactTag.assertNoFailures();
     this.#getOrder.assertNoFailures();
     this.#listOrders.assertNoFailures();
+    this.#createOrder.assertNoFailures();
     this.#updateOrderTitle.assertNoFailures();
     this.#deleteOrder.assertNoFailures();
     this.#getProduct.assertNoFailures();
     this.#listProducts.assertNoFailures();
+    this.#createProduct.assertNoFailures();
     this.#updateProduct.assertNoFailures();
     this.#deleteProduct.assertNoFailures();
     this.#listEmails.assertNoFailures();
+    this.#createEmailRecord.assertNoFailures();
+    this.#sendEmail.assertNoFailures();
     this.#deleteEmailRecord.assertNoFailures();
     this.#listFiles.assertNoFailures();
     this.#deleteFile.assertNoFailures();

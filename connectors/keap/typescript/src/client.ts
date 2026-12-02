@@ -6,6 +6,7 @@ import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, pars
 import { GetContactDefinition } from './generated/definitions.js';
 import type { Config, Credentials, ContactProfile, GetContactInput } from './generated/models.js';
 
+import * as limited from './limited.js';
 import * as mutations from './mutations.js';
 import * as queries from './queries.js';
 
@@ -56,6 +57,13 @@ export class KeapClient {
   /** Bind the listProducts Query. */ listProducts(): queries.ListProductsOperation { return new queries.ListProductsOperation(this); }
   /** Bind the listEmails Query. */ listEmails(): queries.ListEmailsOperation { return new queries.ListEmailsOperation(this); }
   /** Bind the listFiles Query. */ listFiles(): queries.ListFilesOperation { return new queries.ListFilesOperation(this); }
+
+  /** Bind the createCompany Mutation. */ createCompany(): limited.CreateCompanyOperation { return new limited.CreateCompanyOperation(this); }
+  /** Bind the createContactNote Mutation. */ createContactNote(): limited.CreateContactNoteOperation { return new limited.CreateContactNoteOperation(this); }
+  /** Bind the createOrder Mutation. */ createOrder(): limited.CreateOrderOperation { return new limited.CreateOrderOperation(this); }
+  /** Bind the createProduct Mutation. */ createProduct(): limited.CreateProductOperation { return new limited.CreateProductOperation(this); }
+  /** Bind the createEmailRecord Mutation. */ createEmailRecord(): limited.CreateEmailRecordOperation { return new limited.CreateEmailRecordOperation(this); }
+  /** Bind the sendEmail Mutation. */ sendEmail(): limited.SendEmailOperation { return new limited.SendEmailOperation(this); }
 
   /** Bind the upsertContact Mutation. */ upsertContact(): mutations.UpsertContactOperation { return new mutations.UpsertContactOperation(this); }
   /** Bind the deleteContact Mutation. */ deleteContact(): mutations.DeleteContactOperation { return new mutations.DeleteContactOperation(this); }

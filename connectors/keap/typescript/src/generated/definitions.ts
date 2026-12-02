@@ -197,6 +197,37 @@ export const ListCompaniesDefinition: QueryDefinition = {
 /** Manifest metadata for listCompanies. */
 export const ListCompaniesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createCompany. */
+export const CreateCompanyBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Keap created the company. */
+export const CreateCompanyBranchCreated = CreateCompanyBranch.Created;
+/** Keap rejected the create request. */
+export const CreateCompanyBranchProviderRejected = CreateCompanyBranch.ProviderRejected;
+/** The create outcome cannot be confirmed. */
+export const CreateCompanyBranchUncertain = CreateCompanyBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateCompanyBranchDefect = CreateCompanyBranch.Defect;
+/** Manifest definition for createCompany. */
+export const CreateCompanyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCompany" },
+  branches: [
+    { id: "created", description: "Keap created the company." },
+    { id: "providerRejected", description: "Keap rejected the create request.", optional: true },
+    { id: "uncertain", description: "The create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCompany. */
+export const CreateCompanyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for updateCompany. */
 export const UpdateCompanyBranch = {
   Updated: "updated",
@@ -330,6 +361,37 @@ export const ListContactNotesDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listContactNotes. */
 export const ListContactNotesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createContactNote. */
+export const CreateContactNoteBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Keap created the note. */
+export const CreateContactNoteBranchCreated = CreateContactNoteBranch.Created;
+/** Keap rejected the note. */
+export const CreateContactNoteBranchProviderRejected = CreateContactNoteBranch.ProviderRejected;
+/** The note create outcome cannot be confirmed. */
+export const CreateContactNoteBranchUncertain = CreateContactNoteBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateContactNoteBranchDefect = CreateContactNoteBranch.Defect;
+/** Manifest definition for createContactNote. */
+export const CreateContactNoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createContactNote" },
+  branches: [
+    { id: "created", description: "Keap created the note." },
+    { id: "providerRejected", description: "Keap rejected the note.", optional: true },
+    { id: "uncertain", description: "The note create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createContactNote. */
+export const CreateContactNoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for updateContactNote. */
 export const UpdateContactNoteBranch = {
@@ -562,6 +624,37 @@ export const ListOrdersDefinition: QueryDefinition = {
 /** Manifest metadata for listOrders. */
 export const ListOrdersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createOrder. */
+export const CreateOrderBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Keap created the order. */
+export const CreateOrderBranchCreated = CreateOrderBranch.Created;
+/** Keap rejected the order. */
+export const CreateOrderBranchProviderRejected = CreateOrderBranch.ProviderRejected;
+/** The order create outcome cannot be confirmed. */
+export const CreateOrderBranchUncertain = CreateOrderBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateOrderBranchDefect = CreateOrderBranch.Defect;
+/** Manifest definition for createOrder. */
+export const CreateOrderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createOrder" },
+  branches: [
+    { id: "created", description: "Keap created the order." },
+    { id: "providerRejected", description: "Keap rejected the order.", optional: true },
+    { id: "uncertain", description: "The order create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createOrder. */
+export const CreateOrderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for updateOrderTitle. */
 export const UpdateOrderTitleBranch = {
   Updated: "updated",
@@ -692,6 +785,37 @@ export const ListProductsDefinition: QueryDefinition = {
 /** Manifest metadata for listProducts. */
 export const ListProductsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createProduct. */
+export const CreateProductBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Keap created the product. */
+export const CreateProductBranchCreated = CreateProductBranch.Created;
+/** Keap rejected the product. */
+export const CreateProductBranchProviderRejected = CreateProductBranch.ProviderRejected;
+/** The product create outcome cannot be confirmed. */
+export const CreateProductBranchUncertain = CreateProductBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateProductBranchDefect = CreateProductBranch.Defect;
+/** Manifest definition for createProduct. */
+export const CreateProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createProduct" },
+  branches: [
+    { id: "created", description: "Keap created the product." },
+    { id: "providerRejected", description: "Keap rejected the product.", optional: true },
+    { id: "uncertain", description: "The product create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createProduct. */
+export const CreateProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for updateProduct. */
 export const UpdateProductBranch = {
   Updated: "updated",
@@ -788,6 +912,68 @@ export const ListEmailsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listEmails. */
 export const ListEmailsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createEmailRecord. */
+export const CreateEmailRecordBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Keap stored the sent-email record. */
+export const CreateEmailRecordBranchCreated = CreateEmailRecordBranch.Created;
+/** Keap rejected the record. */
+export const CreateEmailRecordBranchProviderRejected = CreateEmailRecordBranch.ProviderRejected;
+/** The record-create outcome cannot be confirmed. */
+export const CreateEmailRecordBranchUncertain = CreateEmailRecordBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateEmailRecordBranchDefect = CreateEmailRecordBranch.Defect;
+/** Manifest definition for createEmailRecord. */
+export const CreateEmailRecordDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createEmailRecord" },
+  branches: [
+    { id: "created", description: "Keap stored the sent-email record." },
+    { id: "providerRejected", description: "Keap rejected the record.", optional: true },
+    { id: "uncertain", description: "The record-create outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createEmailRecord. */
+export const CreateEmailRecordMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendEmail. */
+export const SendEmailBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Keap accepted the email send. */
+export const SendEmailBranchSent = SendEmailBranch.Sent;
+/** Keap rejected the send. */
+export const SendEmailBranchProviderRejected = SendEmailBranch.ProviderRejected;
+/** The send outcome cannot be confirmed. */
+export const SendEmailBranchUncertain = SendEmailBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const SendEmailBranchDefect = SendEmailBranch.Defect;
+/** Manifest definition for sendEmail. */
+export const SendEmailDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendEmail" },
+  branches: [
+    { id: "sent", description: "Keap accepted the email send." },
+    { id: "providerRejected", description: "Keap rejected the send.", optional: true },
+    { id: "uncertain", description: "The send outcome cannot be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendEmail. */
+export const SendEmailMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for deleteEmailRecord. */
 export const DeleteEmailRecordBranch = {

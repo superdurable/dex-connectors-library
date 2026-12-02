@@ -37,3 +37,11 @@ export {
   DeleteEmailRecordOperation,
   DeleteFileOperation,
 } from './mutations.js';
+export {
+  CreateCompanyOperation,
+  CreateContactNoteOperation,
+  CreateOrderOperation,
+  CreateProductOperation,
+  CreateEmailRecordOperation,
+  SendEmailOperation,
+} from './limited.js';

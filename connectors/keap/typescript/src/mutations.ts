@@ -86,8 +86,10 @@ export function isDefiniteRefusal(status: number, body: Uint8Array): boolean {
   } catch { return false; }
 }
 
-function validIDs(...values: string[]): boolean { return values.every(isValidContactID); }
-function requiredText(text: string, maxBytes = 256): boolean { return Boolean(text.trim()) && Buffer.byteLength(text) <= maxBytes; }
+/** Validate each Keap resource ID. */
+export function validIDs(...values: string[]): boolean { return values.every(isValidContactID); }
+/** Check nonblank text against its UTF-8 byte limit. */
+export function requiredText(text: string, maxBytes = 256): boolean { return Boolean(text.trim()) && Buffer.byteLength(text) <= maxBytes; }
 
 function validUpsertEmail(value: string): boolean {
   const at = value.indexOf('@');

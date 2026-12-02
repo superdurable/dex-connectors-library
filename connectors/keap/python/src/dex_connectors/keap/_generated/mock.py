@@ -8,8 +8,8 @@ from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
 from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import CompaniesPage, CompanyDeletion, CompanyIDInput, CompanyProfile, ContactDeletion, ContactNote, ContactNoteDeletion, ContactNoteIDInput, ContactNotesPage, ContactProfile, ContactTag, ContactTagChange, ContactTagInput, ContactTagsPage, ContactsPage, EmailRecord, EmailRecordDeletion, EmailRecordIDInput, EmailsPage, FileDeletion, FileIDInput, FileMetadata, FilesPage, GetContactInput, ListCompaniesInput, ListContactNotesInput, ListContactTagsInput, ListContactsInput, ListEmailsInput, ListFilesInput, ListOrdersInput, ListProductsInput, OrderDeletion, OrderIDInput, OrderProfile, OrdersPage, ProductDeletion, ProductIDInput, ProductProfile, ProductsPage, UpdateCompanyInput, UpdateContactNoteInput, UpdateOrderTitleInput, UpdateProductInput, UpsertContactInput
-from .definitions import CONNECTOR_ID, APPLIED, APPLY_CONTACT_TAG_DEFINITION, DEFECT, DELETED, DELETE_COMPANY_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_CONTACT_NOTE_DEFINITION, DELETE_EMAIL_RECORD_DEFINITION, DELETE_FILE_DEFINITION, DELETE_ORDER_DEFINITION, DELETE_PRODUCT_DEFINITION, FOUND, GET_COMPANY_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_NOTE_DEFINITION, GET_ORDER_DEFINITION, GET_PRODUCT_DEFINITION, INVALID_RESPONSE, LISTED, LIST_COMPANIES_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_NOTES_DEFINITION, LIST_CONTACT_TAGS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_FILES_DEFINITION, LIST_ORDERS_DEFINITION, LIST_PRODUCTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, REMOVED, REMOVE_CONTACT_TAG_DEFINITION, UPDATED, UPDATE_COMPANY_DEFINITION, UPDATE_CONTACT_NOTE_DEFINITION, UPDATE_ORDER_TITLE_DEFINITION, UPDATE_PRODUCT_DEFINITION, UPSERTED, UPSERT_CONTACT_DEFINITION
+from ..models import CompaniesPage, CompanyDeletion, CompanyIDInput, CompanyNameInput, CompanyProfile, ContactDeletion, ContactNote, ContactNoteDeletion, ContactNoteIDInput, ContactNotesPage, ContactProfile, ContactTag, ContactTagChange, ContactTagInput, ContactTagsPage, ContactsPage, CreateContactNoteInput, CreateEmailRecordInput, CreateOrderInput, CreateProductInput, EmailRecord, EmailRecordDeletion, EmailRecordIDInput, EmailSendReceipt, EmailsPage, FileDeletion, FileIDInput, FileMetadata, FilesPage, GetContactInput, ListCompaniesInput, ListContactNotesInput, ListContactTagsInput, ListContactsInput, ListEmailsInput, ListFilesInput, ListOrdersInput, ListProductsInput, OrderDeletion, OrderIDInput, OrderProfile, OrdersPage, ProductDeletion, ProductIDInput, ProductProfile, ProductsPage, SendEmailInput, UpdateCompanyInput, UpdateContactNoteInput, UpdateOrderTitleInput, UpdateProductInput, UpsertContactInput
+from .definitions import CONNECTOR_ID, APPLIED, APPLY_CONTACT_TAG_DEFINITION, CREATED, CREATE_COMPANY_DEFINITION, CREATE_CONTACT_NOTE_DEFINITION, CREATE_EMAIL_RECORD_DEFINITION, CREATE_ORDER_DEFINITION, CREATE_PRODUCT_DEFINITION, DEFECT, DELETED, DELETE_COMPANY_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_CONTACT_NOTE_DEFINITION, DELETE_EMAIL_RECORD_DEFINITION, DELETE_FILE_DEFINITION, DELETE_ORDER_DEFINITION, DELETE_PRODUCT_DEFINITION, FOUND, GET_COMPANY_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_NOTE_DEFINITION, GET_ORDER_DEFINITION, GET_PRODUCT_DEFINITION, INVALID_RESPONSE, LISTED, LIST_COMPANIES_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_NOTES_DEFINITION, LIST_CONTACT_TAGS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_FILES_DEFINITION, LIST_ORDERS_DEFINITION, LIST_PRODUCTS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, REMOVED, REMOVE_CONTACT_TAG_DEFINITION, SEND_EMAIL_DEFINITION, SENT, UNCERTAIN, UPDATED, UPDATE_COMPANY_DEFINITION, UPDATE_CONTACT_NOTE_DEFINITION, UPDATE_ORDER_TITLE_DEFINITION, UPDATE_PRODUCT_DEFINITION, UPSERTED, UPSERT_CONTACT_DEFINITION
 
 def get_contact_found(value: ContactProfile, failure: Failure | None = None) -> Case[ContactProfile]:
     return Case.branch_result(FOUND, value, failure)
@@ -206,6 +206,36 @@ def list_companies_listed_default() -> Case[CompaniesPage]:
 
 setattr(list_companies_listed_default, '__module__', "dex_connectors.keap.keapmock")
 
+def create_company_created(value: CompanyProfile, failure: Failure | None = None) -> Case[CompanyProfile]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_company_created, '__module__', "dex_connectors.keap.keapmock")
+
+def create_company_provider_rejected(value: CompanyProfile, failure: Failure | None = None) -> Case[CompanyProfile]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_company_provider_rejected, '__module__', "dex_connectors.keap.keapmock")
+
+def create_company_uncertain(value: CompanyProfile, failure: Failure) -> Case[CompanyProfile]:
+    return Case.uncertain(value, failure)
+
+setattr(create_company_uncertain, '__module__', "dex_connectors.keap.keapmock")
+
+def create_company_defect(value: CompanyProfile, failure: Failure | None = None) -> Case[CompanyProfile]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_company_defect, '__module__', "dex_connectors.keap.keapmock")
+
+def create_company_retry(failure: Failure, after_seconds: float = 0) -> Case[CompanyProfile]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_company_retry, '__module__', "dex_connectors.keap.keapmock")
+
+def create_company_created_default() -> Case[CompanyProfile]:
+    return Case.branch_result(CREATED, CompanyProfile(id='321', name='Example Company'))
+
+setattr(create_company_created_default, '__module__', "dex_connectors.keap.keapmock")
+
 def update_company_updated(value: CompanyProfile, failure: Failure | None = None) -> Case[CompanyProfile]:
     return Case.branch_result(UPDATED, value, failure)
 
@@ -345,6 +375,36 @@ def list_contact_notes_listed_default() -> Case[ContactNotesPage]:
     return Case.branch_result(LISTED, ContactNotesPage(notes=(ContactNote(id='456', contact_id='123', title='Example note', text='Example details'),), next_page_token=''))
 
 setattr(list_contact_notes_listed_default, '__module__', "dex_connectors.keap.keapmock")
+
+def create_contact_note_created(value: ContactNote, failure: Failure | None = None) -> Case[ContactNote]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_contact_note_created, '__module__', "dex_connectors.keap.keapmock")
+
+def create_contact_note_provider_rejected(value: ContactNote, failure: Failure | None = None) -> Case[ContactNote]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_contact_note_provider_rejected, '__module__', "dex_connectors.keap.keapmock")
+
+def create_contact_note_uncertain(value: ContactNote, failure: Failure) -> Case[ContactNote]:
+    return Case.uncertain(value, failure)
+
+setattr(create_contact_note_uncertain, '__module__', "dex_connectors.keap.keapmock")
+
+def create_contact_note_defect(value: ContactNote, failure: Failure | None = None) -> Case[ContactNote]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_contact_note_defect, '__module__', "dex_connectors.keap.keapmock")
+
+def create_contact_note_retry(failure: Failure, after_seconds: float = 0) -> Case[ContactNote]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_contact_note_retry, '__module__', "dex_connectors.keap.keapmock")
+
+def create_contact_note_created_default() -> Case[ContactNote]:
+    return Case.branch_result(CREATED, ContactNote(id='456', contact_id='123', title='Example note', text='Example details'))
+
+setattr(create_contact_note_created_default, '__module__', "dex_connectors.keap.keapmock")
 
 def update_contact_note_updated(value: ContactNote, failure: Failure | None = None) -> Case[ContactNote]:
     return Case.branch_result(UPDATED, value, failure)
@@ -586,6 +646,36 @@ def list_orders_listed_default() -> Case[OrdersPage]:
 
 setattr(list_orders_listed_default, '__module__', "dex_connectors.keap.keapmock")
 
+def create_order_created(value: OrderProfile, failure: Failure | None = None) -> Case[OrderProfile]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_order_created, '__module__', "dex_connectors.keap.keapmock")
+
+def create_order_provider_rejected(value: OrderProfile, failure: Failure | None = None) -> Case[OrderProfile]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_order_provider_rejected, '__module__', "dex_connectors.keap.keapmock")
+
+def create_order_uncertain(value: OrderProfile, failure: Failure) -> Case[OrderProfile]:
+    return Case.uncertain(value, failure)
+
+setattr(create_order_uncertain, '__module__', "dex_connectors.keap.keapmock")
+
+def create_order_defect(value: OrderProfile, failure: Failure | None = None) -> Case[OrderProfile]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_order_defect, '__module__', "dex_connectors.keap.keapmock")
+
+def create_order_retry(failure: Failure, after_seconds: float = 0) -> Case[OrderProfile]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_order_retry, '__module__', "dex_connectors.keap.keapmock")
+
+def create_order_created_default() -> Case[OrderProfile]:
+    return Case.branch_result(CREATED, OrderProfile(id='678', title='Example order', status='DRAFT'))
+
+setattr(create_order_created_default, '__module__', "dex_connectors.keap.keapmock")
+
 def update_order_title_updated(value: OrderProfile, failure: Failure | None = None) -> Case[OrderProfile]:
     return Case.branch_result(UPDATED, value, failure)
 
@@ -721,6 +811,36 @@ def list_products_listed_default() -> Case[ProductsPage]:
 
 setattr(list_products_listed_default, '__module__', "dex_connectors.keap.keapmock")
 
+def create_product_created(value: ProductProfile, failure: Failure | None = None) -> Case[ProductProfile]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_product_created, '__module__', "dex_connectors.keap.keapmock")
+
+def create_product_provider_rejected(value: ProductProfile, failure: Failure | None = None) -> Case[ProductProfile]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_product_provider_rejected, '__module__', "dex_connectors.keap.keapmock")
+
+def create_product_uncertain(value: ProductProfile, failure: Failure) -> Case[ProductProfile]:
+    return Case.uncertain(value, failure)
+
+setattr(create_product_uncertain, '__module__', "dex_connectors.keap.keapmock")
+
+def create_product_defect(value: ProductProfile, failure: Failure | None = None) -> Case[ProductProfile]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_product_defect, '__module__', "dex_connectors.keap.keapmock")
+
+def create_product_retry(failure: Failure, after_seconds: float = 0) -> Case[ProductProfile]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_product_retry, '__module__', "dex_connectors.keap.keapmock")
+
+def create_product_created_default() -> Case[ProductProfile]:
+    return Case.branch_result(CREATED, ProductProfile(id='901', name='Example product', sku='EXAMPLE-1', price_minor=1250))
+
+setattr(create_product_created_default, '__module__', "dex_connectors.keap.keapmock")
+
 def update_product_updated(value: ProductProfile, failure: Failure | None = None) -> Case[ProductProfile]:
     return Case.branch_result(UPDATED, value, failure)
 
@@ -820,6 +940,66 @@ def list_emails_listed_default() -> Case[EmailsPage]:
     return Case.branch_result(LISTED, EmailsPage(emails=(EmailRecord(id='801', subject='Example email', contact_id='123', sent_to_address='contact@example.com'),), next_page_token=''))
 
 setattr(list_emails_listed_default, '__module__', "dex_connectors.keap.keapmock")
+
+def create_email_record_created(value: EmailRecord, failure: Failure | None = None) -> Case[EmailRecord]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_email_record_created, '__module__', "dex_connectors.keap.keapmock")
+
+def create_email_record_provider_rejected(value: EmailRecord, failure: Failure | None = None) -> Case[EmailRecord]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_email_record_provider_rejected, '__module__', "dex_connectors.keap.keapmock")
+
+def create_email_record_uncertain(value: EmailRecord, failure: Failure) -> Case[EmailRecord]:
+    return Case.uncertain(value, failure)
+
+setattr(create_email_record_uncertain, '__module__', "dex_connectors.keap.keapmock")
+
+def create_email_record_defect(value: EmailRecord, failure: Failure | None = None) -> Case[EmailRecord]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_email_record_defect, '__module__', "dex_connectors.keap.keapmock")
+
+def create_email_record_retry(failure: Failure, after_seconds: float = 0) -> Case[EmailRecord]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_email_record_retry, '__module__', "dex_connectors.keap.keapmock")
+
+def create_email_record_created_default() -> Case[EmailRecord]:
+    return Case.branch_result(CREATED, EmailRecord(id='801', subject='Example email', contact_id='123', sent_to_address='contact@example.com'))
+
+setattr(create_email_record_created_default, '__module__', "dex_connectors.keap.keapmock")
+
+def send_email_sent(value: EmailSendReceipt, failure: Failure | None = None) -> Case[EmailSendReceipt]:
+    return Case.branch_result(SENT, value, failure)
+
+setattr(send_email_sent, '__module__', "dex_connectors.keap.keapmock")
+
+def send_email_provider_rejected(value: EmailSendReceipt, failure: Failure | None = None) -> Case[EmailSendReceipt]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(send_email_provider_rejected, '__module__', "dex_connectors.keap.keapmock")
+
+def send_email_uncertain(value: EmailSendReceipt, failure: Failure) -> Case[EmailSendReceipt]:
+    return Case.uncertain(value, failure)
+
+setattr(send_email_uncertain, '__module__', "dex_connectors.keap.keapmock")
+
+def send_email_defect(value: EmailSendReceipt, failure: Failure | None = None) -> Case[EmailSendReceipt]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(send_email_defect, '__module__', "dex_connectors.keap.keapmock")
+
+def send_email_retry(failure: Failure, after_seconds: float = 0) -> Case[EmailSendReceipt]:
+    return Case.retry(failure, after_seconds)
+
+setattr(send_email_retry, '__module__', "dex_connectors.keap.keapmock")
+
+def send_email_sent_default() -> Case[EmailSendReceipt]:
+    return Case.branch_result(SENT, EmailSendReceipt(contact_id='123', accepted=True))
+
+setattr(send_email_sent_default, '__module__', "dex_connectors.keap.keapmock")
 
 def delete_email_record_deleted(value: EmailRecordDeletion, failure: Failure | None = None) -> Case[EmailRecordDeletion]:
     return Case.branch_result(DELETED, value, failure)
@@ -937,6 +1117,8 @@ class Mock:
         self.get_company_script.default(get_company_found_default())
         self.list_companies_script: Query[ListCompaniesInput, CompaniesPage] = Query(LIST_COMPANIES_DEFINITION)
         self.list_companies_script.default(list_companies_listed_default())
+        self.create_company_script: Mutation[CompanyNameInput, CompanyProfile] = Mutation(CREATE_COMPANY_DEFINITION)
+        self.create_company_script.default(create_company_created_default())
         self.update_company_script: Mutation[UpdateCompanyInput, CompanyProfile] = Mutation(UPDATE_COMPANY_DEFINITION)
         self.update_company_script.default(update_company_updated_default())
         self.delete_company_script: Mutation[CompanyIDInput, CompanyDeletion] = Mutation(DELETE_COMPANY_DEFINITION)
@@ -945,6 +1127,8 @@ class Mock:
         self.get_contact_note_script.default(get_contact_note_found_default())
         self.list_contact_notes_script: Query[ListContactNotesInput, ContactNotesPage] = Query(LIST_CONTACT_NOTES_DEFINITION)
         self.list_contact_notes_script.default(list_contact_notes_listed_default())
+        self.create_contact_note_script: Mutation[CreateContactNoteInput, ContactNote] = Mutation(CREATE_CONTACT_NOTE_DEFINITION)
+        self.create_contact_note_script.default(create_contact_note_created_default())
         self.update_contact_note_script: Mutation[UpdateContactNoteInput, ContactNote] = Mutation(UPDATE_CONTACT_NOTE_DEFINITION)
         self.update_contact_note_script.default(update_contact_note_updated_default())
         self.delete_contact_note_script: Mutation[ContactNoteIDInput, ContactNoteDeletion] = Mutation(DELETE_CONTACT_NOTE_DEFINITION)
@@ -959,6 +1143,8 @@ class Mock:
         self.get_order_script.default(get_order_found_default())
         self.list_orders_script: Query[ListOrdersInput, OrdersPage] = Query(LIST_ORDERS_DEFINITION)
         self.list_orders_script.default(list_orders_listed_default())
+        self.create_order_script: Mutation[CreateOrderInput, OrderProfile] = Mutation(CREATE_ORDER_DEFINITION)
+        self.create_order_script.default(create_order_created_default())
         self.update_order_title_script: Mutation[UpdateOrderTitleInput, OrderProfile] = Mutation(UPDATE_ORDER_TITLE_DEFINITION)
         self.update_order_title_script.default(update_order_title_updated_default())
         self.delete_order_script: Mutation[OrderIDInput, OrderDeletion] = Mutation(DELETE_ORDER_DEFINITION)
@@ -967,12 +1153,18 @@ class Mock:
         self.get_product_script.default(get_product_found_default())
         self.list_products_script: Query[ListProductsInput, ProductsPage] = Query(LIST_PRODUCTS_DEFINITION)
         self.list_products_script.default(list_products_listed_default())
+        self.create_product_script: Mutation[CreateProductInput, ProductProfile] = Mutation(CREATE_PRODUCT_DEFINITION)
+        self.create_product_script.default(create_product_created_default())
         self.update_product_script: Mutation[UpdateProductInput, ProductProfile] = Mutation(UPDATE_PRODUCT_DEFINITION)
         self.update_product_script.default(update_product_updated_default())
         self.delete_product_script: Mutation[ProductIDInput, ProductDeletion] = Mutation(DELETE_PRODUCT_DEFINITION)
         self.delete_product_script.default(delete_product_deleted_default())
         self.list_emails_script: Query[ListEmailsInput, EmailsPage] = Query(LIST_EMAILS_DEFINITION)
         self.list_emails_script.default(list_emails_listed_default())
+        self.create_email_record_script: Mutation[CreateEmailRecordInput, EmailRecord] = Mutation(CREATE_EMAIL_RECORD_DEFINITION)
+        self.create_email_record_script.default(create_email_record_created_default())
+        self.send_email_script: Mutation[SendEmailInput, EmailSendReceipt] = Mutation(SEND_EMAIL_DEFINITION)
+        self.send_email_script.default(send_email_sent_default())
         self.delete_email_record_script: Mutation[EmailRecordIDInput, EmailRecordDeletion] = Mutation(DELETE_EMAIL_RECORD_DEFINITION)
         self.delete_email_record_script.default(delete_email_record_deleted_default())
         self.list_files_script: Query[ListFilesInput, FilesPage] = Query(LIST_FILES_DEFINITION)
@@ -986,10 +1178,12 @@ class Mock:
             delete_contact=self.delete_contact_script,
             get_company=self.get_company_script,
             list_companies=self.list_companies_script,
+            create_company=self.create_company_script,
             update_company=self.update_company_script,
             delete_company=self.delete_company_script,
             get_contact_note=self.get_contact_note_script,
             list_contact_notes=self.list_contact_notes_script,
+            create_contact_note=self.create_contact_note_script,
             update_contact_note=self.update_contact_note_script,
             delete_contact_note=self.delete_contact_note_script,
             list_contact_tags=self.list_contact_tags_script,
@@ -997,13 +1191,17 @@ class Mock:
             remove_contact_tag=self.remove_contact_tag_script,
             get_order=self.get_order_script,
             list_orders=self.list_orders_script,
+            create_order=self.create_order_script,
             update_order_title=self.update_order_title_script,
             delete_order=self.delete_order_script,
             get_product=self.get_product_script,
             list_products=self.list_products_script,
+            create_product=self.create_product_script,
             update_product=self.update_product_script,
             delete_product=self.delete_product_script,
             list_emails=self.list_emails_script,
+            create_email_record=self.create_email_record_script,
+            send_email=self.send_email_script,
             delete_email_record=self.delete_email_record_script,
             list_files=self.list_files_script,
             delete_file=self.delete_file_script,
@@ -1056,6 +1254,12 @@ __all__ = [
     "list_companies_defect",
     "list_companies_retry",
     "list_companies_listed_default",
+    "create_company_created",
+    "create_company_provider_rejected",
+    "create_company_uncertain",
+    "create_company_defect",
+    "create_company_retry",
+    "create_company_created_default",
     "update_company_updated",
     "update_company_not_found",
     "update_company_provider_rejected",
@@ -1084,6 +1288,12 @@ __all__ = [
     "list_contact_notes_defect",
     "list_contact_notes_retry",
     "list_contact_notes_listed_default",
+    "create_contact_note_created",
+    "create_contact_note_provider_rejected",
+    "create_contact_note_uncertain",
+    "create_contact_note_defect",
+    "create_contact_note_retry",
+    "create_contact_note_created_default",
     "update_contact_note_updated",
     "update_contact_note_not_found",
     "update_contact_note_provider_rejected",
@@ -1132,6 +1342,12 @@ __all__ = [
     "list_orders_defect",
     "list_orders_retry",
     "list_orders_listed_default",
+    "create_order_created",
+    "create_order_provider_rejected",
+    "create_order_uncertain",
+    "create_order_defect",
+    "create_order_retry",
+    "create_order_created_default",
     "update_order_title_updated",
     "update_order_title_not_found",
     "update_order_title_provider_rejected",
@@ -1159,6 +1375,12 @@ __all__ = [
     "list_products_defect",
     "list_products_retry",
     "list_products_listed_default",
+    "create_product_created",
+    "create_product_provider_rejected",
+    "create_product_uncertain",
+    "create_product_defect",
+    "create_product_retry",
+    "create_product_created_default",
     "update_product_updated",
     "update_product_not_found",
     "update_product_provider_rejected",
@@ -1179,6 +1401,18 @@ __all__ = [
     "list_emails_defect",
     "list_emails_retry",
     "list_emails_listed_default",
+    "create_email_record_created",
+    "create_email_record_provider_rejected",
+    "create_email_record_uncertain",
+    "create_email_record_defect",
+    "create_email_record_retry",
+    "create_email_record_created_default",
+    "send_email_sent",
+    "send_email_provider_rejected",
+    "send_email_uncertain",
+    "send_email_defect",
+    "send_email_retry",
+    "send_email_sent_default",
     "delete_email_record_deleted",
     "delete_email_record_not_found",
     "delete_email_record_provider_rejected",

@@ -136,7 +136,8 @@ export function product(raw: unknown, productID?: string): models.ProductProfile
     priceMinor: nonnegativeInt(object(row.price), 'amount') };
 }
 
-function email(raw: unknown): models.EmailRecord {
+/** Decode a Keap sent-email record. */
+export function email(raw: unknown): models.EmailRecord {
   const row = object(raw);
   return { id: matchingID(row, 'id'), subject: text(row, 'subject'),
     contactId: text(row, 'contact_id'), sentToAddress: text(row, 'sent_to_address') };

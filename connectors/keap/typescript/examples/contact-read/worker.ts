@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
+import * as boundedWrites from './bounded-writes.js';
 import * as reads from './reads.js';
 import * as writes from './writes.js';
 import { ConnectionName, ContactReadFlow } from './flow.js';
@@ -42,6 +43,12 @@ export async function runKeapWorker(signal: AbortSignal): Promise<void> {
     new writes.DeleteProductFlow(connection),
     new writes.DeleteEmailRecordFlow(connection),
     new writes.DeleteFileFlow(connection),
+    new boundedWrites.CreateCompanyFlow(connection),
+    new boundedWrites.CreateContactNoteFlow(connection),
+    new boundedWrites.CreateOrderFlow(connection),
+    new boundedWrites.CreateProductFlow(connection),
+    new boundedWrites.CreateEmailRecordFlow(connection),
+    new boundedWrites.SendEmailFlow(connection),
   ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-keap-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });

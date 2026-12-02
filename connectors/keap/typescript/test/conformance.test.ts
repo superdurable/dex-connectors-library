@@ -6,10 +6,9 @@ import { RetryError, runMutation, SecretString, StaticCredentialProvider, type C
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { KeapClient } from '../src/client.js';
 import * as models from '../src/generated/models.js';
-import { answerRecordedRequest, invokeProductionMutation, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
+import { answerRecordedRequest, invokeProductionMutation, loadScenarios, replay, scenarioCall, type ExchangeRecorder, type HeartbeatContext, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/keap/scenarios.json', import.meta.url))
-  .filter(scenario => !/^(create|send)/.test(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/keap/scenarios.json', import.meta.url));
 const connection = { provider: 'keap', name: 'keap' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeKeap, ''));
 
@@ -18,16 +17,13 @@ function productionMutation<Input, Output>(operation: Mutation<Input, Output>, c
     recording => runMutation(recording as Mutation<Input, Output>, call, input), error => error instanceof RetryError);
 }
 
-async function invokeKeap(scenario: Scenario, recorder: ExchangeRecorder) {
+async function invokeKeap(scenario: Scenario, recorder: ExchangeRecorder, context: HeartbeatContext) {
   const credentials: Array<[typeof connection, { personalAccessToken: SecretString }]> = [[connection, { personalAccessToken: new SecretString('sample-keap-personal-access-token') }]];
   const client = new KeapClient({ baseUrl: 'http://127.0.0.1:12345' }, new StaticCredentialProvider(credentials), {
     send: request => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before)),
   });
-  const call: Call = {
-    context: { flowId: 'keap-conformance', cancellationSignal: new AbortController().signal } as Call['context'],
-    id: scenario.callId, connection, operation: { connectorId: 'keap', operationId: scenario.operation },
-    reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false,
-  };
+  const call = scenarioCall(scenario, connection, 'keap', context,
+    { reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false }) as Call;
   if (scenario.operation === 'getContact') return client.getContact().invoke(call, models.GetContactInputSchema.parse(scenario.input));
   if (scenario.operation === 'listContacts') return client.listContacts().invoke(call, models.ListContactsInputSchema.parse(scenario.input));
   if (scenario.operation === 'getCompany') return client.getCompany().invoke(call, models.CompanyIDInputSchema.parse(scenario.input));
@@ -55,5 +51,11 @@ async function invokeKeap(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation === 'deleteProduct') return productionMutation(client.deleteProduct(), call, models.ProductIDInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'deleteEmailRecord') return productionMutation(client.deleteEmailRecord(), call, models.EmailRecordIDInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'deleteFile') return productionMutation(client.deleteFile(), call, models.FileIDInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createCompany') return productionMutation(client.createCompany(), call, models.CompanyNameInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createContactNote') return productionMutation(client.createContactNote(), call, models.CreateContactNoteInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createOrder') return productionMutation(client.createOrder(), call, models.CreateOrderInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createProduct') return productionMutation(client.createProduct(), call, models.CreateProductInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'createEmailRecord') return productionMutation(client.createEmailRecord(), call, models.CreateEmailRecordInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'sendEmail') return productionMutation(client.sendEmail(), call, models.SendEmailInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown Keap operation ${scenario.operation}`);
 }

@@ -23,10 +23,12 @@ UPSERT_CONTACT_OPERATION_ID = "upsertContact"
 DELETE_CONTACT_OPERATION_ID = "deleteContact"
 GET_COMPANY_OPERATION_ID = "getCompany"
 LIST_COMPANIES_OPERATION_ID = "listCompanies"
+CREATE_COMPANY_OPERATION_ID = "createCompany"
 UPDATE_COMPANY_OPERATION_ID = "updateCompany"
 DELETE_COMPANY_OPERATION_ID = "deleteCompany"
 GET_CONTACT_NOTE_OPERATION_ID = "getContactNote"
 LIST_CONTACT_NOTES_OPERATION_ID = "listContactNotes"
+CREATE_CONTACT_NOTE_OPERATION_ID = "createContactNote"
 UPDATE_CONTACT_NOTE_OPERATION_ID = "updateContactNote"
 DELETE_CONTACT_NOTE_OPERATION_ID = "deleteContactNote"
 LIST_CONTACT_TAGS_OPERATION_ID = "listContactTags"
@@ -34,17 +36,22 @@ APPLY_CONTACT_TAG_OPERATION_ID = "applyContactTag"
 REMOVE_CONTACT_TAG_OPERATION_ID = "removeContactTag"
 GET_ORDER_OPERATION_ID = "getOrder"
 LIST_ORDERS_OPERATION_ID = "listOrders"
+CREATE_ORDER_OPERATION_ID = "createOrder"
 UPDATE_ORDER_TITLE_OPERATION_ID = "updateOrderTitle"
 DELETE_ORDER_OPERATION_ID = "deleteOrder"
 GET_PRODUCT_OPERATION_ID = "getProduct"
 LIST_PRODUCTS_OPERATION_ID = "listProducts"
+CREATE_PRODUCT_OPERATION_ID = "createProduct"
 UPDATE_PRODUCT_OPERATION_ID = "updateProduct"
 DELETE_PRODUCT_OPERATION_ID = "deleteProduct"
 LIST_EMAILS_OPERATION_ID = "listEmails"
+CREATE_EMAIL_RECORD_OPERATION_ID = "createEmailRecord"
+SEND_EMAIL_OPERATION_ID = "sendEmail"
 DELETE_EMAIL_RECORD_OPERATION_ID = "deleteEmailRecord"
 LIST_FILES_OPERATION_ID = "listFiles"
 DELETE_FILE_OPERATION_ID = "deleteFile"
 APPLIED = "applied"
+CREATED = "created"
 DEFECT = "defect"
 DELETED = "deleted"
 FOUND = "found"
@@ -53,6 +60,8 @@ LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
 REMOVED = "removed"
+SENT = "sent"
+UNCERTAIN = "uncertain"
 UPDATED = "updated"
 UPSERTED = "upserted"
 
@@ -151,6 +160,23 @@ LIST_COMPANIES_DEFINITION = QueryDefinition(
     ),
 )
 
+CREATE_COMPANY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_COMPANY_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Keap created the company.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Keap rejected the create request.", True),
+        BranchDefinition(UNCERTAIN, "The create outcome cannot be confirmed.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
 UPDATE_COMPANY_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, UPDATE_COMPANY_OPERATION_ID),
     (
@@ -215,6 +241,23 @@ LIST_CONTACT_NOTES_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+CREATE_CONTACT_NOTE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_CONTACT_NOTE_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Keap created the note.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Keap rejected the note.", True),
+        BranchDefinition(UNCERTAIN, "The note create outcome cannot be confirmed.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 UPDATE_CONTACT_NOTE_DEFINITION = MutationDefinition(
@@ -332,6 +375,23 @@ LIST_ORDERS_DEFINITION = QueryDefinition(
     ),
 )
 
+CREATE_ORDER_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_ORDER_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Keap created the order.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Keap rejected the order.", True),
+        BranchDefinition(UNCERTAIN, "The order create outcome cannot be confirmed.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
 UPDATE_ORDER_TITLE_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, UPDATE_ORDER_TITLE_OPERATION_ID),
     (
@@ -397,6 +457,23 @@ LIST_PRODUCTS_DEFINITION = QueryDefinition(
     ),
 )
 
+CREATE_PRODUCT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_PRODUCT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Keap created the product.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Keap rejected the product.", True),
+        BranchDefinition(UNCERTAIN, "The product create outcome cannot be confirmed.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
 UPDATE_PRODUCT_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, UPDATE_PRODUCT_OPERATION_ID),
     (
@@ -444,6 +521,40 @@ LIST_EMAILS_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+CREATE_EMAIL_RECORD_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_EMAIL_RECORD_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Keap stored the sent-email record.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Keap rejected the record.", True),
+        BranchDefinition(UNCERTAIN, "The record-create outcome cannot be confirmed.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
+SEND_EMAIL_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, SEND_EMAIL_OPERATION_ID),
+    (
+        BranchDefinition(SENT, "Keap accepted the email send.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Keap rejected the send.", True),
+        BranchDefinition(UNCERTAIN, "The send outcome cannot be confirmed.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 DELETE_EMAIL_RECORD_DEFINITION = MutationDefinition(

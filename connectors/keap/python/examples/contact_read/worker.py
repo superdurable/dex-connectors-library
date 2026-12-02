@@ -12,7 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.keap import new_project_connection
 
-from . import reads, writes
+from . import bounded_writes, reads, writes
 from .flow import CONNECTION_NAME, ContactReadFlow
 
 
@@ -52,6 +52,12 @@ async def run_worker() -> None:
                 writes.DeleteProductFlow(connection),
                 writes.DeleteEmailRecordFlow(connection),
                 writes.DeleteFileFlow(connection),
+                bounded_writes.CreateCompanyFlow(connection),
+                bounded_writes.CreateContactNoteFlow(connection),
+                bounded_writes.CreateOrderFlow(connection),
+                bounded_writes.CreateProductFlow(connection),
+                bounded_writes.CreateEmailRecordFlow(connection),
+                bounded_writes.SendEmailFlow(connection),
             ],
             allow_async_handlers=True,
         )

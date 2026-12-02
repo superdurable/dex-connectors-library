@@ -16321,6 +16321,259 @@
       ],
       "name": "updateCompany-staleThenConfirmed",
       "operation": "updateCompany"
+    },
+    {
+      "attempts": 4,
+      "callId": "b9005478-8a34-595a-aa5a-55bcf0be8f8f",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/v2/companies",
+          "requestBody": {
+            "company_name": "Example Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/v2/companies",
+          "requestBody": {
+            "company_name": "Example Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/v2/companies",
+          "requestBody": {
+            "company_name": "Example Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"id\":\"321\",\"company_name\":\"Example Company\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/v2/companies",
+          "requestBody": {
+            "company_name": "Example Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 4,
+          "callId": "b9005478-8a34-595a-aa5a-55bcf0be8f8f",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "321",
+          "name": "Example Company"
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b9005478-8a34-595a-aa5a-55bcf0be8f8f",
+      "input": {
+        "name": "Example Company"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "b9005478-8a34-595a-aa5a-55bcf0be8f8f",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "TRANSPORT",
+          "heartbeat": {
+            "attempt": 2,
+            "callId": "b9005478-8a34-595a-aa5a-55bcf0be8f8f",
+            "sendCount": 2,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 3,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 3,
+            "callId": "b9005478-8a34-595a-aa5a-55bcf0be8f8f",
+            "sendCount": 2,
+            "state": "canResend"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createCompany-unavailableAtCapThenCreated",
+      "operation": "createCompany"
+    },
+    {
+      "attempts": 2,
+      "callId": "29eaa6e8-20e2-5bb9-a534-11d02e948658",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/v2/emails:send",
+          "requestBody": {
+            "contacts": [
+              "123"
+            ],
+            "plain_content": "SGVsbG8gZnJvbSBEZXgu",
+            "subject": "Example email",
+            "user_id": "321"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 202
+        },
+        {
+          "body": "{\"error\":\"invalid request\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/rest/v2/emails:send",
+          "requestBody": {
+            "contacts": [
+              "123"
+            ],
+            "plain_content": "SGVsbG8gZnJvbSBEZXgu",
+            "subject": "Example email",
+            "user_id": "321"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-keap-personal-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "TRANSPORT",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "29eaa6e8-20e2-5bb9-a534-11d02e948658",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "accepted": false,
+          "contactId": ""
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "29eaa6e8-20e2-5bb9-a534-11d02e948658",
+      "input": {
+        "contactId": "123",
+        "plainContent": "Hello from Dex.",
+        "subject": "Example email",
+        "userId": "321"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "PROTOCOL",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "29eaa6e8-20e2-5bb9-a534-11d02e948658",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "sendEmail-unexpectedSuccessThenRefused",
+      "operation": "sendEmail"
     }
   ],
   "schemaVersion": 1

@@ -13,12 +13,12 @@ spec:
     python:
       version: v0.2.0
       package: dex-connector-keap
-      operations: [getContact, listContacts, upsertContact, deleteContact, getCompany, listCompanies, updateCompany, deleteCompany, getContactNote, listContactNotes, updateContactNote, deleteContactNote, listContactTags, applyContactTag, removeContactTag, getOrder, listOrders, updateOrderTitle, deleteOrder, getProduct, listProducts, updateProduct, deleteProduct, listEmails, deleteEmailRecord, listFiles, deleteFile]
+      operations: [getContact, listContacts, upsertContact, deleteContact, getCompany, listCompanies, createCompany, updateCompany, deleteCompany, getContactNote, listContactNotes, createContactNote, updateContactNote, deleteContactNote, listContactTags, applyContactTag, removeContactTag, getOrder, listOrders, createOrder, updateOrderTitle, deleteOrder, getProduct, listProducts, createProduct, updateProduct, deleteProduct, listEmails, createEmailRecord, sendEmail, deleteEmailRecord, listFiles, deleteFile]
       triggers: []
     typescript:
       version: v0.2.0
       package: '@superdurable/connector-keap'
-      operations: [getContact, listContacts, upsertContact, deleteContact, getCompany, listCompanies, updateCompany, deleteCompany, getContactNote, listContactNotes, updateContactNote, deleteContactNote, listContactTags, applyContactTag, removeContactTag, getOrder, listOrders, updateOrderTitle, deleteOrder, getProduct, listProducts, updateProduct, deleteProduct, listEmails, deleteEmailRecord, listFiles, deleteFile]
+      operations: [getContact, listContacts, upsertContact, deleteContact, getCompany, listCompanies, createCompany, updateCompany, deleteCompany, getContactNote, listContactNotes, createContactNote, updateContactNote, deleteContactNote, listContactTags, applyContactTag, removeContactTag, getOrder, listOrders, createOrder, updateOrderTitle, deleteOrder, getProduct, listProducts, createProduct, updateProduct, deleteProduct, listEmails, createEmailRecord, sendEmail, deleteEmailRecord, listFiles, deleteFile]
       triggers: []
   codegen:
     go:

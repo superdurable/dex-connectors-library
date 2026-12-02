@@ -9,12 +9,12 @@ from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretStrin
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, APPLY_CONTACT_TAG_DEFINITION, DELETE_COMPANY_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_CONTACT_NOTE_DEFINITION, DELETE_EMAIL_RECORD_DEFINITION, DELETE_FILE_DEFINITION, DELETE_ORDER_DEFINITION, DELETE_PRODUCT_DEFINITION, GET_COMPANY_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_NOTE_DEFINITION, GET_ORDER_DEFINITION, GET_PRODUCT_DEFINITION, LIST_COMPANIES_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_NOTES_DEFINITION, LIST_CONTACT_TAGS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_FILES_DEFINITION, LIST_ORDERS_DEFINITION, LIST_PRODUCTS_DEFINITION, REMOVE_CONTACT_TAG_DEFINITION, UPDATE_COMPANY_DEFINITION, UPDATE_CONTACT_NOTE_DEFINITION, UPDATE_ORDER_TITLE_DEFINITION, UPDATE_PRODUCT_DEFINITION, UPSERT_CONTACT_DEFINITION
-from ..models import CompaniesPage, CompanyDeletion, CompanyIDInput, CompanyProfile, ContactDeletion, ContactNote, ContactNoteDeletion, ContactNoteIDInput, ContactNotesPage, ContactProfile, ContactTagChange, ContactTagInput, ContactTagsPage, ContactsPage, EmailRecordDeletion, EmailRecordIDInput, EmailsPage, FileDeletion, FileIDInput, FilesPage, GetContactInput, ListCompaniesInput, ListContactNotesInput, ListContactTagsInput, ListContactsInput, ListEmailsInput, ListFilesInput, ListOrdersInput, ListProductsInput, OrderDeletion, OrderIDInput, OrderProfile, OrdersPage, ProductDeletion, ProductIDInput, ProductProfile, ProductsPage, UpdateCompanyInput, UpdateContactNoteInput, UpdateOrderTitleInput, UpdateProductInput, UpsertContactInput
+from .definitions import CONNECTOR_ID, APPLY_CONTACT_TAG_DEFINITION, CREATE_COMPANY_DEFINITION, CREATE_CONTACT_NOTE_DEFINITION, CREATE_EMAIL_RECORD_DEFINITION, CREATE_ORDER_DEFINITION, CREATE_PRODUCT_DEFINITION, DELETE_COMPANY_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_CONTACT_NOTE_DEFINITION, DELETE_EMAIL_RECORD_DEFINITION, DELETE_FILE_DEFINITION, DELETE_ORDER_DEFINITION, DELETE_PRODUCT_DEFINITION, GET_COMPANY_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_NOTE_DEFINITION, GET_ORDER_DEFINITION, GET_PRODUCT_DEFINITION, LIST_COMPANIES_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_NOTES_DEFINITION, LIST_CONTACT_TAGS_DEFINITION, LIST_EMAILS_DEFINITION, LIST_FILES_DEFINITION, LIST_ORDERS_DEFINITION, LIST_PRODUCTS_DEFINITION, REMOVE_CONTACT_TAG_DEFINITION, SEND_EMAIL_DEFINITION, UPDATE_COMPANY_DEFINITION, UPDATE_CONTACT_NOTE_DEFINITION, UPDATE_ORDER_TITLE_DEFINITION, UPDATE_PRODUCT_DEFINITION, UPSERT_CONTACT_DEFINITION
+from ..models import CompaniesPage, CompanyDeletion, CompanyIDInput, CompanyNameInput, CompanyProfile, ContactDeletion, ContactNote, ContactNoteDeletion, ContactNoteIDInput, ContactNotesPage, ContactProfile, ContactTagChange, ContactTagInput, ContactTagsPage, ContactsPage, CreateContactNoteInput, CreateEmailRecordInput, CreateOrderInput, CreateProductInput, EmailRecord, EmailRecordDeletion, EmailRecordIDInput, EmailSendReceipt, EmailsPage, FileDeletion, FileIDInput, FilesPage, GetContactInput, ListCompaniesInput, ListContactNotesInput, ListContactTagsInput, ListContactsInput, ListEmailsInput, ListFilesInput, ListOrdersInput, ListProductsInput, OrderDeletion, OrderIDInput, OrderProfile, OrdersPage, ProductDeletion, ProductIDInput, ProductProfile, ProductsPage, SendEmailInput, UpdateCompanyInput, UpdateContactNoteInput, UpdateOrderTitleInput, UpdateProductInput, UpsertContactInput
 
 class Connection:
 
-    __slots__ = ('_get_contact', '_list_contacts', '_upsert_contact', '_delete_contact', '_get_company', '_list_companies', '_update_company', '_delete_company', '_get_contact_note', '_list_contact_notes', '_update_contact_note', '_delete_contact_note', '_list_contact_tags', '_apply_contact_tag', '_remove_contact_tag', '_get_order', '_list_orders', '_update_order_title', '_delete_order', '_get_product', '_list_products', '_update_product', '_delete_product', '_list_emails', '_delete_email_record', '_list_files', '_delete_file', '_client', 'reference')
+    __slots__ = ('_get_contact', '_list_contacts', '_upsert_contact', '_delete_contact', '_get_company', '_list_companies', '_create_company', '_update_company', '_delete_company', '_get_contact_note', '_list_contact_notes', '_create_contact_note', '_update_contact_note', '_delete_contact_note', '_list_contact_tags', '_apply_contact_tag', '_remove_contact_tag', '_get_order', '_list_orders', '_create_order', '_update_order_title', '_delete_order', '_get_product', '_list_products', '_create_product', '_update_product', '_delete_product', '_list_emails', '_create_email_record', '_send_email', '_delete_email_record', '_list_files', '_delete_file', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
@@ -24,10 +24,12 @@ class Connection:
         delete_contact: Mutation[GetContactInput, ContactDeletion],
         get_company: Query[CompanyIDInput, CompanyProfile],
         list_companies: Query[ListCompaniesInput, CompaniesPage],
+        create_company: Mutation[CompanyNameInput, CompanyProfile],
         update_company: Mutation[UpdateCompanyInput, CompanyProfile],
         delete_company: Mutation[CompanyIDInput, CompanyDeletion],
         get_contact_note: Query[ContactNoteIDInput, ContactNote],
         list_contact_notes: Query[ListContactNotesInput, ContactNotesPage],
+        create_contact_note: Mutation[CreateContactNoteInput, ContactNote],
         update_contact_note: Mutation[UpdateContactNoteInput, ContactNote],
         delete_contact_note: Mutation[ContactNoteIDInput, ContactNoteDeletion],
         list_contact_tags: Query[ListContactTagsInput, ContactTagsPage],
@@ -35,20 +37,24 @@ class Connection:
         remove_contact_tag: Mutation[ContactTagInput, ContactTagChange],
         get_order: Query[OrderIDInput, OrderProfile],
         list_orders: Query[ListOrdersInput, OrdersPage],
+        create_order: Mutation[CreateOrderInput, OrderProfile],
         update_order_title: Mutation[UpdateOrderTitleInput, OrderProfile],
         delete_order: Mutation[OrderIDInput, OrderDeletion],
         get_product: Query[ProductIDInput, ProductProfile],
         list_products: Query[ListProductsInput, ProductsPage],
+        create_product: Mutation[CreateProductInput, ProductProfile],
         update_product: Mutation[UpdateProductInput, ProductProfile],
         delete_product: Mutation[ProductIDInput, ProductDeletion],
         list_emails: Query[ListEmailsInput, EmailsPage],
+        create_email_record: Mutation[CreateEmailRecordInput, EmailRecord],
+        send_email: Mutation[SendEmailInput, EmailSendReceipt],
         delete_email_record: Mutation[EmailRecordIDInput, EmailRecordDeletion],
         list_files: Query[ListFilesInput, FilesPage],
         delete_file: Mutation[FileIDInput, FileDeletion],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_contact is None or list_contacts is None or upsert_contact is None or delete_contact is None or get_company is None or list_companies is None or update_company is None or delete_company is None or get_contact_note is None or list_contact_notes is None or update_contact_note is None or delete_contact_note is None or list_contact_tags is None or apply_contact_tag is None or remove_contact_tag is None or get_order is None or list_orders is None or update_order_title is None or delete_order is None or get_product is None or list_products is None or update_product is None or delete_product is None or list_emails is None or delete_email_record is None or list_files is None or delete_file is None:
+        if reference.provider != CONNECTOR_ID or get_contact is None or list_contacts is None or upsert_contact is None or delete_contact is None or get_company is None or list_companies is None or create_company is None or update_company is None or delete_company is None or get_contact_note is None or list_contact_notes is None or create_contact_note is None or update_contact_note is None or delete_contact_note is None or list_contact_tags is None or apply_contact_tag is None or remove_contact_tag is None or get_order is None or list_orders is None or create_order is None or update_order_title is None or delete_order is None or get_product is None or list_products is None or create_product is None or update_product is None or delete_product is None or list_emails is None or create_email_record is None or send_email is None or delete_email_record is None or list_files is None or delete_file is None:
             raise ValueError("Keap connection provider and operations are required")
         if get_contact.definition().operation != GET_CONTACT_DEFINITION.operation:
             raise ValueError("Keap connection operation identity differs")
@@ -62,6 +68,8 @@ class Connection:
             raise ValueError("Keap connection operation identity differs")
         if list_companies.definition().operation != LIST_COMPANIES_DEFINITION.operation:
             raise ValueError("Keap connection operation identity differs")
+        if create_company.definition().operation != CREATE_COMPANY_DEFINITION.operation:
+            raise ValueError("Keap connection operation identity differs")
         if update_company.definition().operation != UPDATE_COMPANY_DEFINITION.operation:
             raise ValueError("Keap connection operation identity differs")
         if delete_company.definition().operation != DELETE_COMPANY_DEFINITION.operation:
@@ -69,6 +77,8 @@ class Connection:
         if get_contact_note.definition().operation != GET_CONTACT_NOTE_DEFINITION.operation:
             raise ValueError("Keap connection operation identity differs")
         if list_contact_notes.definition().operation != LIST_CONTACT_NOTES_DEFINITION.operation:
+            raise ValueError("Keap connection operation identity differs")
+        if create_contact_note.definition().operation != CREATE_CONTACT_NOTE_DEFINITION.operation:
             raise ValueError("Keap connection operation identity differs")
         if update_contact_note.definition().operation != UPDATE_CONTACT_NOTE_DEFINITION.operation:
             raise ValueError("Keap connection operation identity differs")
@@ -84,6 +94,8 @@ class Connection:
             raise ValueError("Keap connection operation identity differs")
         if list_orders.definition().operation != LIST_ORDERS_DEFINITION.operation:
             raise ValueError("Keap connection operation identity differs")
+        if create_order.definition().operation != CREATE_ORDER_DEFINITION.operation:
+            raise ValueError("Keap connection operation identity differs")
         if update_order_title.definition().operation != UPDATE_ORDER_TITLE_DEFINITION.operation:
             raise ValueError("Keap connection operation identity differs")
         if delete_order.definition().operation != DELETE_ORDER_DEFINITION.operation:
@@ -92,11 +104,17 @@ class Connection:
             raise ValueError("Keap connection operation identity differs")
         if list_products.definition().operation != LIST_PRODUCTS_DEFINITION.operation:
             raise ValueError("Keap connection operation identity differs")
+        if create_product.definition().operation != CREATE_PRODUCT_DEFINITION.operation:
+            raise ValueError("Keap connection operation identity differs")
         if update_product.definition().operation != UPDATE_PRODUCT_DEFINITION.operation:
             raise ValueError("Keap connection operation identity differs")
         if delete_product.definition().operation != DELETE_PRODUCT_DEFINITION.operation:
             raise ValueError("Keap connection operation identity differs")
         if list_emails.definition().operation != LIST_EMAILS_DEFINITION.operation:
+            raise ValueError("Keap connection operation identity differs")
+        if create_email_record.definition().operation != CREATE_EMAIL_RECORD_DEFINITION.operation:
+            raise ValueError("Keap connection operation identity differs")
+        if send_email.definition().operation != SEND_EMAIL_DEFINITION.operation:
             raise ValueError("Keap connection operation identity differs")
         if delete_email_record.definition().operation != DELETE_EMAIL_RECORD_DEFINITION.operation:
             raise ValueError("Keap connection operation identity differs")
@@ -111,10 +129,12 @@ class Connection:
         self._delete_contact = delete_contact
         self._get_company = get_company
         self._list_companies = list_companies
+        self._create_company = create_company
         self._update_company = update_company
         self._delete_company = delete_company
         self._get_contact_note = get_contact_note
         self._list_contact_notes = list_contact_notes
+        self._create_contact_note = create_contact_note
         self._update_contact_note = update_contact_note
         self._delete_contact_note = delete_contact_note
         self._list_contact_tags = list_contact_tags
@@ -122,13 +142,17 @@ class Connection:
         self._remove_contact_tag = remove_contact_tag
         self._get_order = get_order
         self._list_orders = list_orders
+        self._create_order = create_order
         self._update_order_title = update_order_title
         self._delete_order = delete_order
         self._get_product = get_product
         self._list_products = list_products
+        self._create_product = create_product
         self._update_product = update_product
         self._delete_product = delete_product
         self._list_emails = list_emails
+        self._create_email_record = create_email_record
+        self._send_email = send_email
         self._delete_email_record = delete_email_record
         self._list_files = list_files
         self._delete_file = delete_file
@@ -152,6 +176,9 @@ class Connection:
     def list_companies(self) -> Query[ListCompaniesInput, CompaniesPage]:
         return self._list_companies
 
+    def create_company(self) -> Mutation[CompanyNameInput, CompanyProfile]:
+        return self._create_company
+
     def update_company(self) -> Mutation[UpdateCompanyInput, CompanyProfile]:
         return self._update_company
 
@@ -163,6 +190,9 @@ class Connection:
 
     def list_contact_notes(self) -> Query[ListContactNotesInput, ContactNotesPage]:
         return self._list_contact_notes
+
+    def create_contact_note(self) -> Mutation[CreateContactNoteInput, ContactNote]:
+        return self._create_contact_note
 
     def update_contact_note(self) -> Mutation[UpdateContactNoteInput, ContactNote]:
         return self._update_contact_note
@@ -185,6 +215,9 @@ class Connection:
     def list_orders(self) -> Query[ListOrdersInput, OrdersPage]:
         return self._list_orders
 
+    def create_order(self) -> Mutation[CreateOrderInput, OrderProfile]:
+        return self._create_order
+
     def update_order_title(self) -> Mutation[UpdateOrderTitleInput, OrderProfile]:
         return self._update_order_title
 
@@ -197,6 +230,9 @@ class Connection:
     def list_products(self) -> Query[ListProductsInput, ProductsPage]:
         return self._list_products
 
+    def create_product(self) -> Mutation[CreateProductInput, ProductProfile]:
+        return self._create_product
+
     def update_product(self) -> Mutation[UpdateProductInput, ProductProfile]:
         return self._update_product
 
@@ -205,6 +241,12 @@ class Connection:
 
     def list_emails(self) -> Query[ListEmailsInput, EmailsPage]:
         return self._list_emails
+
+    def create_email_record(self) -> Mutation[CreateEmailRecordInput, EmailRecord]:
+        return self._create_email_record
+
+    def send_email(self) -> Mutation[SendEmailInput, EmailSendReceipt]:
+        return self._send_email
 
     def delete_email_record(self) -> Mutation[EmailRecordIDInput, EmailRecordDeletion]:
         return self._delete_email_record
@@ -231,7 +273,7 @@ setattr(Connection, '__module__', 'dex_connectors.keap.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Keap client is required")
-    return Connection(reference, client.get_contact(), client.list_contacts(), client.upsert_contact(), client.delete_contact(), client.get_company(), client.list_companies(), client.update_company(), client.delete_company(), client.get_contact_note(), client.list_contact_notes(), client.update_contact_note(), client.delete_contact_note(), client.list_contact_tags(), client.apply_contact_tag(), client.remove_contact_tag(), client.get_order(), client.list_orders(), client.update_order_title(), client.delete_order(), client.get_product(), client.list_products(), client.update_product(), client.delete_product(), client.list_emails(), client.delete_email_record(), client.list_files(), client.delete_file(), client)
+    return Connection(reference, client.get_contact(), client.list_contacts(), client.upsert_contact(), client.delete_contact(), client.get_company(), client.list_companies(), client.create_company(), client.update_company(), client.delete_company(), client.get_contact_note(), client.list_contact_notes(), client.create_contact_note(), client.update_contact_note(), client.delete_contact_note(), client.list_contact_tags(), client.apply_contact_tag(), client.remove_contact_tag(), client.get_order(), client.list_orders(), client.create_order(), client.update_order_title(), client.delete_order(), client.get_product(), client.list_products(), client.create_product(), client.update_product(), client.delete_product(), client.list_emails(), client.create_email_record(), client.send_email(), client.delete_email_record(), client.list_files(), client.delete_file(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.keap.connection')
 
@@ -243,10 +285,12 @@ def new_connection_with_operations(
     delete_contact: Mutation[GetContactInput, ContactDeletion],
     get_company: Query[CompanyIDInput, CompanyProfile],
     list_companies: Query[ListCompaniesInput, CompaniesPage],
+    create_company: Mutation[CompanyNameInput, CompanyProfile],
     update_company: Mutation[UpdateCompanyInput, CompanyProfile],
     delete_company: Mutation[CompanyIDInput, CompanyDeletion],
     get_contact_note: Query[ContactNoteIDInput, ContactNote],
     list_contact_notes: Query[ListContactNotesInput, ContactNotesPage],
+    create_contact_note: Mutation[CreateContactNoteInput, ContactNote],
     update_contact_note: Mutation[UpdateContactNoteInput, ContactNote],
     delete_contact_note: Mutation[ContactNoteIDInput, ContactNoteDeletion],
     list_contact_tags: Query[ListContactTagsInput, ContactTagsPage],
@@ -254,19 +298,23 @@ def new_connection_with_operations(
     remove_contact_tag: Mutation[ContactTagInput, ContactTagChange],
     get_order: Query[OrderIDInput, OrderProfile],
     list_orders: Query[ListOrdersInput, OrdersPage],
+    create_order: Mutation[CreateOrderInput, OrderProfile],
     update_order_title: Mutation[UpdateOrderTitleInput, OrderProfile],
     delete_order: Mutation[OrderIDInput, OrderDeletion],
     get_product: Query[ProductIDInput, ProductProfile],
     list_products: Query[ListProductsInput, ProductsPage],
+    create_product: Mutation[CreateProductInput, ProductProfile],
     update_product: Mutation[UpdateProductInput, ProductProfile],
     delete_product: Mutation[ProductIDInput, ProductDeletion],
     list_emails: Query[ListEmailsInput, EmailsPage],
+    create_email_record: Mutation[CreateEmailRecordInput, EmailRecord],
+    send_email: Mutation[SendEmailInput, EmailSendReceipt],
     delete_email_record: Mutation[EmailRecordIDInput, EmailRecordDeletion],
     list_files: Query[ListFilesInput, FilesPage],
     delete_file: Mutation[FileIDInput, FileDeletion],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_contact, list_contacts, upsert_contact, delete_contact, get_company, list_companies, update_company, delete_company, get_contact_note, list_contact_notes, update_contact_note, delete_contact_note, list_contact_tags, apply_contact_tag, remove_contact_tag, get_order, list_orders, update_order_title, delete_order, get_product, list_products, update_product, delete_product, list_emails, delete_email_record, list_files, delete_file)
+    return Connection(reference, get_contact, list_contacts, upsert_contact, delete_contact, get_company, list_companies, create_company, update_company, delete_company, get_contact_note, list_contact_notes, create_contact_note, update_contact_note, delete_contact_note, list_contact_tags, apply_contact_tag, remove_contact_tag, get_order, list_orders, create_order, update_order_title, delete_order, get_product, list_products, create_product, update_product, delete_product, list_emails, create_email_record, send_email, delete_email_record, list_files, delete_file)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.keap.connection')
 

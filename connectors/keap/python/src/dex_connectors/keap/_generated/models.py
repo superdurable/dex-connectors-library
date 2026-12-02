@@ -143,6 +143,16 @@ CompaniesPage.__dataclass_fields__['companies'].type = tuple[CompanyProfile, ...
 setattr(CompaniesPage, '__module__', 'dex_connectors.keap.models')
 
 
+# CompanyNameInput supplies the display name of a new company.
+@dataclass(frozen=True, slots=True)
+class CompanyNameInput:
+    # Name is the non-empty company name.
+    name: str = ''
+
+
+setattr(CompanyNameInput, '__module__', 'dex_connectors.keap.models')
+
+
 # UpdateCompanyInput replaces the name of an existing company.
 @dataclass(frozen=True, slots=True)
 class UpdateCompanyInput:
@@ -224,6 +234,22 @@ class ContactNotesPage:
 ContactNotesPage.__annotations__['notes'] = tuple[ContactNote, ...] | None
 ContactNotesPage.__dataclass_fields__['notes'].type = tuple[ContactNote, ...] | None
 setattr(ContactNotesPage, '__module__', 'dex_connectors.keap.models')
+
+
+# CreateContactNoteInput supplies a title, text, and Keap author identity.
+@dataclass(frozen=True, slots=True)
+class CreateContactNoteInput:
+    # ContactID is the contact selected in Keap CRM > Contacts.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # UserID is the author ID from Keap CRM > Settings > Users.
+    user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'userId'})
+    # Title is the required note title.
+    title: str = ''
+    # Text is the note body; blank creates an empty body.
+    text: str = ''
+
+
+setattr(CreateContactNoteInput, '__module__', 'dex_connectors.keap.models')
 
 
 # UpdateContactNoteInput replaces a note's title and text.
@@ -378,6 +404,26 @@ OrdersPage.__dataclass_fields__['orders'].type = tuple[OrderProfile, ...] | None
 setattr(OrdersPage, '__module__', 'dex_connectors.keap.models')
 
 
+# CreateOrderInput supplies one product line for a new Keap order.
+@dataclass(frozen=True, slots=True)
+class CreateOrderInput:
+    # ContactID is the buyer's Keap contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # ProductID is an existing Keap product ID.
+    product_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'productId'})
+    # Quantity is the number of product units, from 1 to 1000.
+    quantity: int = 0
+    # Title is the non-empty order title.
+    title: str = ''
+    # OrderTime is the order time in RFC 3339 format.
+    order_time: str = _dataclass_field(default='', metadata={'dex_json_name': 'orderTime'})
+    # OrderType is ONLINE or OFFLINE.
+    order_type: str = _dataclass_field(default='', metadata={'dex_json_name': 'orderType'})
+
+
+setattr(CreateOrderInput, '__module__', 'dex_connectors.keap.models')
+
+
 # UpdateOrderTitleInput replaces an order's title.
 @dataclass(frozen=True, slots=True)
 class UpdateOrderTitleInput:
@@ -457,6 +503,22 @@ ProductsPage.__dataclass_fields__['products'].type = tuple[ProductProfile, ...] 
 setattr(ProductsPage, '__module__', 'dex_connectors.keap.models')
 
 
+# CreateProductInput supplies a new Keap product's catalog details.
+@dataclass(frozen=True, slots=True)
+class CreateProductInput:
+    # Name is the non-empty product name, at most 256 bytes.
+    name: str = ''
+    # ShortDescription is the required product description, at most 4096 bytes.
+    short_description: str = _dataclass_field(default='', metadata={'dex_json_name': 'shortDescription'})
+    # SKU is an optional stock-keeping identifier, at most 128 bytes.
+    sku: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # PriceMinor is the price in the smallest currency unit, at least zero.
+    price_minor: int = _dataclass_field(default=0, metadata={'dex_json_name': 'priceMinor'})
+
+
+setattr(CreateProductInput, '__module__', 'dex_connectors.keap.models')
+
+
 # UpdateProductInput replaces a product's name and price.
 @dataclass(frozen=True, slots=True)
 class UpdateProductInput:
@@ -526,6 +588,48 @@ class EmailsPage:
 EmailsPage.__annotations__['emails'] = tuple[EmailRecord, ...] | None
 EmailsPage.__dataclass_fields__['emails'].type = tuple[EmailRecord, ...] | None
 setattr(EmailsPage, '__module__', 'dex_connectors.keap.models')
+
+
+# CreateEmailRecordInput describes an email already sent outside Keap.
+@dataclass(frozen=True, slots=True)
+class CreateEmailRecordInput:
+    # ContactID is the receiving contact's Keap ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # SentToAddress is the email address that received the message.
+    sent_to_address: str = _dataclass_field(default='', metadata={'dex_json_name': 'sentToAddress'})
+    # Subject is the email subject, at most 998 bytes.
+    subject: str = ''
+
+
+setattr(CreateEmailRecordInput, '__module__', 'dex_connectors.keap.models')
+
+
+# SendEmailInput describes one email to send to one Keap contact.
+@dataclass(frozen=True, slots=True)
+class SendEmailInput:
+    # ContactID is the receiving contact's Keap ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # UserID is the Keap user on whose behalf to send.
+    user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'userId'})
+    # Subject is the email subject, at most 998 bytes.
+    subject: str = ''
+    # PlainContent is the plain-text message, at most 64 KiB.
+    plain_content: str = _dataclass_field(default='', metadata={'dex_json_name': 'plainContent'})
+
+
+setattr(SendEmailInput, '__module__', 'dex_connectors.keap.models')
+
+
+# EmailSendReceipt confirms Keap accepted one send request.
+@dataclass(frozen=True, slots=True)
+class EmailSendReceipt:
+    # ContactID is the recipient contact ID.
+    contact_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'contactId'})
+    # Accepted reports that Keap accepted the send.
+    accepted: bool = False
+
+
+setattr(EmailSendReceipt, '__module__', 'dex_connectors.keap.models')
 
 
 # EmailRecordIDInput selects a sent-email record by ID.

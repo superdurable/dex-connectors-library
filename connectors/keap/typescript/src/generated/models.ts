@@ -134,6 +134,11 @@ export interface CompaniesPage {
   /** NextPageToken selects the following page, when present. */
   "nextPageToken": string;
 }
+/** CompanyNameInput supplies the display name of a new company. */
+export interface CompanyNameInput {
+  /** Name is the non-empty company name. */
+  "name": string;
+}
 /** UpdateCompanyInput replaces the name of an existing company. */
 export interface UpdateCompanyInput {
   /** CompanyID is the existing company ID. */
@@ -181,6 +186,17 @@ export interface ContactNotesPage {
   "notes": Array<ContactNote> | null;
   /** NextPageToken selects the next page, when present. */
   "nextPageToken": string;
+}
+/** CreateContactNoteInput supplies a title, text, and Keap author identity. */
+export interface CreateContactNoteInput {
+  /** ContactID is the contact selected in Keap CRM > Contacts. */
+  "contactId": string;
+  /** UserID is the author ID from Keap CRM > Settings > Users. */
+  "userId": string;
+  /** Title is the required note title. */
+  "title": string;
+  /** Text is the note body; blank creates an empty body. */
+  "text": string;
 }
 /** UpdateContactNoteInput replaces a note's title and text. */
 export interface UpdateContactNoteInput {
@@ -269,6 +285,21 @@ export interface OrdersPage {
   /** NextPageToken selects the next page, when present. */
   "nextPageToken": string;
 }
+/** CreateOrderInput supplies one product line for a new Keap order. */
+export interface CreateOrderInput {
+  /** ContactID is the buyer's Keap contact ID. */
+  "contactId": string;
+  /** ProductID is an existing Keap product ID. */
+  "productId": string;
+  /** Quantity is the number of product units, from 1 to 1000. */
+  "quantity": number;
+  /** Title is the non-empty order title. */
+  "title": string;
+  /** OrderTime is the order time in RFC 3339 format. */
+  "orderTime": string;
+  /** OrderType is ONLINE or OFFLINE. */
+  "orderType": string;
+}
 /** UpdateOrderTitleInput replaces an order's title. */
 export interface UpdateOrderTitleInput {
   /** OrderID is the existing Keap order ID. */
@@ -313,6 +344,17 @@ export interface ProductsPage {
   /** NextPageToken selects the next page, when present. */
   "nextPageToken": string;
 }
+/** CreateProductInput supplies a new Keap product's catalog details. */
+export interface CreateProductInput {
+  /** Name is the non-empty product name, at most 256 bytes. */
+  "name": string;
+  /** ShortDescription is the required product description, at most 4096 bytes. */
+  "shortDescription": string;
+  /** SKU is an optional stock-keeping identifier, at most 128 bytes. */
+  "sku"?: string | undefined;
+  /** PriceMinor is the price in the smallest currency unit, at least zero. */
+  "priceMinor": number;
+}
 /** UpdateProductInput replaces a product's name and price. */
 export interface UpdateProductInput {
   /** ProductID is the existing Keap product ID. */
@@ -353,6 +395,33 @@ export interface EmailsPage {
   "emails": Array<EmailRecord> | null;
   /** NextPageToken selects the next page, when present. */
   "nextPageToken": string;
+}
+/** CreateEmailRecordInput describes an email already sent outside Keap. */
+export interface CreateEmailRecordInput {
+  /** ContactID is the receiving contact's Keap ID. */
+  "contactId": string;
+  /** SentToAddress is the email address that received the message. */
+  "sentToAddress": string;
+  /** Subject is the email subject, at most 998 bytes. */
+  "subject": string;
+}
+/** SendEmailInput describes one email to send to one Keap contact. */
+export interface SendEmailInput {
+  /** ContactID is the receiving contact's Keap ID. */
+  "contactId": string;
+  /** UserID is the Keap user on whose behalf to send. */
+  "userId": string;
+  /** Subject is the email subject, at most 998 bytes. */
+  "subject": string;
+  /** PlainContent is the plain-text message, at most 64 KiB. */
+  "plainContent": string;
+}
+/** EmailSendReceipt confirms Keap accepted one send request. */
+export interface EmailSendReceipt {
+  /** ContactID is the recipient contact ID. */
+  "contactId": string;
+  /** Accepted reports that Keap accepted the send. */
+  "accepted": boolean;
 }
 /** EmailRecordIDInput selects a sent-email record by ID. */
 export interface EmailRecordIDInput {
@@ -464,6 +533,11 @@ export const CompaniesPageSchema = z.strictObject({
   "nextPageToken": z.string(),
 }) satisfies z.ZodType<CompaniesPage>;
 
+/** Runtime validator for CompanyNameInput. */
+export const CompanyNameInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CompanyNameInput>;
+
 /** Runtime validator for UpdateCompanyInput. */
 export const UpdateCompanyInputSchema = z.strictObject({
   "companyId": z.string(),
@@ -502,6 +576,14 @@ export const ContactNotesPageSchema = z.strictObject({
   "notes": z.array(ContactNoteSchema).nullable(),
   "nextPageToken": z.string(),
 }) satisfies z.ZodType<ContactNotesPage>;
+
+/** Runtime validator for CreateContactNoteInput. */
+export const CreateContactNoteInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "userId": z.string(),
+  "title": z.string(),
+  "text": z.string(),
+}) satisfies z.ZodType<CreateContactNoteInput>;
 
 /** Runtime validator for UpdateContactNoteInput. */
 export const UpdateContactNoteInputSchema = z.strictObject({
@@ -574,6 +656,16 @@ export const OrdersPageSchema = z.strictObject({
   "nextPageToken": z.string(),
 }) satisfies z.ZodType<OrdersPage>;
 
+/** Runtime validator for CreateOrderInput. */
+export const CreateOrderInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "productId": z.string(),
+  "quantity": z.number().int(),
+  "title": z.string(),
+  "orderTime": z.string(),
+  "orderType": z.string(),
+}) satisfies z.ZodType<CreateOrderInput>;
+
 /** Runtime validator for UpdateOrderTitleInput. */
 export const UpdateOrderTitleInputSchema = z.strictObject({
   "orderId": z.string(),
@@ -611,6 +703,14 @@ export const ProductsPageSchema = z.strictObject({
   "nextPageToken": z.string(),
 }) satisfies z.ZodType<ProductsPage>;
 
+/** Runtime validator for CreateProductInput. */
+export const CreateProductInputSchema = z.strictObject({
+  "name": z.string(),
+  "shortDescription": z.string(),
+  "sku": z.string().optional(),
+  "priceMinor": z.number().int(),
+}) satisfies z.ZodType<CreateProductInput>;
+
 /** Runtime validator for UpdateProductInput. */
 export const UpdateProductInputSchema = z.strictObject({
   "productId": z.string(),
@@ -643,6 +743,27 @@ export const EmailsPageSchema = z.strictObject({
   "emails": z.array(EmailRecordSchema).nullable(),
   "nextPageToken": z.string(),
 }) satisfies z.ZodType<EmailsPage>;
+
+/** Runtime validator for CreateEmailRecordInput. */
+export const CreateEmailRecordInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "sentToAddress": z.string(),
+  "subject": z.string(),
+}) satisfies z.ZodType<CreateEmailRecordInput>;
+
+/** Runtime validator for SendEmailInput. */
+export const SendEmailInputSchema = z.strictObject({
+  "contactId": z.string(),
+  "userId": z.string(),
+  "subject": z.string(),
+  "plainContent": z.string(),
+}) satisfies z.ZodType<SendEmailInput>;
+
+/** Runtime validator for EmailSendReceipt. */
+export const EmailSendReceiptSchema = z.strictObject({
+  "contactId": z.string(),
+  "accepted": z.boolean(),
+}) satisfies z.ZodType<EmailSendReceipt>;
 
 /** Runtime validator for EmailRecordIDInput. */
 export const EmailRecordIDInputSchema = z.strictObject({

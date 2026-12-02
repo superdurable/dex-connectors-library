@@ -17,7 +17,7 @@ from dex_connectors.sdk import (
 )
 
 from ..connection import Connection
-from ..models import CompaniesPage, CompanyDeletion, CompanyIDInput, CompanyProfile, ContactDeletion, ContactNote, ContactNoteDeletion, ContactNoteIDInput, ContactNotesPage, ContactProfile, ContactTagChange, ContactTagInput, ContactTagsPage, ContactsPage, EmailRecordDeletion, EmailRecordIDInput, EmailsPage, FileDeletion, FileIDInput, FilesPage, GetContactInput, ListCompaniesInput, ListContactNotesInput, ListContactTagsInput, ListContactsInput, ListEmailsInput, ListFilesInput, ListOrdersInput, ListProductsInput, OrderDeletion, OrderIDInput, OrderProfile, OrdersPage, ProductDeletion, ProductIDInput, ProductProfile, ProductsPage, UpdateCompanyInput, UpdateContactNoteInput, UpdateOrderTitleInput, UpdateProductInput, UpsertContactInput
+from ..models import CompaniesPage, CompanyDeletion, CompanyIDInput, CompanyNameInput, CompanyProfile, ContactDeletion, ContactNote, ContactNoteDeletion, ContactNoteIDInput, ContactNotesPage, ContactProfile, ContactTagChange, ContactTagInput, ContactTagsPage, ContactsPage, CreateContactNoteInput, CreateEmailRecordInput, CreateOrderInput, CreateProductInput, EmailRecord, EmailRecordDeletion, EmailRecordIDInput, EmailSendReceipt, EmailsPage, FileDeletion, FileIDInput, FilesPage, GetContactInput, ListCompaniesInput, ListContactNotesInput, ListContactTagsInput, ListContactsInput, ListEmailsInput, ListFilesInput, ListOrdersInput, ListProductsInput, OrderDeletion, OrderIDInput, OrderProfile, OrdersPage, ProductDeletion, ProductIDInput, ProductProfile, ProductsPage, SendEmailInput, UpdateCompanyInput, UpdateContactNoteInput, UpdateOrderTitleInput, UpdateProductInput, UpsertContactInput
 
 StepInput = TypeVar("StepInput")
 
@@ -334,6 +334,58 @@ def new_list_companies_step(
 
 setattr(new_list_companies_step, '__module__', 'dex_connectors.keap.steps')
 
+def new_create_company_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CompanyNameInput],
+    created: dex.StepTarget[MutationResult[CompanyProfile]],
+    provider_rejected: dex.StepTarget[MutationResult[CompanyProfile]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[CompanyProfile]] | None = None,
+    defect: dex.StepTarget[MutationResult[CompanyProfile]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[CompanyProfile]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CompanyNameInput, CompanyProfile]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Keap Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Keap Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Keap Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_company"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_company_step, '__module__', 'dex_connectors.keap.steps')
+
 def new_update_company_step(
     *,
     step_type: str,
@@ -549,6 +601,58 @@ def new_list_contact_notes_step(
     )
 
 setattr(new_list_contact_notes_step, '__module__', 'dex_connectors.keap.steps')
+
+def new_create_contact_note_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateContactNoteInput],
+    created: dex.StepTarget[MutationResult[ContactNote]],
+    provider_rejected: dex.StepTarget[MutationResult[ContactNote]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[ContactNote]] | None = None,
+    defect: dex.StepTarget[MutationResult[ContactNote]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[ContactNote]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateContactNoteInput, ContactNote]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Keap Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Keap Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Keap Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_contact_note"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_contact_note_step, '__module__', 'dex_connectors.keap.steps')
 
 def new_update_contact_note_step(
     *,
@@ -926,6 +1030,58 @@ def new_list_orders_step(
 
 setattr(new_list_orders_step, '__module__', 'dex_connectors.keap.steps')
 
+def new_create_order_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateOrderInput],
+    created: dex.StepTarget[MutationResult[OrderProfile]],
+    provider_rejected: dex.StepTarget[MutationResult[OrderProfile]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[OrderProfile]] | None = None,
+    defect: dex.StepTarget[MutationResult[OrderProfile]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[OrderProfile]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateOrderInput, OrderProfile]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Keap Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Keap Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Keap Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_order"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_order_step, '__module__', 'dex_connectors.keap.steps')
+
 def new_update_order_title_step(
     *,
     step_type: str,
@@ -1139,6 +1295,58 @@ def new_list_products_step(
 
 setattr(new_list_products_step, '__module__', 'dex_connectors.keap.steps')
 
+def new_create_product_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateProductInput],
+    created: dex.StepTarget[MutationResult[ProductProfile]],
+    provider_rejected: dex.StepTarget[MutationResult[ProductProfile]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[ProductProfile]] | None = None,
+    defect: dex.StepTarget[MutationResult[ProductProfile]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[ProductProfile]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateProductInput, ProductProfile]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Keap Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Keap Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Keap Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_product"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_product_step, '__module__', 'dex_connectors.keap.steps')
+
 def new_update_product_step(
     *,
     step_type: str,
@@ -1298,6 +1506,110 @@ def new_list_emails_step(
     )
 
 setattr(new_list_emails_step, '__module__', 'dex_connectors.keap.steps')
+
+def new_create_email_record_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateEmailRecordInput],
+    created: dex.StepTarget[MutationResult[EmailRecord]],
+    provider_rejected: dex.StepTarget[MutationResult[EmailRecord]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[EmailRecord]] | None = None,
+    defect: dex.StepTarget[MutationResult[EmailRecord]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[EmailRecord]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateEmailRecordInput, EmailRecord]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Keap Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Keap Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Keap Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_email_record"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_email_record_step, '__module__', 'dex_connectors.keap.steps')
+
+def new_send_email_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], SendEmailInput],
+    sent: dex.StepTarget[MutationResult[EmailSendReceipt]],
+    provider_rejected: dex.StepTarget[MutationResult[EmailSendReceipt]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[EmailSendReceipt]] | None = None,
+    defect: dex.StepTarget[MutationResult[EmailSendReceipt]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[EmailSendReceipt]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, SendEmailInput, EmailSendReceipt]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Keap Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Keap Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Keap Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "sent": sent,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "send_email"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_send_email_step, '__module__', 'dex_connectors.keap.steps')
 
 def new_delete_email_record_step(
     *,

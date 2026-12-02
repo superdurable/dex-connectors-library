@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetContactInput, ContactProfile, ListContactsInput, ContactsPage, UpsertContactInput, ContactDeletion, CompanyIDInput, CompanyProfile, ListCompaniesInput, CompaniesPage, UpdateCompanyInput, CompanyDeletion, ContactNoteIDInput, ContactNote, ListContactNotesInput, ContactNotesPage, UpdateContactNoteInput, ContactNoteDeletion, ListContactTagsInput, ContactTagsPage, ContactTagInput, ContactTagChange, OrderIDInput, OrderProfile, ListOrdersInput, OrdersPage, UpdateOrderTitleInput, OrderDeletion, ProductIDInput, ProductProfile, ListProductsInput, ProductsPage, UpdateProductInput, ProductDeletion, ListEmailsInput, EmailsPage, EmailRecordIDInput, EmailRecordDeletion, ListFilesInput, FilesPage, FileIDInput, FileDeletion } from './models.js';
+import type { GetContactInput, ContactProfile, ListContactsInput, ContactsPage, UpsertContactInput, ContactDeletion, CompanyIDInput, CompanyProfile, ListCompaniesInput, CompaniesPage, CompanyNameInput, UpdateCompanyInput, CompanyDeletion, ContactNoteIDInput, ContactNote, ListContactNotesInput, ContactNotesPage, CreateContactNoteInput, UpdateContactNoteInput, ContactNoteDeletion, ListContactTagsInput, ContactTagsPage, ContactTagInput, ContactTagChange, OrderIDInput, OrderProfile, ListOrdersInput, OrdersPage, CreateOrderInput, UpdateOrderTitleInput, OrderDeletion, ProductIDInput, ProductProfile, ListProductsInput, ProductsPage, CreateProductInput, UpdateProductInput, ProductDeletion, ListEmailsInput, EmailsPage, CreateEmailRecordInput, EmailRecord, SendEmailInput, EmailSendReceipt, EmailRecordIDInput, EmailRecordDeletion, ListFilesInput, FilesPage, FileIDInput, FileDeletion } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -21,6 +21,8 @@ export interface Operations {
   getCompany(): Query<CompanyIDInput, CompanyProfile>;
   /** Invoke listCompanies through this connection. */
   listCompanies(): Query<ListCompaniesInput, CompaniesPage>;
+  /** Invoke createCompany through this connection. */
+  createCompany(): Mutation<CompanyNameInput, CompanyProfile>;
   /** Invoke updateCompany through this connection. */
   updateCompany(): Mutation<UpdateCompanyInput, CompanyProfile>;
   /** Invoke deleteCompany through this connection. */
@@ -29,6 +31,8 @@ export interface Operations {
   getContactNote(): Query<ContactNoteIDInput, ContactNote>;
   /** Invoke listContactNotes through this connection. */
   listContactNotes(): Query<ListContactNotesInput, ContactNotesPage>;
+  /** Invoke createContactNote through this connection. */
+  createContactNote(): Mutation<CreateContactNoteInput, ContactNote>;
   /** Invoke updateContactNote through this connection. */
   updateContactNote(): Mutation<UpdateContactNoteInput, ContactNote>;
   /** Invoke deleteContactNote through this connection. */
@@ -43,6 +47,8 @@ export interface Operations {
   getOrder(): Query<OrderIDInput, OrderProfile>;
   /** Invoke listOrders through this connection. */
   listOrders(): Query<ListOrdersInput, OrdersPage>;
+  /** Invoke createOrder through this connection. */
+  createOrder(): Mutation<CreateOrderInput, OrderProfile>;
   /** Invoke updateOrderTitle through this connection. */
   updateOrderTitle(): Mutation<UpdateOrderTitleInput, OrderProfile>;
   /** Invoke deleteOrder through this connection. */
@@ -51,12 +57,18 @@ export interface Operations {
   getProduct(): Query<ProductIDInput, ProductProfile>;
   /** Invoke listProducts through this connection. */
   listProducts(): Query<ListProductsInput, ProductsPage>;
+  /** Invoke createProduct through this connection. */
+  createProduct(): Mutation<CreateProductInput, ProductProfile>;
   /** Invoke updateProduct through this connection. */
   updateProduct(): Mutation<UpdateProductInput, ProductProfile>;
   /** Invoke deleteProduct through this connection. */
   deleteProduct(): Mutation<ProductIDInput, ProductDeletion>;
   /** Invoke listEmails through this connection. */
   listEmails(): Query<ListEmailsInput, EmailsPage>;
+  /** Invoke createEmailRecord through this connection. */
+  createEmailRecord(): Mutation<CreateEmailRecordInput, EmailRecord>;
+  /** Invoke sendEmail through this connection. */
+  sendEmail(): Mutation<SendEmailInput, EmailSendReceipt>;
   /** Invoke deleteEmailRecord through this connection. */
   deleteEmailRecord(): Mutation<EmailRecordIDInput, EmailRecordDeletion>;
   /** Invoke listFiles through this connection. */

@@ -7,6 +7,7 @@ from ._generated.config import Credentials as Credentials
 from ._generated.models import CompaniesPage as CompaniesPage
 from ._generated.models import CompanyDeletion as CompanyDeletion
 from ._generated.models import CompanyIDInput as CompanyIDInput
+from ._generated.models import CompanyNameInput as CompanyNameInput
 from ._generated.models import CompanyProfile as CompanyProfile
 from ._generated.models import ContactDeletion as ContactDeletion
 from ._generated.models import ContactNote as ContactNote
@@ -19,9 +20,14 @@ from ._generated.models import ContactTag as ContactTag
 from ._generated.models import ContactTagChange as ContactTagChange
 from ._generated.models import ContactTagInput as ContactTagInput
 from ._generated.models import ContactTagsPage as ContactTagsPage
+from ._generated.models import CreateContactNoteInput as CreateContactNoteInput
+from ._generated.models import CreateEmailRecordInput as CreateEmailRecordInput
+from ._generated.models import CreateOrderInput as CreateOrderInput
+from ._generated.models import CreateProductInput as CreateProductInput
 from ._generated.models import EmailRecord as EmailRecord
 from ._generated.models import EmailRecordDeletion as EmailRecordDeletion
 from ._generated.models import EmailRecordIDInput as EmailRecordIDInput
+from ._generated.models import EmailSendReceipt as EmailSendReceipt
 from ._generated.models import EmailsPage as EmailsPage
 from ._generated.models import FileDeletion as FileDeletion
 from ._generated.models import FileIDInput as FileIDInput
@@ -44,6 +50,7 @@ from ._generated.models import ProductDeletion as ProductDeletion
 from ._generated.models import ProductIDInput as ProductIDInput
 from ._generated.models import ProductProfile as ProductProfile
 from ._generated.models import ProductsPage as ProductsPage
+from ._generated.models import SendEmailInput as SendEmailInput
 from ._generated.models import UpdateCompanyInput as UpdateCompanyInput
 from ._generated.models import UpdateContactNoteInput as UpdateContactNoteInput
 from ._generated.models import UpdateOrderTitleInput as UpdateOrderTitleInput

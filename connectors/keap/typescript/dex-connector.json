@@ -329,6 +329,55 @@
       }
     },
     {
+      "name": "newCreateCompanyStep",
+      "kind": "mutation",
+      "operationId": "createCompany",
+      "inputType": "CompanyNameInput",
+      "description": "Create a Keap company with a bounded resend budget.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CompanyNameInput supplies the display name of a new company.",
+        "properties": {
+          "name": {
+            "description": "Name is the non-empty company name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newUpdateCompanyStep",
       "kind": "mutation",
       "operationId": "updateCompany",
@@ -558,6 +607,70 @@
         },
         "required": [
           "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateContactNoteStep",
+      "kind": "mutation",
+      "operationId": "createContactNote",
+      "inputType": "CreateContactNoteInput",
+      "description": "Add a note to a Keap contact with bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateContactNoteInput supplies a title, text, and Keap author identity.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the contact selected in Keap CRM > Contacts.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text is the note body; blank creates an empty body.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the required note title.",
+            "type": "string"
+          },
+          "userId": {
+            "description": "UserID is the author ID from Keap CRM > Settings > Users.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "text",
+          "title",
+          "userId"
         ],
         "type": "object"
       }
@@ -975,6 +1088,80 @@
       }
     },
     {
+      "name": "newCreateOrderStep",
+      "kind": "mutation",
+      "operationId": "createOrder",
+      "inputType": "CreateOrderInput",
+      "description": "Create an order with one product and bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateOrderInput supplies one product line for a new Keap order.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the buyer's Keap contact ID.",
+            "type": "string"
+          },
+          "orderTime": {
+            "description": "OrderTime is the order time in RFC 3339 format.",
+            "type": "string"
+          },
+          "orderType": {
+            "description": "OrderType is ONLINE or OFFLINE.",
+            "type": "string"
+          },
+          "productId": {
+            "description": "ProductID is an existing Keap product ID.",
+            "type": "string"
+          },
+          "quantity": {
+            "description": "Quantity is the number of product units, from 1 to 1000.",
+            "type": "integer"
+          },
+          "title": {
+            "description": "Title is the non-empty order title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "orderTime",
+          "orderType",
+          "productId",
+          "quantity",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newUpdateOrderTitleStep",
       "kind": "mutation",
       "operationId": "updateOrderTitle",
@@ -1192,6 +1379,69 @@
       }
     },
     {
+      "name": "newCreateProductStep",
+      "kind": "mutation",
+      "operationId": "createProduct",
+      "inputType": "CreateProductInput",
+      "description": "Create a Keap product with bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateProductInput supplies a new Keap product's catalog details.",
+        "properties": {
+          "name": {
+            "description": "Name is the non-empty product name, at most 256 bytes.",
+            "type": "string"
+          },
+          "priceMinor": {
+            "description": "PriceMinor is the price in the smallest currency unit, at least zero.",
+            "type": "integer"
+          },
+          "shortDescription": {
+            "description": "ShortDescription is the required product description, at most 4096 bytes.",
+            "type": "string"
+          },
+          "sku": {
+            "description": "SKU is an optional stock-keeping identifier, at most 128 bytes.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "priceMinor",
+          "shortDescription"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newUpdateProductStep",
       "kind": "mutation",
       "operationId": "updateProduct",
@@ -1356,6 +1606,129 @@
             "type": "string"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateEmailRecordStep",
+      "kind": "mutation",
+      "operationId": "createEmailRecord",
+      "inputType": "CreateEmailRecordInput",
+      "description": "Record an email that was already sent outside Keap.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateEmailRecordInput describes an email already sent outside Keap.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the receiving contact's Keap ID.",
+            "type": "string"
+          },
+          "sentToAddress": {
+            "description": "SentToAddress is the email address that received the message.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the email subject, at most 998 bytes.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "sentToAddress",
+          "subject"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSendEmailStep",
+      "kind": "mutation",
+      "operationId": "sendEmail",
+      "inputType": "SendEmailInput",
+      "description": "Send one email to one Keap contact with bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "sent",
+          "field": "sent",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SendEmailInput describes one email to send to one Keap contact.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the receiving contact's Keap ID.",
+            "type": "string"
+          },
+          "plainContent": {
+            "description": "PlainContent is the plain-text message, at most 64 KiB.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is the email subject, at most 998 bytes.",
+            "type": "string"
+          },
+          "userId": {
+            "description": "UserID is the Keap user on whose behalf to send.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId",
+          "plainContent",
+          "subject",
+          "userId"
+        ],
         "type": "object"
       }
     },

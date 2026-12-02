@@ -4,10 +4,19 @@
 
 from .client import Client, Config, Credentials, GetContactOperation
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
+from .limited import (
+    CreateCompanyOperation,
+    CreateContactNoteOperation,
+    CreateEmailRecordOperation,
+    CreateOrderOperation,
+    CreateProductOperation,
+    SendEmailOperation,
+)
 from .models import (
     CompaniesPage,
     CompanyDeletion,
     CompanyIDInput,
+    CompanyNameInput,
     CompanyProfile,
     ContactDeletion,
     ContactNote,
@@ -20,9 +29,14 @@ from .models import (
     ContactTagChange,
     ContactTagInput,
     ContactTagsPage,
+    CreateContactNoteInput,
+    CreateEmailRecordInput,
+    CreateOrderInput,
+    CreateProductInput,
     EmailRecord,
     EmailRecordDeletion,
     EmailRecordIDInput,
+    EmailSendReceipt,
     EmailsPage,
     FileDeletion,
     FileIDInput,
@@ -45,6 +59,7 @@ from .models import (
     ProductIDInput,
     ProductProfile,
     ProductsPage,
+    SendEmailInput,
     UpdateCompanyInput,
     UpdateContactNoteInput,
     UpdateOrderTitleInput,
@@ -83,6 +98,11 @@ from .queries import (
 )
 from .steps import (
     new_apply_contact_tag_step,
+    new_create_company_step,
+    new_create_contact_note_step,
+    new_create_email_record_step,
+    new_create_order_step,
+    new_create_product_step,
     new_delete_company_step,
     new_delete_contact_note_step,
     new_delete_contact_step,
@@ -104,6 +124,7 @@ from .steps import (
     new_list_orders_step,
     new_list_products_step,
     new_remove_contact_tag_step,
+    new_send_email_step,
     new_update_company_step,
     new_update_contact_note_step,
     new_update_order_title_step,
@@ -112,6 +133,25 @@ from .steps import (
 )
 
 __all__ = [
+    "CreateCompanyOperation",
+    "CreateContactNoteOperation",
+    "CreateEmailRecordOperation",
+    "CreateOrderOperation",
+    "CreateProductOperation",
+    "SendEmailOperation",
+    "new_create_company_step",
+    "new_create_contact_note_step",
+    "new_create_email_record_step",
+    "new_create_order_step",
+    "new_create_product_step",
+    "new_send_email_step",
+    "CompanyNameInput",
+    "CreateContactNoteInput",
+    "CreateEmailRecordInput",
+    "CreateOrderInput",
+    "CreateProductInput",
+    "EmailSendReceipt",
+    "SendEmailInput",
     "ApplyContactTagOperation",
     "DeleteCompanyOperation",
     "DeleteContactNoteOperation",

@@ -40,7 +40,7 @@ _CONTACT_ID = re.compile(r"[A-Za-z0-9_-]{1,128}\Z")
 
 
 if TYPE_CHECKING:
-    from . import mutations, queries
+    from . import limited, mutations, queries
 
 
 @dataclass(frozen=True, slots=True)
@@ -264,6 +264,42 @@ class Client:
         from .mutations import DeleteFileOperation
 
         return DeleteFileOperation(self)
+
+    def create_company(self) -> limited.CreateCompanyOperation:
+        """Bind the createCompany Mutation."""
+        from .limited import CreateCompanyOperation
+
+        return CreateCompanyOperation(self)
+
+    def create_contact_note(self) -> limited.CreateContactNoteOperation:
+        """Bind the createContactNote Mutation."""
+        from .limited import CreateContactNoteOperation
+
+        return CreateContactNoteOperation(self)
+
+    def create_order(self) -> limited.CreateOrderOperation:
+        """Bind the createOrder Mutation."""
+        from .limited import CreateOrderOperation
+
+        return CreateOrderOperation(self)
+
+    def create_product(self) -> limited.CreateProductOperation:
+        """Bind the createProduct Mutation."""
+        from .limited import CreateProductOperation
+
+        return CreateProductOperation(self)
+
+    def create_email_record(self) -> limited.CreateEmailRecordOperation:
+        """Bind the createEmailRecord Mutation."""
+        from .limited import CreateEmailRecordOperation
+
+        return CreateEmailRecordOperation(self)
+
+    def send_email(self) -> limited.SendEmailOperation:
+        """Bind the sendEmail Mutation."""
+        from .limited import SendEmailOperation
+
+        return SendEmailOperation(self)
 
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
