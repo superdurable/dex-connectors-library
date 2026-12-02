@@ -7,12 +7,22 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, BlobDownloadFlow } from './flow.js';
+import { ListContainersFlow, GetContainerFlow, CreateContainerFlow, DeleteContainerFlow, ListBlobsFlow, PutBlobFlow, DeleteBlobFlow } from './operations.js';
 
 /** Serve the blob download Flow with its static project connection. */
 export async function runMicrosoftAzureBlobWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new BlobDownloadFlow(connection)]);
+  const registry = new Registry([
+    new BlobDownloadFlow(connection),
+    new ListContainersFlow(connection),
+    new GetContainerFlow(connection),
+    new CreateContainerFlow(connection),
+    new DeleteContainerFlow(connection),
+    new ListBlobsFlow(connection),
+    new PutBlobFlow(connection),
+    new DeleteBlobFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-azureblob-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

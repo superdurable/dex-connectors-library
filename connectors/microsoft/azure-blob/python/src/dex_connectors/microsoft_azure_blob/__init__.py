@@ -1,13 +1,79 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Azure Blob Storage key Queries for Dex Flows."""
+"""Azure Blob Storage operations for Dex Flows."""
 
-from .client import Client, Config, Credentials, GetBlobOperation
+from .client import (
+    Client,
+    Config,
+    CreateContainerOperation,
+    Credentials,
+    DeleteBlobOperation,
+    DeleteContainerOperation,
+    GetBlobOperation,
+    GetContainerOperation,
+    ListBlobsOperation,
+    ListContainersOperation,
+    PutBlobOperation,
+)
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import BlobDownload, GetBlobInput
-from .steps import new_get_blob_step
+from .models import (
+    BlobDeleteResult,
+    BlobDownload,
+    BlobsPage,
+    BlobWriteResult,
+    ContainerDeleteResult,
+    ContainerProperties,
+    ContainersPage,
+    ContainerWriteResult,
+    CreateContainerInput,
+    DeleteBlobInput,
+    DeleteContainerInput,
+    GetBlobInput,
+    GetContainerInput,
+    ListBlobsInput,
+    ListContainersInput,
+    PutBlobInput,
+)
+from .steps import (
+    new_create_container_step,
+    new_delete_blob_step,
+    new_delete_container_step,
+    new_get_blob_step,
+    new_get_container_step,
+    new_list_blobs_step,
+    new_list_containers_step,
+    new_put_blob_step,
+)
 
 __all__ = [
+    "BlobDeleteResult",
+    "BlobWriteResult",
+    "BlobsPage",
+    "ContainerDeleteResult",
+    "ContainerProperties",
+    "ContainerWriteResult",
+    "ContainersPage",
+    "CreateContainerInput",
+    "CreateContainerOperation",
+    "DeleteBlobInput",
+    "DeleteBlobOperation",
+    "DeleteContainerInput",
+    "DeleteContainerOperation",
+    "GetContainerInput",
+    "GetContainerOperation",
+    "ListBlobsInput",
+    "ListBlobsOperation",
+    "ListContainersInput",
+    "ListContainersOperation",
+    "PutBlobInput",
+    "PutBlobOperation",
+    "new_create_container_step",
+    "new_delete_blob_step",
+    "new_delete_container_step",
+    "new_get_container_step",
+    "new_list_blobs_step",
+    "new_list_containers_step",
+    "new_put_blob_step",
     "Client",
     "Config",
     "Connection",

@@ -27,10 +27,9 @@ SCENARIOS = [
             )
         ).read_text()
     )["scenarios"]
-    if scenario["operation"] == "getBlob"
 ]
 if any("pending" in scenario for scenario in SCENARIOS):
-    raise ValueError("pending getBlob conformance scenario")
+    raise ValueError("pending Azure Blob conformance scenario")
 CONNECTION = sdk.ConnectionRef("microsoft-azure-blob", "microsoft-azure-blob")
 TEST_CREDENTIALS = microsoft_azure_blob.Credentials(sdk.SecretString("c2VjcmV0LXRlc3Qta2V5"))
 ADAPTER = conformance.PythonOperationAdapter(

@@ -2,10 +2,221 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetBlobInput, BlobDownload } from './models.js';
+import type { ListContainersInput, ContainersPage, GetContainerInput, ContainerProperties, CreateContainerInput, ContainerWriteResult, DeleteContainerInput, ContainerDeleteResult, ListBlobsInput, BlobsPage, PutBlobInput, BlobWriteResult, DeleteBlobInput, BlobDeleteResult, GetBlobInput, BlobDownload } from './models.js';
+
+/** Configuration for the listContainers connector Step. */
+export interface ListContainersStepConfig<StepInput, OperationInput = ListContainersInput, OperationOutput = ContainersPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listContainers(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Azure returned one container page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Azure rejected the list request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Azure returned invalid or oversized XML. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The marker or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listContainers Step from a named connection. */
+export function newListContainersStep<StepInput, OperationInput = ListContainersInput, OperationOutput = ContainersPage>(configuration: ListContainersStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listContainers(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getContainer connector Step. */
+export interface GetContainerStepConfig<StepInput, OperationInput = GetContainerInput, OperationOutput = ContainerProperties> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getContainer(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Azure returned container properties. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The container does not exist. */
+  missing?: StepTarget<QueryResult<OperationOutput>>;
+  /** Azure rejected the lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Azure returned invalid response metadata. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The container or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getContainer Step from a named connection. */
+export function newGetContainerStep<StepInput, OperationInput = GetContainerInput, OperationOutput = ContainerProperties>(configuration: GetContainerStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, missing, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getContainer(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(missing ? [goToBranch("missing", missing)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createContainer connector Step. */
+export interface CreateContainerStepConfig<StepInput, OperationInput = CreateContainerInput, OperationOutput = ContainerWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createContainer(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Azure created the named container. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Azure reports the named container already exists. */
+  alreadyExists?: StepTarget<MutationResult<OperationOutput>>;
+  /** Azure rejected container creation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Azure returned invalid response metadata. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The container or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createContainer Step from a named connection. */
+export function newCreateContainerStep<StepInput, OperationInput = CreateContainerInput, OperationOutput = ContainerWriteResult>(configuration: CreateContainerStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, alreadyExists, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createContainer(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(alreadyExists ? [goToBranch("alreadyExists", alreadyExists)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteContainer connector Step. */
+export interface DeleteContainerStepConfig<StepInput, OperationInput = DeleteContainerInput, OperationOutput = ContainerDeleteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteContainer(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Azure accepted deletion or the container was already missing. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Azure rejected container deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The container or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteContainer Step from a named connection. */
+export function newDeleteContainerStep<StepInput, OperationInput = DeleteContainerInput, OperationOutput = ContainerDeleteResult>(configuration: DeleteContainerStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteContainer(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listBlobs connector Step. */
+export interface ListBlobsStepConfig<StepInput, OperationInput = ListBlobsInput, OperationOutput = BlobsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listBlobs(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Azure returned one blob page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The container does not exist. */
+  missing?: StepTarget<QueryResult<OperationOutput>>;
+  /** Azure rejected the list request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Azure returned invalid or oversized XML. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The container or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listBlobs Step from a named connection. */
+export function newListBlobsStep<StepInput, OperationInput = ListBlobsInput, OperationOutput = BlobsPage>(configuration: ListBlobsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, missing, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listBlobs(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(missing ? [goToBranch("missing", missing)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the putBlob connector Step. */
+export interface PutBlobStepConfig<StepInput, OperationInput = PutBlobInput, OperationOutput = BlobWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ putBlob(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Azure stored the complete block blob. */
+  stored: StepTarget<MutationResult<OperationOutput>>;
+  /** Azure rejected the write. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Azure returned invalid response metadata. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the putBlob Step from a named connection. */
+export function newPutBlobStep<StepInput, OperationInput = PutBlobInput, OperationOutput = BlobWriteResult>(configuration: PutBlobStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, stored, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.putBlob(), connection: connection.reference, branches: [
+    goToBranch("stored", stored),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteBlob connector Step. */
+export interface DeleteBlobStepConfig<StepInput, OperationInput = DeleteBlobInput, OperationOutput = BlobDeleteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteBlob(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Azure accepted the deletion or the blob was already missing. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Azure rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteBlob Step from a named connection. */
+export function newDeleteBlobStep<StepInput, OperationInput = DeleteBlobInput, OperationOutput = BlobDeleteResult>(configuration: DeleteBlobStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteBlob(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getBlob connector Step. */
 export interface GetBlobStepConfig<StepInput, OperationInput = GetBlobInput, OperationOutput = BlobDownload> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

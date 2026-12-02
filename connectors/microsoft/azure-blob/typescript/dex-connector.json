@@ -4,9 +4,386 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-microsoft-azure-blob",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newListContainersStep",
+      "kind": "query",
+      "operationId": "listContainers",
+      "inputType": "ListContainersInput",
+      "description": "List one bounded page of container names in the storage account.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContainersInput selects a page of storage account containers.",
+        "properties": {
+          "marker": {
+            "description": "Marker resumes from a prior ContainersPage; blank starts at the beginning.",
+            "type": "string"
+          },
+          "prefix": {
+            "description": "Prefix filters container names; blank includes all containers.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetContainerStep",
+      "kind": "query",
+      "operationId": "getContainer",
+      "inputType": "GetContainerInput",
+      "description": "Read one container's ETag and last modified date.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "missing",
+          "field": "missing",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetContainerInput identifies one storage account container.",
+        "properties": {
+          "container": {
+            "description": "Container is the lowercase Azure Storage container name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateContainerStep",
+      "kind": "mutation",
+      "operationId": "createContainer",
+      "inputType": "CreateContainerInput",
+      "description": "Create a container with a unique lowercase name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "alreadyExists",
+          "field": "alreadyExists",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateContainerInput names one container to create.",
+        "properties": {
+          "container": {
+            "description": "Container is the new lowercase Azure Storage container name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteContainerStep",
+      "kind": "mutation",
+      "operationId": "deleteContainer",
+      "inputType": "DeleteContainerInput",
+      "description": "Delete a container and all blobs within it.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteContainerInput identifies a container and all of its blobs for deletion.",
+        "properties": {
+          "container": {
+            "description": "Container is the lowercase Azure Storage container name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListBlobsStep",
+      "kind": "query",
+      "operationId": "listBlobs",
+      "inputType": "ListBlobsInput",
+      "description": "List one page of blob names in a container, optionally by prefix.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "missing",
+          "field": "missing",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListBlobsInput selects one container page, optional prefix, and continuation marker.",
+        "properties": {
+          "container": {
+            "description": "Container is the lowercase Azure Storage container name.",
+            "type": "string"
+          },
+          "marker": {
+            "description": "Marker resumes from a prior BlobsPage; blank starts at the beginning.",
+            "type": "string"
+          },
+          "prefix": {
+            "description": "Prefix limits names to the given path prefix; blank includes all names.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "container"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newPutBlobStep",
+      "kind": "mutation",
+      "operationId": "putBlob",
+      "inputType": "PutBlobInput",
+      "description": "Create or replace one bounded block blob from base64 bytes.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "stored",
+          "field": "stored",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PutBlobInput replaces one block blob with bounded base64-decoded content.",
+        "properties": {
+          "blobName": {
+            "description": "BlobName is the path inside the container.",
+            "type": "string"
+          },
+          "container": {
+            "description": "Container is the lowercase Azure Storage container name.",
+            "type": "string"
+          },
+          "contentType": {
+            "description": "ContentType is the non-secret HTTP media type, such as text/plain.",
+            "type": "string"
+          },
+          "dataBase64": {
+            "description": "DataBase64 is the complete blob body encoded with standard base64.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "blobName",
+          "container",
+          "contentType",
+          "dataBase64"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteBlobStep",
+      "kind": "mutation",
+      "operationId": "deleteBlob",
+      "inputType": "DeleteBlobInput",
+      "description": "Delete one blob and its snapshots by name.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteBlobInput identifies one blob to remove.",
+        "properties": {
+          "blobName": {
+            "description": "BlobName is the path inside the container.",
+            "type": "string"
+          },
+          "container": {
+            "description": "Container is the lowercase Azure Storage container name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "blobName",
+          "container"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newGetBlobStep",
       "kind": "query",
