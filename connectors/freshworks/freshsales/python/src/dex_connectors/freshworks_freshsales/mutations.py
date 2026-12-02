@@ -92,17 +92,17 @@ class _Mutation(Generic[_Input, _Output]):
     def _succeeded(
         self, call: Call, branch: str, output: _Output, resource_id: str
     ) -> MutationAttempt[_Output]:
-        return MutationAttempt.branch_result(
-            branch,
-            output,
-            Receipt(
-                call_id=call.id,
-                idempotency_key=call.idempotency_key,
-                provider="freshsales",
-                provider_object_id=resource_id,
-                observed_at=datetime.now(UTC),
-            ),
-        )
+        return MutationAttempt.branch_result(branch, output, _receipt(call, resource_id))
+
+
+def _receipt(call: Call, resource_id: str) -> Receipt:
+    return Receipt(
+        call_id=call.id,
+        idempotency_key=call.idempotency_key,
+        provider="freshsales",
+        provider_object_id=resource_id,
+        observed_at=datetime.now(UTC),
+    )
 
 
 class _Update(_Mutation[_Input, _Metadata]):

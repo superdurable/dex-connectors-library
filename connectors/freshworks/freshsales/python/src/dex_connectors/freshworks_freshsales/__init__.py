@@ -4,6 +4,14 @@
 
 from .client import Client, Config, Credentials, GetContactOperation, ListContactViewsOperation
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
+from .limited import (
+    CreateAccountOperation,
+    CreateAppointmentOperation,
+    CreateContactOperation,
+    CreateDealOperation,
+    CreateNoteOperation,
+    CreateSalesActivityOperation,
+)
 from .models import (
     AppointmentMetadata,
     AppointmentPage,
@@ -11,6 +19,12 @@ from .models import (
     ContactsPage,
     ContactViewMetadata,
     ContactViews,
+    CreateAccountInput,
+    CreateAppointmentInput,
+    CreateContactInput,
+    CreateDealInput,
+    CreateNoteInput,
+    CreateSalesActivityInput,
     CRMRecordMetadata,
     CRMRecordsPage,
     CRMViewMetadata,
@@ -74,6 +88,12 @@ from .queries import (
     ListSalesActivitiesOperation,
 )
 from .steps import (
+    new_create_account_step,
+    new_create_appointment_step,
+    new_create_contact_step,
+    new_create_deal_step,
+    new_create_note_step,
+    new_create_sales_activity_step,
     new_delete_account_step,
     new_delete_appointment_step,
     new_delete_contact_step,
@@ -102,6 +122,24 @@ from .steps import (
 )
 
 __all__ = [
+    "CreateAccountOperation",
+    "CreateAppointmentOperation",
+    "CreateContactOperation",
+    "CreateDealOperation",
+    "CreateNoteOperation",
+    "CreateSalesActivityOperation",
+    "new_create_account_step",
+    "new_create_appointment_step",
+    "new_create_contact_step",
+    "new_create_deal_step",
+    "new_create_note_step",
+    "new_create_sales_activity_step",
+    "CreateAccountInput",
+    "CreateAppointmentInput",
+    "CreateContactInput",
+    "CreateDealInput",
+    "CreateNoteInput",
+    "CreateSalesActivityInput",
     "DeleteAccountOperation",
     "DeleteAppointmentOperation",
     "DeleteContactOperation",

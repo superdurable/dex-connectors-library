@@ -6,6 +6,7 @@ import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, pars
 import { GetContactDefinition, ListContactViewsDefinition } from './generated/definitions.js';
 import type { Config, ContactMetadata, ContactViewMetadata, ContactViews, Credentials, GetContactInput, ListContactViewsInput } from './generated/models.js';
 
+import * as limited from './limited.js';
 import * as mutations from './mutations.js';
 import * as queries from './queries.js';
 
@@ -79,6 +80,13 @@ export class FreshsalesClient {
   /** Bind the deleteAppointment Mutation. */ deleteAppointment(): mutations.DeleteAppointmentOperation { return new mutations.DeleteAppointmentOperation(this); }
   /** Bind the updateSalesActivity Mutation. */ updateSalesActivity(): mutations.UpdateSalesActivityOperation { return new mutations.UpdateSalesActivityOperation(this); }
   /** Bind the deleteSalesActivity Mutation. */ deleteSalesActivity(): mutations.DeleteSalesActivityOperation { return new mutations.DeleteSalesActivityOperation(this); }
+
+  /** Bind the createContact Mutation. */ createContact(): limited.CreateContactOperation { return new limited.CreateContactOperation(this); }
+  /** Bind the createAccount Mutation. */ createAccount(): limited.CreateAccountOperation { return new limited.CreateAccountOperation(this); }
+  /** Bind the createDeal Mutation. */ createDeal(): limited.CreateDealOperation { return new limited.CreateDealOperation(this); }
+  /** Bind the createNote Mutation. */ createNote(): limited.CreateNoteOperation { return new limited.CreateNoteOperation(this); }
+  /** Bind the createAppointment Mutation. */ createAppointment(): limited.CreateAppointmentOperation { return new limited.CreateAppointmentOperation(this); }
+  /** Bind the createSalesActivity Mutation. */ createSalesActivity(): limited.CreateSalesActivityOperation { return new limited.CreateSalesActivityOperation(this); }
 
   /** Send one read and classify transport, HTTP, and response-size outcomes. */
   async exchange(call: Call, operation: string, path: string, hasNotFound: boolean): Promise<ProviderOutcome> {
@@ -174,7 +182,7 @@ function isValidContactID(input: GetContactInput): boolean {
   return isValidDecimalID(input?.contactId);
 }
 export function isValidDecimalID(value: unknown): boolean {
-  if (typeof value !== 'string' || !/^[0-9]+$/.test(value)) return false;
+  if (typeof value !== 'string' || value.length === 0 || /[^0-9]/.test(value)) return false;
   const significantDigits = value.replace(/^0+/, '');
   return significantDigits.length > 0 && significantDigits.length <= 19 && BigInt(significantDigits) <= 9223372036854775807n;
 }

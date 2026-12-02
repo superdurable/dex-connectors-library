@@ -51,11 +51,16 @@ export abstract class FreshsalesMutation<Input, Output> implements Mutation<Inpu
   }
 
   protected succeeded(call: Call, branch: string, output: Output, resourceID: string): MutationAttempt<Output> {
-    return newMutationBranch(branch, output, {
-      callId: call.id, idempotencyKey: call.idempotencyKey,
-      provider: 'freshsales', providerObjectId: resourceID, observedAt: new Date().toISOString(),
-    });
+    return newMutationBranch(branch, output, receipt(call, resourceID));
   }
+}
+
+/** Correlate a provider result with its Dex call and saved resource identity. */
+export function receipt(call: Call, resourceID: string) {
+  return {
+    callId: call.id, idempotencyKey: call.idempotencyKey,
+    provider: 'freshsales', ...(resourceID ? { providerObjectId: resourceID } : {}), observedAt: new Date().toISOString(),
+  };
 }
 
 interface UpdateConfirmation<Output> {
@@ -133,11 +138,11 @@ export function isDefiniteRefusal(response: ProviderResponse): boolean {
   } catch { return false; }
 }
 
-function isValidText(value: string, maxBytes = 255): boolean {
+export function isValidText(value: string, maxBytes = 255): boolean {
   return Boolean(value.trim()) && Buffer.byteLength(value) <= maxBytes;
 }
 
-function note(raw: unknown): models.NoteMetadata {
+export function note(raw: unknown): models.NoteMetadata {
   const record = object(raw);
   return { id: positiveID(record), description: wireText(record, 'description') };
 }

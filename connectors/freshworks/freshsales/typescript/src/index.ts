@@ -34,3 +34,11 @@ export {
   UpdateSalesActivityOperation,
   DeleteSalesActivityOperation,
 } from './mutations.js';
+export {
+  CreateContactOperation,
+  CreateAccountOperation,
+  CreateDealOperation,
+  CreateNoteOperation,
+  CreateAppointmentOperation,
+  CreateSalesActivityOperation,
+} from './limited.js';

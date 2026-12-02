@@ -12,7 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.freshworks_freshsales import new_project_connection
 
-from . import reads, writes
+from . import creates, reads, writes
 from .flow import CONNECTION_NAME, ContactViewDiscoveryFlow
 
 
@@ -49,6 +49,12 @@ async def run_worker() -> None:
                 writes.DeleteAppointmentFlow(connection),
                 writes.UpdateSalesActivityFlow(connection),
                 writes.DeleteSalesActivityFlow(connection),
+                creates.CreateContactFlow(connection),
+                creates.CreateAccountFlow(connection),
+                creates.CreateDealFlow(connection),
+                creates.CreateNoteFlow(connection),
+                creates.CreateAppointmentFlow(connection),
+                creates.CreateSalesActivityFlow(connection),
             ],
             allow_async_handlers=True,
         )

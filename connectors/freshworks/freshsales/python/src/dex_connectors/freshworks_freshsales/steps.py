@@ -2,6 +2,12 @@
 # SPDX-License-Identifier: MIT
 """Operation-specific Freshsales Step factories."""
 
+from ._generated.steps import new_create_account_step as new_create_account_step
+from ._generated.steps import new_create_appointment_step as new_create_appointment_step
+from ._generated.steps import new_create_contact_step as new_create_contact_step
+from ._generated.steps import new_create_deal_step as new_create_deal_step
+from ._generated.steps import new_create_note_step as new_create_note_step
+from ._generated.steps import new_create_sales_activity_step as new_create_sales_activity_step
 from ._generated.steps import new_delete_account_step as new_delete_account_step
 from ._generated.steps import new_delete_appointment_step as new_delete_appointment_step
 from ._generated.steps import new_delete_contact_step as new_delete_contact_step

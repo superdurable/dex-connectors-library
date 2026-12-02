@@ -14,13 +14,7 @@ ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(
-        ROOT / "conformance/connectors/freshworks/freshsales/scenarios.json"
-    )
-    if not scenario["operation"].startswith("create")
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/freshworks/freshsales/scenarios.json")
 CONNECTION = sdk.ConnectionRef("freshsales", "freshsales")
 TEST_CREDENTIALS = freshsales.Credentials(sdk.SecretString("test-token"))
 ADAPTER = conformance.PythonOperationAdapter(
@@ -34,6 +28,7 @@ ADAPTER = conformance.PythonOperationAdapter(
         else conformance.static_credentials(sdk.ConnectionRef("freshsales", "missing"), TEST_CREDENTIALS),
         http_client,
     ),
+    with_context=True,
 )
 
 

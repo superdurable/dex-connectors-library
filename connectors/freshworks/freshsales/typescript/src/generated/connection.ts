@@ -4,7 +4,7 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListContactViewsInput, ContactViews, GetContactInput, ContactMetadata, ListContactsInput, ContactsPage, UpdateContactInput, DeleteContactInput, DeletedContact, ListAccountViewsInput, CRMViews, GetAccountInput, CRMRecordMetadata, ListAccountsInput, CRMRecordsPage, UpdateAccountInput, DeleteAccountInput, DeletedCRMRecord, ListDealViewsInput, GetDealInput, ListDealsInput, UpdateDealInput, DeleteDealInput, UpdateNoteInput, NoteMetadata, DeleteNoteInput, GetAppointmentInput, AppointmentMetadata, ListAppointmentsInput, AppointmentPage, UpdateAppointmentInput, DeleteAppointmentInput, GetSalesActivityInput, SalesActivityMetadata, ListSalesActivitiesInput, SalesActivityPage, UpdateSalesActivityInput, DeleteSalesActivityInput } from './models.js';
+import type { ListContactViewsInput, ContactViews, GetContactInput, ContactMetadata, ListContactsInput, ContactsPage, CreateContactInput, UpdateContactInput, DeleteContactInput, DeletedContact, ListAccountViewsInput, CRMViews, GetAccountInput, CRMRecordMetadata, ListAccountsInput, CRMRecordsPage, CreateAccountInput, UpdateAccountInput, DeleteAccountInput, DeletedCRMRecord, ListDealViewsInput, GetDealInput, ListDealsInput, CreateDealInput, UpdateDealInput, DeleteDealInput, CreateNoteInput, NoteMetadata, UpdateNoteInput, DeleteNoteInput, GetAppointmentInput, AppointmentMetadata, ListAppointmentsInput, AppointmentPage, CreateAppointmentInput, UpdateAppointmentInput, DeleteAppointmentInput, GetSalesActivityInput, SalesActivityMetadata, ListSalesActivitiesInput, SalesActivityPage, CreateSalesActivityInput, UpdateSalesActivityInput, DeleteSalesActivityInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -15,6 +15,8 @@ export interface Operations {
   getContact(): Query<GetContactInput, ContactMetadata>;
   /** Invoke listContacts through this connection. */
   listContacts(): Query<ListContactsInput, ContactsPage>;
+  /** Invoke createContact through this connection. */
+  createContact(): Mutation<CreateContactInput, ContactMetadata>;
   /** Invoke updateContact through this connection. */
   updateContact(): Mutation<UpdateContactInput, ContactMetadata>;
   /** Invoke deleteContact through this connection. */
@@ -25,6 +27,8 @@ export interface Operations {
   getAccount(): Query<GetAccountInput, CRMRecordMetadata>;
   /** Invoke listAccounts through this connection. */
   listAccounts(): Query<ListAccountsInput, CRMRecordsPage>;
+  /** Invoke createAccount through this connection. */
+  createAccount(): Mutation<CreateAccountInput, CRMRecordMetadata>;
   /** Invoke updateAccount through this connection. */
   updateAccount(): Mutation<UpdateAccountInput, CRMRecordMetadata>;
   /** Invoke deleteAccount through this connection. */
@@ -35,10 +39,14 @@ export interface Operations {
   getDeal(): Query<GetDealInput, CRMRecordMetadata>;
   /** Invoke listDeals through this connection. */
   listDeals(): Query<ListDealsInput, CRMRecordsPage>;
+  /** Invoke createDeal through this connection. */
+  createDeal(): Mutation<CreateDealInput, CRMRecordMetadata>;
   /** Invoke updateDeal through this connection. */
   updateDeal(): Mutation<UpdateDealInput, CRMRecordMetadata>;
   /** Invoke deleteDeal through this connection. */
   deleteDeal(): Mutation<DeleteDealInput, DeletedCRMRecord>;
+  /** Invoke createNote through this connection. */
+  createNote(): Mutation<CreateNoteInput, NoteMetadata>;
   /** Invoke updateNote through this connection. */
   updateNote(): Mutation<UpdateNoteInput, NoteMetadata>;
   /** Invoke deleteNote through this connection. */
@@ -47,6 +55,8 @@ export interface Operations {
   getAppointment(): Query<GetAppointmentInput, AppointmentMetadata>;
   /** Invoke listAppointments through this connection. */
   listAppointments(): Query<ListAppointmentsInput, AppointmentPage>;
+  /** Invoke createAppointment through this connection. */
+  createAppointment(): Mutation<CreateAppointmentInput, AppointmentMetadata>;
   /** Invoke updateAppointment through this connection. */
   updateAppointment(): Mutation<UpdateAppointmentInput, AppointmentMetadata>;
   /** Invoke deleteAppointment through this connection. */
@@ -55,6 +65,8 @@ export interface Operations {
   getSalesActivity(): Query<GetSalesActivityInput, SalesActivityMetadata>;
   /** Invoke listSalesActivities through this connection. */
   listSalesActivities(): Query<ListSalesActivitiesInput, SalesActivityPage>;
+  /** Invoke createSalesActivity through this connection. */
+  createSalesActivity(): Mutation<CreateSalesActivityInput, SalesActivityMetadata>;
   /** Invoke updateSalesActivity through this connection. */
   updateSalesActivity(): Mutation<UpdateSalesActivityInput, SalesActivityMetadata>;
   /** Invoke deleteSalesActivity through this connection. */

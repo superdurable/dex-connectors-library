@@ -17,7 +17,7 @@ from dex_connectors.sdk import (
 )
 
 from ..connection import Connection
-from ..models import AppointmentMetadata, AppointmentPage, CRMRecordMetadata, CRMRecordsPage, CRMViews, ContactMetadata, ContactViews, ContactsPage, DeleteAccountInput, DeleteAppointmentInput, DeleteContactInput, DeleteDealInput, DeleteNoteInput, DeleteSalesActivityInput, DeletedCRMRecord, DeletedContact, GetAccountInput, GetAppointmentInput, GetContactInput, GetDealInput, GetSalesActivityInput, ListAccountViewsInput, ListAccountsInput, ListAppointmentsInput, ListContactViewsInput, ListContactsInput, ListDealViewsInput, ListDealsInput, ListSalesActivitiesInput, NoteMetadata, SalesActivityMetadata, SalesActivityPage, UpdateAccountInput, UpdateAppointmentInput, UpdateContactInput, UpdateDealInput, UpdateNoteInput, UpdateSalesActivityInput
+from ..models import AppointmentMetadata, AppointmentPage, CRMRecordMetadata, CRMRecordsPage, CRMViews, ContactMetadata, ContactViews, ContactsPage, CreateAccountInput, CreateAppointmentInput, CreateContactInput, CreateDealInput, CreateNoteInput, CreateSalesActivityInput, DeleteAccountInput, DeleteAppointmentInput, DeleteContactInput, DeleteDealInput, DeleteNoteInput, DeleteSalesActivityInput, DeletedCRMRecord, DeletedContact, GetAccountInput, GetAppointmentInput, GetContactInput, GetDealInput, GetSalesActivityInput, ListAccountViewsInput, ListAccountsInput, ListAppointmentsInput, ListContactViewsInput, ListContactsInput, ListDealViewsInput, ListDealsInput, ListSalesActivitiesInput, NoteMetadata, SalesActivityMetadata, SalesActivityPage, UpdateAccountInput, UpdateAppointmentInput, UpdateContactInput, UpdateDealInput, UpdateNoteInput, UpdateSalesActivityInput
 
 StepInput = TypeVar("StepInput")
 
@@ -176,6 +176,58 @@ def new_list_contacts_step(
     )
 
 setattr(new_list_contacts_step, '__module__', 'dex_connectors.freshworks_freshsales.steps')
+
+def new_create_contact_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateContactInput],
+    created: dex.StepTarget[MutationResult[ContactMetadata]],
+    provider_rejected: dex.StepTarget[MutationResult[ContactMetadata]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[ContactMetadata]] | None = None,
+    defect: dex.StepTarget[MutationResult[ContactMetadata]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[ContactMetadata]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateContactInput, ContactMetadata]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Freshsales Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Freshsales Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Freshsales Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_contact"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_contact_step, '__module__', 'dex_connectors.freshworks_freshsales.steps')
 
 def new_update_contact_step(
     *,
@@ -437,6 +489,58 @@ def new_list_accounts_step(
 
 setattr(new_list_accounts_step, '__module__', 'dex_connectors.freshworks_freshsales.steps')
 
+def new_create_account_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateAccountInput],
+    created: dex.StepTarget[MutationResult[CRMRecordMetadata]],
+    provider_rejected: dex.StepTarget[MutationResult[CRMRecordMetadata]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[CRMRecordMetadata]] | None = None,
+    defect: dex.StepTarget[MutationResult[CRMRecordMetadata]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[CRMRecordMetadata]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateAccountInput, CRMRecordMetadata]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Freshsales Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Freshsales Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Freshsales Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_account"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_account_step, '__module__', 'dex_connectors.freshworks_freshsales.steps')
+
 def new_update_account_step(
     *,
     step_type: str,
@@ -697,6 +801,58 @@ def new_list_deals_step(
 
 setattr(new_list_deals_step, '__module__', 'dex_connectors.freshworks_freshsales.steps')
 
+def new_create_deal_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateDealInput],
+    created: dex.StepTarget[MutationResult[CRMRecordMetadata]],
+    provider_rejected: dex.StepTarget[MutationResult[CRMRecordMetadata]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[CRMRecordMetadata]] | None = None,
+    defect: dex.StepTarget[MutationResult[CRMRecordMetadata]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[CRMRecordMetadata]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateDealInput, CRMRecordMetadata]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Freshsales Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Freshsales Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Freshsales Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_deal"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_deal_step, '__module__', 'dex_connectors.freshworks_freshsales.steps')
+
 def new_update_deal_step(
     *,
     step_type: str,
@@ -800,6 +956,58 @@ def new_delete_deal_step(
     )
 
 setattr(new_delete_deal_step, '__module__', 'dex_connectors.freshworks_freshsales.steps')
+
+def new_create_note_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateNoteInput],
+    created: dex.StepTarget[MutationResult[NoteMetadata]],
+    provider_rejected: dex.StepTarget[MutationResult[NoteMetadata]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[NoteMetadata]] | None = None,
+    defect: dex.StepTarget[MutationResult[NoteMetadata]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[NoteMetadata]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateNoteInput, NoteMetadata]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Freshsales Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Freshsales Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Freshsales Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_note"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_note_step, '__module__', 'dex_connectors.freshworks_freshsales.steps')
 
 def new_update_note_step(
     *,
@@ -1005,6 +1213,58 @@ def new_list_appointments_step(
 
 setattr(new_list_appointments_step, '__module__', 'dex_connectors.freshworks_freshsales.steps')
 
+def new_create_appointment_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateAppointmentInput],
+    created: dex.StepTarget[MutationResult[AppointmentMetadata]],
+    provider_rejected: dex.StepTarget[MutationResult[AppointmentMetadata]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[AppointmentMetadata]] | None = None,
+    defect: dex.StepTarget[MutationResult[AppointmentMetadata]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[AppointmentMetadata]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateAppointmentInput, AppointmentMetadata]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Freshsales Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Freshsales Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Freshsales Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_appointment"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_appointment_step, '__module__', 'dex_connectors.freshworks_freshsales.steps')
+
 def new_update_appointment_step(
     *,
     step_type: str,
@@ -1208,6 +1468,58 @@ def new_list_sales_activities_step(
     )
 
 setattr(new_list_sales_activities_step, '__module__', 'dex_connectors.freshworks_freshsales.steps')
+
+def new_create_sales_activity_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreateSalesActivityInput],
+    created: dex.StepTarget[MutationResult[SalesActivityMetadata]],
+    provider_rejected: dex.StepTarget[MutationResult[SalesActivityMetadata]] | None = None,
+    uncertain: dex.StepTarget[MutationResult[SalesActivityMetadata]] | None = None,
+    defect: dex.StepTarget[MutationResult[SalesActivityMetadata]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[SalesActivityMetadata]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreateSalesActivityInput, SalesActivityMetadata]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Freshsales Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Freshsales Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Freshsales Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if uncertain is not None:
+        branches["uncertain"] = uncertain
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_sales_activity"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+            max_sends_override=max_sends_override,
+        )
+    )
+
+setattr(new_create_sales_activity_step, '__module__', 'dex_connectors.freshworks_freshsales.steps')
 
 def new_update_sales_activity_step(
     *,

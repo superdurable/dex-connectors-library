@@ -9,50 +9,58 @@ from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretStrin
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, DELETE_ACCOUNT_DEFINITION, DELETE_APPOINTMENT_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_DEAL_DEFINITION, DELETE_NOTE_DEFINITION, DELETE_SALES_ACTIVITY_DEFINITION, GET_ACCOUNT_DEFINITION, GET_APPOINTMENT_DEFINITION, GET_CONTACT_DEFINITION, GET_DEAL_DEFINITION, GET_SALES_ACTIVITY_DEFINITION, LIST_ACCOUNTS_DEFINITION, LIST_ACCOUNT_VIEWS_DEFINITION, LIST_APPOINTMENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_VIEWS_DEFINITION, LIST_DEALS_DEFINITION, LIST_DEAL_VIEWS_DEFINITION, LIST_SALES_ACTIVITIES_DEFINITION, UPDATE_ACCOUNT_DEFINITION, UPDATE_APPOINTMENT_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_DEAL_DEFINITION, UPDATE_NOTE_DEFINITION, UPDATE_SALES_ACTIVITY_DEFINITION
-from ..models import AppointmentMetadata, AppointmentPage, CRMRecordMetadata, CRMRecordsPage, CRMViews, ContactMetadata, ContactViews, ContactsPage, DeleteAccountInput, DeleteAppointmentInput, DeleteContactInput, DeleteDealInput, DeleteNoteInput, DeleteSalesActivityInput, DeletedCRMRecord, DeletedContact, GetAccountInput, GetAppointmentInput, GetContactInput, GetDealInput, GetSalesActivityInput, ListAccountViewsInput, ListAccountsInput, ListAppointmentsInput, ListContactViewsInput, ListContactsInput, ListDealViewsInput, ListDealsInput, ListSalesActivitiesInput, NoteMetadata, SalesActivityMetadata, SalesActivityPage, UpdateAccountInput, UpdateAppointmentInput, UpdateContactInput, UpdateDealInput, UpdateNoteInput, UpdateSalesActivityInput
+from .definitions import CONNECTOR_ID, CREATE_ACCOUNT_DEFINITION, CREATE_APPOINTMENT_DEFINITION, CREATE_CONTACT_DEFINITION, CREATE_DEAL_DEFINITION, CREATE_NOTE_DEFINITION, CREATE_SALES_ACTIVITY_DEFINITION, DELETE_ACCOUNT_DEFINITION, DELETE_APPOINTMENT_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_DEAL_DEFINITION, DELETE_NOTE_DEFINITION, DELETE_SALES_ACTIVITY_DEFINITION, GET_ACCOUNT_DEFINITION, GET_APPOINTMENT_DEFINITION, GET_CONTACT_DEFINITION, GET_DEAL_DEFINITION, GET_SALES_ACTIVITY_DEFINITION, LIST_ACCOUNTS_DEFINITION, LIST_ACCOUNT_VIEWS_DEFINITION, LIST_APPOINTMENTS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONTACT_VIEWS_DEFINITION, LIST_DEALS_DEFINITION, LIST_DEAL_VIEWS_DEFINITION, LIST_SALES_ACTIVITIES_DEFINITION, UPDATE_ACCOUNT_DEFINITION, UPDATE_APPOINTMENT_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_DEAL_DEFINITION, UPDATE_NOTE_DEFINITION, UPDATE_SALES_ACTIVITY_DEFINITION
+from ..models import AppointmentMetadata, AppointmentPage, CRMRecordMetadata, CRMRecordsPage, CRMViews, ContactMetadata, ContactViews, ContactsPage, CreateAccountInput, CreateAppointmentInput, CreateContactInput, CreateDealInput, CreateNoteInput, CreateSalesActivityInput, DeleteAccountInput, DeleteAppointmentInput, DeleteContactInput, DeleteDealInput, DeleteNoteInput, DeleteSalesActivityInput, DeletedCRMRecord, DeletedContact, GetAccountInput, GetAppointmentInput, GetContactInput, GetDealInput, GetSalesActivityInput, ListAccountViewsInput, ListAccountsInput, ListAppointmentsInput, ListContactViewsInput, ListContactsInput, ListDealViewsInput, ListDealsInput, ListSalesActivitiesInput, NoteMetadata, SalesActivityMetadata, SalesActivityPage, UpdateAccountInput, UpdateAppointmentInput, UpdateContactInput, UpdateDealInput, UpdateNoteInput, UpdateSalesActivityInput
 
 class Connection:
 
-    __slots__ = ('_list_contact_views', '_get_contact', '_list_contacts', '_update_contact', '_delete_contact', '_list_account_views', '_get_account', '_list_accounts', '_update_account', '_delete_account', '_list_deal_views', '_get_deal', '_list_deals', '_update_deal', '_delete_deal', '_update_note', '_delete_note', '_get_appointment', '_list_appointments', '_update_appointment', '_delete_appointment', '_get_sales_activity', '_list_sales_activities', '_update_sales_activity', '_delete_sales_activity', '_client', 'reference')
+    __slots__ = ('_list_contact_views', '_get_contact', '_list_contacts', '_create_contact', '_update_contact', '_delete_contact', '_list_account_views', '_get_account', '_list_accounts', '_create_account', '_update_account', '_delete_account', '_list_deal_views', '_get_deal', '_list_deals', '_create_deal', '_update_deal', '_delete_deal', '_create_note', '_update_note', '_delete_note', '_get_appointment', '_list_appointments', '_create_appointment', '_update_appointment', '_delete_appointment', '_get_sales_activity', '_list_sales_activities', '_create_sales_activity', '_update_sales_activity', '_delete_sales_activity', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_contact_views: Query[ListContactViewsInput, ContactViews],
         get_contact: Query[GetContactInput, ContactMetadata],
         list_contacts: Query[ListContactsInput, ContactsPage],
+        create_contact: Mutation[CreateContactInput, ContactMetadata],
         update_contact: Mutation[UpdateContactInput, ContactMetadata],
         delete_contact: Mutation[DeleteContactInput, DeletedContact],
         list_account_views: Query[ListAccountViewsInput, CRMViews],
         get_account: Query[GetAccountInput, CRMRecordMetadata],
         list_accounts: Query[ListAccountsInput, CRMRecordsPage],
+        create_account: Mutation[CreateAccountInput, CRMRecordMetadata],
         update_account: Mutation[UpdateAccountInput, CRMRecordMetadata],
         delete_account: Mutation[DeleteAccountInput, DeletedCRMRecord],
         list_deal_views: Query[ListDealViewsInput, CRMViews],
         get_deal: Query[GetDealInput, CRMRecordMetadata],
         list_deals: Query[ListDealsInput, CRMRecordsPage],
+        create_deal: Mutation[CreateDealInput, CRMRecordMetadata],
         update_deal: Mutation[UpdateDealInput, CRMRecordMetadata],
         delete_deal: Mutation[DeleteDealInput, DeletedCRMRecord],
+        create_note: Mutation[CreateNoteInput, NoteMetadata],
         update_note: Mutation[UpdateNoteInput, NoteMetadata],
         delete_note: Mutation[DeleteNoteInput, DeletedCRMRecord],
         get_appointment: Query[GetAppointmentInput, AppointmentMetadata],
         list_appointments: Query[ListAppointmentsInput, AppointmentPage],
+        create_appointment: Mutation[CreateAppointmentInput, AppointmentMetadata],
         update_appointment: Mutation[UpdateAppointmentInput, AppointmentMetadata],
         delete_appointment: Mutation[DeleteAppointmentInput, DeletedCRMRecord],
         get_sales_activity: Query[GetSalesActivityInput, SalesActivityMetadata],
         list_sales_activities: Query[ListSalesActivitiesInput, SalesActivityPage],
+        create_sales_activity: Mutation[CreateSalesActivityInput, SalesActivityMetadata],
         update_sales_activity: Mutation[UpdateSalesActivityInput, SalesActivityMetadata],
         delete_sales_activity: Mutation[DeleteSalesActivityInput, DeletedCRMRecord],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_contact_views is None or get_contact is None or list_contacts is None or update_contact is None or delete_contact is None or list_account_views is None or get_account is None or list_accounts is None or update_account is None or delete_account is None or list_deal_views is None or get_deal is None or list_deals is None or update_deal is None or delete_deal is None or update_note is None or delete_note is None or get_appointment is None or list_appointments is None or update_appointment is None or delete_appointment is None or get_sales_activity is None or list_sales_activities is None or update_sales_activity is None or delete_sales_activity is None:
+        if reference.provider != CONNECTOR_ID or list_contact_views is None or get_contact is None or list_contacts is None or create_contact is None or update_contact is None or delete_contact is None or list_account_views is None or get_account is None or list_accounts is None or create_account is None or update_account is None or delete_account is None or list_deal_views is None or get_deal is None or list_deals is None or create_deal is None or update_deal is None or delete_deal is None or create_note is None or update_note is None or delete_note is None or get_appointment is None or list_appointments is None or create_appointment is None or update_appointment is None or delete_appointment is None or get_sales_activity is None or list_sales_activities is None or create_sales_activity is None or update_sales_activity is None or delete_sales_activity is None:
             raise ValueError("Freshsales connection provider and operations are required")
         if list_contact_views.definition().operation != LIST_CONTACT_VIEWS_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
         if get_contact.definition().operation != GET_CONTACT_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
         if list_contacts.definition().operation != LIST_CONTACTS_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
+        if create_contact.definition().operation != CREATE_CONTACT_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
         if update_contact.definition().operation != UPDATE_CONTACT_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
@@ -64,6 +72,8 @@ class Connection:
             raise ValueError("Freshsales connection operation identity differs")
         if list_accounts.definition().operation != LIST_ACCOUNTS_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
+        if create_account.definition().operation != CREATE_ACCOUNT_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
         if update_account.definition().operation != UPDATE_ACCOUNT_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
         if delete_account.definition().operation != DELETE_ACCOUNT_DEFINITION.operation:
@@ -74,9 +84,13 @@ class Connection:
             raise ValueError("Freshsales connection operation identity differs")
         if list_deals.definition().operation != LIST_DEALS_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
+        if create_deal.definition().operation != CREATE_DEAL_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
         if update_deal.definition().operation != UPDATE_DEAL_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
         if delete_deal.definition().operation != DELETE_DEAL_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
+        if create_note.definition().operation != CREATE_NOTE_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
         if update_note.definition().operation != UPDATE_NOTE_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
@@ -86,6 +100,8 @@ class Connection:
             raise ValueError("Freshsales connection operation identity differs")
         if list_appointments.definition().operation != LIST_APPOINTMENTS_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
+        if create_appointment.definition().operation != CREATE_APPOINTMENT_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
         if update_appointment.definition().operation != UPDATE_APPOINTMENT_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
         if delete_appointment.definition().operation != DELETE_APPOINTMENT_DEFINITION.operation:
@@ -93,6 +109,8 @@ class Connection:
         if get_sales_activity.definition().operation != GET_SALES_ACTIVITY_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
         if list_sales_activities.definition().operation != LIST_SALES_ACTIVITIES_DEFINITION.operation:
+            raise ValueError("Freshsales connection operation identity differs")
+        if create_sales_activity.definition().operation != CREATE_SALES_ACTIVITY_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
         if update_sales_activity.definition().operation != UPDATE_SALES_ACTIVITY_DEFINITION.operation:
             raise ValueError("Freshsales connection operation identity differs")
@@ -102,26 +120,32 @@ class Connection:
         self._list_contact_views = list_contact_views
         self._get_contact = get_contact
         self._list_contacts = list_contacts
+        self._create_contact = create_contact
         self._update_contact = update_contact
         self._delete_contact = delete_contact
         self._list_account_views = list_account_views
         self._get_account = get_account
         self._list_accounts = list_accounts
+        self._create_account = create_account
         self._update_account = update_account
         self._delete_account = delete_account
         self._list_deal_views = list_deal_views
         self._get_deal = get_deal
         self._list_deals = list_deals
+        self._create_deal = create_deal
         self._update_deal = update_deal
         self._delete_deal = delete_deal
+        self._create_note = create_note
         self._update_note = update_note
         self._delete_note = delete_note
         self._get_appointment = get_appointment
         self._list_appointments = list_appointments
+        self._create_appointment = create_appointment
         self._update_appointment = update_appointment
         self._delete_appointment = delete_appointment
         self._get_sales_activity = get_sales_activity
         self._list_sales_activities = list_sales_activities
+        self._create_sales_activity = create_sales_activity
         self._update_sales_activity = update_sales_activity
         self._delete_sales_activity = delete_sales_activity
         self._client = client
@@ -134,6 +158,9 @@ class Connection:
 
     def list_contacts(self) -> Query[ListContactsInput, ContactsPage]:
         return self._list_contacts
+
+    def create_contact(self) -> Mutation[CreateContactInput, ContactMetadata]:
+        return self._create_contact
 
     def update_contact(self) -> Mutation[UpdateContactInput, ContactMetadata]:
         return self._update_contact
@@ -150,6 +177,9 @@ class Connection:
     def list_accounts(self) -> Query[ListAccountsInput, CRMRecordsPage]:
         return self._list_accounts
 
+    def create_account(self) -> Mutation[CreateAccountInput, CRMRecordMetadata]:
+        return self._create_account
+
     def update_account(self) -> Mutation[UpdateAccountInput, CRMRecordMetadata]:
         return self._update_account
 
@@ -165,11 +195,17 @@ class Connection:
     def list_deals(self) -> Query[ListDealsInput, CRMRecordsPage]:
         return self._list_deals
 
+    def create_deal(self) -> Mutation[CreateDealInput, CRMRecordMetadata]:
+        return self._create_deal
+
     def update_deal(self) -> Mutation[UpdateDealInput, CRMRecordMetadata]:
         return self._update_deal
 
     def delete_deal(self) -> Mutation[DeleteDealInput, DeletedCRMRecord]:
         return self._delete_deal
+
+    def create_note(self) -> Mutation[CreateNoteInput, NoteMetadata]:
+        return self._create_note
 
     def update_note(self) -> Mutation[UpdateNoteInput, NoteMetadata]:
         return self._update_note
@@ -183,6 +219,9 @@ class Connection:
     def list_appointments(self) -> Query[ListAppointmentsInput, AppointmentPage]:
         return self._list_appointments
 
+    def create_appointment(self) -> Mutation[CreateAppointmentInput, AppointmentMetadata]:
+        return self._create_appointment
+
     def update_appointment(self) -> Mutation[UpdateAppointmentInput, AppointmentMetadata]:
         return self._update_appointment
 
@@ -194,6 +233,9 @@ class Connection:
 
     def list_sales_activities(self) -> Query[ListSalesActivitiesInput, SalesActivityPage]:
         return self._list_sales_activities
+
+    def create_sales_activity(self) -> Mutation[CreateSalesActivityInput, SalesActivityMetadata]:
+        return self._create_sales_activity
 
     def update_sales_activity(self) -> Mutation[UpdateSalesActivityInput, SalesActivityMetadata]:
         return self._update_sales_activity
@@ -217,7 +259,7 @@ setattr(Connection, '__module__', 'dex_connectors.freshworks_freshsales.connecti
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Freshsales client is required")
-    return Connection(reference, client.list_contact_views(), client.get_contact(), client.list_contacts(), client.update_contact(), client.delete_contact(), client.list_account_views(), client.get_account(), client.list_accounts(), client.update_account(), client.delete_account(), client.list_deal_views(), client.get_deal(), client.list_deals(), client.update_deal(), client.delete_deal(), client.update_note(), client.delete_note(), client.get_appointment(), client.list_appointments(), client.update_appointment(), client.delete_appointment(), client.get_sales_activity(), client.list_sales_activities(), client.update_sales_activity(), client.delete_sales_activity(), client)
+    return Connection(reference, client.list_contact_views(), client.get_contact(), client.list_contacts(), client.create_contact(), client.update_contact(), client.delete_contact(), client.list_account_views(), client.get_account(), client.list_accounts(), client.create_account(), client.update_account(), client.delete_account(), client.list_deal_views(), client.get_deal(), client.list_deals(), client.create_deal(), client.update_deal(), client.delete_deal(), client.create_note(), client.update_note(), client.delete_note(), client.get_appointment(), client.list_appointments(), client.create_appointment(), client.update_appointment(), client.delete_appointment(), client.get_sales_activity(), client.list_sales_activities(), client.create_sales_activity(), client.update_sales_activity(), client.delete_sales_activity(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.freshworks_freshsales.connection')
 
@@ -226,31 +268,37 @@ def new_connection_with_operations(
     list_contact_views: Query[ListContactViewsInput, ContactViews],
     get_contact: Query[GetContactInput, ContactMetadata],
     list_contacts: Query[ListContactsInput, ContactsPage],
+    create_contact: Mutation[CreateContactInput, ContactMetadata],
     update_contact: Mutation[UpdateContactInput, ContactMetadata],
     delete_contact: Mutation[DeleteContactInput, DeletedContact],
     list_account_views: Query[ListAccountViewsInput, CRMViews],
     get_account: Query[GetAccountInput, CRMRecordMetadata],
     list_accounts: Query[ListAccountsInput, CRMRecordsPage],
+    create_account: Mutation[CreateAccountInput, CRMRecordMetadata],
     update_account: Mutation[UpdateAccountInput, CRMRecordMetadata],
     delete_account: Mutation[DeleteAccountInput, DeletedCRMRecord],
     list_deal_views: Query[ListDealViewsInput, CRMViews],
     get_deal: Query[GetDealInput, CRMRecordMetadata],
     list_deals: Query[ListDealsInput, CRMRecordsPage],
+    create_deal: Mutation[CreateDealInput, CRMRecordMetadata],
     update_deal: Mutation[UpdateDealInput, CRMRecordMetadata],
     delete_deal: Mutation[DeleteDealInput, DeletedCRMRecord],
+    create_note: Mutation[CreateNoteInput, NoteMetadata],
     update_note: Mutation[UpdateNoteInput, NoteMetadata],
     delete_note: Mutation[DeleteNoteInput, DeletedCRMRecord],
     get_appointment: Query[GetAppointmentInput, AppointmentMetadata],
     list_appointments: Query[ListAppointmentsInput, AppointmentPage],
+    create_appointment: Mutation[CreateAppointmentInput, AppointmentMetadata],
     update_appointment: Mutation[UpdateAppointmentInput, AppointmentMetadata],
     delete_appointment: Mutation[DeleteAppointmentInput, DeletedCRMRecord],
     get_sales_activity: Query[GetSalesActivityInput, SalesActivityMetadata],
     list_sales_activities: Query[ListSalesActivitiesInput, SalesActivityPage],
+    create_sales_activity: Mutation[CreateSalesActivityInput, SalesActivityMetadata],
     update_sales_activity: Mutation[UpdateSalesActivityInput, SalesActivityMetadata],
     delete_sales_activity: Mutation[DeleteSalesActivityInput, DeletedCRMRecord],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_contact_views, get_contact, list_contacts, update_contact, delete_contact, list_account_views, get_account, list_accounts, update_account, delete_account, list_deal_views, get_deal, list_deals, update_deal, delete_deal, update_note, delete_note, get_appointment, list_appointments, update_appointment, delete_appointment, get_sales_activity, list_sales_activities, update_sales_activity, delete_sales_activity)
+    return Connection(reference, list_contact_views, get_contact, list_contacts, create_contact, update_contact, delete_contact, list_account_views, get_account, list_accounts, create_account, update_account, delete_account, list_deal_views, get_deal, list_deals, create_deal, update_deal, delete_deal, create_note, update_note, delete_note, get_appointment, list_appointments, create_appointment, update_appointment, delete_appointment, get_sales_activity, list_sales_activities, create_sales_activity, update_sales_activity, delete_sales_activity)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.freshworks_freshsales.connection')
 

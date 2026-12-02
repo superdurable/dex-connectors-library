@@ -11,11 +11,11 @@ spec:
   languages:
     python:
       version: v0.2.0
-      operations: [listContactViews, getContact, listContacts, updateContact, deleteContact, listAccountViews, getAccount, listAccounts, updateAccount, deleteAccount, listDealViews, getDeal, listDeals, updateDeal, deleteDeal, updateNote, deleteNote, getAppointment, listAppointments, updateAppointment, deleteAppointment, getSalesActivity, listSalesActivities, updateSalesActivity, deleteSalesActivity]
+      operations: [listContactViews, getContact, listContacts, createContact, updateContact, deleteContact, listAccountViews, getAccount, listAccounts, createAccount, updateAccount, deleteAccount, listDealViews, getDeal, listDeals, createDeal, updateDeal, deleteDeal, createNote, updateNote, deleteNote, getAppointment, listAppointments, createAppointment, updateAppointment, deleteAppointment, getSalesActivity, listSalesActivities, createSalesActivity, updateSalesActivity, deleteSalesActivity]
       triggers: []
     typescript:
       version: v0.2.0
-      operations: [listContactViews, getContact, listContacts, updateContact, deleteContact, listAccountViews, getAccount, listAccounts, updateAccount, deleteAccount, listDealViews, getDeal, listDeals, updateDeal, deleteDeal, updateNote, deleteNote, getAppointment, listAppointments, updateAppointment, deleteAppointment, getSalesActivity, listSalesActivities, updateSalesActivity, deleteSalesActivity]
+      operations: [listContactViews, getContact, listContacts, createContact, updateContact, deleteContact, listAccountViews, getAccount, listAccounts, createAccount, updateAccount, deleteAccount, listDealViews, getDeal, listDeals, createDeal, updateDeal, deleteDeal, createNote, updateNote, deleteNote, getAppointment, listAppointments, createAppointment, updateAppointment, deleteAppointment, getSalesActivity, listSalesActivities, createSalesActivity, updateSalesActivity, deleteSalesActivity]
       triggers: []
   provider: freshsales
   codegen:

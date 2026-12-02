@@ -8,6 +8,12 @@ from ._generated.models import ContactMetadata as ContactMetadata
 from ._generated.models import ContactsPage as ContactsPage
 from ._generated.models import ContactViewMetadata as ContactViewMetadata
 from ._generated.models import ContactViews as ContactViews
+from ._generated.models import CreateAccountInput as CreateAccountInput
+from ._generated.models import CreateAppointmentInput as CreateAppointmentInput
+from ._generated.models import CreateContactInput as CreateContactInput
+from ._generated.models import CreateDealInput as CreateDealInput
+from ._generated.models import CreateNoteInput as CreateNoteInput
+from ._generated.models import CreateSalesActivityInput as CreateSalesActivityInput
 from ._generated.models import CRMRecordMetadata as CRMRecordMetadata
 from ._generated.models import CRMRecordsPage as CRMRecordsPage
 from ._generated.models import CRMViewMetadata as CRMViewMetadata

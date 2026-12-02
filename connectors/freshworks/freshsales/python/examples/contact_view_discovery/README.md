@@ -15,3 +15,5 @@ Generate a strict FDG 2.0 graph with `dexcli visualize ./examples/contact_view_d
 The same Worker registers the additional read Flows in [reads.py](reads.py). Their inputs include positive decimal record or view IDs and one-based page numbers where applicable. Use the Flow type declared in that file with a unique Flow ID.
 
 The Worker also registers the repeat-safe update and delete Flows in [writes.py](writes.py). Updates replace the documented fields and return the confirmed provider metadata. These Flows write to the configured Freshsales account.
+
+The Worker also registers the create Flows in [creates.py](creates.py). Provide the resource fields listed by each input type. If a create returns `uncertain`, review the target Freshsales account for the possible record before submitting another Flow.

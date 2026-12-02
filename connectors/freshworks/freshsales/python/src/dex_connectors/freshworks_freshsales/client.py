@@ -35,7 +35,7 @@ from ._generated.definitions import GET_CONTACT_DEFINITION, LIST_CONTACT_VIEWS_D
 from .models import ContactMetadata, ContactViewMetadata, ContactViews, GetContactInput, ListContactViewsInput
 
 if TYPE_CHECKING:
-    from . import mutations, queries
+    from . import limited, mutations, queries
 
 Output = TypeVar("Output")
 USER_AGENT = "Dex Connector (https://superdurable.io)"
@@ -241,6 +241,42 @@ class Client:
         from .mutations import DeleteSalesActivityOperation
 
         return DeleteSalesActivityOperation(self)
+
+    def create_contact(self) -> "limited.CreateContactOperation":
+        """Bind the createContact Mutation."""
+        from .limited import CreateContactOperation
+
+        return CreateContactOperation(self)
+
+    def create_account(self) -> "limited.CreateAccountOperation":
+        """Bind the createAccount Mutation."""
+        from .limited import CreateAccountOperation
+
+        return CreateAccountOperation(self)
+
+    def create_deal(self) -> "limited.CreateDealOperation":
+        """Bind the createDeal Mutation."""
+        from .limited import CreateDealOperation
+
+        return CreateDealOperation(self)
+
+    def create_note(self) -> "limited.CreateNoteOperation":
+        """Bind the createNote Mutation."""
+        from .limited import CreateNoteOperation
+
+        return CreateNoteOperation(self)
+
+    def create_appointment(self) -> "limited.CreateAppointmentOperation":
+        """Bind the createAppointment Mutation."""
+        from .limited import CreateAppointmentOperation
+
+        return CreateAppointmentOperation(self)
+
+    def create_sales_activity(self) -> "limited.CreateSalesActivityOperation":
+        """Bind the createSalesActivity Mutation."""
+        from .limited import CreateSalesActivityOperation
+
+        return CreateSalesActivityOperation(self)
 
     async def aclose(self) -> None:
         """Close the transport when this client created it."""

@@ -6,6 +6,7 @@ import { join } from 'node:path';
 import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
+import * as creates from './creates.js';
 import * as reads from './reads.js';
 import * as writes from './writes.js';
 import { ConnectionName, ContactViewDiscoveryFlow } from './flow.js';
@@ -39,6 +40,12 @@ export async function runFreshsalesWorker(signal: AbortSignal): Promise<void> {
     new writes.DeleteAppointmentFlow(connection),
     new writes.UpdateSalesActivityFlow(connection),
     new writes.DeleteSalesActivityFlow(connection),
+    new creates.CreateContactFlow(connection),
+    new creates.CreateAccountFlow(connection),
+    new creates.CreateDealFlow(connection),
+    new creates.CreateNoteFlow(connection),
+    new creates.CreateAppointmentFlow(connection),
+    new creates.CreateSalesActivityFlow(connection),
   ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-freshsales-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });

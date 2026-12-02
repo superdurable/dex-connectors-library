@@ -14000,6 +14000,395 @@
       ],
       "name": "updateAccount-stale-read-then-confirmed",
       "operation": "updateAccount"
+    },
+    {
+      "attempts": 2,
+      "callId": "dbbc4d76-cf97-543e-9781-ad0224d01964",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/sales_accounts",
+          "requestBody": {
+            "sales_account": {
+              "name": "Acme"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"sales_account\":{\"id\":301,\"name\":\"Acme\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/sales_accounts",
+          "requestBody": {
+            "sales_account": {
+              "name": "Acme"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "dbbc4d76-cf97-543e-9781-ad0224d01964",
+          "providerId": "301",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": 301,
+          "name": "Acme"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dbbc4d76-cf97-543e-9781-ad0224d01964",
+      "input": {
+        "name": "Acme"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "dbbc4d76-cf97-543e-9781-ad0224d01964",
+            "state": "canResend"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createAccount-unavailableThenSuccess",
+      "operation": "createAccount"
+    },
+    {
+      "callId": "ff9dd21d-e0d8-5af8-94b9-d72926876a07",
+      "exchanges": [
+        {
+          "body": "{\"contact\":{\"id\":145,\"first_name\":\"Ada\",\"last_name\":\"Lovelace\",\"email\":\"ada@example.com\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/contacts/144",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "emailAddress": "",
+          "firstName": "",
+          "id": 0,
+          "lastName": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "ff9dd21d-e0d8-5af8-94b9-d72926876a07",
+      "input": {
+        "emailAddress": "ada@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace"
+      },
+      "name": "createContact-readBackWrongID",
+      "operation": "createContact",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "ff9dd21d-e0d8-5af8-94b9-d72926876a07",
+          "providerId": "144",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "dbbc4d76-cf97-543e-9781-ad0224d01964",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/sales_accounts/301",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 404
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "idempotencyKey": "dbbc4d76-cf97-543e-9781-ad0224d01964",
+      "input": {
+        "name": "Acme"
+      },
+      "name": "createAccount-readBackNotVisible",
+      "operation": "createAccount",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "dbbc4d76-cf97-543e-9781-ad0224d01964",
+          "providerId": "301",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "601bdd5c-af3c-53dd-873d-8a16b65b651e",
+      "exchanges": [],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "AVAILABILITY",
+        "output": {
+          "description": "",
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "601bdd5c-af3c-53dd-873d-8a16b65b651e",
+      "input": {
+        "description": "Expansion note",
+        "targetId": "101",
+        "targetType": "Contact"
+      },
+      "name": "createNote-readBackUnavailable",
+      "operation": "createNote",
+      "priorHeartbeat": {
+        "attempt": 1,
+        "value": {
+          "attempt": 1,
+          "callId": "601bdd5c-af3c-53dd-873d-8a16b65b651e",
+          "providerId": "501",
+          "sendCount": 1,
+          "state": "claimed"
+        }
+      }
+    },
+    {
+      "callId": "601bdd5c-af3c-53dd-873d-8a16b65b651e",
+      "exchanges": [
+        {
+          "body": "{\"note\":{\"id\":501,\"description\":\"Expansion note\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/notes",
+          "requestBody": {
+            "note": {
+              "description": "Expansion note",
+              "targetable_id": 9007199254740993,
+              "targetable_type": "Contact"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "601bdd5c-af3c-53dd-873d-8a16b65b651e",
+          "providerId": "501",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "description": "Expansion note",
+          "id": 501
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "601bdd5c-af3c-53dd-873d-8a16b65b651e",
+      "input": {
+        "description": "Expansion note",
+        "targetId": "9007199254740993",
+        "targetType": "Contact"
+      },
+      "name": "createNote-largeTargetID",
+      "operation": "createNote"
+    },
+    {
+      "callId": "d20c7213-732a-5e1d-8053-792d0d4b362c",
+      "exchanges": [
+        {
+          "body": "{\"appointment\":{\"id\":601,\"title\":\"Expansion Appointment\",\"from_date\":\"2026-11-20T11:00:00.000000001+01:00\",\"end_date\":\"2026-11-20T10:00:00.000000002Z\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/appointments",
+          "requestBody": {
+            "appointment": {
+              "end_date": "2026-11-20T10:00:00.000000002Z",
+              "from_date": "2026-11-20T11:00:00.000000001+01:00",
+              "targetable_id": 101,
+              "targetable_type": "Contact",
+              "title": "Expansion Appointment"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Token token=test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "d20c7213-732a-5e1d-8053-792d0d4b362c",
+          "providerId": "601",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "endDate": "2026-11-20T10:00:00.000000002Z",
+          "fromDate": "2026-11-20T11:00:00.000000001+01:00",
+          "id": 601,
+          "title": "Expansion Appointment"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d20c7213-732a-5e1d-8053-792d0d4b362c",
+      "input": {
+        "endDate": "2026-11-20T10:00:00.000000002Z",
+        "fromDate": "2026-11-20T11:00:00.000000001+01:00",
+        "targetId": "101",
+        "targetType": "Contact",
+        "title": "Expansion Appointment"
+      },
+      "name": "createAppointment-nanosecondInterval",
+      "operation": "createAppointment"
+    },
+    {
+      "callId": "601bdd5c-af3c-53dd-873d-8a16b65b651e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "description": "",
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "601bdd5c-af3c-53dd-873d-8a16b65b651e",
+      "input": {
+        "description": "Expansion note",
+        "targetId": "101\n",
+        "targetType": "Contact"
+      },
+      "name": "createNote-invalidTargetID",
+      "operation": "createNote"
     }
   ],
   "schemaVersion": 1

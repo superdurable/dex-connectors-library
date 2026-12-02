@@ -20,28 +20,35 @@ PROVIDER = "freshsales"
 LIST_CONTACT_VIEWS_OPERATION_ID = "listContactViews"
 GET_CONTACT_OPERATION_ID = "getContact"
 LIST_CONTACTS_OPERATION_ID = "listContacts"
+CREATE_CONTACT_OPERATION_ID = "createContact"
 UPDATE_CONTACT_OPERATION_ID = "updateContact"
 DELETE_CONTACT_OPERATION_ID = "deleteContact"
 LIST_ACCOUNT_VIEWS_OPERATION_ID = "listAccountViews"
 GET_ACCOUNT_OPERATION_ID = "getAccount"
 LIST_ACCOUNTS_OPERATION_ID = "listAccounts"
+CREATE_ACCOUNT_OPERATION_ID = "createAccount"
 UPDATE_ACCOUNT_OPERATION_ID = "updateAccount"
 DELETE_ACCOUNT_OPERATION_ID = "deleteAccount"
 LIST_DEAL_VIEWS_OPERATION_ID = "listDealViews"
 GET_DEAL_OPERATION_ID = "getDeal"
 LIST_DEALS_OPERATION_ID = "listDeals"
+CREATE_DEAL_OPERATION_ID = "createDeal"
 UPDATE_DEAL_OPERATION_ID = "updateDeal"
 DELETE_DEAL_OPERATION_ID = "deleteDeal"
+CREATE_NOTE_OPERATION_ID = "createNote"
 UPDATE_NOTE_OPERATION_ID = "updateNote"
 DELETE_NOTE_OPERATION_ID = "deleteNote"
 GET_APPOINTMENT_OPERATION_ID = "getAppointment"
 LIST_APPOINTMENTS_OPERATION_ID = "listAppointments"
+CREATE_APPOINTMENT_OPERATION_ID = "createAppointment"
 UPDATE_APPOINTMENT_OPERATION_ID = "updateAppointment"
 DELETE_APPOINTMENT_OPERATION_ID = "deleteAppointment"
 GET_SALES_ACTIVITY_OPERATION_ID = "getSalesActivity"
 LIST_SALES_ACTIVITIES_OPERATION_ID = "listSalesActivities"
+CREATE_SALES_ACTIVITY_OPERATION_ID = "createSalesActivity"
 UPDATE_SALES_ACTIVITY_OPERATION_ID = "updateSalesActivity"
 DELETE_SALES_ACTIVITY_OPERATION_ID = "deleteSalesActivity"
+CREATED = "created"
 DEFECT = "defect"
 DELETED = "deleted"
 FOUND = "found"
@@ -49,6 +56,7 @@ INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+UNCERTAIN = "uncertain"
 UPDATED = "updated"
 
 LIST_CONTACT_VIEWS_DEFINITION = QueryDefinition(
@@ -96,6 +104,23 @@ LIST_CONTACTS_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+CREATE_CONTACT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_CONTACT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Freshsales confirmed the new contact.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Freshsales conclusively rejected the creation.", True),
+        BranchDefinition(UNCERTAIN, "A prior create may have succeeded without a confirmed contact ID.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 UPDATE_CONTACT_DEFINITION = MutationDefinition(
@@ -177,6 +202,23 @@ LIST_ACCOUNTS_DEFINITION = QueryDefinition(
     ),
 )
 
+CREATE_ACCOUNT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_ACCOUNT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Freshsales confirmed the createAccount outcome.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Freshsales could not complete the requested operation.", True),
+        BranchDefinition(UNCERTAIN, "The create may have succeeded without a confirmed ID.", True),
+        BranchDefinition(DEFECT, "Freshsales could not complete the requested operation.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
 UPDATE_ACCOUNT_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, UPDATE_ACCOUNT_OPERATION_ID),
     (
@@ -256,6 +298,23 @@ LIST_DEALS_DEFINITION = QueryDefinition(
     ),
 )
 
+CREATE_DEAL_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_DEAL_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Freshsales confirmed the createDeal outcome.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Freshsales could not complete the requested operation.", True),
+        BranchDefinition(UNCERTAIN, "The create may have succeeded without a confirmed ID.", True),
+        BranchDefinition(DEFECT, "Freshsales could not complete the requested operation.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
 UPDATE_DEAL_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, UPDATE_DEAL_OPERATION_ID),
     (
@@ -286,6 +345,23 @@ DELETE_DEAL_DEFINITION = MutationDefinition(
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
     repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CREATE_NOTE_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_NOTE_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Freshsales confirmed the createNote outcome.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Freshsales rejected the note.", True),
+        BranchDefinition(UNCERTAIN, "The note may exist without a confirmed ID.", True),
+        BranchDefinition(DEFECT, "The note input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 UPDATE_NOTE_DEFINITION = MutationDefinition(
@@ -350,6 +426,23 @@ LIST_APPOINTMENTS_DEFINITION = QueryDefinition(
     ),
 )
 
+CREATE_APPOINTMENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_APPOINTMENT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Freshsales confirmed the createAppointment outcome.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Freshsales rejected the request.", True),
+        BranchDefinition(UNCERTAIN, "The appointment may exist without confirmation.", True),
+        BranchDefinition(DEFECT, "The request input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
+)
+
 UPDATE_APPOINTMENT_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, UPDATE_APPOINTMENT_OPERATION_ID),
     (
@@ -410,6 +503,23 @@ LIST_SALES_ACTIVITIES_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+CREATE_SALES_ACTIVITY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_SALES_ACTIVITY_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Freshsales confirmed the createSalesActivity outcome.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Freshsales rejected the request.", True),
+        BranchDefinition(UNCERTAIN, "The sales activity may exist without confirmation.", True),
+        BranchDefinition(DEFECT, "The request input or connection is invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        1,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.LIMITED,
+    max_sends=3,
 )
 
 UPDATE_SALES_ACTIVITY_DEFINITION = MutationDefinition(

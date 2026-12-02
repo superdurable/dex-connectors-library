@@ -159,6 +159,61 @@
       }
     },
     {
+      "name": "newCreateContactStep",
+      "kind": "mutation",
+      "operationId": "createContact",
+      "inputType": "CreateContactInput",
+      "description": "Create a contact with bounded duplicate sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateContactInput contains the contact names and optional email.",
+        "properties": {
+          "emailAddress": {
+            "type": "string"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newUpdateContactStep",
       "kind": "mutation",
       "operationId": "updateContact",
@@ -408,6 +463,54 @@
         },
         "required": [
           "viewId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateAccountStep",
+      "kind": "mutation",
+      "operationId": "createAccount",
+      "inputType": "CreateAccountInput",
+      "description": "Create a sales account with bounded duplicate sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateAccountInput names one new sales account.",
+        "properties": {
+          "name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
         ],
         "type": "object"
       }
@@ -663,6 +766,62 @@
       }
     },
     {
+      "name": "newCreateDealStep",
+      "kind": "mutation",
+      "operationId": "createDeal",
+      "inputType": "CreateDealInput",
+      "description": "Create a deal with amount and sales account, with bounded duplicate sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDealInput names a deal, its decimal amount, and its existing sales account.",
+        "properties": {
+          "amount": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "salesAccountId": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "name",
+          "salesAccountId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newUpdateDealStep",
       "kind": "mutation",
       "operationId": "updateDeal",
@@ -758,6 +917,62 @@
         },
         "required": [
           "dealId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateNoteStep",
+      "kind": "mutation",
+      "operationId": "createNote",
+      "inputType": "CreateNoteInput",
+      "description": "Create a note on a contact, sales account, or deal with bounded duplicate sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateNoteInput attaches text to a contact, sales account, or deal.",
+        "properties": {
+          "description": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string"
+          },
+          "targetType": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "targetId",
+          "targetType"
         ],
         "type": "object"
       }
@@ -962,6 +1177,70 @@
       }
     },
     {
+      "name": "newCreateAppointmentStep",
+      "kind": "mutation",
+      "operationId": "createAppointment",
+      "inputType": "CreateAppointmentInput",
+      "description": "Create an appointment with bounded duplicate sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateAppointmentInput schedules a titled appointment for a CRM record.",
+        "properties": {
+          "endDate": {
+            "type": "string"
+          },
+          "fromDate": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string"
+          },
+          "targetType": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "endDate",
+          "fromDate",
+          "targetId",
+          "targetType",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newUpdateAppointmentStep",
       "kind": "mutation",
       "operationId": "updateAppointment",
@@ -1151,6 +1430,78 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateSalesActivityStep",
+      "kind": "mutation",
+      "operationId": "createSalesActivity",
+      "inputType": "CreateSalesActivityInput",
+      "description": "Create a sales activity with bounded duplicate sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateSalesActivityInput schedules a titled sales activity for a CRM record.",
+        "properties": {
+          "activityTypeId": {
+            "type": "string"
+          },
+          "endDate": {
+            "type": "string"
+          },
+          "ownerId": {
+            "type": "string"
+          },
+          "startDate": {
+            "type": "string"
+          },
+          "targetId": {
+            "type": "string"
+          },
+          "targetType": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "activityTypeId",
+          "endDate",
+          "ownerId",
+          "startDate",
+          "targetId",
+          "targetType",
+          "title"
+        ],
         "type": "object"
       }
     },

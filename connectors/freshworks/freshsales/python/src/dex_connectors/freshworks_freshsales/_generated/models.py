@@ -101,6 +101,17 @@ ContactsPage.__dataclass_fields__['contacts'].type = tuple[ContactMetadata, ...]
 setattr(ContactsPage, '__module__', 'dex_connectors.freshworks_freshsales.models')
 
 
+# CreateContactInput contains the contact names and optional email.
+@dataclass(frozen=True, slots=True)
+class CreateContactInput:
+    first_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'firstName'})
+    last_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'lastName'})
+    email_address: str = _dataclass_field(default='', metadata={'dex_json_name': 'emailAddress', 'dex_json_omit_default': True})
+
+
+setattr(CreateContactInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
 # UpdateContactInput replaces a contact's first and last names.
 @dataclass(frozen=True, slots=True)
 class UpdateContactInput:
@@ -209,6 +220,15 @@ CRMRecordsPage.__dataclass_fields__['records'].type = tuple[CRMRecordMetadata, .
 setattr(CRMRecordsPage, '__module__', 'dex_connectors.freshworks_freshsales.models')
 
 
+# CreateAccountInput names one new sales account.
+@dataclass(frozen=True, slots=True)
+class CreateAccountInput:
+    name: str = ''
+
+
+setattr(CreateAccountInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
 # UpdateAccountInput replaces one sales account name.
 @dataclass(frozen=True, slots=True)
 class UpdateAccountInput:
@@ -266,6 +286,17 @@ class ListDealsInput:
 setattr(ListDealsInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
 
 
+# CreateDealInput names a deal, its decimal amount, and its existing sales account.
+@dataclass(frozen=True, slots=True)
+class CreateDealInput:
+    name: str = ''
+    amount: str = ''
+    sales_account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'salesAccountId'})
+
+
+setattr(CreateDealInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
 # UpdateDealInput replaces one deal name.
 @dataclass(frozen=True, slots=True)
 class UpdateDealInput:
@@ -285,14 +316,15 @@ class DeleteDealInput:
 setattr(DeleteDealInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
 
 
-# UpdateNoteInput replaces text on an existing note.
+# CreateNoteInput attaches text to a contact, sales account, or deal.
 @dataclass(frozen=True, slots=True)
-class UpdateNoteInput:
-    note_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'noteId'})
+class CreateNoteInput:
     description: str = ''
+    target_type: str = _dataclass_field(default='', metadata={'dex_json_name': 'targetType'})
+    target_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'targetId'})
 
 
-setattr(UpdateNoteInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
+setattr(CreateNoteInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
 
 
 # NoteMetadata contains a note identity and text.
@@ -303,6 +335,16 @@ class NoteMetadata:
 
 
 setattr(NoteMetadata, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
+# UpdateNoteInput replaces text on an existing note.
+@dataclass(frozen=True, slots=True)
+class UpdateNoteInput:
+    note_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'noteId'})
+    description: str = ''
+
+
+setattr(UpdateNoteInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
 
 
 # DeleteNoteInput identifies a note to delete.
@@ -358,6 +400,19 @@ class AppointmentPage:
 AppointmentPage.__annotations__['appointments'] = tuple[AppointmentMetadata, ...] | None
 AppointmentPage.__dataclass_fields__['appointments'].type = tuple[AppointmentMetadata, ...] | None
 setattr(AppointmentPage, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
+# CreateAppointmentInput schedules a titled appointment for a CRM record.
+@dataclass(frozen=True, slots=True)
+class CreateAppointmentInput:
+    title: str = ''
+    from_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'fromDate'})
+    end_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'endDate'})
+    target_type: str = _dataclass_field(default='', metadata={'dex_json_name': 'targetType'})
+    target_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'targetId'})
+
+
+setattr(CreateAppointmentInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
 
 
 # UpdateAppointmentInput replaces an appointment title.
@@ -422,6 +477,21 @@ class SalesActivityPage:
 SalesActivityPage.__annotations__['activities'] = tuple[SalesActivityMetadata, ...] | None
 SalesActivityPage.__dataclass_fields__['activities'].type = tuple[SalesActivityMetadata, ...] | None
 setattr(SalesActivityPage, '__module__', 'dex_connectors.freshworks_freshsales.models')
+
+
+# CreateSalesActivityInput schedules a titled sales activity for a CRM record.
+@dataclass(frozen=True, slots=True)
+class CreateSalesActivityInput:
+    title: str = ''
+    start_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'startDate'})
+    end_date: str = _dataclass_field(default='', metadata={'dex_json_name': 'endDate'})
+    target_type: str = _dataclass_field(default='', metadata={'dex_json_name': 'targetType'})
+    target_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'targetId'})
+    owner_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'ownerId'})
+    activity_type_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'activityTypeId'})
+
+
+setattr(CreateSalesActivityInput, '__module__', 'dex_connectors.freshworks_freshsales.models')
 
 
 # UpdateSalesActivityInput replaces a sales activity title.

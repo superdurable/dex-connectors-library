@@ -106,6 +106,12 @@ export interface ContactsPage {
   "page": number;
   "total": number;
 }
+/** CreateContactInput contains the contact names and optional email. */
+export interface CreateContactInput {
+  "firstName": string;
+  "lastName": string;
+  "emailAddress"?: string | undefined;
+}
 /** UpdateContactInput replaces a contact's first and last names. */
 export interface UpdateContactInput {
   "contactId": string;
@@ -153,6 +159,10 @@ export interface CRMRecordsPage {
   "page": number;
   "total": number;
 }
+/** CreateAccountInput names one new sales account. */
+export interface CreateAccountInput {
+  "name": string;
+}
 /** UpdateAccountInput replaces one sales account name. */
 export interface UpdateAccountInput {
   "accountId": string;
@@ -179,6 +189,12 @@ export interface ListDealsInput {
   "viewId": string;
   "page"?: number | undefined;
 }
+/** CreateDealInput names a deal, its decimal amount, and its existing sales account. */
+export interface CreateDealInput {
+  "name": string;
+  "amount": string;
+  "salesAccountId": string;
+}
 /** UpdateDealInput replaces one deal name. */
 export interface UpdateDealInput {
   "dealId": string;
@@ -188,14 +204,20 @@ export interface UpdateDealInput {
 export interface DeleteDealInput {
   "dealId": string;
 }
-/** UpdateNoteInput replaces text on an existing note. */
-export interface UpdateNoteInput {
-  "noteId": string;
+/** CreateNoteInput attaches text to a contact, sales account, or deal. */
+export interface CreateNoteInput {
   "description": string;
+  "targetType": string;
+  "targetId": string;
 }
 /** NoteMetadata contains a note identity and text. */
 export interface NoteMetadata {
   "id": number;
+  "description": string;
+}
+/** UpdateNoteInput replaces text on an existing note. */
+export interface UpdateNoteInput {
+  "noteId": string;
   "description": string;
 }
 /** DeleteNoteInput identifies a note to delete. */
@@ -222,6 +244,14 @@ export interface ListAppointmentsInput {
 export interface AppointmentPage {
   "appointments": Array<AppointmentMetadata> | null;
   "total": number;
+}
+/** CreateAppointmentInput schedules a titled appointment for a CRM record. */
+export interface CreateAppointmentInput {
+  "title": string;
+  "fromDate": string;
+  "endDate": string;
+  "targetType": string;
+  "targetId": string;
 }
 /** UpdateAppointmentInput replaces an appointment title. */
 export interface UpdateAppointmentInput {
@@ -251,6 +281,16 @@ export interface ListSalesActivitiesInput {
 export interface SalesActivityPage {
   "activities": Array<SalesActivityMetadata> | null;
   "total": number;
+}
+/** CreateSalesActivityInput schedules a titled sales activity for a CRM record. */
+export interface CreateSalesActivityInput {
+  "title": string;
+  "startDate": string;
+  "endDate": string;
+  "targetType": string;
+  "targetId": string;
+  "ownerId": string;
+  "activityTypeId": string;
 }
 /** UpdateSalesActivityInput replaces a sales activity title. */
 export interface UpdateSalesActivityInput {
@@ -302,6 +342,13 @@ export const ContactsPageSchema = z.strictObject({
   "page": z.number().int(),
   "total": z.number().int(),
 }) satisfies z.ZodType<ContactsPage>;
+
+/** Runtime validator for CreateContactInput. */
+export const CreateContactInputSchema = z.strictObject({
+  "firstName": z.string(),
+  "lastName": z.string(),
+  "emailAddress": z.string().optional(),
+}) satisfies z.ZodType<CreateContactInput>;
 
 /** Runtime validator for UpdateContactInput. */
 export const UpdateContactInputSchema = z.strictObject({
@@ -360,6 +407,11 @@ export const CRMRecordsPageSchema = z.strictObject({
   "total": z.number().int(),
 }) satisfies z.ZodType<CRMRecordsPage>;
 
+/** Runtime validator for CreateAccountInput. */
+export const CreateAccountInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CreateAccountInput>;
+
 /** Runtime validator for UpdateAccountInput. */
 export const UpdateAccountInputSchema = z.strictObject({
   "accountId": z.string(),
@@ -392,6 +444,13 @@ export const ListDealsInputSchema = z.strictObject({
   "page": z.number().int().optional(),
 }) satisfies z.ZodType<ListDealsInput>;
 
+/** Runtime validator for CreateDealInput. */
+export const CreateDealInputSchema = z.strictObject({
+  "name": z.string(),
+  "amount": z.string(),
+  "salesAccountId": z.string(),
+}) satisfies z.ZodType<CreateDealInput>;
+
 /** Runtime validator for UpdateDealInput. */
 export const UpdateDealInputSchema = z.strictObject({
   "dealId": z.string(),
@@ -403,17 +462,24 @@ export const DeleteDealInputSchema = z.strictObject({
   "dealId": z.string(),
 }) satisfies z.ZodType<DeleteDealInput>;
 
-/** Runtime validator for UpdateNoteInput. */
-export const UpdateNoteInputSchema = z.strictObject({
-  "noteId": z.string(),
+/** Runtime validator for CreateNoteInput. */
+export const CreateNoteInputSchema = z.strictObject({
   "description": z.string(),
-}) satisfies z.ZodType<UpdateNoteInput>;
+  "targetType": z.string(),
+  "targetId": z.string(),
+}) satisfies z.ZodType<CreateNoteInput>;
 
 /** Runtime validator for NoteMetadata. */
 export const NoteMetadataSchema = z.strictObject({
   "id": z.number().int(),
   "description": z.string(),
 }) satisfies z.ZodType<NoteMetadata>;
+
+/** Runtime validator for UpdateNoteInput. */
+export const UpdateNoteInputSchema = z.strictObject({
+  "noteId": z.string(),
+  "description": z.string(),
+}) satisfies z.ZodType<UpdateNoteInput>;
 
 /** Runtime validator for DeleteNoteInput. */
 export const DeleteNoteInputSchema = z.strictObject({
@@ -444,6 +510,15 @@ export const AppointmentPageSchema = z.strictObject({
   "appointments": z.array(AppointmentMetadataSchema).nullable(),
   "total": z.number().int(),
 }) satisfies z.ZodType<AppointmentPage>;
+
+/** Runtime validator for CreateAppointmentInput. */
+export const CreateAppointmentInputSchema = z.strictObject({
+  "title": z.string(),
+  "fromDate": z.string(),
+  "endDate": z.string(),
+  "targetType": z.string(),
+  "targetId": z.string(),
+}) satisfies z.ZodType<CreateAppointmentInput>;
 
 /** Runtime validator for UpdateAppointmentInput. */
 export const UpdateAppointmentInputSchema = z.strictObject({
@@ -479,6 +554,17 @@ export const SalesActivityPageSchema = z.strictObject({
   "activities": z.array(SalesActivityMetadataSchema).nullable(),
   "total": z.number().int(),
 }) satisfies z.ZodType<SalesActivityPage>;
+
+/** Runtime validator for CreateSalesActivityInput. */
+export const CreateSalesActivityInputSchema = z.strictObject({
+  "title": z.string(),
+  "startDate": z.string(),
+  "endDate": z.string(),
+  "targetType": z.string(),
+  "targetId": z.string(),
+  "ownerId": z.string(),
+  "activityTypeId": z.string(),
+}) satisfies z.ZodType<CreateSalesActivityInput>;
 
 /** Runtime validator for UpdateSalesActivityInput. */
 export const UpdateSalesActivityInputSchema = z.strictObject({
