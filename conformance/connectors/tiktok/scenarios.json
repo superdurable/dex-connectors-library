@@ -6825,6 +6825,532 @@
       },
       "name": "updateCampaignStatus-safe-retry-503",
       "operation": "updateCampaignStatus"
+    },
+    {
+      "attempts": 2,
+      "callId": "e5645583-d487-5e22-9142-6147ea8050c3",
+      "exchanges": [
+        {
+          "body": "{\"code\":40100,\"message\":\"rate limited\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ad/create/",
+          "requestBody": {
+            "adgroup_id": "1845123456789012346",
+            "advertiser_id": "1845123456789012344",
+            "creatives": [
+              {
+                "ad_format": "SINGLE_VIDEO",
+                "ad_name": "Example Ad",
+                "ad_text": "Example ad copy",
+                "call_to_action": "LEARN_MORE",
+                "identity_id": "identity-1",
+                "identity_type": "CUSTOMIZED_USER",
+                "image_ids": [
+                  "image-1"
+                ],
+                "landing_page_url": "https://example.com/landing",
+                "video_id": "video-1"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "sample-tiktok-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":{\"ad_ids\":[\"1845123456789012347\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ad/create/",
+          "requestBody": {
+            "adgroup_id": "1845123456789012346",
+            "advertiser_id": "1845123456789012344",
+            "creatives": [
+              {
+                "ad_format": "SINGLE_VIDEO",
+                "ad_name": "Example Ad",
+                "ad_text": "Example ad copy",
+                "call_to_action": "LEARN_MORE",
+                "identity_id": "identity-1",
+                "identity_type": "CUSTOMIZED_USER",
+                "image_ids": [
+                  "image-1"
+                ],
+                "landing_page_url": "https://example.com/landing",
+                "video_id": "video-1"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "sample-tiktok-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "e5645583-d487-5e22-9142-6147ea8050c3",
+          "providerId": "1845123456789012347",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "1845123456789012347"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e5645583-d487-5e22-9142-6147ea8050c3",
+      "input": {
+        "adgroupId": "1845123456789012346",
+        "advertiserId": "1845123456789012344",
+        "callToAction": "LEARN_MORE",
+        "identityId": "identity-1",
+        "identityType": "CUSTOMIZED_USER",
+        "imageId": "image-1",
+        "landingPageUrl": "https://example.com/landing",
+        "name": "Example Ad",
+        "text": "Example ad copy",
+        "videoId": "video-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "RATE_LIMIT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "e5645583-d487-5e22-9142-6147ea8050c3",
+            "state": "canResend"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createAd-body-rate-limit-then-confirmed",
+      "operation": "createAd"
+    },
+    {
+      "attempts": 2,
+      "callId": "27302df0-e624-59c6-90c8-1ca35a1ab537",
+      "exchanges": [
+        {
+          "body": "{\"code\":40100,\"message\":\"rate limited\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/adgroup/create/",
+          "requestBody": {
+            "adgroup_name": "Example Adgroup",
+            "advertiser_id": "1845123456789012344",
+            "billing_event": "OCPM",
+            "budget": 50,
+            "budget_mode": "BUDGET_MODE_TOTAL",
+            "campaign_id": "1845123456789012345",
+            "location_ids": [
+              "1562822"
+            ],
+            "optimization_goal": "CONVERT",
+            "pacing": "PACING_MODE_SMOOTH",
+            "schedule_end_time": "2026-12-20 00:00:00",
+            "schedule_start_time": "2026-11-20 00:00:00",
+            "schedule_type": "SCHEDULE_START_END"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "sample-tiktok-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":{\"adgroup_id\":\"1845123456789012346\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/adgroup/create/",
+          "requestBody": {
+            "adgroup_name": "Example Adgroup",
+            "advertiser_id": "1845123456789012344",
+            "billing_event": "OCPM",
+            "budget": 50,
+            "budget_mode": "BUDGET_MODE_TOTAL",
+            "campaign_id": "1845123456789012345",
+            "location_ids": [
+              "1562822"
+            ],
+            "optimization_goal": "CONVERT",
+            "pacing": "PACING_MODE_SMOOTH",
+            "schedule_end_time": "2026-12-20 00:00:00",
+            "schedule_start_time": "2026-11-20 00:00:00",
+            "schedule_type": "SCHEDULE_START_END"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "sample-tiktok-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "27302df0-e624-59c6-90c8-1ca35a1ab537",
+          "providerId": "1845123456789012346",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "1845123456789012346"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "27302df0-e624-59c6-90c8-1ca35a1ab537",
+      "input": {
+        "advertiserId": "1845123456789012344",
+        "billingEvent": "OCPM",
+        "budget": 50,
+        "budgetMode": "BUDGET_MODE_TOTAL",
+        "campaignId": "1845123456789012345",
+        "locationIds": [
+          "1562822"
+        ],
+        "name": "Example Adgroup",
+        "optimizationGoal": "CONVERT",
+        "pacing": "PACING_MODE_SMOOTH",
+        "scheduleEndTime": "2026-12-20 00:00:00",
+        "scheduleStartTime": "2026-11-20 00:00:00",
+        "scheduleType": "SCHEDULE_START_END"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "RATE_LIMIT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "27302df0-e624-59c6-90c8-1ca35a1ab537",
+            "state": "canResend"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createAdgroup-body-rate-limit-then-confirmed",
+      "operation": "createAdgroup"
+    },
+    {
+      "attempts": 2,
+      "callId": "fdcc718e-d3db-5348-bc01-b6723dac7458",
+      "exchanges": [
+        {
+          "body": "{\"code\":40100,\"message\":\"rate limited\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/campaign/create/",
+          "requestBody": {
+            "advertiser_id": "1845123456789012344",
+            "budget": 50,
+            "budget_mode": "BUDGET_MODE_TOTAL",
+            "campaign_name": "Example Campaign",
+            "objective_type": "LEAD_GENERATION"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "sample-tiktok-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":{\"campaign_id\":\"1845123456789012345\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/campaign/create/",
+          "requestBody": {
+            "advertiser_id": "1845123456789012344",
+            "budget": 50,
+            "budget_mode": "BUDGET_MODE_TOTAL",
+            "campaign_name": "Example Campaign",
+            "objective_type": "LEAD_GENERATION"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "sample-tiktok-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "fdcc718e-d3db-5348-bc01-b6723dac7458",
+          "providerId": "1845123456789012345",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "1845123456789012345"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fdcc718e-d3db-5348-bc01-b6723dac7458",
+      "input": {
+        "advertiserId": "1845123456789012344",
+        "budget": 50,
+        "budgetMode": "BUDGET_MODE_TOTAL",
+        "name": "Example Campaign",
+        "objectiveType": "LEAD_GENERATION"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "RATE_LIMIT",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "fdcc718e-d3db-5348-bc01-b6723dac7458",
+            "state": "canResend"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createCampaign-body-rate-limit-then-confirmed",
+      "operation": "createCampaign"
+    },
+    {
+      "attempts": 3,
+      "callId": "e5645583-d487-5e22-9142-6147ea8050c3",
+      "exchanges": [
+        {
+          "body": "{\"code\":0,\"data\":{\"ad_ids\":[\"1845123456789012347\",\"1845123456789012348\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ad/create/",
+          "requestBody": {
+            "adgroup_id": "1845123456789012346",
+            "advertiser_id": "1845123456789012344",
+            "creatives": [
+              {
+                "ad_format": "SINGLE_VIDEO",
+                "ad_name": "Example Ad",
+                "ad_text": "Example ad copy",
+                "call_to_action": "LEARN_MORE",
+                "identity_id": "identity-1",
+                "identity_type": "CUSTOMIZED_USER",
+                "image_ids": [
+                  "image-1"
+                ],
+                "landing_page_url": "https://example.com/landing",
+                "video_id": "video-1"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "sample-tiktok-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":{\"ad_ids\":[\"1845123456789012347\",\"1845123456789012348\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ad/create/",
+          "requestBody": {
+            "adgroup_id": "1845123456789012346",
+            "advertiser_id": "1845123456789012344",
+            "creatives": [
+              {
+                "ad_format": "SINGLE_VIDEO",
+                "ad_name": "Example Ad",
+                "ad_text": "Example ad copy",
+                "call_to_action": "LEARN_MORE",
+                "identity_id": "identity-1",
+                "identity_type": "CUSTOMIZED_USER",
+                "image_ids": [
+                  "image-1"
+                ],
+                "landing_page_url": "https://example.com/landing",
+                "video_id": "video-1"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "sample-tiktok-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"code\":0,\"data\":{\"ad_ids\":[\"1845123456789012347\",\"1845123456789012348\"]}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/ad/create/",
+          "requestBody": {
+            "adgroup_id": "1845123456789012346",
+            "advertiser_id": "1845123456789012344",
+            "creatives": [
+              {
+                "ad_format": "SINGLE_VIDEO",
+                "ad_name": "Example Ad",
+                "ad_text": "Example ad copy",
+                "call_to_action": "LEARN_MORE",
+                "identity_id": "identity-1",
+                "identity_type": "CUSTOMIZED_USER",
+                "image_ids": [
+                  "image-1"
+                ],
+                "landing_page_url": "https://example.com/landing",
+                "video_id": "video-1"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Access-Token": [
+              "sample-tiktok-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "uncertain",
+        "failureKind": "PROTOCOL",
+        "heartbeat": {
+          "attempt": 3,
+          "callId": "e5645583-d487-5e22-9142-6147ea8050c3",
+          "sendCount": 3,
+          "state": "claimed"
+        },
+        "output": {
+          "id": ""
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": true
+      },
+      "idempotencyKey": "e5645583-d487-5e22-9142-6147ea8050c3",
+      "input": {
+        "adgroupId": "1845123456789012346",
+        "advertiserId": "1845123456789012344",
+        "callToAction": "LEARN_MORE",
+        "identityId": "identity-1",
+        "identityType": "CUSTOMIZED_USER",
+        "imageId": "image-1",
+        "landingPageUrl": "https://example.com/landing",
+        "name": "Example Ad",
+        "text": "Example ad copy",
+        "videoId": "video-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "PROTOCOL",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "e5645583-d487-5e22-9142-6147ea8050c3",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "PROTOCOL",
+          "heartbeat": {
+            "attempt": 2,
+            "callId": "e5645583-d487-5e22-9142-6147ea8050c3",
+            "sendCount": 2,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createAd-ambiguous-id-list",
+      "operation": "createAd"
     }
   ],
   "schemaVersion": 1

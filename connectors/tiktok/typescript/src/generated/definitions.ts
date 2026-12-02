@@ -2,12 +2,343 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "tiktok-business";
 /** Provider identity for named connections. */
 export const ProviderID = "tiktok-business";
+
+/** Branch IDs for createAd. */
+export const CreateAdBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** TikTok created the ad and returned its ID. */
+export const CreateAdBranchCreated = CreateAdBranch.Created;
+/** TikTok conclusively rejected the create. */
+export const CreateAdBranchProviderRejected = CreateAdBranch.ProviderRejected;
+/** TikTok may have created the ad but no ID was confirmed after the send cap. */
+export const CreateAdBranchUncertain = CreateAdBranch.Uncertain;
+/** Local input, credentials, or checkpoint are invalid. */
+export const CreateAdBranchDefect = CreateAdBranch.Defect;
+/** Manifest definition for createAd. */
+export const CreateAdDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createAd" },
+  branches: [
+    { id: "created", description: "TikTok created the ad and returned its ID." },
+    { id: "providerRejected", description: "TikTok conclusively rejected the create.", optional: true },
+    { id: "uncertain", description: "TikTok may have created the ad but no ID was confirmed after the send cap.", optional: true },
+    { id: "defect", description: "Local input, credentials, or checkpoint are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createAd. */
+export const CreateAdMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateAd. */
+export const UpdateAdBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** TikTok confirmed the ad update. */
+export const UpdateAdBranchUpdated = UpdateAdBranch.Updated;
+/** TikTok conclusively rejected the update. */
+export const UpdateAdBranchProviderRejected = UpdateAdBranch.ProviderRejected;
+/** TikTok returned malformed or oversized JSON. */
+export const UpdateAdBranchInvalidResponse = UpdateAdBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateAdBranchDefect = UpdateAdBranch.Defect;
+/** Manifest definition for updateAd. */
+export const UpdateAdDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateAd" },
+  branches: [
+    { id: "updated", description: "TikTok confirmed the ad update." },
+    { id: "providerRejected", description: "TikTok conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "TikTok returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateAd. */
+export const UpdateAdMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createAdgroup. */
+export const CreateAdgroupBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** TikTok created the ad group and returned its ID. */
+export const CreateAdgroupBranchCreated = CreateAdgroupBranch.Created;
+/** TikTok conclusively rejected the create. */
+export const CreateAdgroupBranchProviderRejected = CreateAdgroupBranch.ProviderRejected;
+/** TikTok may have created the ad group but no ID was confirmed after the send cap. */
+export const CreateAdgroupBranchUncertain = CreateAdgroupBranch.Uncertain;
+/** Local input, credentials, or checkpoint are invalid. */
+export const CreateAdgroupBranchDefect = CreateAdgroupBranch.Defect;
+/** Manifest definition for createAdgroup. */
+export const CreateAdgroupDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createAdgroup" },
+  branches: [
+    { id: "created", description: "TikTok created the ad group and returned its ID." },
+    { id: "providerRejected", description: "TikTok conclusively rejected the create.", optional: true },
+    { id: "uncertain", description: "TikTok may have created the ad group but no ID was confirmed after the send cap.", optional: true },
+    { id: "defect", description: "Local input, credentials, or checkpoint are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createAdgroup. */
+export const CreateAdgroupMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateAdgroup. */
+export const UpdateAdgroupBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** TikTok confirmed the ad group update. */
+export const UpdateAdgroupBranchUpdated = UpdateAdgroupBranch.Updated;
+/** TikTok conclusively rejected the update. */
+export const UpdateAdgroupBranchProviderRejected = UpdateAdgroupBranch.ProviderRejected;
+/** TikTok returned malformed or oversized JSON. */
+export const UpdateAdgroupBranchInvalidResponse = UpdateAdgroupBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateAdgroupBranchDefect = UpdateAdgroupBranch.Defect;
+/** Manifest definition for updateAdgroup. */
+export const UpdateAdgroupDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateAdgroup" },
+  branches: [
+    { id: "updated", description: "TikTok confirmed the ad group update." },
+    { id: "providerRejected", description: "TikTok conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "TikTok returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateAdgroup. */
+export const UpdateAdgroupMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createCampaign. */
+export const CreateCampaignBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** TikTok created the campaign and returned its ID. */
+export const CreateCampaignBranchCreated = CreateCampaignBranch.Created;
+/** TikTok conclusively rejected the create. */
+export const CreateCampaignBranchProviderRejected = CreateCampaignBranch.ProviderRejected;
+/** TikTok may have created the campaign but no ID was confirmed after the send cap. */
+export const CreateCampaignBranchUncertain = CreateCampaignBranch.Uncertain;
+/** Local input, credentials, or checkpoint are invalid. */
+export const CreateCampaignBranchDefect = CreateCampaignBranch.Defect;
+/** Manifest definition for createCampaign. */
+export const CreateCampaignDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCampaign" },
+  branches: [
+    { id: "created", description: "TikTok created the campaign and returned its ID." },
+    { id: "providerRejected", description: "TikTok conclusively rejected the create.", optional: true },
+    { id: "uncertain", description: "TikTok may have created the campaign but no ID was confirmed after the send cap.", optional: true },
+    { id: "defect", description: "Local input, credentials, or checkpoint are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCampaign. */
+export const CreateCampaignMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCampaign. */
+export const UpdateCampaignBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** TikTok confirmed the campaign update. */
+export const UpdateCampaignBranchUpdated = UpdateCampaignBranch.Updated;
+/** TikTok conclusively rejected the update. */
+export const UpdateCampaignBranchProviderRejected = UpdateCampaignBranch.ProviderRejected;
+/** TikTok returned malformed or oversized JSON. */
+export const UpdateCampaignBranchInvalidResponse = UpdateCampaignBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateCampaignBranchDefect = UpdateCampaignBranch.Defect;
+/** Manifest definition for updateCampaign. */
+export const UpdateCampaignDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCampaign" },
+  branches: [
+    { id: "updated", description: "TikTok confirmed the campaign update." },
+    { id: "providerRejected", description: "TikTok conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "TikTok returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCampaign. */
+export const UpdateCampaignMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCampaignStatus. */
+export const UpdateCampaignStatusBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** TikTok confirmed the campaign status. */
+export const UpdateCampaignStatusBranchUpdated = UpdateCampaignStatusBranch.Updated;
+/** TikTok conclusively rejected the status change. */
+export const UpdateCampaignStatusBranchProviderRejected = UpdateCampaignStatusBranch.ProviderRejected;
+/** TikTok returned malformed or oversized JSON. */
+export const UpdateCampaignStatusBranchInvalidResponse = UpdateCampaignStatusBranch.InvalidResponse;
+/** Advertiser ID, campaign ID, status, or credentials are invalid. */
+export const UpdateCampaignStatusBranchDefect = UpdateCampaignStatusBranch.Defect;
+/** Manifest definition for updateCampaignStatus. */
+export const UpdateCampaignStatusDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCampaignStatus" },
+  branches: [
+    { id: "updated", description: "TikTok confirmed the campaign status." },
+    { id: "providerRejected", description: "TikTok conclusively rejected the status change.", optional: true },
+    { id: "invalidResponse", description: "TikTok returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Advertiser ID, campaign ID, status, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCampaignStatus. */
+export const UpdateCampaignStatusMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateAdgroupStatus. */
+export const UpdateAdgroupStatusBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** TikTok confirmed the adgroup status. */
+export const UpdateAdgroupStatusBranchUpdated = UpdateAdgroupStatusBranch.Updated;
+/** TikTok conclusively rejected the status change. */
+export const UpdateAdgroupStatusBranchProviderRejected = UpdateAdgroupStatusBranch.ProviderRejected;
+/** TikTok returned malformed or oversized JSON. */
+export const UpdateAdgroupStatusBranchInvalidResponse = UpdateAdgroupStatusBranch.InvalidResponse;
+/** Advertiser ID, adgroup ID, status, or credentials are invalid. */
+export const UpdateAdgroupStatusBranchDefect = UpdateAdgroupStatusBranch.Defect;
+/** Manifest definition for updateAdgroupStatus. */
+export const UpdateAdgroupStatusDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateAdgroupStatus" },
+  branches: [
+    { id: "updated", description: "TikTok confirmed the adgroup status." },
+    { id: "providerRejected", description: "TikTok conclusively rejected the status change.", optional: true },
+    { id: "invalidResponse", description: "TikTok returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Advertiser ID, adgroup ID, status, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateAdgroupStatus. */
+export const UpdateAdgroupStatusMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateAdStatus. */
+export const UpdateAdStatusBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** TikTok confirmed the ad status. */
+export const UpdateAdStatusBranchUpdated = UpdateAdStatusBranch.Updated;
+/** TikTok conclusively rejected the status change. */
+export const UpdateAdStatusBranchProviderRejected = UpdateAdStatusBranch.ProviderRejected;
+/** TikTok returned malformed or oversized JSON. */
+export const UpdateAdStatusBranchInvalidResponse = UpdateAdStatusBranch.InvalidResponse;
+/** Advertiser ID, ad ID, status, or credentials are invalid. */
+export const UpdateAdStatusBranchDefect = UpdateAdStatusBranch.Defect;
+/** Manifest definition for updateAdStatus. */
+export const UpdateAdStatusDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateAdStatus" },
+  branches: [
+    { id: "updated", description: "TikTok confirmed the ad status." },
+    { id: "providerRejected", description: "TikTok conclusively rejected the status change.", optional: true },
+    { id: "invalidResponse", description: "TikTok returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Advertiser ID, ad ID, status, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateAdStatus. */
+export const UpdateAdStatusMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listAdgroups. */
+export const ListAdgroupsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** TikTok returned an ad group page. */
+export const ListAdgroupsBranchListed = ListAdgroupsBranch.Listed;
+/** TikTok conclusively rejected the query or token. */
+export const ListAdgroupsBranchProviderRejected = ListAdgroupsBranch.ProviderRejected;
+/** TikTok returned malformed or oversized JSON. */
+export const ListAdgroupsBranchInvalidResponse = ListAdgroupsBranch.InvalidResponse;
+/** Advertiser ID or pagination is invalid. */
+export const ListAdgroupsBranchDefect = ListAdgroupsBranch.Defect;
+/** Manifest definition for listAdgroups. */
+export const ListAdgroupsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAdgroups" },
+  branches: [
+    { id: "listed", description: "TikTok returned an ad group page." },
+    { id: "providerRejected", description: "TikTok conclusively rejected the query or token.", optional: true },
+    { id: "invalidResponse", description: "TikTok returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Advertiser ID or pagination is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAdgroups. */
+export const ListAdgroupsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listAds. */
+export const ListAdsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** TikTok returned an ad page. */
+export const ListAdsBranchListed = ListAdsBranch.Listed;
+/** TikTok conclusively rejected the query or token. */
+export const ListAdsBranchProviderRejected = ListAdsBranch.ProviderRejected;
+/** TikTok returned malformed or oversized JSON. */
+export const ListAdsBranchInvalidResponse = ListAdsBranch.InvalidResponse;
+/** Advertiser ID or pagination is invalid. */
+export const ListAdsBranchDefect = ListAdsBranch.Defect;
+/** Manifest definition for listAds. */
+export const ListAdsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAds" },
+  branches: [
+    { id: "listed", description: "TikTok returned an ad page." },
+    { id: "providerRejected", description: "TikTok conclusively rejected the query or token.", optional: true },
+    { id: "invalidResponse", description: "TikTok returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Advertiser ID or pagination is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAds. */
+export const ListAdsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
 /** Branch IDs for listCampaigns. */
 export const ListCampaignsBranch = {

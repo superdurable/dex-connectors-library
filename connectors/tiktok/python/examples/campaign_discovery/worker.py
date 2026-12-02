@@ -13,6 +13,19 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.tiktok import new_project_connection
 
 from .flow import CONNECTION_NAME, CampaignDiscoveryFlow
+from .operations import (
+    CreateAdFlow,
+    CreateAdgroupFlow,
+    CreateCampaignFlow,
+    ListAdgroupsFlow,
+    ListAdsFlow,
+    UpdateAdFlow,
+    UpdateAdgroupFlow,
+    UpdateAdgroupStatusFlow,
+    UpdateAdStatusFlow,
+    UpdateCampaignFlow,
+    UpdateCampaignStatusFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +35,23 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([CampaignDiscoveryFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                CampaignDiscoveryFlow(connection),
+                CreateAdFlow(connection),
+                UpdateAdFlow(connection),
+                CreateAdgroupFlow(connection),
+                UpdateAdgroupFlow(connection),
+                CreateCampaignFlow(connection),
+                UpdateCampaignFlow(connection),
+                UpdateCampaignStatusFlow(connection),
+                UpdateAdgroupStatusFlow(connection),
+                UpdateAdStatusFlow(connection),
+                ListAdgroupsFlow(connection),
+                ListAdsFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-tiktok-campaign-discovery-blobs"),

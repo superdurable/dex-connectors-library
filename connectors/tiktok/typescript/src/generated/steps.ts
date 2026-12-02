@@ -2,10 +2,336 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListCampaignsInput, CampaignsPage } from './models.js';
+import type { CreateAdInput, AdWriteResult, UpdateAdInput, CreateAdgroupInput, AdgroupWriteResult, UpdateAdgroupInput, CreateCampaignInput, CampaignWriteResult, UpdateCampaignInput, UpdateCampaignStatusInput, AdvertisingStatusResult, UpdateAdgroupStatusInput, UpdateAdStatusInput, ListAdgroupsInput, AdgroupsPage, ListAdsInput, AdsPage, ListCampaignsInput, CampaignsPage } from './models.js';
+
+/** Configuration for the createAd connector Step. */
+export interface CreateAdStepConfig<StepInput, OperationInput = CreateAdInput, OperationOutput = AdWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createAd(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** TikTok created the ad and returned its ID. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok conclusively rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok may have created the ad but no ID was confirmed after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input, credentials, or checkpoint are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createAd Step from a named connection. */
+export function newCreateAdStep<StepInput, OperationInput = CreateAdInput, OperationOutput = AdWriteResult>(configuration: CreateAdStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createAd(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateAd connector Step. */
+export interface UpdateAdStepConfig<StepInput, OperationInput = UpdateAdInput, OperationOutput = AdWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateAd(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** TikTok confirmed the ad update. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok conclusively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateAd Step from a named connection. */
+export function newUpdateAdStep<StepInput, OperationInput = UpdateAdInput, OperationOutput = AdWriteResult>(configuration: UpdateAdStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateAd(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createAdgroup connector Step. */
+export interface CreateAdgroupStepConfig<StepInput, OperationInput = CreateAdgroupInput, OperationOutput = AdgroupWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createAdgroup(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** TikTok created the ad group and returned its ID. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok conclusively rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok may have created the ad group but no ID was confirmed after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input, credentials, or checkpoint are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createAdgroup Step from a named connection. */
+export function newCreateAdgroupStep<StepInput, OperationInput = CreateAdgroupInput, OperationOutput = AdgroupWriteResult>(configuration: CreateAdgroupStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createAdgroup(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateAdgroup connector Step. */
+export interface UpdateAdgroupStepConfig<StepInput, OperationInput = UpdateAdgroupInput, OperationOutput = AdgroupWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateAdgroup(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** TikTok confirmed the ad group update. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok conclusively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateAdgroup Step from a named connection. */
+export function newUpdateAdgroupStep<StepInput, OperationInput = UpdateAdgroupInput, OperationOutput = AdgroupWriteResult>(configuration: UpdateAdgroupStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateAdgroup(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createCampaign connector Step. */
+export interface CreateCampaignStepConfig<StepInput, OperationInput = CreateCampaignInput, OperationOutput = CampaignWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createCampaign(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** TikTok created the campaign and returned its ID. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok conclusively rejected the create. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok may have created the campaign but no ID was confirmed after the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input, credentials, or checkpoint are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createCampaign Step from a named connection. */
+export function newCreateCampaignStep<StepInput, OperationInput = CreateCampaignInput, OperationOutput = CampaignWriteResult>(configuration: CreateCampaignStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createCampaign(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateCampaign connector Step. */
+export interface UpdateCampaignStepConfig<StepInput, OperationInput = UpdateCampaignInput, OperationOutput = CampaignWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateCampaign(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** TikTok confirmed the campaign update. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok conclusively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateCampaign Step from a named connection. */
+export function newUpdateCampaignStep<StepInput, OperationInput = UpdateCampaignInput, OperationOutput = CampaignWriteResult>(configuration: UpdateCampaignStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateCampaign(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateCampaignStatus connector Step. */
+export interface UpdateCampaignStatusStepConfig<StepInput, OperationInput = UpdateCampaignStatusInput, OperationOutput = AdvertisingStatusResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateCampaignStatus(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** TikTok confirmed the campaign status. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok conclusively rejected the status change. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Advertiser ID, campaign ID, status, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateCampaignStatus Step from a named connection. */
+export function newUpdateCampaignStatusStep<StepInput, OperationInput = UpdateCampaignStatusInput, OperationOutput = AdvertisingStatusResult>(configuration: UpdateCampaignStatusStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateCampaignStatus(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateAdgroupStatus connector Step. */
+export interface UpdateAdgroupStatusStepConfig<StepInput, OperationInput = UpdateAdgroupStatusInput, OperationOutput = AdvertisingStatusResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateAdgroupStatus(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** TikTok confirmed the adgroup status. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok conclusively rejected the status change. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Advertiser ID, adgroup ID, status, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateAdgroupStatus Step from a named connection. */
+export function newUpdateAdgroupStatusStep<StepInput, OperationInput = UpdateAdgroupStatusInput, OperationOutput = AdvertisingStatusResult>(configuration: UpdateAdgroupStatusStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateAdgroupStatus(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateAdStatus connector Step. */
+export interface UpdateAdStatusStepConfig<StepInput, OperationInput = UpdateAdStatusInput, OperationOutput = AdvertisingStatusResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateAdStatus(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** TikTok confirmed the ad status. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok conclusively rejected the status change. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** TikTok returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Advertiser ID, ad ID, status, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateAdStatus Step from a named connection. */
+export function newUpdateAdStatusStep<StepInput, OperationInput = UpdateAdStatusInput, OperationOutput = AdvertisingStatusResult>(configuration: UpdateAdStatusStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateAdStatus(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listAdgroups connector Step. */
+export interface ListAdgroupsStepConfig<StepInput, OperationInput = ListAdgroupsInput, OperationOutput = AdgroupsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAdgroups(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** TikTok returned an ad group page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** TikTok conclusively rejected the query or token. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** TikTok returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Advertiser ID or pagination is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAdgroups Step from a named connection. */
+export function newListAdgroupsStep<StepInput, OperationInput = ListAdgroupsInput, OperationOutput = AdgroupsPage>(configuration: ListAdgroupsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAdgroups(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listAds connector Step. */
+export interface ListAdsStepConfig<StepInput, OperationInput = ListAdsInput, OperationOutput = AdsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listAds(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** TikTok returned an ad page. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** TikTok conclusively rejected the query or token. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** TikTok returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Advertiser ID or pagination is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listAds Step from a named connection. */
+export function newListAdsStep<StepInput, OperationInput = ListAdsInput, OperationOutput = AdsPage>(configuration: ListAdsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listAds(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the listCampaigns connector Step. */
 export interface ListCampaignsStepConfig<StepInput, OperationInput = ListCampaignsInput, OperationOutput = CampaignsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

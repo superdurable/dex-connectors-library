@@ -11,14 +11,14 @@ spec:
   provider: tiktok-business
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-tiktok-business
-      operations: [listCampaigns]
+      operations: [listCampaigns, createAd, updateAd, createAdgroup, updateAdgroup, createCampaign, updateCampaign, updateCampaignStatus, updateAdgroupStatus, updateAdStatus, listAdgroups, listAds]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-tiktok-business'
-      operations: [listCampaigns]
+      operations: [listCampaigns, createAd, updateAd, createAdgroup, updateAdgroup, createCampaign, updateCampaign, updateCampaignStatus, updateAdgroupStatus, updateAdStatus, listAdgroups, listAds]
       triggers: []
   codegen:
     go:

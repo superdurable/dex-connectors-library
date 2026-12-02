@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import urlencode
 
 import httpx
@@ -18,6 +18,7 @@ from dex_connectors.sdk import (
     FailureKind,
     QueryAttempt,
     QueryDefinition,
+    ReauthorizationRequiredError,
     Receipt,
 )
 from dex_connectors.sdk.providerhttp import (
@@ -35,6 +36,21 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import LIST_CAMPAIGNS_DEFINITION
 from .models import CampaignMetadata, CampaignsPage, ListCampaignsInput
+
+if TYPE_CHECKING:
+    from .operations import (
+        CreateAdgroupOperation,
+        CreateAdOperation,
+        CreateCampaignOperation,
+        ListAdgroupsOperation,
+        ListAdsOperation,
+        UpdateAdgroupOperation,
+        UpdateAdgroupStatusOperation,
+        UpdateAdOperation,
+        UpdateAdStatusOperation,
+        UpdateCampaignOperation,
+        UpdateCampaignStatusOperation,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -78,12 +94,23 @@ def _is_system_error_code(code: int) -> bool:
 
 
 def _decode_page(body: bytes, requested_page: int, page_size: int) -> tuple[CampaignsPage, int]:
+    records, total_pages, code = _decode_listing(body, requested_page, page_size, "campaign")
+    if code:
+        return CampaignsPage(), code
+    return CampaignsPage(
+        tuple(CampaignMetadata(*record) for record in records), requested_page, total_pages
+    ), 0
+
+
+def _decode_listing(
+    body: bytes, requested_page: int, page_size: int, resource: str
+) -> tuple[list[tuple[str, str]], int, int]:
     """Return the page for body code zero, otherwise the nonzero API code."""
     raw: Any = json.loads(body)
     if not isinstance(raw, dict) or type(raw.get("code")) is not int:
         raise ValueError("missing API code")
     if raw["code"] != 0:
-        return CampaignsPage(), raw["code"]
+        return [], 0, raw["code"]
     data = raw.get("data")
     if not isinstance(data, dict):
         raise ValueError("missing campaign data")
@@ -101,21 +128,21 @@ def _decode_page(body: bytes, requested_page: int, page_size: int) -> tuple[Camp
         or not 0 <= total_pages <= 1_000_000
     ):
         raise ValueError("invalid campaign pagination")
-    campaigns: list[CampaignMetadata] = []
+    records: list[tuple[str, str]] = []
     seen: set[str] = set()
     for entry in entries:
         if not isinstance(entry, dict):
             raise ValueError("invalid campaign")
-        campaign_id = entry.get("campaign_id")
-        name = entry.get("campaign_name")
-        if not _valid_decimal_id(campaign_id) or not isinstance(name, str) or not name.strip():
+        identifier = entry.get(resource + "_id")
+        name = entry.get(resource + "_name")
+        if not _valid_decimal_id(identifier) or not isinstance(name, str) or not name.strip():
             raise ValueError("invalid campaign")
-        assert isinstance(campaign_id, str)
-        if campaign_id in seen:
+        assert isinstance(identifier, str)
+        if identifier in seen:
             raise ValueError("duplicate campaign")
-        seen.add(campaign_id)
-        campaigns.append(CampaignMetadata(campaign_id, name))
-    return CampaignsPage(tuple(campaigns), requested_page, total_pages), 0
+        seen.add(identifier)
+        records.append((identifier, name))
+    return records, total_pages, 0
 
 
 class Client:
@@ -141,19 +168,80 @@ class Client:
         """Bind the listCampaigns Query to this client."""
         return ListCampaignsOperation(self)
 
+    def create_ad(self) -> CreateAdOperation:
+        """Create a regular single-video ad."""
+        from .operations import CreateAdOperation
+
+        return CreateAdOperation(self)
+
+    def update_ad(self) -> UpdateAdOperation:
+        """Replace an ad's name or text."""
+        from .operations import UpdateAdOperation
+
+        return UpdateAdOperation(self)
+
+    def create_adgroup(self) -> CreateAdgroupOperation:
+        """Create a regular ad group."""
+        from .operations import CreateAdgroupOperation
+
+        return CreateAdgroupOperation(self)
+
+    def update_adgroup(self) -> UpdateAdgroupOperation:
+        """Replace an ad group name or budget."""
+        from .operations import UpdateAdgroupOperation
+
+        return UpdateAdgroupOperation(self)
+
+    def create_campaign(self) -> CreateCampaignOperation:
+        """Create a regular campaign."""
+        from .operations import CreateCampaignOperation
+
+        return CreateCampaignOperation(self)
+
+    def update_campaign(self) -> UpdateCampaignOperation:
+        """Replace a campaign name or budget."""
+        from .operations import UpdateCampaignOperation
+
+        return UpdateCampaignOperation(self)
+
+    def update_campaign_status(self) -> UpdateCampaignStatusOperation:
+        """Set a campaign status."""
+        from .operations import UpdateCampaignStatusOperation
+
+        return UpdateCampaignStatusOperation(self)
+
+    def update_adgroup_status(self) -> UpdateAdgroupStatusOperation:
+        """Set an ad group status."""
+        from .operations import UpdateAdgroupStatusOperation
+
+        return UpdateAdgroupStatusOperation(self)
+
+    def update_ad_status(self) -> UpdateAdStatusOperation:
+        """Set an ad status."""
+        from .operations import UpdateAdStatusOperation
+
+        return UpdateAdStatusOperation(self)
+
+    def list_adgroups(self) -> ListAdgroupsOperation:
+        """Read one page of ad groups."""
+        from .operations import ListAdgroupsOperation
+
+        return ListAdgroupsOperation(self)
+
+    def list_ads(self) -> ListAdsOperation:
+        """Read one page of ads."""
+        from .operations import ListAdsOperation
+
+        return ListAdsOperation(self)
+
     async def aclose(self) -> None:
         """Close the transport after Worker shutdown when this client owns it."""
         if self._owns_client:
             await self.http_client.aclose()
 
-    async def _get(self, call: Call, advertiser_id: str, page: int, page_size: int) -> _Exchange:
-        try:
-            credentials = await self.credentials.resolve(call)
-            token = credentials.access_token.reveal()
-        except (ValueError, LookupError, OSError, AttributeError):
-            return _Exchange(error="credential")
-        if not is_header_safe_credential(token):
-            return _Exchange(error="credential")
+    async def _get(
+        self, call: Call, advertiser_id: str, page: int, page_size: int, resource: str = "campaign"
+    ) -> _Exchange:
         query = urlencode(
             sorted(
                 {
@@ -163,12 +251,35 @@ class Client:
                 }.items()
             )
         )
+        return await self._request(call, "GET", "/" + resource + "/get/?" + query)
+
+    async def _request(
+        self, call: Call, method: str, path: str, body: bytes | None = None, deadline: datetime | None = None
+    ) -> _Exchange:
+        try:
+            credentials = await self.credentials.resolve(call)
+            token = credentials.access_token.reveal()
+        except (ValueError, LookupError, OSError, AttributeError, ReauthorizationRequiredError):
+            return _Exchange(error="credential")
+        if not is_header_safe_credential(token):
+            return _Exchange(error="credential")
+        headers = {"Accept": "application/json", "Access-Token": token}
+        if body is not None:
+            headers["Content-Type"] = "application/json"
         try:
             request = self.http_client.build_request(
-                "GET",
-                self.base_url + "/campaign/get/?" + query,
-                headers={"Accept": "application/json", "Access-Token": token},
+                method,
+                self.base_url + path,
+                headers=headers,
+                content=body,
             )
+            if deadline is not None:
+                remaining = max(0, (deadline - datetime.now(UTC)).total_seconds())
+                configured = request.extensions.get("timeout", {})
+                request.extensions["timeout"] = {
+                    phase: min(configured.get(phase) or remaining, remaining)
+                    for phase in ("connect", "read", "write", "pool")
+                }
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):
             return _Exchange(error="request")

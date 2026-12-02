@@ -64,6 +64,196 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** CreateAdInput creates one regular single-video ad. */
+export interface CreateAdInput {
+  /** AdvertiserID is the decimal ad account ID. */
+  "advertiserId": string;
+  /** AdgroupID is the parent ad group ID. */
+  "adgroupId": string;
+  /** Name is the ad display name. */
+  "name": string;
+  /** Text is the visible ad copy. */
+  "text": string;
+  /** VideoID identifies a video uploaded to TikTok's creative library. */
+  "videoId": string;
+  /** ImageID identifies the video's cover image. */
+  "imageId": string;
+  /** IdentityID is the authorized TikTok identity. */
+  "identityId": string;
+  /** IdentityType is the provider identity type, such as CUSTOMIZED_USER. */
+  "identityType": string;
+  /** CallToAction is a provider CTA such as LEARN_MORE. */
+  "callToAction": string;
+  /** LandingPageURL is the public HTTPS destination without credentials. */
+  "landingPageUrl": string;
+}
+/** AdWriteResult identifies a confirmed ad write. */
+export interface AdWriteResult {
+  /** ID is the created or updated ad ID. */
+  "id": string;
+}
+/** UpdateAdInput patches one regular ad's name or text. */
+export interface UpdateAdInput {
+  /** AdvertiserID is the decimal ad account ID. */
+  "advertiserId": string;
+  /** AdgroupID is the parent ad group ID. */
+  "adgroupId": string;
+  /** AdID is the selected ad ID. */
+  "adId": string;
+  /** Name is an optional replacement display name. */
+  "name"?: string | undefined;
+  /** Text is optional replacement ad copy. */
+  "text"?: string | undefined;
+}
+/** CreateAdgroupInput creates one regular ad group. */
+export interface CreateAdgroupInput {
+  /** AdvertiserID is the decimal ad account ID. */
+  "advertiserId": string;
+  /** CampaignID is the parent campaign ID. */
+  "campaignId": string;
+  /** Name is the ad group display name. */
+  "name": string;
+  /** BillingEvent is TikTok's billing event. */
+  "billingEvent": string;
+  /** Budget is the ad group budget in advertiser currency. */
+  "budget": number;
+  /** BudgetMode is the TikTok budget mode. */
+  "budgetMode": string;
+  /** OptimizationGoal is TikTok's optimization goal. */
+  "optimizationGoal": string;
+  /** Pacing is TikTok's delivery pacing mode. */
+  "pacing": string;
+  /** ScheduleStartTime is the provider-formatted start time. */
+  "scheduleStartTime": string;
+  /** ScheduleEndTime is the optional provider-formatted end time. */
+  "scheduleEndTime"?: string | undefined;
+  /** ScheduleType is TikTok's delivery schedule type. */
+  "scheduleType": string;
+  /** LocationIDs are optional TikTok target region IDs. */
+  "locationIds"?: Array<string> | undefined;
+}
+/** AdgroupWriteResult identifies a confirmed ad group write. */
+export interface AdgroupWriteResult {
+  /** ID is the created or updated ad group ID. */
+  "id": string;
+}
+/** UpdateAdgroupInput replaces selected ad group settings. */
+export interface UpdateAdgroupInput {
+  /** AdvertiserID is the decimal ad account ID. */
+  "advertiserId": string;
+  /** AdgroupID is the decimal ad group ID. */
+  "adgroupId": string;
+  /** Name is an optional replacement display name; nil leaves it unchanged. */
+  "name"?: string | undefined;
+  /** Budget is an optional replacement amount in advertiser currency; nil leaves it unchanged. */
+  "budget"?: number | undefined;
+}
+/** CreateCampaignInput creates one regular campaign with the minimum provider fields. */
+export interface CreateCampaignInput {
+  /** AdvertiserID is the decimal ad account ID. */
+  "advertiserId": string;
+  /** Name is the campaign display name. */
+  "name": string;
+  /** ObjectiveType is a TikTok objective such as LEAD_GENERATION. */
+  "objectiveType": string;
+  /** BudgetMode is a TikTok mode such as BUDGET_MODE_TOTAL; blank omits campaign-level budgeting. */
+  "budgetMode"?: string | undefined;
+  /** Budget is the campaign budget in advertiser currency; zero omits it. */
+  "budget"?: number | undefined;
+}
+/** CampaignWriteResult identifies a confirmed campaign write without account details. */
+export interface CampaignWriteResult {
+  /** ID is the created or updated campaign ID. */
+  "id": string;
+}
+/** UpdateCampaignInput replaces selected campaign settings. */
+export interface UpdateCampaignInput {
+  /** AdvertiserID is the decimal ad account ID. */
+  "advertiserId": string;
+  /** CampaignID is the decimal campaign ID. */
+  "campaignId": string;
+  /** Name is an optional replacement display name; nil leaves it unchanged. */
+  "name"?: string | undefined;
+  /** Budget is an optional replacement amount in advertiser currency; nil leaves it unchanged. */
+  "budget"?: number | undefined;
+}
+/** UpdateCampaignStatusInput sets one campaign's operation status. */
+export interface UpdateCampaignStatusInput {
+  /** AdvertiserID is the decimal ad account ID. */
+  "advertiserId": string;
+  /** CampaignID is the decimal campaign ID. */
+  "campaignId": string;
+  /** OperationStatus is ENABLE, DISABLE, or DELETE. */
+  "operationStatus": string;
+}
+/** AdvertisingStatusResult identifies a confirmed status change without account details. */
+export interface AdvertisingStatusResult {
+  /** ResourceID is the selected campaign, ad group, or ad ID. */
+  "resourceId": string;
+  /** OperationStatus is the requested final status. */
+  "operationStatus": string;
+}
+/** UpdateAdgroupStatusInput sets one ad group's operation status. */
+export interface UpdateAdgroupStatusInput {
+  /** AdvertiserID is the decimal ad account ID. */
+  "advertiserId": string;
+  /** AdgroupID is the decimal ad group ID. */
+  "adgroupId": string;
+  /** OperationStatus is ENABLE, DISABLE, or DELETE. */
+  "operationStatus": string;
+}
+/** UpdateAdStatusInput sets one ad's operation status. */
+export interface UpdateAdStatusInput {
+  /** AdvertiserID is the decimal ad account ID. */
+  "advertiserId": string;
+  /** AdID is the decimal ad ID. */
+  "adId": string;
+  /** OperationStatus is ENABLE, DISABLE, or DELETE. */
+  "operationStatus": string;
+}
+/** ListAdgroupsInput selects one advertiser ad group page. */
+export interface ListAdgroupsInput {
+  /** AdvertiserID is the decimal ad account ID from TikTok Ads Manager. */
+  "advertiserId": string;
+  /** Page starts at one; zero uses one. */
+  "page"?: number | undefined;
+  /** PageSize accepts 1 through 1000 campaigns; zero uses ten. */
+  "pageSize"?: number | undefined;
+}
+/** AdvertisingResourceMetadata contains one TikTok ad group or ad identity. */
+export interface AdvertisingResourceMetadata {
+  /** ID is the decimal resource ID. */
+  "id": string;
+  /** Name is the provider's display name. */
+  "name": string;
+}
+/** AdgroupsPage contains one bounded ad group page. */
+export interface AdgroupsPage {
+  /** Adgroups are the identities on this page. */
+  "adgroups": Array<AdvertisingResourceMetadata> | null;
+  /** Page is the one-based page number. */
+  "page": number;
+  /** TotalPages is zero when no pages exist. */
+  "totalPages": number;
+}
+/** ListAdsInput selects one advertiser ad page. */
+export interface ListAdsInput {
+  /** AdvertiserID is the decimal ad account ID from TikTok Ads Manager. */
+  "advertiserId": string;
+  /** Page starts at one; zero uses one. */
+  "page"?: number | undefined;
+  /** PageSize accepts 1 through 1000 campaigns; zero uses ten. */
+  "pageSize"?: number | undefined;
+}
+/** AdsPage contains one bounded ad page. */
+export interface AdsPage {
+  /** Ads are the identities on this page. */
+  "ads": Array<AdvertisingResourceMetadata> | null;
+  /** Page is the one-based page number. */
+  "page": number;
+  /** TotalPages is zero when no pages exist. */
+  "totalPages": number;
+}
 /** ListCampaignsInput selects one advertiser campaign page. */
 export interface ListCampaignsInput {
   /** AdvertiserID is the decimal ad account ID from TikTok Ads Manager. */
@@ -89,6 +279,146 @@ export interface CampaignsPage {
   /** TotalPages is zero when no campaign pages exist. */
   "totalPages": number;
 }
+
+/** Runtime validator for CreateAdInput. */
+export const CreateAdInputSchema = z.strictObject({
+  "advertiserId": z.string(),
+  "adgroupId": z.string(),
+  "name": z.string(),
+  "text": z.string(),
+  "videoId": z.string(),
+  "imageId": z.string(),
+  "identityId": z.string(),
+  "identityType": z.string(),
+  "callToAction": z.string(),
+  "landingPageUrl": z.string(),
+}) satisfies z.ZodType<CreateAdInput>;
+
+/** Runtime validator for AdWriteResult. */
+export const AdWriteResultSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<AdWriteResult>;
+
+/** Runtime validator for UpdateAdInput. */
+export const UpdateAdInputSchema = z.strictObject({
+  "advertiserId": z.string(),
+  "adgroupId": z.string(),
+  "adId": z.string(),
+  "name": z.string().optional(),
+  "text": z.string().optional(),
+}) satisfies z.ZodType<UpdateAdInput>;
+
+/** Runtime validator for CreateAdgroupInput. */
+export const CreateAdgroupInputSchema = z.strictObject({
+  "advertiserId": z.string(),
+  "campaignId": z.string(),
+  "name": z.string(),
+  "billingEvent": z.string(),
+  "budget": z.number(),
+  "budgetMode": z.string(),
+  "optimizationGoal": z.string(),
+  "pacing": z.string(),
+  "scheduleStartTime": z.string(),
+  "scheduleEndTime": z.string().optional(),
+  "scheduleType": z.string(),
+  "locationIds": z.array(z.string()).optional(),
+}) satisfies z.ZodType<CreateAdgroupInput>;
+
+/** Runtime validator for AdgroupWriteResult. */
+export const AdgroupWriteResultSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<AdgroupWriteResult>;
+
+/** Runtime validator for UpdateAdgroupInput. */
+export const UpdateAdgroupInputSchema = z.strictObject({
+  "advertiserId": z.string(),
+  "adgroupId": z.string(),
+  "name": z.string().optional(),
+  "budget": z.number().optional(),
+}) satisfies z.ZodType<UpdateAdgroupInput>;
+
+/** Runtime validator for CreateCampaignInput. */
+export const CreateCampaignInputSchema = z.strictObject({
+  "advertiserId": z.string(),
+  "name": z.string(),
+  "objectiveType": z.string(),
+  "budgetMode": z.string().optional(),
+  "budget": z.number().optional(),
+}) satisfies z.ZodType<CreateCampaignInput>;
+
+/** Runtime validator for CampaignWriteResult. */
+export const CampaignWriteResultSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<CampaignWriteResult>;
+
+/** Runtime validator for UpdateCampaignInput. */
+export const UpdateCampaignInputSchema = z.strictObject({
+  "advertiserId": z.string(),
+  "campaignId": z.string(),
+  "name": z.string().optional(),
+  "budget": z.number().optional(),
+}) satisfies z.ZodType<UpdateCampaignInput>;
+
+/** Runtime validator for UpdateCampaignStatusInput. */
+export const UpdateCampaignStatusInputSchema = z.strictObject({
+  "advertiserId": z.string(),
+  "campaignId": z.string(),
+  "operationStatus": z.string(),
+}) satisfies z.ZodType<UpdateCampaignStatusInput>;
+
+/** Runtime validator for AdvertisingStatusResult. */
+export const AdvertisingStatusResultSchema = z.strictObject({
+  "resourceId": z.string(),
+  "operationStatus": z.string(),
+}) satisfies z.ZodType<AdvertisingStatusResult>;
+
+/** Runtime validator for UpdateAdgroupStatusInput. */
+export const UpdateAdgroupStatusInputSchema = z.strictObject({
+  "advertiserId": z.string(),
+  "adgroupId": z.string(),
+  "operationStatus": z.string(),
+}) satisfies z.ZodType<UpdateAdgroupStatusInput>;
+
+/** Runtime validator for UpdateAdStatusInput. */
+export const UpdateAdStatusInputSchema = z.strictObject({
+  "advertiserId": z.string(),
+  "adId": z.string(),
+  "operationStatus": z.string(),
+}) satisfies z.ZodType<UpdateAdStatusInput>;
+
+/** Runtime validator for ListAdgroupsInput. */
+export const ListAdgroupsInputSchema = z.strictObject({
+  "advertiserId": z.string(),
+  "page": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+}) satisfies z.ZodType<ListAdgroupsInput>;
+
+/** Runtime validator for AdvertisingResourceMetadata. */
+export const AdvertisingResourceMetadataSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<AdvertisingResourceMetadata>;
+
+/** Runtime validator for AdgroupsPage. */
+export const AdgroupsPageSchema = z.strictObject({
+  "adgroups": z.array(AdvertisingResourceMetadataSchema).nullable(),
+  "page": z.number().int(),
+  "totalPages": z.number().int(),
+}) satisfies z.ZodType<AdgroupsPage>;
+
+/** Runtime validator for ListAdsInput. */
+export const ListAdsInputSchema = z.strictObject({
+  "advertiserId": z.string(),
+  "page": z.number().int().optional(),
+  "pageSize": z.number().int().optional(),
+}) satisfies z.ZodType<ListAdsInput>;
+
+/** Runtime validator for AdsPage. */
+export const AdsPageSchema = z.strictObject({
+  "ads": z.array(AdvertisingResourceMetadataSchema).nullable(),
+  "page": z.number().int(),
+  "totalPages": z.number().int(),
+}) satisfies z.ZodType<AdsPage>;
 
 /** Runtime validator for ListCampaignsInput. */
 export const ListCampaignsInputSchema = z.strictObject({
