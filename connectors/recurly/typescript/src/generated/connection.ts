@@ -2,13 +2,43 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetAccountInput, AccountIdentity } from './models.js';
+import type { ListInvoicesInput, InvoicePage, GetInvoiceInput, InvoiceSummary, ListPlansInput, PlanPage, GetPlanInput, PlanSummary, CreatePlanInput, RenamePlanInput, DeletePlanInput, DeletedPlan, ListSubscriptionsInput, SubscriptionPage, GetSubscriptionInput, SubscriptionSummary, CancelSubscriptionInput, ReactivateSubscriptionInput, ListAccountsInput, AccountPage, SetAccountTimeZoneInput, AccountTimeZone, ReactivateAccountInput, AccountLifecycle, CreateAccountInput, AccountIdentity, GetAccountInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listInvoices through this connection. */
+  listInvoices(): Query<ListInvoicesInput, InvoicePage>;
+  /** Invoke getInvoice through this connection. */
+  getInvoice(): Query<GetInvoiceInput, InvoiceSummary>;
+  /** Invoke listPlans through this connection. */
+  listPlans(): Query<ListPlansInput, PlanPage>;
+  /** Invoke getPlan through this connection. */
+  getPlan(): Query<GetPlanInput, PlanSummary>;
+  /** Invoke createPlan through this connection. */
+  createPlan(): Mutation<CreatePlanInput, PlanSummary>;
+  /** Invoke renamePlan through this connection. */
+  renamePlan(): Mutation<RenamePlanInput, PlanSummary>;
+  /** Invoke deletePlan through this connection. */
+  deletePlan(): Mutation<DeletePlanInput, DeletedPlan>;
+  /** Invoke listSubscriptions through this connection. */
+  listSubscriptions(): Query<ListSubscriptionsInput, SubscriptionPage>;
+  /** Invoke getSubscription through this connection. */
+  getSubscription(): Query<GetSubscriptionInput, SubscriptionSummary>;
+  /** Invoke cancelSubscription through this connection. */
+  cancelSubscription(): Mutation<CancelSubscriptionInput, SubscriptionSummary>;
+  /** Invoke reactivateSubscription through this connection. */
+  reactivateSubscription(): Mutation<ReactivateSubscriptionInput, SubscriptionSummary>;
+  /** Invoke listAccounts through this connection. */
+  listAccounts(): Query<ListAccountsInput, AccountPage>;
+  /** Invoke setAccountTimeZone through this connection. */
+  setAccountTimeZone(): Mutation<SetAccountTimeZoneInput, AccountTimeZone>;
+  /** Invoke reactivateAccount through this connection. */
+  reactivateAccount(): Mutation<ReactivateAccountInput, AccountLifecycle>;
+  /** Invoke createAccount through this connection. */
+  createAccount(): Mutation<CreateAccountInput, AccountIdentity>;
   /** Invoke getAccount through this connection. */
   getAccount(): Query<GetAccountInput, AccountIdentity>;
 }

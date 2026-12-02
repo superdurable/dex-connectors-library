@@ -2,9 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, ProviderStalledError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetAccountDefinition } from './generated/definitions.js';
 import type { Config, Credentials, AccountIdentity, GetAccountInput } from './generated/models.js';
+
+import { ListInvoicesOperation, GetInvoiceOperation, ListPlansOperation, GetPlanOperation, CreatePlanOperation, RenamePlanOperation, DeletePlanOperation, ListSubscriptionsOperation, GetSubscriptionOperation, CancelSubscriptionOperation, ReactivateSubscriptionOperation, ListAccountsOperation, SetAccountTimeZoneOperation, ReactivateAccountOperation, CreateAccountOperation } from './operations.js';
 
 const defaultBaseURL = 'https://v3.recurly.com';
 const emptyAccount = (): AccountIdentity => ({ id: '', code: '' });
@@ -14,14 +16,19 @@ export interface RecurlyClientOptions {
   /** Provider sender; omitted uses the SDK transport. */ send?: (request: ProviderRequest) => Promise<ProviderResponse>;
 }
 
-interface Exchange {
+/** One bounded provider response or classified transport failure. */
+export interface Exchange {
+  /** HTTP status, or zero when no response arrived. */
   status: number;
+  /** Complete response bytes within the configured bound. */
   body: Uint8Array;
+  /** Provider-requested retry delay in milliseconds. */
   retryAfterMs: number;
-  error?: 'credential' | 'request' | 'tooLarge';
+  /** Reason an exchange could not be completed. */
+  error?: 'credential' | 'request' | 'tooLarge' | 'interrupted';
 }
 
-/** Authenticated Recurly REST API client for account metadata. */
+/** Authenticated Recurly REST API client. */
 export class RecurlyClient {
   private readonly baseURL: string;
   private readonly timeoutMs: number;
@@ -42,8 +49,43 @@ export class RecurlyClient {
 
   /** Bind the getAccount Query. */ getAccount(): GetAccountOperation { return new GetAccountOperation(this); }
 
+  /** Bind the list invoices operation. */
+  listInvoices(): ListInvoicesOperation { return new ListInvoicesOperation(this); }
+  /** Bind the get invoice operation. */
+  getInvoice(): GetInvoiceOperation { return new GetInvoiceOperation(this); }
+  /** Bind the list plans operation. */
+  listPlans(): ListPlansOperation { return new ListPlansOperation(this); }
+  /** Bind the get plan operation. */
+  getPlan(): GetPlanOperation { return new GetPlanOperation(this); }
+  /** Bind the create plan operation. */
+  createPlan(): CreatePlanOperation { return new CreatePlanOperation(this); }
+  /** Bind the rename plan operation. */
+  renamePlan(): RenamePlanOperation { return new RenamePlanOperation(this); }
+  /** Bind the delete plan operation. */
+  deletePlan(): DeletePlanOperation { return new DeletePlanOperation(this); }
+  /** Bind the list subscriptions operation. */
+  listSubscriptions(): ListSubscriptionsOperation { return new ListSubscriptionsOperation(this); }
+  /** Bind the get subscription operation. */
+  getSubscription(): GetSubscriptionOperation { return new GetSubscriptionOperation(this); }
+  /** Bind the cancel subscription operation. */
+  cancelSubscription(): CancelSubscriptionOperation { return new CancelSubscriptionOperation(this); }
+  /** Bind the reactivate subscription operation. */
+  reactivateSubscription(): ReactivateSubscriptionOperation { return new ReactivateSubscriptionOperation(this); }
+  /** Bind the list accounts operation. */
+  listAccounts(): ListAccountsOperation { return new ListAccountsOperation(this); }
+  /** Bind the set account time zone operation. */
+  setAccountTimeZone(): SetAccountTimeZoneOperation { return new SetAccountTimeZoneOperation(this); }
+  /** Bind the reactivate account operation. */
+  reactivateAccount(): ReactivateAccountOperation { return new ReactivateAccountOperation(this); }
+  /** Bind the create account operation. */
+  createAccount(): CreateAccountOperation { return new CreateAccountOperation(this); }
   /** Resolve the API key and send one bounded account lookup. */
   async get(call: Call, accountID: string): Promise<Exchange> {
+    return this.request(call, 'GET', `/accounts/${encodeURIComponent(accountID)}`);
+  }
+
+  /** Resolve the API key and send one bounded provider request. */
+  async request(call: Call, method: string, path: string, payload?: Record<string, unknown>): Promise<Exchange> {
     let apiKey: string;
     try {
       const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
@@ -51,8 +93,10 @@ export class RecurlyClient {
     } catch { return emptyExchange('credential'); }
     if (!apiKey || !isHeaderSafeCredential(apiKey)) return emptyExchange('credential');
     const request: ProviderRequest = {
-      url: `${this.baseURL}/accounts/${encodeURIComponent(accountID)}`, method: 'GET',
-      headers: { Accept: 'application/vnd.recurly.v2021-02-25+json', Authorization: `Basic ${Buffer.from(`${apiKey}:`).toString('base64')}` },
+      url: `${this.baseURL}${path}`, method,
+      headers: { Accept: 'application/vnd.recurly.v2021-02-25+json', Authorization: `Basic ${Buffer.from(`${apiKey}:`).toString('base64')}`,
+        ...(payload ? { 'Content-Type': 'application/json' } : {}) },
+      ...(payload ? { body: Buffer.from(JSON.stringify(payload)) } : {}),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
       signal: call.context.cancellationSignal,
@@ -64,6 +108,9 @@ export class RecurlyClient {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
         isTooLarge = true;
+      } else if ((error instanceof ProviderTransportError || error instanceof ProviderStalledError) && error.status !== undefined) {
+        return { status: error.status, body: new Uint8Array(),
+          retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')), error: 'interrupted' };
       } else return emptyExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
@@ -73,7 +120,7 @@ export class RecurlyClient {
   }
 }
 
-/** Read one account's ID, name, and status. */
+/** Read one account's ID and code. */
 export class GetAccountOperation implements Query<GetAccountInput, AccountIdentity> {
   /** Bind the provider client. */ constructor(private readonly client: RecurlyClient) {}
   /** Return the generated Query contract. */ definition(): QueryDefinition { return GetAccountDefinition; }
@@ -89,6 +136,7 @@ export class GetAccountOperation implements Query<GetAccountInput, AccountIdenti
     if (exchange.status === 404) return terminal('notFound', 'NOT_FOUND', 'Recurly did not expose the account');
     if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Recurly rejected HTTP ${exchange.status}`);
     if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'Recurly response exceeded the configured limit');
+    if (exchange.error === 'interrupted') return retry('TRANSPORT', 'Recurly response was interrupted');
     const accountIdentity = decodeAccount(exchange.body, input.accountId);
     if (!accountIdentity) return terminal('invalidResponse', 'PROTOCOL', 'Recurly returned invalid account JSON');
     return newQueryBranch('found', accountIdentity);
@@ -96,7 +144,7 @@ export class GetAccountOperation implements Query<GetAccountInput, AccountIdenti
 }
 
 /** Accept an account ID or code- prefixed account code, each at most 50 characters. */
-function isValidAccountID(value: unknown): value is string {
+export function isValidAccountID(value: unknown): value is string {
   if (typeof value !== 'string') return false;
   const identifier = value.startsWith('code-') ? value.slice(5) : value;
   return identifier.length > 0 && identifier.length <= 50 && /^[A-Za-z0-9_-]+$/.test(value);

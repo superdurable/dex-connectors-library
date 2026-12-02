@@ -13,16 +13,53 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.recurly import new_project_connection
 
 from .flow import CONNECTION_NAME, AccountInspectionFlow
+from .operations import (
+    CancelSubscriptionFlow,
+    CreateAccountFlow,
+    CreatePlanFlow,
+    DeletePlanFlow,
+    GetInvoiceFlow,
+    GetPlanFlow,
+    GetSubscriptionFlow,
+    ListAccountsFlow,
+    ListInvoicesFlow,
+    ListPlansFlow,
+    ListSubscriptionsFlow,
+    ReactivateAccountFlow,
+    ReactivateSubscriptionFlow,
+    RenamePlanFlow,
+    SetAccountTimeZoneFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Recurly reads."""
+    """Load the named Dex Web connection and serve Recurly Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([AccountInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                AccountInspectionFlow(connection),
+                ListInvoicesFlow(connection),
+                GetInvoiceFlow(connection),
+                ListPlansFlow(connection),
+                GetPlanFlow(connection),
+                CreatePlanFlow(connection),
+                RenamePlanFlow(connection),
+                DeletePlanFlow(connection),
+                ListSubscriptionsFlow(connection),
+                GetSubscriptionFlow(connection),
+                CancelSubscriptionFlow(connection),
+                ReactivateSubscriptionFlow(connection),
+                ListAccountsFlow(connection),
+                SetAccountTimeZoneFlow(connection),
+                ReactivateAccountFlow(connection),
+                CreateAccountFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-recurly-account-inspection-blobs"),

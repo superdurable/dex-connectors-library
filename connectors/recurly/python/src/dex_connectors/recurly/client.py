@@ -32,6 +32,7 @@ from dex_connectors.sdk.providerhttp import (
     validate_base_url,
 )
 
+from . import operations
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_ACCOUNT_DEFINITION
@@ -91,7 +92,7 @@ def _decode_account(body: bytes, requested_account_id: str) -> AccountIdentity:
 
 
 class Client:
-    """Resolve an API key per call and read selected account metadata."""
+    """Resolve an API key per call and bound provider requests."""
 
     def __init__(
         self,
@@ -117,12 +118,77 @@ class Client:
         """Bind the getAccount Query to this client."""
         return GetAccountOperation(self)
 
+    def list_invoices(self) -> operations.ListInvoicesOperation:
+        """Bind the list invoices operation."""
+        return operations.ListInvoicesOperation(self)
+
+    def get_invoice(self) -> operations.GetInvoiceOperation:
+        """Bind the get invoice operation."""
+        return operations.GetInvoiceOperation(self)
+
+    def list_plans(self) -> operations.ListPlansOperation:
+        """Bind the list plans operation."""
+        return operations.ListPlansOperation(self)
+
+    def get_plan(self) -> operations.GetPlanOperation:
+        """Bind the get plan operation."""
+        return operations.GetPlanOperation(self)
+
+    def create_plan(self) -> operations.CreatePlanOperation:
+        """Bind the create plan operation."""
+        return operations.CreatePlanOperation(self)
+
+    def rename_plan(self) -> operations.RenamePlanOperation:
+        """Bind the rename plan operation."""
+        return operations.RenamePlanOperation(self)
+
+    def delete_plan(self) -> operations.DeletePlanOperation:
+        """Bind the delete plan operation."""
+        return operations.DeletePlanOperation(self)
+
+    def list_subscriptions(self) -> operations.ListSubscriptionsOperation:
+        """Bind the list subscriptions operation."""
+        return operations.ListSubscriptionsOperation(self)
+
+    def get_subscription(self) -> operations.GetSubscriptionOperation:
+        """Bind the get subscription operation."""
+        return operations.GetSubscriptionOperation(self)
+
+    def cancel_subscription(self) -> operations.CancelSubscriptionOperation:
+        """Bind the cancel subscription operation."""
+        return operations.CancelSubscriptionOperation(self)
+
+    def reactivate_subscription(self) -> operations.ReactivateSubscriptionOperation:
+        """Bind the reactivate subscription operation."""
+        return operations.ReactivateSubscriptionOperation(self)
+
+    def list_accounts(self) -> operations.ListAccountsOperation:
+        """Bind the list accounts operation."""
+        return operations.ListAccountsOperation(self)
+
+    def set_account_time_zone(self) -> operations.SetAccountTimeZoneOperation:
+        """Bind the set account time zone operation."""
+        return operations.SetAccountTimeZoneOperation(self)
+
+    def reactivate_account(self) -> operations.ReactivateAccountOperation:
+        """Bind the reactivate account operation."""
+        return operations.ReactivateAccountOperation(self)
+
+    def create_account(self) -> operations.CreateAccountOperation:
+        """Bind the create account operation."""
+        return operations.CreateAccountOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get(self, call: Call, account_id: str) -> _Exchange:
+        return await self._send(call, "GET", "/accounts/" + quote(account_id, safe=""))
+
+    async def _send(
+        self, call: Call, method: str, path: str, payload: dict[str, Any] | None = None
+    ) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
@@ -132,12 +198,14 @@ class Client:
             return _Exchange(error="credential")
         try:
             request = self.http_client.build_request(
-                "GET",
-                self.base_url + "/accounts/" + quote(account_id, safe=""),
+                method,
+                self.base_url + path,
                 headers={
                     "Accept": "application/vnd.recurly.v2021-02-25+json",
                     "Authorization": "Basic " + base64.b64encode((api_key + ":").encode()).decode(),
+                    **({"Content-Type": "application/json"} if payload is not None else {}),
                 },
+                json=payload,
             )
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):
@@ -156,7 +224,7 @@ class Client:
 
 
 class GetAccountOperation:
-    """Read one account's ID, name, and status."""
+    """Read one account's ID and code."""
 
     def __init__(self, client: Client) -> None:
         self.client = client

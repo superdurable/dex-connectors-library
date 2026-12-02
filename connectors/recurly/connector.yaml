@@ -11,14 +11,15 @@ spec:
   provider: recurly
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-recurly
-      operations: [getAccount]
+      operations: [listInvoices, getInvoice, listPlans, getPlan, createPlan, renamePlan, deletePlan, listSubscriptions, getSubscription, cancelSubscription, reactivateSubscription, listAccounts, setAccountTimeZone, reactivateAccount, createAccount, getAccount]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-recurly"
-      operations: [getAccount]
+      operations: [listInvoices, getInvoice, listPlans, getPlan, createPlan, renamePlan, deletePlan, listSubscriptions, getSubscription, cancelSubscription, reactivateSubscription, listAccounts, setAccountTimeZone, reactivateAccount, createAccount, getAccount]
+      exactIntegerModels: [CreatePlanInput]
       triggers: []
   codegen:
     go:
