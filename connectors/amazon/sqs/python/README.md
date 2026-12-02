@@ -1,10 +1,6 @@
 # Amazon SQS connector for Python
 
-Install with `pip install dex-connector-amazon-sqs==0.1.1`. The package
-requires `dex-connectors-sdk==0.1.0` and `dex-python-sdk>=1.28.0`, and
-implements the manifest Mutations `receiveMessages`, `deleteMessage`, and
-`changeMessageVisibility` over the SQS JSON protocol with the same validation,
-branches, defaults, and failure classification as the Go module.
+The package implements all ten Amazon SQS operations and uses the same signed JSON protocol, branches, defaults, and retry decisions as the Go module. It requires `dex-connectors-sdk==0.14.0` and `dex-python-sdk>=1.28.0`. The custom `new_connection_with_operations` constructor in version 0.2.0 requires handlers for all ten operations.
 
 ## Operations
 
@@ -13,6 +9,15 @@ branches, defaults, and failure classification as the Go module.
 | `receiveMessages` | `new_receive_messages_step` | `received` | `empty`, `providerRejected`, `invalidResponse`, `defect` |
 | `deleteMessage` | `new_delete_message_step` | `deleted` | `receiptHandleInvalid`, `providerRejected`, `defect` |
 | `changeMessageVisibility` | `new_change_message_visibility_step` | `changed` | `receiptHandleInvalid`, `providerRejected`, `defect` |
+| `sendMessage` | `new_send_message_step` | `sent` | `providerRejected`, `uncertain`, `defect` |
+| `listQueues` | `new_list_queues_step` | `page` | `providerRejected`, `invalidResponse`, `defect` |
+| `createQueue` | `new_create_queue_step` | `created` | `providerRejected`, `invalidResponse`, `defect` |
+| `getQueueURL` | `new_get_queue_url_step` | `found` | `missing`, `providerRejected`, `invalidResponse`, `defect` |
+| `getQueueAttributes` | `new_get_queue_attributes_step` | `found` | `missing`, `providerRejected`, `invalidResponse`, `defect` |
+| `setQueueAttribute` | `new_set_queue_attribute_step` | `updated` | `providerRejected`, `defect` |
+| `deleteQueue` | `new_delete_queue_step` | `deleted` | `providerRejected`, `defect` |
+
+A FIFO send uses the Dex call ID as `MessageDeduplicationId`. Standard queues may receive duplicates after an unknown send outcome. The connector caps possible sends and verifies the returned body MD5. See the [connector guide](../README.md) for send and queue-management permissions.
 
 Requests are signed with AWS Signature Version 4 for the connection's Region,
 producing the same signature as the AWS Go SDK signer. A queue URL on an Amazon

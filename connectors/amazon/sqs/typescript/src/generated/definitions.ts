@@ -2,12 +2,43 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { MutationDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "amazon-sqs";
 /** Provider identity for named connections. */
 export const ProviderID = "amazon-sqs";
+
+/** Branch IDs for sendMessage. */
+export const SendMessageBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** SQS accepted the message and returned its message ID. */
+export const SendMessageBranchSent = SendMessageBranch.Sent;
+/** SQS conclusively rejected the queue or message. */
+export const SendMessageBranchProviderRejected = SendMessageBranch.ProviderRejected;
+/** SQS may have accepted the message but did not return a usable response before the send cap. */
+export const SendMessageBranchUncertain = SendMessageBranch.Uncertain;
+/** The queue URL, message, or connection is invalid. */
+export const SendMessageBranchDefect = SendMessageBranch.Defect;
+/** Manifest definition for sendMessage. */
+export const SendMessageDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendMessage" },
+  branches: [
+    { id: "sent", description: "SQS accepted the message and returned its message ID." },
+    { id: "providerRejected", description: "SQS conclusively rejected the queue or message.", optional: true },
+    { id: "uncertain", description: "SQS may have accepted the message but did not return a usable response before the send cap.", optional: true },
+    { id: "defect", description: "The queue URL, message, or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendMessage. */
+export const SendMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for receiveMessages. */
 export const ReceiveMessagesBranch = {
@@ -38,6 +69,7 @@ export const ReceiveMessagesDefinition: MutationDefinition = {
     { id: "defect", description: "Local input, connection configuration, or connector definition is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync", executeRetry: { initialIntervalMs: 1000, backoffCoefficient: 2, maximumIntervalMs: 30000, maximumAttempts: 5, totalDurationMs: 120000 } },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for receiveMessages. */
 export const ReceiveMessagesMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -67,6 +99,7 @@ export const DeleteMessageDefinition: MutationDefinition = {
     { id: "defect", description: "Local input, connection configuration, or connector definition is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for deleteMessage. */
 export const DeleteMessageMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
@@ -96,6 +129,184 @@ export const ChangeMessageVisibilityDefinition: MutationDefinition = {
     { id: "defect", description: "Local input, connection configuration, or connector definition is invalid.", optional: true },
   ],
   stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async", executeRetry: { initialIntervalMs: 1000, backoffCoefficient: 2, maximumIntervalMs: 30000, maximumAttempts: 5, totalDurationMs: 120000 } },
+  repeatOnUnknown: "safe",
 };
 /** Manifest metadata for changeMessageVisibility. */
 export const ChangeMessageVisibilityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listQueues. */
+export const ListQueuesBranch = {
+  Page: "page",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SQS returned a page of queue URLs. */
+export const ListQueuesBranchPage = ListQueuesBranch.Page;
+/** SQS refused the list. */
+export const ListQueuesBranchProviderRejected = ListQueuesBranch.ProviderRejected;
+/** SQS returned invalid queue data. */
+export const ListQueuesBranchInvalidResponse = ListQueuesBranch.InvalidResponse;
+/** Queue filter or credentials are invalid. */
+export const ListQueuesBranchDefect = ListQueuesBranch.Defect;
+/** Manifest definition for listQueues. */
+export const ListQueuesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listQueues" },
+  branches: [
+    { id: "page", description: "SQS returned a page of queue URLs." },
+    { id: "providerRejected", description: "SQS refused the list.", optional: true },
+    { id: "invalidResponse", description: "SQS returned invalid queue data.", optional: true },
+    { id: "defect", description: "Queue filter or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listQueues. */
+export const ListQueuesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createQueue. */
+export const CreateQueueBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SQS returned the queue URL. */
+export const CreateQueueBranchCreated = CreateQueueBranch.Created;
+/** SQS refused the creation or the name already has different attributes. */
+export const CreateQueueBranchProviderRejected = CreateQueueBranch.ProviderRejected;
+/** SQS returned an invalid queue URL. */
+export const CreateQueueBranchInvalidResponse = CreateQueueBranch.InvalidResponse;
+/** Queue name, attributes, or credentials are invalid. */
+export const CreateQueueBranchDefect = CreateQueueBranch.Defect;
+/** Manifest definition for createQueue. */
+export const CreateQueueDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createQueue" },
+  branches: [
+    { id: "created", description: "SQS returned the queue URL." },
+    { id: "providerRejected", description: "SQS refused the creation or the name already has different attributes.", optional: true },
+    { id: "invalidResponse", description: "SQS returned an invalid queue URL.", optional: true },
+    { id: "defect", description: "Queue name, attributes, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createQueue. */
+export const CreateQueueMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getQueueURL. */
+export const GetQueueURLBranch = {
+  Found: "found",
+  Missing: "missing",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SQS returned the queue URL. */
+export const GetQueueURLBranchFound = GetQueueURLBranch.Found;
+/** The queue does not exist. */
+export const GetQueueURLBranchMissing = GetQueueURLBranch.Missing;
+/** SQS refused the lookup. */
+export const GetQueueURLBranchProviderRejected = GetQueueURLBranch.ProviderRejected;
+/** SQS returned an invalid queue URL. */
+export const GetQueueURLBranchInvalidResponse = GetQueueURLBranch.InvalidResponse;
+/** Queue name or credentials are invalid. */
+export const GetQueueURLBranchDefect = GetQueueURLBranch.Defect;
+/** Manifest definition for getQueueURL. */
+export const GetQueueURLDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getQueueURL" },
+  branches: [
+    { id: "found", description: "SQS returned the queue URL." },
+    { id: "missing", description: "The queue does not exist.", optional: true },
+    { id: "providerRejected", description: "SQS refused the lookup.", optional: true },
+    { id: "invalidResponse", description: "SQS returned an invalid queue URL.", optional: true },
+    { id: "defect", description: "Queue name or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getQueueURL. */
+export const GetQueueURLMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getQueueAttributes. */
+export const GetQueueAttributesBranch = {
+  Found: "found",
+  Missing: "missing",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** SQS returned queue attributes. */
+export const GetQueueAttributesBranchFound = GetQueueAttributesBranch.Found;
+/** The queue does not exist. */
+export const GetQueueAttributesBranchMissing = GetQueueAttributesBranch.Missing;
+/** SQS refused the read. */
+export const GetQueueAttributesBranchProviderRejected = GetQueueAttributesBranch.ProviderRejected;
+/** SQS returned invalid attributes. */
+export const GetQueueAttributesBranchInvalidResponse = GetQueueAttributesBranch.InvalidResponse;
+/** Queue URL or credentials are invalid. */
+export const GetQueueAttributesBranchDefect = GetQueueAttributesBranch.Defect;
+/** Manifest definition for getQueueAttributes. */
+export const GetQueueAttributesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getQueueAttributes" },
+  branches: [
+    { id: "found", description: "SQS returned queue attributes." },
+    { id: "missing", description: "The queue does not exist.", optional: true },
+    { id: "providerRejected", description: "SQS refused the read.", optional: true },
+    { id: "invalidResponse", description: "SQS returned invalid attributes.", optional: true },
+    { id: "defect", description: "Queue URL or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getQueueAttributes. */
+export const GetQueueAttributesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for setQueueAttribute. */
+export const SetQueueAttributeBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** SQS accepted the new setting. */
+export const SetQueueAttributeBranchUpdated = SetQueueAttributeBranch.Updated;
+/** SQS refused the setting. */
+export const SetQueueAttributeBranchProviderRejected = SetQueueAttributeBranch.ProviderRejected;
+/** Queue URL, setting, or credentials are invalid. */
+export const SetQueueAttributeBranchDefect = SetQueueAttributeBranch.Defect;
+/** Manifest definition for setQueueAttribute. */
+export const SetQueueAttributeDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "setQueueAttribute" },
+  branches: [
+    { id: "updated", description: "SQS accepted the new setting." },
+    { id: "providerRejected", description: "SQS refused the setting.", optional: true },
+    { id: "defect", description: "Queue URL, setting, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for setQueueAttribute. */
+export const SetQueueAttributeMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteQueue. */
+export const DeleteQueueBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** SQS accepted queue deletion. */
+export const DeleteQueueBranchDeleted = DeleteQueueBranch.Deleted;
+/** SQS refused queue deletion. */
+export const DeleteQueueBranchProviderRejected = DeleteQueueBranch.ProviderRejected;
+/** Queue URL or credentials are invalid. */
+export const DeleteQueueBranchDefect = DeleteQueueBranch.Defect;
+/** Manifest definition for deleteQueue. */
+export const DeleteQueueDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteQueue" },
+  branches: [
+    { id: "deleted", description: "SQS accepted queue deletion." },
+    { id: "providerRejected", description: "SQS refused queue deletion.", optional: true },
+    { id: "defect", description: "Queue URL or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteQueue. */
+export const DeleteQueueMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

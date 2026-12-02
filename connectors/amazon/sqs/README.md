@@ -10,7 +10,7 @@ Moved from `github.com/superdurable/dex-connectors-library/connectors/amazon/sqs
 
 ## TypeScript package
 
-The independent `@superdurable/connector-amazon-sqs@0.1.2` package implements all three operations and no Trigger. Its [package README](typescript/README.md) documents the TypeScript connection, signing, operation behavior, tests, and [runnable queue consumer](typescript/examples/queue-consumer/README.md). The TypeScript port passes Go-recorded provider conformance and a real Dex Worker and Client integration check with scripted SQS responses; live Amazon SQS behavior remains unverified for the TypeScript package.
+The independent `@superdurable/connector-amazon-sqs` package implements all ten operations and no Trigger. Its [package README](typescript/README.md) documents the TypeScript connection, signing, operation behavior, tests, and [runnable queue consumer](typescript/examples/queue-consumer/README.md). The TypeScript port passes Go-recorded provider conformance and a real Dex Worker and Client integration check with scripted SQS responses; live Amazon SQS behavior remains unverified for the TypeScript package.
 
 The Amazon SQS Connector consumes messages from Amazon SQS standard and FIFO
 queues, and from SQS-compatible servers such as ElasticMQ, through the SQS JSON
@@ -20,16 +20,16 @@ factories:
 
 | Operation | Kind | SQS action | Durability | Happy branch | Other branches |
 | --- | --- | --- | --- | --- | --- |
-| `sendMessage` (Go) | Mutation | `SendMessage` | sync | `sent` | `providerRejected`, `uncertain`, `defect` |
+| `sendMessage` | Mutation | `SendMessage` | sync | `sent` | `providerRejected`, `uncertain`, `defect` |
 | `receiveMessages` | Mutation | `ReceiveMessage` | sync | `received` | `empty`, `providerRejected`, `invalidResponse`, `defect` |
 | `deleteMessage` | Mutation | `DeleteMessage` | async | `deleted` | `receiptHandleInvalid`, `providerRejected`, `defect` |
 | `changeMessageVisibility` | Mutation | `ChangeMessageVisibility` | async | `changed` | `receiptHandleInvalid`, `providerRejected`, `defect` |
-| `listQueues` (Go) | Query | `ListQueues` | async | `page` | `providerRejected`, `invalidResponse`, `defect` |
-| `createQueue` (Go) | Mutation | `CreateQueue` | async | `created` | `providerRejected`, `invalidResponse`, `defect` |
-| `getQueueURL` (Go) | Query | `GetQueueUrl` | async | `found` | `missing`, `providerRejected`, `invalidResponse`, `defect` |
-| `getQueueAttributes` (Go) | Query | `GetQueueAttributes` | async | `found` | `missing`, `providerRejected`, `invalidResponse`, `defect` |
-| `setQueueAttribute` (Go) | Mutation | `SetQueueAttributes` | async | `updated` | `providerRejected`, `defect` |
-| `deleteQueue` (Go) | Mutation | `DeleteQueue` | async | `deleted` | `providerRejected`, `defect` |
+| `listQueues` | Query | `ListQueues` | async | `page` | `providerRejected`, `invalidResponse`, `defect` |
+| `createQueue` | Mutation | `CreateQueue` | async | `created` | `providerRejected`, `invalidResponse`, `defect` |
+| `getQueueURL` | Query | `GetQueueUrl` | async | `found` | `missing`, `providerRejected`, `invalidResponse`, `defect` |
+| `getQueueAttributes` | Query | `GetQueueAttributes` | async | `found` | `missing`, `providerRejected`, `invalidResponse`, `defect` |
+| `setQueueAttribute` | Mutation | `SetQueueAttributes` | async | `updated` | `providerRejected`, `defect` |
+| `deleteQueue` | Mutation | `DeleteQueue` | async | `deleted` | `providerRejected`, `defect` |
 
 A consuming Flow receives a batch, processes each message, and then
 acknowledges it with `deleteMessage`, or releases it with
@@ -41,7 +41,7 @@ consumer at-least-once: processing must tolerate a message delivered again,
 which `ReceiveCount` above 1 reveals. This release sends individual messages, has no
 Trigger, and has no Studio pickers; see [Not in this release](#not-in-this-release).
 
-`sendMessage` takes a full `queueUrl` from [SQS Console > Queues > selected queue](https://console.aws.amazon.com/sqs/v3/home), or blank to use `defaultQueueUrl`; a blank URL without that default is invalid. `body` is nonempty UTF-8 text up to 256 KiB, matching the default queue limit. `messageGroupId` is required for a `.fifo` queue and optional for a standard queue; blank omits it on a standard queue. The connector derives a stable FIFO `MessageDeduplicationId` from the Dex call ID. SQS deduplicates FIFO sends for five minutes; a standard queue has no deduplication, so an unknown send may produce duplicates. The connector fences dispatches and caps possible sends at three, then selects `uncertain` if no accepted message ID can be confirmed. It verifies SQS's returned body MD5 before reporting success. Grant `sqs:SendMessage` and, for a customer managed KMS key, `kms:GenerateDataKey` on the relevant resources. This Go operation has no Python or TypeScript implementation yet.
+`sendMessage` takes a full `queueUrl` from [SQS Console > Queues > selected queue](https://console.aws.amazon.com/sqs/v3/home), or blank to use `defaultQueueUrl`; a blank URL without that default is invalid. `body` is nonempty UTF-8 text up to 256 KiB, matching the default queue limit. `messageGroupId` is required for a `.fifo` queue and optional for a standard queue; blank omits it on a standard queue. The connector derives a stable FIFO `MessageDeduplicationId` from the Dex call ID. SQS deduplicates FIFO sends for five minutes; a standard queue has no deduplication, so an unknown send may produce duplicates. The connector fences dispatches and caps possible sends at three, then selects `uncertain` if no accepted message ID can be confirmed. It verifies SQS's returned body MD5 before reporting success. Grant `sqs:SendMessage` and, for a customer managed KMS key, `kms:GenerateDataKey` on the relevant resources.
 
 ## Mocks
 

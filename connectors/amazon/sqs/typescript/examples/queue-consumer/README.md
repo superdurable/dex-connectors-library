@@ -16,3 +16,20 @@ dexcli visualize examples/queue-consumer/flow.ts --language typescript --schema-
 ```
 
 The symlink is only for this checkout's source analyzer; a published installation already has the package under `node_modules`. Provider authorization and live SQS behavior remain unverified for this TypeScript example.
+
+
+## Sending messages and managing queues
+
+The same Worker registers the seven Flows in [`operations.ts`](operations.ts). Start a Flow by type with a unique Flow ID. Inputs with an omitted queue URL use the connection's `defaultQueueUrl`. Provide your own test queue URL before sending, modifying settings, or deleting. For a FIFO send, include `messageGroupId` in the input.
+
+| Flow type | Example input |
+| --- | --- |
+| `AmazonSQSSendMessageTypeScript` | `{"body":"paid"}` |
+| `AmazonSQSListQueuesTypeScript` | `{"queueNamePrefix":"ord","maxResults":20}` |
+| `AmazonSQSCreateQueueTypeScript` | `{"queueName":"dex-sqs-test","attributes":{"VisibilityTimeout":"30"}}` |
+| `AmazonSQSGetQueueURLTypeScript` | `{"queueName":"dex-sqs-test"}` |
+| `AmazonSQSGetQueueAttributesTypeScript` | `{}` |
+| `AmazonSQSSetQueueAttributeTypeScript` | `{"attributeName":"VisibilityTimeout","attributeValue":"45"}` |
+| `AmazonSQSDeleteQueueTypeScript` | `{"queueUrl":"https://sqs.eu-west-1.amazonaws.com/123456789012/dex-sqs-test"}` |
+
+Set `DEX_FLOW_SERVICE_ADDRESS` and run `npm run test:integration` to exercise the seven Flows with recorded provider replies. The test checks that a FIFO send keeps its deduplication ID through a 503 retry.

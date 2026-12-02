@@ -4,8 +4,17 @@
 
 from dataclasses import dataclass, field as _dataclass_field
 from datetime import UTC, datetime
+from typing import Any
 
 from .timestamps import parse_go_datetime, validate_go_datetime
+
+def _replace_nil_slices(value: Any, depth: int) -> Any:
+    if value is None:
+        return ()
+    if depth == 1:
+        return tuple(value)
+    return tuple(_replace_nil_slices(item, depth - 1) for item in value)
+
 
 # ReceiveMessagesInput selects one queue and how long and how many messages to wait for.
 @dataclass(frozen=True, slots=True)
@@ -160,3 +169,130 @@ class ChangedMessageVisibility:
 
 
 setattr(ChangedMessageVisibility, '__module__', 'dex_connectors.amazon_sqs.models')
+
+
+# SendMessageInput sends one UTF-8 message to a standard or FIFO queue.
+@dataclass(frozen=True, slots=True)
+class SendMessageInput:
+    # QueueURL is the full URL from SQS Console > Queues > selected queue; blank uses defaultQueueUrl.
+    queue_url: str = _dataclass_field(default='', metadata={'dex_json_name': 'queueUrl', 'dex_json_omit_default': True})
+    # Body is nonempty UTF-8 text, at most 256 KiB for the default SQS queue size limit.
+    body: str = ''
+    # MessageGroupID is required for FIFO queues and optional for standard fair queues.
+    message_group_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageGroupId', 'dex_json_omit_default': True})
+
+
+setattr(SendMessageInput, '__module__', 'dex_connectors.amazon_sqs.models')
+
+
+# SentMessage identifies the message SQS accepted; delivery to a consumer is asynchronous.
+@dataclass(frozen=True, slots=True)
+class SentMessage:
+    # QueueURL is the destination queue.
+    queue_url: str = _dataclass_field(default='', metadata={'dex_json_name': 'queueUrl'})
+    # MessageID is the SQS-assigned message identity.
+    message_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'messageId'})
+    # MD5OfBody is the SQS checksum of the sent body.
+    md5_of_body: str = _dataclass_field(default='', metadata={'dex_json_name': 'md5OfBody'})
+
+
+setattr(SentMessage, '__module__', 'dex_connectors.amazon_sqs.models')
+
+
+# ListQueuesInput selects a bounded page of queue URLs in the connection Region.
+@dataclass(frozen=True, slots=True)
+class ListQueuesInput:
+    # QueueNamePrefix optionally filters names by their first characters.
+    queue_name_prefix: str = _dataclass_field(default='', metadata={'dex_json_name': 'queueNamePrefix', 'dex_json_omit_default': True})
+    # MaxResults is 1–1000; zero uses 100.
+    max_results: int = _dataclass_field(default=0, metadata={'dex_json_name': 'maxResults', 'dex_json_omit_default': True})
+    # NextToken selects the next page; blank starts at the beginning.
+    next_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextToken', 'dex_json_omit_default': True})
+
+
+setattr(ListQueuesInput, '__module__', 'dex_connectors.amazon_sqs.models')
+
+
+# QueuePage contains one page of queue URLs.
+@dataclass(frozen=True, slots=True)
+class QueuePage:
+    # QueueURLs are full URLs for queues in the connection Region.
+    queue_urls: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'queueUrls'})
+    # NextToken is blank after the final page.
+    next_token: str = _dataclass_field(default='', metadata={'dex_json_name': 'nextToken', 'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'queue_urls', _replace_nil_slices(self.queue_urls, 1))
+
+
+QueuePage.__annotations__['queue_urls'] = tuple[str, ...] | None
+QueuePage.__dataclass_fields__['queue_urls'].type = tuple[str, ...] | None
+setattr(QueuePage, '__module__', 'dex_connectors.amazon_sqs.models')
+
+
+# CreateQueueInput defines a queue by name and bounded creation attributes.
+@dataclass(frozen=True, slots=True)
+class CreateQueueInput:
+    # QueueName is unique within the account and Region.
+    queue_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'queueName'})
+    # Attributes contains FifoQueue, VisibilityTimeout, ReceiveMessageWaitTimeSeconds, DelaySeconds, or MaximumMessageSize.
+    attributes: dict[str, str] = _dataclass_field(default_factory=dict, metadata={'dex_json_omit_default': True})
+
+
+setattr(CreateQueueInput, '__module__', 'dex_connectors.amazon_sqs.models')
+
+
+# QueueIdentity is the complete queue URL returned by SQS or used for a queue mutation.
+@dataclass(frozen=True, slots=True)
+class QueueIdentity:
+    # QueueURL is the complete SQS queue URL.
+    queue_url: str = _dataclass_field(default='', metadata={'dex_json_name': 'queueUrl'})
+
+
+setattr(QueueIdentity, '__module__', 'dex_connectors.amazon_sqs.models')
+
+
+# QueueNameInput identifies one queue by name.
+@dataclass(frozen=True, slots=True)
+class QueueNameInput:
+    # QueueName is a standard name or a name ending in .fifo.
+    queue_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'queueName'})
+
+
+setattr(QueueNameInput, '__module__', 'dex_connectors.amazon_sqs.models')
+
+
+# QueueURLInput identifies an existing queue; blank uses the connection defaultQueueUrl.
+@dataclass(frozen=True, slots=True)
+class QueueURLInput:
+    # QueueURL is the complete SQS queue URL.
+    queue_url: str = _dataclass_field(default='', metadata={'dex_json_name': 'queueUrl', 'dex_json_omit_default': True})
+
+
+setattr(QueueURLInput, '__module__', 'dex_connectors.amazon_sqs.models')
+
+
+# QueueAttributes contains all settings returned for a queue.
+@dataclass(frozen=True, slots=True)
+class QueueAttributes:
+    # QueueURL is the requested queue.
+    queue_url: str = _dataclass_field(default='', metadata={'dex_json_name': 'queueUrl'})
+    # Attributes are provider named settings and approximate queue counts.
+    attributes: dict[str, str] | None = None
+
+
+setattr(QueueAttributes, '__module__', 'dex_connectors.amazon_sqs.models')
+
+
+# SetQueueAttributeInput replaces one bounded queue setting.
+@dataclass(frozen=True, slots=True)
+class SetQueueAttributeInput:
+    # QueueURL is the target queue; blank uses defaultQueueUrl.
+    queue_url: str = _dataclass_field(default='', metadata={'dex_json_name': 'queueUrl', 'dex_json_omit_default': True})
+    # AttributeName is VisibilityTimeout, ReceiveMessageWaitTimeSeconds, DelaySeconds, or MaximumMessageSize.
+    attribute_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'attributeName'})
+    # AttributeValue is an integer as decimal text, in seconds or bytes according to AttributeName.
+    attribute_value: str = _dataclass_field(default='', metadata={'dex_json_name': 'attributeValue'})
+
+
+setattr(SetQueueAttributeInput, '__module__', 'dex_connectors.amazon_sqs.models')

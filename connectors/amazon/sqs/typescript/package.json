@@ -1,6 +1,6 @@
 {
   "name": "@superdurable/connector-amazon-sqs",
-  "version": "0.1.2",
+  "version": "0.2.0",
   "license": "MIT",
   "description": "Amazon SQS connector for Dex TypeScript applications",
   "repository": {
@@ -38,11 +38,12 @@
     "integration:queue-consumer": "npm run build && tsx examples/queue-consumer/integration.ts",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test examples",
-    "test": "vitest run",
+    "test": "vitest run --exclude test/integration/**",
+    "test:integration": "vitest run test/integration/*.integration.test.ts",
     "check": "npm run typecheck && npm run lint && npm test && npm run build"
   },
   "dependencies": {
-    "@superdurable/connectors-sdk": "0.1.1",
+    "@superdurable/connectors-sdk": "0.13.0",
     "@superdurable/dex": ">=1.28.0",
     "zod": "^4.1.0"
   },

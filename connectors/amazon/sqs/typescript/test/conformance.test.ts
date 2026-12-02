@@ -6,7 +6,7 @@ import { readFileSync } from 'node:fs';
 import { RetryError, runMutation, SecretString, type Call, type Mutation } from '@superdurable/connectors-sdk';
 import { ProviderTransportError, type ProviderRequest } from '@superdurable/connectors-sdk/providerhttp';
 import { SQSClient } from '../src/client.js';
-import { ChangeMessageVisibilityInputSchema, DeleteMessageInputSchema, ReceiveMessagesInputSchema } from '../src/generated/models.js';
+import { ChangeMessageVisibilityInputSchema, DeleteMessageInputSchema, ReceiveMessagesInputSchema, CreateQueueInputSchema, ListQueuesInputSchema, QueueNameInputSchema, QueueURLInputSchema, SendMessageInputSchema, SetQueueAttributeInputSchema } from '../src/generated/models.js';
 import { answerRecordedRequest, ExchangeRecorder, invokeProductionMutation, loadScenarios, replay, scenarioCall, type HeartbeatContext, type Scenario } from '../../../../../conformance/runners/typescript/connector_scenarios.js';
 
 const packageManifest = JSON.parse(readFileSync(new URL('../dex-connector.json', import.meta.url), 'utf8')) as { factories: { operationId?: string }[] };
@@ -34,5 +34,12 @@ async function invokeSQS(scenario: Scenario, recorder: ExchangeRecorder, context
   if (scenario.operation === 'receiveMessages') return productionMutation(client.receiveMessages(), call, ReceiveMessagesInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'deleteMessage') return productionMutation(client.deleteMessage(), call, DeleteMessageInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   if (scenario.operation === 'changeMessageVisibility') return productionMutation(client.changeMessageVisibility(), call, ChangeMessageVisibilityInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'sendMessage') return productionMutation(client.sendMessage(), call, SendMessageInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'listQueues') return client.listQueues().invoke(call, ListQueuesInputSchema.parse(scenario.input));
+  if (scenario.operation === 'createQueue') return productionMutation(client.createQueue(), call, CreateQueueInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'getQueueURL') return client.getQueueURL().invoke(call, QueueNameInputSchema.parse(scenario.input));
+  if (scenario.operation === 'getQueueAttributes') return client.getQueueAttributes().invoke(call, QueueURLInputSchema.parse(scenario.input));
+  if (scenario.operation === 'setQueueAttribute') return productionMutation(client.setQueueAttribute(), call, SetQueueAttributeInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteQueue') return productionMutation(client.deleteQueue(), call, QueueURLInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown operation ${scenario.operation}`);
 }

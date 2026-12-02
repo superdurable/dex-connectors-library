@@ -4,9 +4,10 @@
 import { createHash, createHmac } from 'node:crypto';
 import { ReauthorizationRequiredError, type Call, type CredentialProvider, type Failure, type Receipt } from '@superdurable/connectors-sdk';
 import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFoundError } from '@superdurable/connectors-sdk/projectconfig';
-import { BodyTooLargeError, parseRetryAfter, sendProviderRequest, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, parseRetryAfter, sendProviderRequest, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { isCredentialMaterialError, type Config, type Credentials } from './generated/models.js';
-import { ChangeMessageVisibilityOperation, DeleteMessageOperation, ReceiveMessagesOperation } from './operations.js';
+import { ChangeMessageVisibilityOperation, CreateQueueOperation, DeleteMessageOperation, DeleteQueueOperation, GetQueueAttributesOperation, GetQueueURLOperation, ListQueuesOperation, ReceiveMessagesOperation, SendMessageOperation, SetQueueAttributeOperation } from './operations.js';
+import { parseQueueURL } from './queue_address.js';
 
 const provider = 'amazon-sqs';
 
@@ -16,8 +17,6 @@ function isTerminalCredentialError(error: unknown): boolean {
     error instanceof ConnectionNotSelectedError || error instanceof CredentialBrokerRejectedError;
 }
 const regionPattern = /^[a-z0-9](?:[a-z0-9-]{0,62}[a-z0-9])?$/;
-const queueNamePattern = /^[A-Za-z0-9_-]{1,80}$/;
-const ownerPattern = /^[A-Za-z0-9_-]{1,64}$/;
 const requestIdPattern = /^[A-Za-z0-9+/=._-]{1,128}$/;
 const errorCodePattern = /^[A-Za-z0-9.]{1,96}$/;
 const systemAttributes = ['ApproximateReceiveCount', 'ApproximateFirstReceiveTimestamp', 'SentTimestamp', 'MessageGroupId', 'MessageDeduplicationId', 'SequenceNumber'];
@@ -84,21 +83,29 @@ export class SQSClient {
   /** Bind the delete mutation. */ deleteMessage(): DeleteMessageOperation { return new DeleteMessageOperation(this); }
   /** Bind the visibility mutation. */ changeMessageVisibility(): ChangeMessageVisibilityOperation { return new ChangeMessageVisibilityOperation(this); }
 
+  /** Send one message to an Amazon SQS queue. */
+  sendMessage(): SendMessageOperation { return new SendMessageOperation(this); }
+  /** List one bounded page of Amazon SQS queues. */
+  listQueues(): ListQueuesOperation { return new ListQueuesOperation(this); }
+  /** Create an Amazon SQS queue with explicit settings. */
+  createQueue(): CreateQueueOperation { return new CreateQueueOperation(this); }
+  /** Resolve an Amazon SQS queue name to its URL. */
+  getQueueURL(): GetQueueURLOperation { return new GetQueueURLOperation(this); }
+  /** Read settings from an Amazon SQS queue. */
+  getQueueAttributes(): GetQueueAttributesOperation { return new GetQueueAttributesOperation(this); }
+  /** Replace one setting on an Amazon SQS queue. */
+  setQueueAttribute(): SetQueueAttributeOperation { return new SetQueueAttributeOperation(this); }
+  /** Delete an Amazon SQS queue and its messages. */
+  deleteQueue(): DeleteQueueOperation { return new DeleteQueueOperation(this); }
+
   /** Select the input queue or the connection default and validate its identity. */
   resolveQueue(inputQueueUrl: string | undefined): QueueAddress {
     const queueUrl = inputQueueUrl || this.defaultQueueUrl;
     if (!queueUrl) throw new TypeError('queueUrl is required because the connection has no defaultQueueUrl');
-    if (Buffer.byteLength(queueUrl) > 2048) throw new TypeError('queueUrl must be a queue URL');
-    let parsed: URL;
-    try { parsed = new URL(queueUrl); } catch { throw new TypeError('queueUrl must be a queue URL'); }
-    if (!['https:', 'http:'].includes(parsed.protocol) || !parsed.hostname || parsed.username || parsed.password || parsed.search || parsed.hash || parsed.href !== queueUrl) throw new TypeError('queueUrl must be a queue URL');
-    const match = /^\/([^/]+)\/([^/]+)$/.exec(parsed.pathname);
-    if (!match || !ownerPattern.test(match[1] ?? '')) throw new TypeError('queueUrl must be a queue URL');
-    const name = match[2] ?? '';
-    const isFIFO = name.endsWith('.fifo');
-    if (!queueNamePattern.test(isFIFO ? name.slice(0, -5) : name) || name.length > 80) throw new TypeError('queueUrl must end with a queue name of 1 to 80 letters, digits, hyphens, and underscores, including any .fifo suffix');
-    const awsRegion = /^sqs\.([a-z0-9-]+)\.amazonaws\.(?:com|com\.cn|eu)$/.exec(parsed.hostname)?.[1];
-    if (this.isAmazonEndpoint && awsRegion && awsRegion !== this.region) throw new TypeError(`queueUrl is in Region ${awsRegion} but the connection signs for ${this.region}; set region to ${awsRegion}`);
+    const { isFIFO, amazonRegion } = parseQueueURL(queueUrl);
+    if (this.isAmazonEndpoint && amazonRegion && amazonRegion !== this.region) {
+      throw new TypeError(`queueUrl is in Region ${amazonRegion} but the connection signs for ${this.region}; set region to ${amazonRegion}`);
+    }
     return { url: queueUrl, isFIFO };
   }
 
@@ -122,8 +129,15 @@ export class SQSClient {
   }
 
   /** Sign and send one JSON-protocol action with AWS Signature Version 4. */
-  async exchange(call: Call, credentials: Credentials, action: string, requestBody: object): Promise<SQSResponse> {
-    const body = Buffer.from(JSON.stringify(requestBody));
+  async exchange(
+    call: Call, credentials: Credentials, action: string, requestBody: object,
+    options: { sortKeys?: boolean; responseLimit?: number; signal?: AbortSignal } = {},
+  ): Promise<SQSResponse> {
+    const replacer = options.sortKeys ? (_key: string, value: unknown): unknown => orderJSONKeys(value) : undefined;
+    const json = JSON.stringify(requestBody, replacer);
+    const body = Buffer.from(json.replace(/[&<>\u2028\u2029]/gu, character =>
+      '\\u' + character.charCodeAt(0).toString(16).padStart(4, '0')));
+    const responseLimit = options.responseLimit ?? this.maxResponseBytes;
     const url = new URL(this.endpoint);
     const now = this.now();
     const timestamp = now.toISOString().replace(/[-:]|\.\d{3}/g, '');
@@ -158,14 +172,18 @@ export class SQSClient {
     const remaining = call.context.deadline ? call.context.deadline.getTime() - Date.now() : 25_000;
     if (remaining <= 0) throw new TypeError('Dex Step attempt deadline has expired');
     const request: ProviderRequest = { url: this.endpoint, method: 'POST', headers, body,
-      maxResponseBytes: Math.max(this.maxResponseBytes, 65_536), timeoutMs: Math.min(25_000, remaining),
-      addressPolicy: this.isAmazonEndpoint ? 'publicHTTPS' : 'privateNetworkHTTP', signal: call.context.cancellationSignal };
+      maxResponseBytes: Math.max(responseLimit, 65_536), timeoutMs: Math.min(25_000, remaining),
+      addressPolicy: this.isAmazonEndpoint ? 'publicHTTPS' : 'privateNetworkHTTP', signal: options.signal ?? call.context.cancellationSignal };
     try {
       const response = await this.send(request);
-      return { ...response, isTooLarge: response.body.length > this.maxResponseBytes };
+      return { ...response, isTooLarge: response.body.length > responseLimit };
     } catch (error) {
       if (error instanceof BodyTooLargeError && error.status !== undefined && error.headers !== undefined) {
         return { status: error.status, headers: error.headers, body: new Uint8Array(), isTooLarge: true };
+      }
+      if (error instanceof ProviderTransportError && error.status !== undefined &&
+          (error.status < 200 || error.status >= 300)) {
+        return { status: error.status, headers: error.headers ?? {}, body: new Uint8Array(), isTooLarge: false };
       }
       throw error;
     }
@@ -189,15 +207,20 @@ export function header(headers: ProviderResponse['headers'], name: string): stri
   return Array.isArray(value) ? (value[0] ?? '') : (value ?? '');
 }
 /** Classify one SQS error without copying provider message text into Flow state. */
-export function classifyResponse(operation: string, subject: string, response: SQSResponse, credentials: Credentials, now: Date): { branch: 'retry' | 'receiptHandleInvalid' | 'providerRejected'; failure: Failure; retryAfterMs: number } {
+export function classifyResponse(operation: string, subject: string, response: SQSResponse, credentials: Credentials, now: Date): { branch: 'retry' | 'receiptHandleInvalid' | 'providerRejected'; failure: Failure; retryAfterMs: number; code: string } {
   let code = header(response.headers, 'x-amzn-query-error').split(';')[0] ?? '';
   let message = '';
   try {
-    const parsed = JSON.parse(Buffer.from(response.body.slice(0, 65_536)).toString('utf8')) as { __type?: unknown; message?: unknown };
-    if (typeof parsed.__type === 'string') code = parsed.__type.split('#').pop()?.split(':')[0] ?? '';
-    if (typeof parsed.message === 'string') message = parsed.message;
+    const parsed = response.body.length <= 65_536
+      ? JSON.parse(Buffer.from(response.body).toString('utf8')) as { __type?: unknown; message?: unknown }
+      : {};
+    if (typeof parsed?.__type === 'string') {
+      const typeCode = parsed.__type.split('#').pop()?.split(':')[0] ?? '';
+      if (isSafeErrorCode(typeCode, credentials)) code = typeCode;
+    }
+    if (typeof parsed?.message === 'string') message = parsed.message;
   } catch { /* HTTP status remains authoritative. */ }
-  if (!errorCodePattern.test(code) || [credentials.secretAccessKey.reveal(), credentials.sessionToken?.reveal()].some(secret => secret && code.includes(secret))) code = '';
+  if (!isSafeErrorCode(code, credentials)) code = '';
   const status = response.status;
   const withStatus = (summary: string) => `${summary} with HTTP ${status}${code ? ` ${code}` : ''}`;
   let branch: 'retry' | 'receiptHandleInvalid' | 'providerRejected' = 'providerRejected';
@@ -212,8 +235,18 @@ export function classifyResponse(operation: string, subject: string, response: S
   else if (['RequestTimeTooSkewed', 'SignatureExpired'].includes(code)) { kind = 'AUTHENTICATION'; description = `SQS rejected the ${subject} because the Worker clock differs from AWS by more than 5 minutes`; }
   else if (['InvalidClientTokenId', 'UnrecognizedClientException', 'SignatureDoesNotMatch', 'IncompleteSignature', 'ExpiredToken', 'InvalidSecurity', 'MissingAuthenticationToken', 'InvalidAccessKeyId', 'AWS.SimpleQueueService.InvalidSecurity'].includes(code) || status === 401) { kind = 'AUTHENTICATION'; description = `${withStatus(`SQS rejected the connection credentials for the ${subject}`)}; replace the access key or session token`; }
   else if (['AccessDenied', 'AccessDeniedException', 'KmsAccessDenied', 'KmsDisabled', 'KmsInvalidState', 'KmsNotFound', 'KmsOptInRequired', 'KmsInvalidKeyUsage'].includes(code) || status === 403) { kind = 'AUTHORIZATION'; description = withStatus(`SQS denied the ${subject}`); }
-  // Every SQS operation is safe to repeat, so a status that does not prove a refusal retries.
+  // A status without evidence of a refusal leaves the request outcome unknown.
   else if (![400, 401, 403, 404, 411, 413, 414, 415, 422, 501].includes(status)) { branch = 'retry'; kind = 'AVAILABILITY'; description = withStatus(`SQS answered the ${subject} ambiguously`); }
   const failure: Failure = { provider, operation, kind, message: description };
-  return { branch, failure, retryAfterMs: branch === 'retry' ? parseRetryAfter(header(response.headers, 'retry-after'), now) : 0 };
+  return { branch, failure, code, retryAfterMs: branch === 'retry' ? parseRetryAfter(header(response.headers, 'retry-after'), now) : 0 };
+}
+
+function isSafeErrorCode(code: string, credentials: Credentials): boolean {
+  return errorCodePattern.test(code) && ![credentials.secretAccessKey.reveal(), credentials.sessionToken?.reveal()]
+    .some(secret => secret && code.includes(secret));
+}
+
+function orderJSONKeys(value: unknown): unknown {
+  if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+  return Object.fromEntries(Object.keys(value).sort().map(key => [key, (value as Record<string, unknown>)[key]]));
 }

@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Amazon SQS long-polling receive, delete, and visibility changes over the JSON protocol.
+"""Amazon SQS messaging and queue management over the JSON protocol.
 
 Requests are SigV4-signed like the Go connector, and errors are classified from the
 X-Amzn-Query-Error header and the JSON __type, never from provider message text, except
@@ -30,6 +30,8 @@ from dex_connectors.sdk import (
     IdempotencyKey,
     MutationAttempt,
     MutationDefinition,
+    QueryAttempt,
+    QueryDefinition,
     ReauthorizationRequiredError,
     Receipt,
 )
@@ -46,6 +48,14 @@ from dex_connectors.sdk.providerhttp import (
     send_traced,
     validate_base_url,
 )
+from dex_connectors.sdk.singledispatch import (
+    CheckpointError,
+    DecisionKind,
+    DispatchNotAllowedError,
+    Fence,
+    InsufficientAttemptTimeError,
+    WriteWindowTimeoutError,
+)
 
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
@@ -54,27 +64,44 @@ from ._generated.definitions import (
     CHANGE_MESSAGE_VISIBILITY_OPERATION_ID,
     CHANGED,
     CONNECTOR_ID,
+    CREATE_QUEUE_DEFINITION,
     DEFECT,
     DELETE_MESSAGE_DEFINITION,
     DELETE_MESSAGE_OPERATION_ID,
+    DELETE_QUEUE_DEFINITION,
     DELETED,
     EMPTY,
+    GET_QUEUE_ATTRIBUTES_DEFINITION,
+    GET_QUEUE_URL_DEFINITION,
     INVALID_RESPONSE,
+    LIST_QUEUES_DEFINITION,
     PROVIDER_REJECTED,
     RECEIPT_HANDLE_INVALID,
     RECEIVE_MESSAGES_DEFINITION,
     RECEIVE_MESSAGES_OPERATION_ID,
     RECEIVED,
+    SEND_MESSAGE_DEFINITION,
+    SET_QUEUE_ATTRIBUTE_DEFINITION,
 )
 from .models import (
     ChangedMessageVisibility,
     ChangeMessageVisibilityInput,
+    CreateQueueInput,
     DeletedMessage,
     DeleteMessageInput,
+    ListQueuesInput,
     Message,
     MessageAttributeValue,
+    QueueAttributes,
+    QueueIdentity,
+    QueueNameInput,
+    QueuePage,
+    QueueURLInput,
     ReceivedMessages,
     ReceiveMessagesInput,
+    SendMessageInput,
+    SentMessage,
+    SetQueueAttributeInput,
 )
 from .sigv4 import sign_headers
 
@@ -185,8 +212,6 @@ def validate_credentials(credentials: Credentials) -> None:
         raise ValueError("SQS session token must be printable ASCII without spaces")
 
 
-
-
 @dataclass(frozen=True, slots=True)
 class _Queue:
     url: str
@@ -208,6 +233,8 @@ class _Classified:
     failure: Failure
     retry_after_seconds: float = 0
     request_id: str = ""
+    status_code: int = 0
+    error_code: str = ""
 
 
 @dataclass(frozen=True, slots=True)
@@ -282,6 +309,34 @@ class Client:
         """Bind the changeMessageVisibility Mutation to this client."""
         return ChangeMessageVisibilityOperation(self)
 
+    def send_message(self) -> "SendMessageOperation":
+        """Send one message to an Amazon SQS queue."""
+        return SendMessageOperation(self)
+
+    def list_queues(self) -> "ListQueuesOperation":
+        """List one bounded page of Amazon SQS queues."""
+        return ListQueuesOperation(self)
+
+    def create_queue(self) -> "CreateQueueOperation":
+        """Create an Amazon SQS queue with explicit settings."""
+        return CreateQueueOperation(self)
+
+    def get_queue_url(self) -> "GetQueueURLOperation":
+        """Resolve an Amazon SQS queue name to its URL."""
+        return GetQueueURLOperation(self)
+
+    def get_queue_attributes(self) -> "GetQueueAttributesOperation":
+        """Read settings from an Amazon SQS queue."""
+        return GetQueueAttributesOperation(self)
+
+    def set_queue_attribute(self) -> "SetQueueAttributeOperation":
+        """Replace one setting on an Amazon SQS queue."""
+        return SetQueueAttributeOperation(self)
+
+    def delete_queue(self) -> "DeleteQueueOperation":
+        """Delete an Amazon SQS queue and its messages."""
+        return DeleteQueueOperation(self)
+
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
         await self.http_client.aclose()
@@ -328,10 +383,20 @@ class Client:
             )
         return queue
 
-    async def exchange(self, session: _Session, action: str, document: dict[str, Any]) -> httpx.Response:
+    async def exchange(
+        self,
+        session: _Session,
+        action: str,
+        document: dict[str, Any],
+        *,
+        sort_keys: bool = False,
+    ) -> httpx.Response:
         """Sign and send one JSON-protocol request; the caller closes the streaming response."""
         try:
-            body = json.dumps(document, separators=(",", ":"), ensure_ascii=False).encode()
+            encoded = json.dumps(document, separators=(",", ":"), ensure_ascii=False, sort_keys=sort_keys)
+            for character in ("&", "<", ">", "\u2028", "\u2029"):
+                encoded = encoded.replace(character, f"\\u{ord(character):04x}")
+            body = encoded.encode()
             headers = sign_headers(
                 method="POST",
                 url=self.endpoint,
@@ -643,7 +708,12 @@ def _classify_error_response(operation: str, subject: str, response: _ErrorRespo
 
     def classified(outcome: _Outcome, kind: FailureKind, message: str) -> _Classified:
         return _Classified(
-            outcome, _failure(operation, kind, message), response.retry_after_seconds, response.request_id
+            outcome,
+            _failure(operation, kind, message),
+            response.retry_after_seconds,
+            response.request_id,
+            status,
+            code,
         )
 
     def status_message(prefix: str) -> str:
@@ -695,7 +765,7 @@ def _classify_error_response(operation: str, subject: str, response: _ErrorRespo
             _Outcome.REJECTED, FailureKind.AUTHORIZATION, status_message("SQS denied the " + subject)
         )
     if status not in (400, 401, 403, 404, 411, 413, 414, 415, 422, 501):
-        # Every SQS operation is safe to repeat, so a status that does not prove a refusal retries.
+        # A status without evidence of a refusal leaves the request outcome unknown.
         message = status_message("SQS answered the " + subject + " ambiguously")
         return classified(_Outcome.RETRY, FailureKind.AVAILABILITY, message)
     message = status_message("SQS rejected the " + subject)
@@ -959,3 +1029,636 @@ def _optional_string(document: dict[str, Any], name: str) -> str:
     if not isinstance(value, str):
         raise ValueError(f"{name} must be a string")
     return value
+
+
+class SendMessageOperation:
+    """Send one message to an Amazon SQS queue."""
+
+    def __init__(self, client: Client) -> None:
+        self._client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the manifest-generated operation definition."""
+        return SEND_MESSAGE_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: SendMessageInput) -> IdempotencyKey:
+        """Use the stable Dex call ID to correlate retries."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: SendMessageInput) -> MutationAttempt[SentMessage]:
+        """Send one message to an Amazon SQS queue."""
+        return await _send_message(self._client, call, input)
+
+
+class ListQueuesOperation:
+    """List one bounded page of Amazon SQS queues."""
+
+    def __init__(self, client: Client) -> None:
+        self._client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated operation definition."""
+        return LIST_QUEUES_DEFINITION
+
+    async def invoke(self, call: Call, input: ListQueuesInput) -> QueryAttempt[QueuePage]:
+        """List one bounded page of Amazon SQS queues."""
+        return await _list_queues(self._client, call, input)
+
+
+class CreateQueueOperation:
+    """Create an Amazon SQS queue with explicit settings."""
+
+    def __init__(self, client: Client) -> None:
+        self._client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the manifest-generated operation definition."""
+        return CREATE_QUEUE_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: CreateQueueInput) -> IdempotencyKey:
+        """Use the stable Dex call ID to correlate retries."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: CreateQueueInput) -> MutationAttempt[QueueIdentity]:
+        """Create an Amazon SQS queue with explicit settings."""
+        return await _create_queue(self._client, call, input)
+
+
+class GetQueueURLOperation:
+    """Resolve an Amazon SQS queue name to its URL."""
+
+    def __init__(self, client: Client) -> None:
+        self._client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated operation definition."""
+        return GET_QUEUE_URL_DEFINITION
+
+    async def invoke(self, call: Call, input: QueueNameInput) -> QueryAttempt[QueueIdentity]:
+        """Resolve an Amazon SQS queue name to its URL."""
+        return await _get_queue_url(self._client, call, input)
+
+
+class GetQueueAttributesOperation:
+    """Read settings from an Amazon SQS queue."""
+
+    def __init__(self, client: Client) -> None:
+        self._client = client
+
+    def definition(self) -> QueryDefinition:
+        """Return the manifest-generated operation definition."""
+        return GET_QUEUE_ATTRIBUTES_DEFINITION
+
+    async def invoke(self, call: Call, input: QueueURLInput) -> QueryAttempt[QueueAttributes]:
+        """Read settings from an Amazon SQS queue."""
+        return await _get_queue_attributes(self._client, call, input)
+
+
+class SetQueueAttributeOperation:
+    """Replace one setting on an Amazon SQS queue."""
+
+    def __init__(self, client: Client) -> None:
+        self._client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the manifest-generated operation definition."""
+        return SET_QUEUE_ATTRIBUTE_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: SetQueueAttributeInput) -> IdempotencyKey:
+        """Use the stable Dex call ID to correlate retries."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: SetQueueAttributeInput) -> MutationAttempt[QueueIdentity]:
+        """Replace one setting on an Amazon SQS queue."""
+        return await _set_queue_attribute(self._client, call, input)
+
+
+class DeleteQueueOperation:
+    """Delete an Amazon SQS queue and its messages."""
+
+    def __init__(self, client: Client) -> None:
+        self._client = client
+
+    def definition(self) -> MutationDefinition:
+        """Return the manifest-generated operation definition."""
+        return DELETE_QUEUE_DEFINITION
+
+    def idempotency_key(self, call_id: CallID, input: QueueURLInput) -> IdempotencyKey:
+        """Use the stable Dex call ID to correlate retries."""
+        return IdempotencyKey(str(call_id))
+
+    async def invoke(self, call: Call, input: QueueURLInput) -> MutationAttempt[QueueIdentity]:
+        """Delete an Amazon SQS queue and its messages."""
+        return await _delete_queue(self._client, call, input)
+
+
+QueueOutput = TypeVar("QueueOutput")
+_QUEUE_MISSING_CODES = {"QueueDoesNotExist", "AWS.SimpleQueueService.NonExistentQueue"}
+_QUEUE_SETTING_BOUNDS = {
+    "VisibilityTimeout": (0, 43_200),
+    "ReceiveMessageWaitTimeSeconds": (0, 20),
+    "DelaySeconds": (0, 900),
+    "MaximumMessageSize": (1024, 1_048_576),
+}
+_REFUSAL_STATUSES = {400, 401, 403, 404, 411, 413, 414, 415, 422}
+_SEND_OPERATION = "sendMessage"
+
+
+@dataclass(frozen=True, slots=True)
+class _QueueExchange:
+    body: bytes = b""
+    request_id: str = ""
+    classified: _Classified | None = None
+    has_invalid_body: bool = False
+
+
+async def _list_queues(client: Client, call: Call, input: ListQueuesInput) -> QueryAttempt[QueuePage]:
+    operation = "listQueues"
+    max_results = input.max_results or 100
+    empty = QueuePage()
+    if (
+        type(max_results) is not int
+        or not 1 <= max_results <= 1000
+        or not _valid_text(input.queue_name_prefix, 80)
+        or not _valid_text(input.next_token, 1024)
+    ):
+        return _queue_query_branch(
+            operation, "defect", empty, FailureKind.VALIDATION, "SQS queue filter or page token is invalid"
+        )
+    request: dict[str, Any] = {"MaxResults": max_results}
+    if input.queue_name_prefix:
+        request["QueueNamePrefix"] = input.queue_name_prefix
+    if input.next_token:
+        request["NextToken"] = input.next_token
+    exchange = await _queue_request(client, call, operation, "queue list", "ListQueues", request)
+    if exchange.classified is not None:
+        return _queue_query_failure(exchange.classified, exchange.has_invalid_body, empty)
+    try:
+        document = _queue_document(exchange.body)
+        urls = document.get("QueueUrls")
+        token = _optional_string(document, "NextToken")
+        if urls is None:
+            urls = []
+        if not isinstance(urls, list) or len(urls) > max_results or len(token.encode()) > 1024:
+            raise ValueError("invalid queue page")
+        for url in urls:
+            if not isinstance(url, str):
+                raise ValueError("invalid queue URL")
+            _parse_queue_url(url)
+    except (ValueError, TypeError):
+        return _queue_query_branch(
+            operation, "invalidResponse", empty, FailureKind.PROTOCOL, "SQS returned invalid queue list"
+        )
+    return QueryAttempt.branch_result("page", QueuePage(tuple(urls), token), Receipt())
+
+
+async def _create_queue(
+    client: Client, call: Call, input: CreateQueueInput
+) -> MutationAttempt[QueueIdentity]:
+    operation = "createQueue"
+    if not _valid_queue_name(input.queue_name) or not _valid_queue_creation(input):
+        return _queue_mutation_branch(operation, QueueIdentity(), "SQS queue name or attributes are invalid")
+    exchange = await _queue_request(
+        client,
+        call,
+        operation,
+        "queue creation",
+        "CreateQueue",
+        {"QueueName": input.queue_name, "Attributes": input.attributes or None},
+    )
+    if exchange.classified is not None:
+        return _queue_mutation_failure(client, call, exchange, QueueIdentity())
+    identity = _named_queue_identity(exchange.body, input.queue_name)
+    if identity is None:
+        return MutationAttempt.retry(
+            _failure(operation, FailureKind.PROTOCOL, "SQS returned invalid created queue URL")
+        )
+    return MutationAttempt.branch_result(
+        "created", identity, client.receipt(call, exchange.request_id, identity.queue_url)
+    )
+
+
+async def _get_queue_url(client: Client, call: Call, input: QueueNameInput) -> QueryAttempt[QueueIdentity]:
+    operation = "getQueueURL"
+    empty = QueueIdentity()
+    if not _valid_queue_name(input.queue_name):
+        return _queue_query_branch(
+            operation, "defect", empty, FailureKind.VALIDATION, "SQS queue name is invalid"
+        )
+    exchange = await _queue_request(
+        client, call, operation, "queue lookup", "GetQueueUrl", {"QueueName": input.queue_name}
+    )
+    if exchange.classified is not None:
+        return _queue_query_failure(exchange.classified, exchange.has_invalid_body, empty, allow_missing=True)
+    identity = _named_queue_identity(exchange.body, input.queue_name)
+    if identity is None:
+        return _queue_query_branch(
+            operation, "invalidResponse", empty, FailureKind.PROTOCOL, "SQS returned invalid queue URL"
+        )
+    return QueryAttempt.branch_result("found", identity, Receipt())
+
+
+async def _get_queue_attributes(
+    client: Client, call: Call, input: QueueURLInput
+) -> QueryAttempt[QueueAttributes]:
+    operation = "getQueueAttributes"
+    empty = QueueAttributes(attributes={})
+    try:
+        queue = client.resolve_queue(input.queue_url)
+    except ValueError:
+        return _queue_query_branch(
+            operation, "defect", empty, FailureKind.VALIDATION, "SQS queue URL is invalid"
+        )
+    exchange = await _queue_request(
+        client,
+        call,
+        operation,
+        "queue attribute read",
+        "GetQueueAttributes",
+        {"QueueUrl": queue.url, "AttributeNames": ["All"]},
+    )
+    if exchange.classified is not None:
+        return _queue_query_failure(exchange.classified, exchange.has_invalid_body, empty, allow_missing=True)
+    try:
+        attributes = _queue_document(exchange.body).get("Attributes")
+        if not isinstance(attributes, dict) or len(attributes) > 128:
+            raise ValueError("invalid queue attributes")
+        values: dict[str, str] = {}
+        for key, value in attributes.items():
+            if value is None:
+                value = ""
+            if (
+                not key
+                or not _valid_text(key, 128)
+                or not isinstance(value, str)
+                or len(value.encode()) > 1 << 20
+            ):
+                raise ValueError("invalid queue attribute")
+            values[key] = value
+    except (ValueError, TypeError):
+        return _queue_query_branch(
+            operation, "invalidResponse", empty, FailureKind.PROTOCOL, "SQS returned invalid queue attributes"
+        )
+    return QueryAttempt.branch_result("found", QueueAttributes(queue.url, values), Receipt())
+
+
+async def _set_queue_attribute(
+    client: Client,
+    call: Call,
+    input: SetQueueAttributeInput,
+) -> MutationAttempt[QueueIdentity]:
+    operation = "setQueueAttribute"
+    try:
+        queue = client.resolve_queue(input.queue_url)
+    except ValueError:
+        return _queue_mutation_branch(operation, QueueIdentity(), "SQS queue URL is invalid")
+    if not _valid_queue_setting(input.attribute_name, input.attribute_value):
+        return _queue_mutation_branch(operation, QueueIdentity(), "SQS queue setting is invalid")
+    return await _queue_write(
+        client,
+        call,
+        queue,
+        operation,
+        "queue attribute update",
+        "SetQueueAttributes",
+        "updated",
+        {"Attributes": {input.attribute_name: input.attribute_value}},
+    )
+
+
+async def _delete_queue(client: Client, call: Call, input: QueueURLInput) -> MutationAttempt[QueueIdentity]:
+    operation = "deleteQueue"
+    try:
+        queue = client.resolve_queue(input.queue_url)
+    except ValueError:
+        return _queue_mutation_branch(operation, QueueIdentity(), "SQS queue URL is invalid")
+    return await _queue_write(client, call, queue, operation, "queue deletion", "DeleteQueue", "deleted", {})
+
+
+async def _queue_write(
+    client: Client,
+    call: Call,
+    queue: _Queue,
+    operation: str,
+    subject: str,
+    action: str,
+    branch: str,
+    document: dict[str, Any],
+) -> MutationAttempt[QueueIdentity]:
+    exchange = await _queue_request(
+        client, call, operation, subject, action, {"QueueUrl": queue.url, **document}
+    )
+    if exchange.classified is not None:
+        return _queue_mutation_failure(client, call, exchange, QueueIdentity(), queue.url)
+    return MutationAttempt.branch_result(
+        branch, QueueIdentity(queue.url), client.receipt(call, exchange.request_id, queue.url)
+    )
+
+
+async def _send_message(client: Client, call: Call, input: SendMessageInput) -> MutationAttempt[SentMessage]:
+    empty = SentMessage()
+    try:
+        queue = client.resolve_queue(input.queue_url)
+    except ValueError:
+        return _queue_mutation_branch(_SEND_OPERATION, empty, "SQS queue URL is invalid")
+    group = input.message_group_id
+    if (
+        not _valid_send_body(input.body)
+        or queue.is_fifo
+        and not group
+        or len(group) > 128
+        or group
+        and not _is_printable_token(group)
+    ):
+        return _queue_mutation_branch(_SEND_OPERATION, empty, "SQS message body or group ID is invalid")
+    try:
+        fence = Fence(
+            call, SEND_MESSAGE_DEFINITION.step_defaults.execute_method_timeout, max_sends=call.max_sends
+        )
+    except ValueError:
+        failure = _failure(
+            _SEND_OPERATION, FailureKind.LOCAL_DEFECT, "SQS send fence could not be initialized"
+        )
+        return MutationAttempt.branch_result("defect", empty, Receipt(), failure)
+    decision = await fence.decide()
+    if decision.kind == DecisionKind.FAIL_CLOSED:
+        return _checkpoint_retry("SQS send checkpoint is unavailable")
+    if decision.kind == DecisionKind.READ_BACK_REQUIRED:
+        failure = _failure(_SEND_OPERATION, FailureKind.TRANSPORT, "SQS send outcome could not be confirmed")
+        return MutationAttempt.uncertain(empty, failure, Receipt())
+    prior = decision.prior_send_upper_bound
+    session = await client.start_session(call, _SEND_OPERATION)
+    if isinstance(session, Failure):
+        if session.kind == FailureKind.AVAILABILITY:
+            return MutationAttempt.retry(session)
+        try:
+            await fence.record_not_sent()
+        except DispatchNotAllowedError:
+            # An earlier send still needs confirmation.
+            pass
+        except CheckpointError:
+            return _checkpoint_retry("SQS unsent checkpoint could not be recorded")
+        if prior:
+            return MutationAttempt.retry(session)
+        return MutationAttempt.branch_result("defect", empty, Receipt(), session)
+    document = {"QueueUrl": queue.url, "MessageBody": input.body}
+    if group:
+        document["MessageGroupId"] = group
+    if queue.is_fifo:
+        document["MessageDeduplicationId"] = str(call.idempotency_key)
+    final_send = prior + 1 >= call.max_sends
+    try:
+        response = await fence.dispatch(lambda _deadline: client.exchange(session, "SendMessage", document))
+    except _RequestNotBuiltError:
+        try:
+            await fence.record_not_sent()
+        except (CheckpointError, DispatchNotAllowedError):
+            return _checkpoint_retry("SQS unsent checkpoint could not be recorded")
+        failure = _failure(_SEND_OPERATION, FailureKind.LOCAL_DEFECT, "SQS send request could not be built")
+        return (
+            MutationAttempt.retry(failure)
+            if prior
+            else MutationAttempt.branch_result("defect", empty, Receipt(), failure)
+        )
+    except ProviderTransportError:
+        return _send_unknown(final_send, _transport_failure(_SEND_OPERATION, "message send"))
+    except (CheckpointError, DispatchNotAllowedError, InsufficientAttemptTimeError, WriteWindowTimeoutError):
+        return _checkpoint_retry("SQS send dispatch checkpoint is unavailable")
+    try:
+        return await _classify_send(
+            client, call, session, response, input.body, queue, fence, prior, final_send
+        )
+    finally:
+        await response.aclose()
+
+
+async def _classify_send(
+    client: Client,
+    call: Call,
+    session: _Session,
+    response: httpx.Response,
+    body: str,
+    queue: _Queue,
+    fence: Fence,
+    prior_sends: int,
+    final_send: bool,
+) -> MutationAttempt[SentMessage]:
+    if not 200 <= response.status_code < 300:
+        error = await client.read_error_response(response, session.credentials)
+        classified = _classify_error_response(_SEND_OPERATION, "message send", error)
+        if classified.outcome == _Outcome.RETRY and error.status in (429, 503):
+            try:
+                await fence.record_can_resend()
+            except CheckpointError:
+                return _checkpoint_retry("SQS resend checkpoint could not be recorded")
+            return MutationAttempt.retry(classified.failure, classified.retry_after_seconds)
+        if (
+            classified.outcome != _Outcome.RETRY
+            and not prior_sends
+            and _definite_refusal(error.status, error.code)
+        ):
+            try:
+                await fence.record_can_resend()
+            except CheckpointError:
+                return _checkpoint_retry("SQS refusal checkpoint is unavailable")
+            return MutationAttempt.branch_result(
+                "providerRejected", SentMessage(), Receipt(), classified.failure
+            )
+        return _send_unknown(final_send, classified.failure)
+    try:
+        contents = await read_bounded_body(response, 65_536)
+    except (ProviderTransportError, BodyTooLargeError):
+        return _send_unknown(
+            final_send, _failure(_SEND_OPERATION, FailureKind.TRANSPORT, "SQS send response was interrupted")
+        )
+    try:
+        document = _queue_document(contents)
+        message_id = _optional_string(document, "MessageId")
+        checksum = _optional_string(document, "MD5OfMessageBody")
+        expected_checksum = hashlib.md5(body.encode(), usedforsecurity=False).hexdigest()
+        if (
+            not message_id
+            or not _is_valid_message_id(message_id)
+            or checksum != expected_checksum
+            or _contains_credential(message_id, session.credentials)
+        ):
+            raise ValueError("invalid message receipt")
+    except (ValueError, TypeError):
+        return _send_unknown(
+            final_send,
+            _failure(
+                _SEND_OPERATION,
+                FailureKind.PROTOCOL,
+                "SQS send response has no usable message ID or checksum",
+            ),
+        )
+    value = SentMessage(queue.url, message_id, checksum)
+    receipt = client.receipt(call, _safe_request_id(response.headers), _message_object_id(queue, message_id))
+    return MutationAttempt.branch_result("sent", value, receipt)
+
+
+async def _queue_request(
+    client: Client,
+    call: Call,
+    operation: str,
+    subject: str,
+    action: str,
+    request: dict[str, Any],
+) -> _QueueExchange:
+    session = await client.start_session(call, operation)
+    if isinstance(session, Failure):
+        outcome = _Outcome.RETRY if session.kind == FailureKind.AVAILABILITY else _Outcome.DEFECT
+        return _QueueExchange(classified=_Classified(outcome, session))
+    try:
+        response = await client.exchange(session, action, request, sort_keys=True)
+    except _RequestNotBuiltError:
+        failure = _failure(operation, FailureKind.LOCAL_DEFECT, f"SQS {subject} request failed")
+        return _QueueExchange(classified=_Classified(_Outcome.DEFECT, failure))
+    except ProviderTransportError:
+        return _QueueExchange(classified=_Classified(_Outcome.RETRY, _transport_failure(operation, subject)))
+    try:
+        if not 200 <= response.status_code < 300:
+            error = await client.read_error_response(response, session.credentials)
+            return _QueueExchange(classified=_classify_error_response(operation, subject, error))
+        request_id = _safe_request_id(response.headers)
+        try:
+            contents = await read_bounded_body(response, client.max_response_bytes)
+        except BodyTooLargeError:
+            failure = _failure(
+                operation, FailureKind.RESPONSE_TOO_LARGE, f"SQS {subject} response was too large"
+            )
+            return _QueueExchange(classified=_Classified(_Outcome.REJECTED, failure), has_invalid_body=True)
+        except ProviderTransportError:
+            return _QueueExchange(
+                classified=_Classified(_Outcome.RETRY, _transport_failure(operation, subject))
+            )
+        if _contains_credential(contents.decode("utf-8", "replace"), session.credentials):
+            failure = _failure(
+                operation, FailureKind.PROTOCOL, "SQS response contained connection credentials"
+            )
+            return _QueueExchange(classified=_Classified(_Outcome.REJECTED, failure), has_invalid_body=True)
+        return _QueueExchange(contents, request_id)
+    finally:
+        await response.aclose()
+
+
+def _queue_query_failure(
+    classified: _Classified,
+    has_invalid_body: bool,
+    empty: QueueOutput,
+    *,
+    allow_missing: bool = False,
+) -> QueryAttempt[QueueOutput]:
+    if classified.outcome == _Outcome.RETRY:
+        return QueryAttempt.retry(classified.failure, classified.retry_after_seconds)
+    if allow_missing and classified.error_code in _QUEUE_MISSING_CODES:
+        return QueryAttempt.branch_result("missing", empty, Receipt())
+    if has_invalid_body:
+        branch = "invalidResponse"
+    else:
+        branch = "defect" if classified.outcome == _Outcome.DEFECT else "providerRejected"
+    return QueryAttempt.branch_result(branch, empty, Receipt(), classified.failure)
+
+
+def _queue_mutation_failure(
+    client: Client,
+    call: Call,
+    exchange: _QueueExchange,
+    empty: QueueOutput,
+    object_id: str = "",
+) -> MutationAttempt[QueueOutput]:
+    classified = exchange.classified
+    assert classified is not None
+    has_prior_attempt = call.context is not None and call.context.attempt > 1
+    if (
+        classified.outcome == _Outcome.RETRY
+        or exchange.has_invalid_body
+        or (has_prior_attempt and classified.outcome == _Outcome.DEFECT)
+        or (
+            classified.status_code
+            and (has_prior_attempt or not _definite_refusal(classified.status_code, classified.error_code))
+        )
+    ):
+        return MutationAttempt.retry(classified.failure, classified.retry_after_seconds)
+    branch = "defect" if classified.outcome == _Outcome.DEFECT else "providerRejected"
+    receipt = client.receipt(call, classified.request_id, object_id)
+    return MutationAttempt.branch_result(branch, empty, receipt, classified.failure)
+
+
+def _definite_refusal(status: int, code: str) -> bool:
+    return status in _REFUSAL_STATUSES and bool(code)
+
+
+def _queue_query_branch(
+    operation: str,
+    branch: str,
+    value: QueueOutput,
+    kind: FailureKind,
+    message: str,
+) -> QueryAttempt[QueueOutput]:
+    return QueryAttempt.branch_result(branch, value, Receipt(), _failure(operation, kind, message))
+
+
+def _queue_mutation_branch(operation: str, value: QueueOutput, message: str) -> MutationAttempt[QueueOutput]:
+    return MutationAttempt.branch_result(
+        "defect", value, Receipt(), _failure(operation, FailureKind.VALIDATION, message)
+    )
+
+
+def _checkpoint_retry(message: str) -> MutationAttempt[SentMessage]:
+    return MutationAttempt.retry(_failure(_SEND_OPERATION, FailureKind.AVAILABILITY, message))
+
+
+def _send_unknown(final_send: bool, failure: Failure) -> MutationAttempt[SentMessage]:
+    if final_send:
+        return MutationAttempt.uncertain(SentMessage(), failure, Receipt())
+    return MutationAttempt.retry(failure)
+
+
+def _queue_document(body: bytes) -> dict[str, Any]:
+    value = json.loads(body)
+    return {} if value is None else _object(value)
+
+
+def _named_queue_identity(body: bytes, queue_name: str) -> QueueIdentity | None:
+    try:
+        url = _optional_string(_queue_document(body), "QueueUrl")
+        queue = _parse_queue_url(url)
+    except (ValueError, TypeError):
+        return None
+    return QueueIdentity(url) if queue.name == queue_name else None
+
+
+def _valid_queue_name(name: str) -> bool:
+    return len(name) <= 80 and _QUEUE_NAME_PATTERN.fullmatch(name.removesuffix(".fifo")) is not None
+
+
+def _valid_queue_creation(input: CreateQueueInput) -> bool:
+    attributes = input.attributes or {}
+    if len(attributes) > 6 or input.queue_name.endswith(".fifo") != (attributes.get("FifoQueue") == "true"):
+        return False
+    return all(
+        (key == "FifoQueue" and value == "true") or _valid_queue_setting(key, value)
+        for key, value in attributes.items()
+    )
+
+
+def _valid_queue_setting(key: str, value: str) -> bool:
+    if key not in _QUEUE_SETTING_BOUNDS or not re.fullmatch(r"(?:0|[1-9][0-9]{0,6})", value):
+        return False
+    lower, upper = _QUEUE_SETTING_BOUNDS[key]
+    return lower <= int(value) <= upper
+
+
+def _valid_send_body(body: str) -> bool:
+    try:
+        return bool(body) and len(body.encode()) <= 256 * 1024
+    except UnicodeEncodeError:
+        return False
+
+
+def _valid_text(value: str, limit: int) -> bool:
+    try:
+        return len(value.encode()) <= limit and "\r" not in value and "\n" not in value
+    except UnicodeEncodeError:
+        return False

@@ -13,6 +13,15 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.amazon_sqs import new_project_connection
 
 from .flow import CONNECTION_NAME, QueueConsumerFlow
+from .operations import (
+    CreateQueueFlow,
+    DeleteQueueFlow,
+    GetQueueAttributesFlow,
+    GetQueueURLFlow,
+    ListQueuesFlow,
+    SendMessageFlow,
+    SetQueueAttributeFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +31,19 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([QueueConsumerFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                QueueConsumerFlow(connection),
+                SendMessageFlow(connection),
+                ListQueuesFlow(connection),
+                CreateQueueFlow(connection),
+                GetQueueURLFlow(connection),
+                GetQueueAttributesFlow(connection),
+                SetQueueAttributeFlow(connection),
+                DeleteQueueFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-sqs-queue-consumer-blobs")
         )

@@ -1606,6 +1606,127 @@
       "operation": "setQueueAttribute"
     },
     {
+      "attempts": 3,
+      "callId": "55e1e029-ee7b-5c3c-9bc8-7fbb297b21cd",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Attributes": {
+              "VisibilityTimeout": "45"
+            },
+            "QueueUrl": "http://127.0.0.1:12345/123456789012/orders"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIASQSCONNECTORTEST/20261030/eu-west-1/sqs/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-amz-target, Signature=e590b98a1d88418d774264dff50cd3cfe0f485e78fc90e2a3104f56de2160a0e"
+            ],
+            "Content-Type": [
+              "application/x-amz-json-1.0"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ],
+            "X-Amz-Target": [
+              "AmazonSQS.SetQueueAttributes"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"__type\":\"AccessDenied\",\"message\":\"SENTINEL\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Attributes": {
+              "VisibilityTimeout": "45"
+            },
+            "QueueUrl": "http://127.0.0.1:12345/123456789012/orders"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIASQSCONNECTORTEST/20261030/eu-west-1/sqs/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-amz-target, Signature=e590b98a1d88418d774264dff50cd3cfe0f485e78fc90e2a3104f56de2160a0e"
+            ],
+            "Content-Type": [
+              "application/x-amz-json-1.0"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ],
+            "X-Amz-Target": [
+              "AmazonSQS.SetQueueAttributes"
+            ]
+          },
+          "status": 403
+        },
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/",
+          "requestBody": {
+            "Attributes": {
+              "VisibilityTimeout": "45"
+            },
+            "QueueUrl": "http://127.0.0.1:12345/123456789012/orders"
+          },
+          "requestHeaders": {
+            "Authorization": [
+              "AWS4-HMAC-SHA256 Credential=AKIASQSCONNECTORTEST/20261030/eu-west-1/sqs/aws4_request, SignedHeaders=content-length;content-type;host;x-amz-date;x-amz-target, Signature=e590b98a1d88418d774264dff50cd3cfe0f485e78fc90e2a3104f56de2160a0e"
+            ],
+            "Content-Type": [
+              "application/x-amz-json-1.0"
+            ],
+            "X-Amz-Date": [
+              "20261030T000000Z"
+            ],
+            "X-Amz-Target": [
+              "AmazonSQS.SetQueueAttributes"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "queueUrl": "http://127.0.0.1:12345/123456789012/orders"
+        },
+        "requestCount": 3,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "55e1e029-ee7b-5c3c-9bc8-7fbb297b21cd",
+      "input": {
+        "attributeName": "VisibilityTimeout",
+        "attributeValue": "45",
+        "queueUrl": "http://127.0.0.1:12345/123456789012/orders"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        },
+        {
+          "exchangeCount": 2,
+          "failureKind": "AUTHORIZATION",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "setQueueAttribute-refusal-after-unknown",
+      "operation": "setQueueAttribute"
+    },
+    {
       "callId": "a4ef6d36-4f12-569f-88ab-bf4e44754110",
       "exchanges": [
         {

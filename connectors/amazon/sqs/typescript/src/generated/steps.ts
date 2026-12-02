@@ -2,10 +2,38 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ReceiveMessagesInput, ReceivedMessages, DeleteMessageInput, DeletedMessage, ChangeMessageVisibilityInput, ChangedMessageVisibility } from './models.js';
+import type { SendMessageInput, SentMessage, ReceiveMessagesInput, ReceivedMessages, DeleteMessageInput, DeletedMessage, ChangeMessageVisibilityInput, ChangedMessageVisibility, ListQueuesInput, QueuePage, CreateQueueInput, QueueIdentity, QueueNameInput, QueueURLInput, QueueAttributes, SetQueueAttributeInput } from './models.js';
+
+/** Configuration for the sendMessage connector Step. */
+export interface SendMessageStepConfig<StepInput, OperationInput = SendMessageInput, OperationOutput = SentMessage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendMessage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SQS accepted the message and returned its message ID. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** SQS conclusively rejected the queue or message. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** SQS may have accepted the message but did not return a usable response before the send cap. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The queue URL, message, or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendMessage Step from a named connection. */
+export function newSendMessageStep<StepInput, OperationInput = SendMessageInput, OperationOutput = SentMessage>(configuration: SendMessageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendMessage(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the receiveMessages connector Step. */
 export interface ReceiveMessagesStepConfig<StepInput, OperationInput = ReceiveMessagesInput, OperationOutput = ReceivedMessages> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -23,11 +51,14 @@ export interface ReceiveMessagesStepConfig<StepInput, OperationInput = ReceiveMe
   invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input, connection configuration, or connector definition is invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the receiveMessages Step from a named connection. */
 export function newReceiveMessagesStep<StepInput, OperationInput = ReceiveMessagesInput, OperationOutput = ReceivedMessages>(configuration: ReceiveMessagesStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, received, empty, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, received, empty, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.receiveMessages(), connection: connection.reference, branches: [
     goToBranch("received", received),
@@ -52,11 +83,14 @@ export interface DeleteMessageStepConfig<StepInput, OperationInput = DeleteMessa
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input, connection configuration, or connector definition is invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the deleteMessage Step from a named connection. */
 export function newDeleteMessageStep<StepInput, OperationInput = DeleteMessageInput, OperationOutput = DeletedMessage>(configuration: DeleteMessageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, deleted, receiptHandleInvalid, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, receiptHandleInvalid, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteMessage(), connection: connection.reference, branches: [
     goToBranch("deleted", deleted),
@@ -80,15 +114,195 @@ export interface ChangeMessageVisibilityStepConfig<StepInput, OperationInput = C
   providerRejected?: StepTarget<MutationResult<OperationOutput>>;
   /** Local input, connection configuration, or connector definition is invalid. */
   defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
 }
 
 /** Build the changeMessageVisibility Step from a named connection. */
 export function newChangeMessageVisibilityStep<StepInput, OperationInput = ChangeMessageVisibilityInput, OperationOutput = ChangedMessageVisibility>(configuration: ChangeMessageVisibilityStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
-  const { connection, connectionName, changed, receiptHandleInvalid, providerRejected, defect, ...stepConfiguration } = configuration;
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, changed, receiptHandleInvalid, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newMutationStep({ ...stepConfiguration, operation: connection.operations.changeMessageVisibility(), connection: connection.reference, branches: [
     goToBranch("changed", changed),
     ...(receiptHandleInvalid ? [goToBranch("receiptHandleInvalid", receiptHandleInvalid)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listQueues connector Step. */
+export interface ListQueuesStepConfig<StepInput, OperationInput = ListQueuesInput, OperationOutput = QueuePage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listQueues(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SQS returned a page of queue URLs. */
+  page: StepTarget<QueryResult<OperationOutput>>;
+  /** SQS refused the list. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** SQS returned invalid queue data. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Queue filter or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listQueues Step from a named connection. */
+export function newListQueuesStep<StepInput, OperationInput = ListQueuesInput, OperationOutput = QueuePage>(configuration: ListQueuesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, page, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listQueues(), connection: connection.reference, branches: [
+    goToBranch("page", page),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createQueue connector Step. */
+export interface CreateQueueStepConfig<StepInput, OperationInput = CreateQueueInput, OperationOutput = QueueIdentity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createQueue(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SQS returned the queue URL. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** SQS refused the creation or the name already has different attributes. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** SQS returned an invalid queue URL. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Queue name, attributes, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createQueue Step from a named connection. */
+export function newCreateQueueStep<StepInput, OperationInput = CreateQueueInput, OperationOutput = QueueIdentity>(configuration: CreateQueueStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createQueue(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getQueueURL connector Step. */
+export interface GetQueueURLStepConfig<StepInput, OperationInput = QueueNameInput, OperationOutput = QueueIdentity> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getQueueURL(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SQS returned the queue URL. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The queue does not exist. */
+  missing?: StepTarget<QueryResult<OperationOutput>>;
+  /** SQS refused the lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** SQS returned an invalid queue URL. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Queue name or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getQueueURL Step from a named connection. */
+export function newGetQueueURLStep<StepInput, OperationInput = QueueNameInput, OperationOutput = QueueIdentity>(configuration: GetQueueURLStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, missing, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getQueueURL(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(missing ? [goToBranch("missing", missing)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getQueueAttributes connector Step. */
+export interface GetQueueAttributesStepConfig<StepInput, OperationInput = QueueURLInput, OperationOutput = QueueAttributes> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getQueueAttributes(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SQS returned queue attributes. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The queue does not exist. */
+  missing?: StepTarget<QueryResult<OperationOutput>>;
+  /** SQS refused the read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** SQS returned invalid attributes. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Queue URL or credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getQueueAttributes Step from a named connection. */
+export function newGetQueueAttributesStep<StepInput, OperationInput = QueueURLInput, OperationOutput = QueueAttributes>(configuration: GetQueueAttributesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, missing, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getQueueAttributes(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(missing ? [goToBranch("missing", missing)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the setQueueAttribute connector Step. */
+export interface SetQueueAttributeStepConfig<StepInput, OperationInput = SetQueueAttributeInput, OperationOutput = QueueIdentity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ setQueueAttribute(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SQS accepted the new setting. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** SQS refused the setting. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Queue URL, setting, or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the setQueueAttribute Step from a named connection. */
+export function newSetQueueAttributeStep<StepInput, OperationInput = SetQueueAttributeInput, OperationOutput = QueueIdentity>(configuration: SetQueueAttributeStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.setQueueAttribute(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteQueue connector Step. */
+export interface DeleteQueueStepConfig<StepInput, OperationInput = QueueURLInput, OperationOutput = QueueIdentity> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteQueue(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** SQS accepted queue deletion. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** SQS refused queue deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Queue URL or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteQueue Step from a named connection. */
+export function newDeleteQueueStep<StepInput, OperationInput = QueueURLInput, OperationOutput = QueueIdentity>(configuration: DeleteQueueStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteQueue(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });

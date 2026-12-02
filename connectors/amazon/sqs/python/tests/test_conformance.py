@@ -50,6 +50,16 @@ ADAPTER = PythonOperationAdapter(
         http_client,
         now=lambda: datetime(2026, 10, 30, tzinfo=UTC),
     ),
+    with_context=True,
+    input_types={
+        "sendMessage": sqs.SendMessageInput,
+        "listQueues": sqs.ListQueuesInput,
+        "createQueue": sqs.CreateQueueInput,
+        "getQueueURL": sqs.QueueNameInput,
+        "getQueueAttributes": sqs.QueueURLInput,
+        "setQueueAttribute": sqs.SetQueueAttributeInput,
+        "deleteQueue": sqs.QueueURLInput,
+    },
 )
 
 

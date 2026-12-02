@@ -38,3 +38,20 @@ port and inert keys; it does not contact AWS:
 DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:<dex-port> \
   uv run pytest examples/queue_consumer/integration_test.py
 ```
+
+
+## Sending messages and managing queues
+
+The same Worker registers the seven Flows in [`operations.py`](operations.py). Start a Flow by type with a unique Flow ID. Inputs with an omitted queue URL use the connection's `defaultQueueUrl`. Provide your own test queue URL before sending, modifying settings, or deleting. For a FIFO send, include `messageGroupId` in the input.
+
+| Flow type | Example input |
+| --- | --- |
+| `AmazonSQSSendMessagePython` | `{"body":"paid"}` |
+| `AmazonSQSListQueuesPython` | `{"queueNamePrefix":"ord","maxResults":20}` |
+| `AmazonSQSCreateQueuePython` | `{"queueName":"dex-sqs-test","attributes":{"VisibilityTimeout":"30"}}` |
+| `AmazonSQSGetQueueURLPython` | `{"queueName":"dex-sqs-test"}` |
+| `AmazonSQSGetQueueAttributesPython` | `{}` |
+| `AmazonSQSSetQueueAttributePython` | `{"attributeName":"VisibilityTimeout","attributeValue":"45"}` |
+| `AmazonSQSDeleteQueuePython` | `{"queueUrl":"https://sqs.eu-west-1.amazonaws.com/123456789012/dex-sqs-test"}` |
+
+Set `DEX_FLOW_SERVICE_ADDRESS` and run `uv run pytest -q examples/queue_consumer/integration_test.py` to exercise the seven Flows with recorded provider replies. The test checks that a FIFO send keeps its deduplication ID through a 503 retry.
