@@ -12,7 +12,7 @@ export interface Config {
   baseUrl?: string;
   /** Non-secret numeric manager customer ID from https://ui.ads.microsoft.com > Campaigns; copy the cid URL parameter, not the account number. Blank prevents campaign queries. */
   customerId: string;
-  /** Maximum duration of one Campaign Management request as a positive Go duration such as 15s. Blank uses the displayed default; increase only for slow accounts. Runtime value in milliseconds. */
+  /** Maximum duration of one Campaign Management request. Enter a positive Go duration using ms, s, or m. Blank uses the displayed default. Increase it only for slow accounts. Runtime value in milliseconds. */
   timeoutMs?: number;
   /** Maximum complete Campaign Management JSON response in bytes. Blank uses the displayed default; increase only for unusually large accounts. */
   maxResponseBytes?: number;
@@ -110,10 +110,218 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
-/** ListCampaignsInput identifies the Microsoft Advertising account to query. */
-export interface ListCampaignsInput {
+/** ListAdsInput identifies the owning ad group. */
+export interface ListAdsInput {
+  /** AccountID is the numeric aid in Microsoft Advertising. */
+  "accountId": string;
+  /** AdGroupID is the numeric ad group ID. */
+  "adGroupId": string;
+}
+/** AdSummary identifies one responsive search ad. */
+export interface AdSummary {
+  /** ID is the numeric provider ad ID. */
+  "id": string;
+  /** Status is the provider serving status. */
+  "status": string;
+  /** FinalURL is the first landing page URL. */
+  "finalUrl": string;
+}
+/** AdsPage contains the responsive search ads in one ad group. */
+export interface AdsPage {
+  /** Ads are the ads returned by the provider. */
+  "ads": Array<AdSummary> | null;
+}
+/** GetAdInput identifies one ad in an ad group. */
+export interface GetAdInput {
+  /** AccountID is the numeric aid in Microsoft Advertising. */
+  "accountId": string;
+  /** AdGroupID is the numeric ad group ID. */
+  "adGroupId": string;
+  /** AdID is the numeric provider ad ID. */
+  "adId": string;
+}
+/** CreateResponsiveSearchAdInput contains the copy for one paused search ad. */
+export interface CreateResponsiveSearchAdInput {
+  /** AccountID is the numeric aid in Microsoft Advertising. */
+  "accountId": string;
+  /** AdGroupID is the numeric ad group ID. */
+  "adGroupId": string;
+  /** FinalURL is an HTTP or HTTPS landing page URL. */
+  "finalUrl": string;
+  /** Headlines contains 3 to 15 distinct headline texts. */
+  "headlines": Array<string> | null;
+  /** Descriptions contains 2 to 4 distinct description texts. */
+  "descriptions": Array<string> | null;
+}
+/** AdMutationResult identifies the affected ad. */
+export interface AdMutationResult {
+  /** AdID is the numeric provider ad ID. */
+  "adId": string;
+}
+/** UpdateAdInput replaces an ad's serving status. */
+export interface UpdateAdInput {
+  /** AccountID is the numeric aid in Microsoft Advertising. */
+  "accountId": string;
+  /** AdGroupID is the numeric ad group ID. */
+  "adGroupId": string;
+  /** AdID is the numeric provider ad ID. */
+  "adId": string;
+  /** Status is Active or Paused. */
+  "status": string;
+}
+/** DeleteAdInput identifies one ad to remove. */
+export interface DeleteAdInput {
+  /** AccountID is the numeric aid in Microsoft Advertising. */
+  "accountId": string;
+  /** AdGroupID is the numeric ad group ID. */
+  "adGroupId": string;
+  /** AdID is the numeric provider ad ID. */
+  "adId": string;
+}
+/** ListKeywordsInput identifies the owning ad group. */
+export interface ListKeywordsInput {
+  /** AccountID is the numeric aid in Microsoft Advertising. */
+  "accountId": string;
+  /** AdGroupID is the numeric ad group ID. */
+  "adGroupId": string;
+}
+/** KeywordSummary contains fields used to identify one search keyword. */
+export interface KeywordSummary {
+  /** ID is the numeric keyword ID. */
+  "id": string;
+  /** Text is the search phrase. */
+  "text": string;
+  /** MatchType is Broad, Phrase, or Exact. */
+  "matchType": string;
+  /** Status is Active or Paused. */
+  "status": string;
+}
+/** KeywordsPage contains the keywords in one ad group. */
+export interface KeywordsPage {
+  /** Keywords are the returned IDs, phrases, match types, and statuses. */
+  "keywords": Array<KeywordSummary> | null;
+}
+/** GetKeywordInput identifies one keyword in an ad group. */
+export interface GetKeywordInput {
+  /** AccountID is the numeric aid in Microsoft Advertising. */
+  "accountId": string;
+  /** AdGroupID is the numeric ad group ID. */
+  "adGroupId": string;
+  /** KeywordID is the numeric keyword ID. */
+  "keywordId": string;
+}
+/** CreateKeywordInput defines a paused search keyword. */
+export interface CreateKeywordInput {
+  /** AccountID is the numeric aid in Microsoft Advertising. */
+  "accountId": string;
+  /** AdGroupID is the numeric ad group ID. */
+  "adGroupId": string;
+  /** Text is the phrase with at most 100 characters. */
+  "text": string;
+  /** MatchType is Broad, Phrase, or Exact. */
+  "matchType": string;
+  /** Bid optionally overrides the inherited CPC bid in account currency. */
+  "bid"?: number | undefined;
+}
+/** KeywordMutationResult identifies the keyword affected by a write. */
+export interface KeywordMutationResult {
+  /** KeywordID is the numeric provider keyword ID. */
+  "keywordId": string;
+}
+/** UpdateKeywordInput changes a keyword's status or CPC bid. */
+export interface UpdateKeywordInput {
+  /** AccountID is the numeric aid in Microsoft Advertising. */
+  "accountId": string;
+  /** AdGroupID is the numeric ad group ID. */
+  "adGroupId": string;
+  /** KeywordID is the numeric keyword ID. */
+  "keywordId": string;
+  /** Status changes serving to Active or Paused when nonblank. */
+  "status"?: string | undefined;
+  /** Bid replaces the CPC bid in account currency when supplied. */
+  "bid"?: number | undefined;
+}
+/** DeleteKeywordInput identifies a keyword to remove. */
+export interface DeleteKeywordInput {
+  /** AccountID is the numeric aid in Microsoft Advertising. */
+  "accountId": string;
+  /** AdGroupID is the numeric ad group ID. */
+  "adGroupId": string;
+  /** KeywordID is the numeric keyword ID. */
+  "keywordId": string;
+}
+/** ListAdGroupsInput identifies one campaign. */
+export interface ListAdGroupsInput {
+  /** AccountID is the numeric aid in Microsoft Advertising. */
+  "accountId": string;
+  /** CampaignID is the owning campaign's numeric ID. */
+  "campaignId": string;
+}
+/** AdGroupSummary contains the ad group fields used by Flows. */
+export interface AdGroupSummary {
+  /** ID is the provider's numeric ad group identifier. */
+  "id": string;
+  /** Name is the display name within the campaign. */
+  "name": string;
+  /** Status is Active or Paused. */
+  "status": string;
+}
+/** AdGroupsPage contains the ad groups in one campaign. */
+export interface AdGroupsPage {
+  /** AdGroups are the returned identities and statuses. */
+  "adGroups": Array<AdGroupSummary> | null;
+}
+/** GetAdGroupInput identifies one ad group in a campaign. */
+export interface GetAdGroupInput {
+  /** AccountID is the numeric aid in Microsoft Advertising. */
+  "accountId": string;
+  /** CampaignID is the owning campaign's numeric ID. */
+  "campaignId": string;
+  /** AdGroupID is the numeric ad group ID. */
+  "adGroupId": string;
+}
+/** CreateAdGroupInput names one paused ad group. */
+export interface CreateAdGroupInput {
+  /** AccountID is the numeric aid in Microsoft Advertising. */
+  "accountId": string;
+  /** CampaignID is the owning campaign's numeric ID. */
+  "campaignId": string;
+  /** Name is unique within the campaign and at most 256 characters. */
+  "name": string;
+}
+/** AdGroupMutationResult identifies the affected ad group. */
+export interface AdGroupMutationResult {
+  /** AdGroupID is the provider's numeric ID. */
+  "adGroupId": string;
+}
+/** UpdateAdGroupInput replaces the supplied ad group fields. */
+export interface UpdateAdGroupInput {
+  /** AccountID is the numeric aid in Microsoft Advertising. */
+  "accountId": string;
+  /** CampaignID is the owning campaign's numeric ID. */
+  "campaignId": string;
+  /** AdGroupID is the numeric ad group ID. */
+  "adGroupId": string;
+  /** Name replaces the name when nonblank. */
+  "name"?: string | undefined;
+  /** Status replaces the status when Active or Paused. */
+  "status"?: string | undefined;
+}
+/** DeleteAdGroupInput identifies an ad group to remove. */
+export interface DeleteAdGroupInput {
+  /** AccountID is the numeric aid in Microsoft Advertising. */
+  "accountId": string;
+  /** CampaignID is the owning campaign's numeric ID. */
+  "campaignId": string;
+  /** AdGroupID is the numeric ad group ID. */
+  "adGroupId": string;
+}
+/** GetCampaignInput identifies one campaign in an advertising account. */
+export interface GetCampaignInput {
   /** AccountID is the numeric aid in the signed-in Campaigns URL. */
   "accountId": string;
+  /** CampaignID is the numeric campaign ID shown in Microsoft Advertising. */
+  "campaignId": string;
 }
 /** CampaignSummary contains public campaign fields selected for a Flow. */
 export interface CampaignSummary {
@@ -126,16 +334,221 @@ export interface CampaignSummary {
   /** Status is the campaign's provider status. */
   "status": string;
 }
+/** CreateCampaignInput supplies the required settings for a paused search campaign. */
+export interface CreateCampaignInput {
+  /** AccountID is the numeric aid in the signed-in Campaigns URL. */
+  "accountId": string;
+  /** Name is unique among active and paused campaigns and has at most 128 characters. */
+  "name": string;
+  /** DailyBudget is the positive amount in the account's billing currency. */
+  "dailyBudget": number;
+  /** TimeZone is a Microsoft Advertising time-zone value for the account's market. */
+  "timeZone": string;
+}
+/** CampaignMutationResult identifies the campaign affected by a write. */
+export interface CampaignMutationResult {
+  /** CampaignID is the numeric Microsoft Advertising campaign ID. */
+  "campaignId": string;
+}
+/** UpdateCampaignInput sets specified mutable campaign fields. */
+export interface UpdateCampaignInput {
+  /** AccountID is the numeric aid in the signed-in Campaigns URL. */
+  "accountId": string;
+  /** CampaignID is the numeric campaign ID shown in Microsoft Advertising. */
+  "campaignId": string;
+  /** Name replaces the campaign name when nonempty. */
+  "name"?: string | undefined;
+  /** Status replaces the status when Active or Paused; blank leaves it unchanged. */
+  "status"?: string | undefined;
+  /** DailyBudget replaces the positive amount in account currency when set. */
+  "dailyBudget"?: number | undefined;
+}
+/** DeleteCampaignInput identifies the campaign to delete. */
+export interface DeleteCampaignInput {
+  /** AccountID is the numeric aid in the signed-in Campaigns URL. */
+  "accountId": string;
+  /** CampaignID is the numeric campaign ID shown in Microsoft Advertising. */
+  "campaignId": string;
+}
+/** ListCampaignsInput identifies the Microsoft Advertising account to query. */
+export interface ListCampaignsInput {
+  /** AccountID is the numeric aid in the signed-in Campaigns URL. */
+  "accountId": string;
+}
 /** CampaignsPage is the bounded campaign list returned for one account. */
 export interface CampaignsPage {
   /** Campaigns contains the returned campaigns, which may be empty. */
   "campaigns": Array<CampaignSummary> | null;
 }
 
-/** Runtime validator for ListCampaignsInput. */
-export const ListCampaignsInputSchema = z.strictObject({
+/** Runtime validator for ListAdsInput. */
+export const ListAdsInputSchema = z.strictObject({
   "accountId": z.string(),
-}) satisfies z.ZodType<ListCampaignsInput>;
+  "adGroupId": z.string(),
+}) satisfies z.ZodType<ListAdsInput>;
+
+/** Runtime validator for AdSummary. */
+export const AdSummarySchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+  "finalUrl": z.string(),
+}) satisfies z.ZodType<AdSummary>;
+
+/** Runtime validator for AdsPage. */
+export const AdsPageSchema = z.strictObject({
+  "ads": z.array(AdSummarySchema).nullable(),
+}) satisfies z.ZodType<AdsPage>;
+
+/** Runtime validator for GetAdInput. */
+export const GetAdInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "adGroupId": z.string(),
+  "adId": z.string(),
+}) satisfies z.ZodType<GetAdInput>;
+
+/** Runtime validator for CreateResponsiveSearchAdInput. */
+export const CreateResponsiveSearchAdInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "adGroupId": z.string(),
+  "finalUrl": z.string(),
+  "headlines": z.array(z.string()).nullable(),
+  "descriptions": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<CreateResponsiveSearchAdInput>;
+
+/** Runtime validator for AdMutationResult. */
+export const AdMutationResultSchema = z.strictObject({
+  "adId": z.string(),
+}) satisfies z.ZodType<AdMutationResult>;
+
+/** Runtime validator for UpdateAdInput. */
+export const UpdateAdInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "adGroupId": z.string(),
+  "adId": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<UpdateAdInput>;
+
+/** Runtime validator for DeleteAdInput. */
+export const DeleteAdInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "adGroupId": z.string(),
+  "adId": z.string(),
+}) satisfies z.ZodType<DeleteAdInput>;
+
+/** Runtime validator for ListKeywordsInput. */
+export const ListKeywordsInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "adGroupId": z.string(),
+}) satisfies z.ZodType<ListKeywordsInput>;
+
+/** Runtime validator for KeywordSummary. */
+export const KeywordSummarySchema = z.strictObject({
+  "id": z.string(),
+  "text": z.string(),
+  "matchType": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<KeywordSummary>;
+
+/** Runtime validator for KeywordsPage. */
+export const KeywordsPageSchema = z.strictObject({
+  "keywords": z.array(KeywordSummarySchema).nullable(),
+}) satisfies z.ZodType<KeywordsPage>;
+
+/** Runtime validator for GetKeywordInput. */
+export const GetKeywordInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "adGroupId": z.string(),
+  "keywordId": z.string(),
+}) satisfies z.ZodType<GetKeywordInput>;
+
+/** Runtime validator for CreateKeywordInput. */
+export const CreateKeywordInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "adGroupId": z.string(),
+  "text": z.string(),
+  "matchType": z.string(),
+  "bid": z.number().optional(),
+}) satisfies z.ZodType<CreateKeywordInput>;
+
+/** Runtime validator for KeywordMutationResult. */
+export const KeywordMutationResultSchema = z.strictObject({
+  "keywordId": z.string(),
+}) satisfies z.ZodType<KeywordMutationResult>;
+
+/** Runtime validator for UpdateKeywordInput. */
+export const UpdateKeywordInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "adGroupId": z.string(),
+  "keywordId": z.string(),
+  "status": z.string().optional(),
+  "bid": z.number().optional(),
+}) satisfies z.ZodType<UpdateKeywordInput>;
+
+/** Runtime validator for DeleteKeywordInput. */
+export const DeleteKeywordInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "adGroupId": z.string(),
+  "keywordId": z.string(),
+}) satisfies z.ZodType<DeleteKeywordInput>;
+
+/** Runtime validator for ListAdGroupsInput. */
+export const ListAdGroupsInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "campaignId": z.string(),
+}) satisfies z.ZodType<ListAdGroupsInput>;
+
+/** Runtime validator for AdGroupSummary. */
+export const AdGroupSummarySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<AdGroupSummary>;
+
+/** Runtime validator for AdGroupsPage. */
+export const AdGroupsPageSchema = z.strictObject({
+  "adGroups": z.array(AdGroupSummarySchema).nullable(),
+}) satisfies z.ZodType<AdGroupsPage>;
+
+/** Runtime validator for GetAdGroupInput. */
+export const GetAdGroupInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "campaignId": z.string(),
+  "adGroupId": z.string(),
+}) satisfies z.ZodType<GetAdGroupInput>;
+
+/** Runtime validator for CreateAdGroupInput. */
+export const CreateAdGroupInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "campaignId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateAdGroupInput>;
+
+/** Runtime validator for AdGroupMutationResult. */
+export const AdGroupMutationResultSchema = z.strictObject({
+  "adGroupId": z.string(),
+}) satisfies z.ZodType<AdGroupMutationResult>;
+
+/** Runtime validator for UpdateAdGroupInput. */
+export const UpdateAdGroupInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "campaignId": z.string(),
+  "adGroupId": z.string(),
+  "name": z.string().optional(),
+  "status": z.string().optional(),
+}) satisfies z.ZodType<UpdateAdGroupInput>;
+
+/** Runtime validator for DeleteAdGroupInput. */
+export const DeleteAdGroupInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "campaignId": z.string(),
+  "adGroupId": z.string(),
+}) satisfies z.ZodType<DeleteAdGroupInput>;
+
+/** Runtime validator for GetCampaignInput. */
+export const GetCampaignInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "campaignId": z.string(),
+}) satisfies z.ZodType<GetCampaignInput>;
 
 /** Runtime validator for CampaignSummary. */
 export const CampaignSummarySchema = z.strictObject({
@@ -144,6 +557,39 @@ export const CampaignSummarySchema = z.strictObject({
   "campaignType": z.string(),
   "status": z.string(),
 }) satisfies z.ZodType<CampaignSummary>;
+
+/** Runtime validator for CreateCampaignInput. */
+export const CreateCampaignInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "name": z.string(),
+  "dailyBudget": z.number(),
+  "timeZone": z.string(),
+}) satisfies z.ZodType<CreateCampaignInput>;
+
+/** Runtime validator for CampaignMutationResult. */
+export const CampaignMutationResultSchema = z.strictObject({
+  "campaignId": z.string(),
+}) satisfies z.ZodType<CampaignMutationResult>;
+
+/** Runtime validator for UpdateCampaignInput. */
+export const UpdateCampaignInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "campaignId": z.string(),
+  "name": z.string().optional(),
+  "status": z.string().optional(),
+  "dailyBudget": z.number().optional(),
+}) satisfies z.ZodType<UpdateCampaignInput>;
+
+/** Runtime validator for DeleteCampaignInput. */
+export const DeleteCampaignInputSchema = z.strictObject({
+  "accountId": z.string(),
+  "campaignId": z.string(),
+}) satisfies z.ZodType<DeleteCampaignInput>;
+
+/** Runtime validator for ListCampaignsInput. */
+export const ListCampaignsInputSchema = z.strictObject({
+  "accountId": z.string(),
+}) satisfies z.ZodType<ListCampaignsInput>;
 
 /** Runtime validator for CampaignsPage. */
 export const CampaignsPageSchema = z.strictObject({

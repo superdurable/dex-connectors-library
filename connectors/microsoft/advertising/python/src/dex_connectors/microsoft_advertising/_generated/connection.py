@@ -5,33 +5,166 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString, CredentialRefreshDriver
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString, CredentialRefreshDriver
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvider
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, LIST_CAMPAIGNS_DEFINITION
+from .definitions import CONNECTOR_ID, CREATE_AD_GROUP_DEFINITION, CREATE_CAMPAIGN_DEFINITION, CREATE_KEYWORD_DEFINITION, CREATE_RESPONSIVE_SEARCH_AD_DEFINITION, DELETE_AD_DEFINITION, DELETE_AD_GROUP_DEFINITION, DELETE_CAMPAIGN_DEFINITION, DELETE_KEYWORD_DEFINITION, GET_AD_DEFINITION, GET_AD_GROUP_DEFINITION, GET_CAMPAIGN_DEFINITION, GET_KEYWORD_DEFINITION, LIST_ADS_DEFINITION, LIST_AD_GROUPS_DEFINITION, LIST_CAMPAIGNS_DEFINITION, LIST_KEYWORDS_DEFINITION, UPDATE_AD_DEFINITION, UPDATE_AD_GROUP_DEFINITION, UPDATE_CAMPAIGN_DEFINITION, UPDATE_KEYWORD_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import CampaignsPage, ListCampaignsInput
+from ..models import AdGroupMutationResult, AdGroupSummary, AdGroupsPage, AdMutationResult, AdSummary, AdsPage, CampaignMutationResult, CampaignSummary, CampaignsPage, CreateAdGroupInput, CreateCampaignInput, CreateKeywordInput, CreateResponsiveSearchAdInput, DeleteAdGroupInput, DeleteAdInput, DeleteCampaignInput, DeleteKeywordInput, GetAdGroupInput, GetAdInput, GetCampaignInput, GetKeywordInput, KeywordMutationResult, KeywordSummary, KeywordsPage, ListAdGroupsInput, ListAdsInput, ListCampaignsInput, ListKeywordsInput, UpdateAdGroupInput, UpdateAdInput, UpdateCampaignInput, UpdateKeywordInput
 
 class Connection:
 
-    __slots__ = ('_list_campaigns', '_client', 'reference')
+    __slots__ = ('_list_ads', '_get_ad', '_create_responsive_search_ad', '_update_ad', '_delete_ad', '_list_keywords', '_get_keyword', '_create_keyword', '_update_keyword', '_delete_keyword', '_list_ad_groups', '_get_ad_group', '_create_ad_group', '_update_ad_group', '_delete_ad_group', '_get_campaign', '_create_campaign', '_update_campaign', '_delete_campaign', '_list_campaigns', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        list_ads: Query[ListAdsInput, AdsPage],
+        get_ad: Query[GetAdInput, AdSummary],
+        create_responsive_search_ad: Mutation[CreateResponsiveSearchAdInput, AdMutationResult],
+        update_ad: Mutation[UpdateAdInput, AdMutationResult],
+        delete_ad: Mutation[DeleteAdInput, AdMutationResult],
+        list_keywords: Query[ListKeywordsInput, KeywordsPage],
+        get_keyword: Query[GetKeywordInput, KeywordSummary],
+        create_keyword: Mutation[CreateKeywordInput, KeywordMutationResult],
+        update_keyword: Mutation[UpdateKeywordInput, KeywordMutationResult],
+        delete_keyword: Mutation[DeleteKeywordInput, KeywordMutationResult],
+        list_ad_groups: Query[ListAdGroupsInput, AdGroupsPage],
+        get_ad_group: Query[GetAdGroupInput, AdGroupSummary],
+        create_ad_group: Mutation[CreateAdGroupInput, AdGroupMutationResult],
+        update_ad_group: Mutation[UpdateAdGroupInput, AdGroupMutationResult],
+        delete_ad_group: Mutation[DeleteAdGroupInput, AdGroupMutationResult],
+        get_campaign: Query[GetCampaignInput, CampaignSummary],
+        create_campaign: Mutation[CreateCampaignInput, CampaignMutationResult],
+        update_campaign: Mutation[UpdateCampaignInput, CampaignMutationResult],
+        delete_campaign: Mutation[DeleteCampaignInput, CampaignMutationResult],
         list_campaigns: Query[ListCampaignsInput, CampaignsPage],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_campaigns is None:
+        if reference.provider != CONNECTOR_ID or list_ads is None or get_ad is None or create_responsive_search_ad is None or update_ad is None or delete_ad is None or list_keywords is None or get_keyword is None or create_keyword is None or update_keyword is None or delete_keyword is None or list_ad_groups is None or get_ad_group is None or create_ad_group is None or update_ad_group is None or delete_ad_group is None or get_campaign is None or create_campaign is None or update_campaign is None or delete_campaign is None or list_campaigns is None:
             raise ValueError("Microsoft Advertising connection provider and operations are required")
+        if list_ads.definition().operation != LIST_ADS_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if get_ad.definition().operation != GET_AD_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if create_responsive_search_ad.definition().operation != CREATE_RESPONSIVE_SEARCH_AD_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if update_ad.definition().operation != UPDATE_AD_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if delete_ad.definition().operation != DELETE_AD_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if list_keywords.definition().operation != LIST_KEYWORDS_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if get_keyword.definition().operation != GET_KEYWORD_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if create_keyword.definition().operation != CREATE_KEYWORD_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if update_keyword.definition().operation != UPDATE_KEYWORD_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if delete_keyword.definition().operation != DELETE_KEYWORD_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if list_ad_groups.definition().operation != LIST_AD_GROUPS_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if get_ad_group.definition().operation != GET_AD_GROUP_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if create_ad_group.definition().operation != CREATE_AD_GROUP_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if update_ad_group.definition().operation != UPDATE_AD_GROUP_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if delete_ad_group.definition().operation != DELETE_AD_GROUP_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if get_campaign.definition().operation != GET_CAMPAIGN_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if create_campaign.definition().operation != CREATE_CAMPAIGN_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if update_campaign.definition().operation != UPDATE_CAMPAIGN_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
+        if delete_campaign.definition().operation != DELETE_CAMPAIGN_DEFINITION.operation:
+            raise ValueError("Microsoft Advertising connection operation identity differs")
         if list_campaigns.definition().operation != LIST_CAMPAIGNS_DEFINITION.operation:
             raise ValueError("Microsoft Advertising connection operation identity differs")
         self.reference = reference
+        self._list_ads = list_ads
+        self._get_ad = get_ad
+        self._create_responsive_search_ad = create_responsive_search_ad
+        self._update_ad = update_ad
+        self._delete_ad = delete_ad
+        self._list_keywords = list_keywords
+        self._get_keyword = get_keyword
+        self._create_keyword = create_keyword
+        self._update_keyword = update_keyword
+        self._delete_keyword = delete_keyword
+        self._list_ad_groups = list_ad_groups
+        self._get_ad_group = get_ad_group
+        self._create_ad_group = create_ad_group
+        self._update_ad_group = update_ad_group
+        self._delete_ad_group = delete_ad_group
+        self._get_campaign = get_campaign
+        self._create_campaign = create_campaign
+        self._update_campaign = update_campaign
+        self._delete_campaign = delete_campaign
         self._list_campaigns = list_campaigns
         self._client = client
+
+    def list_ads(self) -> Query[ListAdsInput, AdsPage]:
+        return self._list_ads
+
+    def get_ad(self) -> Query[GetAdInput, AdSummary]:
+        return self._get_ad
+
+    def create_responsive_search_ad(self) -> Mutation[CreateResponsiveSearchAdInput, AdMutationResult]:
+        return self._create_responsive_search_ad
+
+    def update_ad(self) -> Mutation[UpdateAdInput, AdMutationResult]:
+        return self._update_ad
+
+    def delete_ad(self) -> Mutation[DeleteAdInput, AdMutationResult]:
+        return self._delete_ad
+
+    def list_keywords(self) -> Query[ListKeywordsInput, KeywordsPage]:
+        return self._list_keywords
+
+    def get_keyword(self) -> Query[GetKeywordInput, KeywordSummary]:
+        return self._get_keyword
+
+    def create_keyword(self) -> Mutation[CreateKeywordInput, KeywordMutationResult]:
+        return self._create_keyword
+
+    def update_keyword(self) -> Mutation[UpdateKeywordInput, KeywordMutationResult]:
+        return self._update_keyword
+
+    def delete_keyword(self) -> Mutation[DeleteKeywordInput, KeywordMutationResult]:
+        return self._delete_keyword
+
+    def list_ad_groups(self) -> Query[ListAdGroupsInput, AdGroupsPage]:
+        return self._list_ad_groups
+
+    def get_ad_group(self) -> Query[GetAdGroupInput, AdGroupSummary]:
+        return self._get_ad_group
+
+    def create_ad_group(self) -> Mutation[CreateAdGroupInput, AdGroupMutationResult]:
+        return self._create_ad_group
+
+    def update_ad_group(self) -> Mutation[UpdateAdGroupInput, AdGroupMutationResult]:
+        return self._update_ad_group
+
+    def delete_ad_group(self) -> Mutation[DeleteAdGroupInput, AdGroupMutationResult]:
+        return self._delete_ad_group
+
+    def get_campaign(self) -> Query[GetCampaignInput, CampaignSummary]:
+        return self._get_campaign
+
+    def create_campaign(self) -> Mutation[CreateCampaignInput, CampaignMutationResult]:
+        return self._create_campaign
+
+    def update_campaign(self) -> Mutation[UpdateCampaignInput, CampaignMutationResult]:
+        return self._update_campaign
+
+    def delete_campaign(self) -> Mutation[DeleteCampaignInput, CampaignMutationResult]:
+        return self._delete_campaign
 
     def list_campaigns(self) -> Query[ListCampaignsInput, CampaignsPage]:
         return self._list_campaigns
@@ -52,16 +185,35 @@ setattr(Connection, '__module__', 'dex_connectors.microsoft_advertising.connecti
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Microsoft Advertising client is required")
-    return Connection(reference, client.list_campaigns(), client)
+    return Connection(reference, client.list_ads(), client.get_ad(), client.create_responsive_search_ad(), client.update_ad(), client.delete_ad(), client.list_keywords(), client.get_keyword(), client.create_keyword(), client.update_keyword(), client.delete_keyword(), client.list_ad_groups(), client.get_ad_group(), client.create_ad_group(), client.update_ad_group(), client.delete_ad_group(), client.get_campaign(), client.create_campaign(), client.update_campaign(), client.delete_campaign(), client.list_campaigns(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.microsoft_advertising.connection')
 
 
 def new_connection_with_operations(
+    list_ads: Query[ListAdsInput, AdsPage],
+    get_ad: Query[GetAdInput, AdSummary],
+    create_responsive_search_ad: Mutation[CreateResponsiveSearchAdInput, AdMutationResult],
+    update_ad: Mutation[UpdateAdInput, AdMutationResult],
+    delete_ad: Mutation[DeleteAdInput, AdMutationResult],
+    list_keywords: Query[ListKeywordsInput, KeywordsPage],
+    get_keyword: Query[GetKeywordInput, KeywordSummary],
+    create_keyword: Mutation[CreateKeywordInput, KeywordMutationResult],
+    update_keyword: Mutation[UpdateKeywordInput, KeywordMutationResult],
+    delete_keyword: Mutation[DeleteKeywordInput, KeywordMutationResult],
+    list_ad_groups: Query[ListAdGroupsInput, AdGroupsPage],
+    get_ad_group: Query[GetAdGroupInput, AdGroupSummary],
+    create_ad_group: Mutation[CreateAdGroupInput, AdGroupMutationResult],
+    update_ad_group: Mutation[UpdateAdGroupInput, AdGroupMutationResult],
+    delete_ad_group: Mutation[DeleteAdGroupInput, AdGroupMutationResult],
+    get_campaign: Query[GetCampaignInput, CampaignSummary],
+    create_campaign: Mutation[CreateCampaignInput, CampaignMutationResult],
+    update_campaign: Mutation[UpdateCampaignInput, CampaignMutationResult],
+    delete_campaign: Mutation[DeleteCampaignInput, CampaignMutationResult],
     list_campaigns: Query[ListCampaignsInput, CampaignsPage],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_campaigns)
+    return Connection(reference, list_ads, get_ad, create_responsive_search_ad, update_ad, delete_ad, list_keywords, get_keyword, create_keyword, update_keyword, delete_keyword, list_ad_groups, get_ad_group, create_ad_group, update_ad_group, delete_ad_group, get_campaign, create_campaign, update_campaign, delete_campaign, list_campaigns)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.microsoft_advertising.connection')
 

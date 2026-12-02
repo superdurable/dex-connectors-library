@@ -13,6 +13,27 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.microsoft_advertising import new_project_connection
 
 from .flow import CONNECTION_NAME, CampaignFlow
+from .operations import (
+    CreateAdGroupFlow,
+    CreateCampaignFlow,
+    CreateKeywordFlow,
+    CreateResponsiveSearchAdFlow,
+    DeleteAdFlow,
+    DeleteAdGroupFlow,
+    DeleteCampaignFlow,
+    DeleteKeywordFlow,
+    GetAdFlow,
+    GetAdGroupFlow,
+    GetCampaignFlow,
+    GetKeywordFlow,
+    ListAdGroupsFlow,
+    ListAdsFlow,
+    ListKeywordsFlow,
+    UpdateAdFlow,
+    UpdateAdGroupFlow,
+    UpdateCampaignFlow,
+    UpdateKeywordFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +43,31 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([CampaignFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                CampaignFlow(connection),
+                ListAdsFlow(connection),
+                GetAdFlow(connection),
+                CreateResponsiveSearchAdFlow(connection),
+                UpdateAdFlow(connection),
+                DeleteAdFlow(connection),
+                ListKeywordsFlow(connection),
+                GetKeywordFlow(connection),
+                CreateKeywordFlow(connection),
+                UpdateKeywordFlow(connection),
+                DeleteKeywordFlow(connection),
+                ListAdGroupsFlow(connection),
+                GetAdGroupFlow(connection),
+                CreateAdGroupFlow(connection),
+                UpdateAdGroupFlow(connection),
+                DeleteAdGroupFlow(connection),
+                GetCampaignFlow(connection),
+                CreateCampaignFlow(connection),
+                UpdateCampaignFlow(connection),
+                DeleteCampaignFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-microsoft_advertising-python-page-blobs"),

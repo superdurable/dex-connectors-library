@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { MicrosoftAdvertisingClient, type MicrosoftAdvertisingClientOptions } from './client.js';
 export { ListCampaignsOperation } from './operations.js';
+export * from './management.js';

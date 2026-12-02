@@ -26,6 +26,7 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 
 if TYPE_CHECKING:
+    from . import management
     from .operations import ListCampaignsOperation
 
 CAMPAIGNS_PATH = "/CampaignManagement/v13/Campaigns/QueryByAccountId"
@@ -71,28 +72,155 @@ class Client:
 
         return ListCampaignsOperation(self)
 
+    def list_ads(self) -> management.ListAdsOperation:
+        """Bind the listAds operation."""
+        from .management import ListAdsOperation
+
+        return ListAdsOperation(self)
+
+    def get_ad(self) -> management.GetAdOperation:
+        """Bind the getAd operation."""
+        from .management import GetAdOperation
+
+        return GetAdOperation(self)
+
+    def create_responsive_search_ad(self) -> management.CreateResponsiveSearchAdOperation:
+        """Bind the createResponsiveSearchAd operation."""
+        from .management import CreateResponsiveSearchAdOperation
+
+        return CreateResponsiveSearchAdOperation(self)
+
+    def update_ad(self) -> management.UpdateAdOperation:
+        """Bind the updateAd operation."""
+        from .management import UpdateAdOperation
+
+        return UpdateAdOperation(self)
+
+    def delete_ad(self) -> management.DeleteAdOperation:
+        """Bind the deleteAd operation."""
+        from .management import DeleteAdOperation
+
+        return DeleteAdOperation(self)
+
+    def list_keywords(self) -> management.ListKeywordsOperation:
+        """Bind the listKeywords operation."""
+        from .management import ListKeywordsOperation
+
+        return ListKeywordsOperation(self)
+
+    def get_keyword(self) -> management.GetKeywordOperation:
+        """Bind the getKeyword operation."""
+        from .management import GetKeywordOperation
+
+        return GetKeywordOperation(self)
+
+    def create_keyword(self) -> management.CreateKeywordOperation:
+        """Bind the createKeyword operation."""
+        from .management import CreateKeywordOperation
+
+        return CreateKeywordOperation(self)
+
+    def update_keyword(self) -> management.UpdateKeywordOperation:
+        """Bind the updateKeyword operation."""
+        from .management import UpdateKeywordOperation
+
+        return UpdateKeywordOperation(self)
+
+    def delete_keyword(self) -> management.DeleteKeywordOperation:
+        """Bind the deleteKeyword operation."""
+        from .management import DeleteKeywordOperation
+
+        return DeleteKeywordOperation(self)
+
+    def list_ad_groups(self) -> management.ListAdGroupsOperation:
+        """Bind the listAdGroups operation."""
+        from .management import ListAdGroupsOperation
+
+        return ListAdGroupsOperation(self)
+
+    def get_ad_group(self) -> management.GetAdGroupOperation:
+        """Bind the getAdGroup operation."""
+        from .management import GetAdGroupOperation
+
+        return GetAdGroupOperation(self)
+
+    def create_ad_group(self) -> management.CreateAdGroupOperation:
+        """Bind the createAdGroup operation."""
+        from .management import CreateAdGroupOperation
+
+        return CreateAdGroupOperation(self)
+
+    def update_ad_group(self) -> management.UpdateAdGroupOperation:
+        """Bind the updateAdGroup operation."""
+        from .management import UpdateAdGroupOperation
+
+        return UpdateAdGroupOperation(self)
+
+    def delete_ad_group(self) -> management.DeleteAdGroupOperation:
+        """Bind the deleteAdGroup operation."""
+        from .management import DeleteAdGroupOperation
+
+        return DeleteAdGroupOperation(self)
+
+    def get_campaign(self) -> management.GetCampaignOperation:
+        """Bind the getCampaign operation."""
+        from .management import GetCampaignOperation
+
+        return GetCampaignOperation(self)
+
+    def create_campaign(self) -> management.CreateCampaignOperation:
+        """Bind the createCampaign operation."""
+        from .management import CreateCampaignOperation
+
+        return CreateCampaignOperation(self)
+
+    def update_campaign(self) -> management.UpdateCampaignOperation:
+        """Bind the updateCampaign operation."""
+        from .management import UpdateCampaignOperation
+
+        return UpdateCampaignOperation(self)
+
+    def delete_campaign(self) -> management.DeleteCampaignOperation:
+        """Bind the deleteCampaign operation."""
+        from .management import DeleteCampaignOperation
+
+        return DeleteCampaignOperation(self)
+
     async def aclose(self) -> None:
         """Close the transport after Worker shutdown."""
         await self.http_client.aclose()
 
     async def post_campaigns(self, call: Call, account_id: str) -> Exchange:
         """Send one campaign query without returning provider error text or secrets."""
+        return await self._request(
+            call,
+            "POST",
+            CAMPAIGNS_PATH,
+            account_id,
+            {"AccountId": account_id, "CampaignType": ALL_CAMPAIGN_TYPES},
+        )
+
+    async def _request(
+        self, call: Call, method: str, path: str, account_id: str, payload: object
+    ) -> Exchange:
         try:
             credentials = await self.credentials.resolve(call)
         except ReauthorizationRequiredError:
             return Exchange(error="credential")
-        except (ValueError, LookupError, OSError):
+        except Exception:
             return Exchange(error="refresh")
-        access_token = credentials.access_token.reveal()
-        developer_token = credentials.developer_token.reveal()
+        try:
+            access_token = credentials.access_token.reveal()
+            developer_token = credentials.developer_token.reveal()
+        except (ValueError, AttributeError):
+            return Exchange(error="credential")
         if not is_header_safe_credential(access_token) or not is_header_safe_credential(developer_token):
             return Exchange(error="credential")
-        payload = json.dumps({"AccountId": account_id, "CampaignType": ALL_CAMPAIGN_TYPES})
         try:
             request = self.http_client.build_request(
-                "POST",
-                self.base_url + CAMPAIGNS_PATH,
-                content=payload,
+                method,
+                self.base_url + path,
+                content=json.dumps(payload, allow_nan=False),
                 headers={
                     "Accept": "application/json",
                     "Content-Type": "application/json",
@@ -115,7 +243,7 @@ class Client:
             except ProviderTransportError:
                 body, read_error = b"", "read"
             if access_token.encode() in body or developer_token.encode() in body:
-                return Exchange(response.status_code, b"", retry_after, "credential")
+                return Exchange(response.status_code, error="credential")
             return Exchange(response.status_code, body, retry_after, read_error)
         finally:
             await response.aclose()

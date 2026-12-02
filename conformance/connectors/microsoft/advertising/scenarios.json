@@ -8715,6 +8715,767 @@
       },
       "name": "deleteAd-transport",
       "operation": "deleteAd"
+    },
+    {
+      "callId": "53c13e95-878b-5d7a-87d1-4025f417dfd8",
+      "exchanges": [
+        {
+          "body": "{\"Campaigns\":[{\"Id\":\"9223372036854775807\",\"Name\":\"Launch\",\"CampaignType\":\"Search\",\"Status\":\"Paused\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/CampaignManagement/v13/Campaigns/QueryByIds",
+          "requestBody": {
+            "AccountId": "12345",
+            "CampaignIds": [
+              "9223372036854775807"
+            ],
+            "CampaignType": "App Audience Hotel ObjectiveBased PerformanceMax Search Shopping"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-microsoft-advertising-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Customeraccountid": [
+              "12345"
+            ],
+            "Customerid": [
+              "73456"
+            ],
+            "Developertoken": [
+              "test-developer-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "campaignId": "9223372036854775807"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "53c13e95-878b-5d7a-87d1-4025f417dfd8",
+      "input": {
+        "accountId": "12345",
+        "dailyBudget": 10,
+        "name": "Launch",
+        "timeZone": "PacificTimeUSCanadaTijuana"
+      },
+      "name": "createCampaign-readBackCheckpointedId",
+      "operation": "createCampaign",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "53c13e95-878b-5d7a-87d1-4025f417dfd8",
+        "providerId": "9223372036854775807",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "2dd1fa3e-817f-5457-98ce-5e94f737fa38",
+      "exchanges": [
+        {
+          "body": "{\"Ads\":[{\"Id\":\"9223372036854775807\",\"Status\":\"Paused\",\"FinalUrls\":[\"https://example.com\"]}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/CampaignManagement/v13/Ads/QueryByIds",
+          "requestBody": {
+            "AdGroupId": "33",
+            "AdIds": [
+              "9223372036854775807"
+            ],
+            "AdTypes": [
+              "ResponsiveSearch"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-microsoft-advertising-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Customeraccountid": [
+              "12345"
+            ],
+            "Customerid": [
+              "73456"
+            ],
+            "Developertoken": [
+              "test-developer-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "adId": "9223372036854775807"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2dd1fa3e-817f-5457-98ce-5e94f737fa38",
+      "input": {
+        "accountId": "12345",
+        "adGroupId": "33",
+        "descriptions": [
+          "One description",
+          "Two description"
+        ],
+        "finalUrl": "https://example.com",
+        "headlines": [
+          "One headline",
+          "Two headline",
+          "Three headline"
+        ]
+      },
+      "name": "createResponsiveSearchAd-readBackCheckpointedId",
+      "operation": "createResponsiveSearchAd",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "2dd1fa3e-817f-5457-98ce-5e94f737fa38",
+        "providerId": "9223372036854775807",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "4ee2eafb-3470-55f4-b38e-80d849c4cd8c",
+      "exchanges": [
+        {
+          "body": "{\"Keywords\":[{\"Id\":\"9223372036854775807\",\"Text\":\"example shoes\",\"MatchType\":\"Exact\",\"Status\":\"Paused\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/CampaignManagement/v13/Keywords/QueryByIds",
+          "requestBody": {
+            "AdGroupId": "33",
+            "KeywordIds": [
+              "9223372036854775807"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-microsoft-advertising-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Customeraccountid": [
+              "12345"
+            ],
+            "Customerid": [
+              "73456"
+            ],
+            "Developertoken": [
+              "test-developer-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "keywordId": "9223372036854775807"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "4ee2eafb-3470-55f4-b38e-80d849c4cd8c",
+      "input": {
+        "accountId": "12345",
+        "adGroupId": "33",
+        "bid": 1.5,
+        "matchType": "Exact",
+        "text": "example shoes"
+      },
+      "name": "createKeyword-readBackCheckpointedId",
+      "operation": "createKeyword",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "4ee2eafb-3470-55f4-b38e-80d849c4cd8c",
+        "providerId": "9223372036854775807",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "a2fa299c-f492-5659-a089-3e58eb56d9cf",
+      "exchanges": [
+        {
+          "body": "{\"AdGroups\":[{\"Id\":\"9223372036854775807\",\"Name\":\"Example\",\"Status\":\"Paused\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/CampaignManagement/v13/AdGroups/QueryByIds",
+          "requestBody": {
+            "AdGroupIds": [
+              "9223372036854775807"
+            ],
+            "CampaignId": "98765"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-microsoft-advertising-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Customeraccountid": [
+              "12345"
+            ],
+            "Customerid": [
+              "73456"
+            ],
+            "Developertoken": [
+              "test-developer-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "adGroupId": "9223372036854775807"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "a2fa299c-f492-5659-a089-3e58eb56d9cf",
+      "input": {
+        "accountId": "12345",
+        "campaignId": "98765",
+        "name": "Example"
+      },
+      "name": "createAdGroup-readBackCheckpointedId",
+      "operation": "createAdGroup",
+      "priorHeartbeat": {
+        "attempt": 3,
+        "callId": "a2fa299c-f492-5659-a089-3e58eb56d9cf",
+        "providerId": "9223372036854775807",
+        "sendCount": 3,
+        "state": "claimed"
+      }
+    },
+    {
+      "callId": "9ecf0050-2df6-5edb-a02c-60b5ef8a7578",
+      "exchanges": [
+        {
+          "body": "{\"Errors\":[{\"Code\":105,\"Message\":\"Operation is forbidden\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/CampaignManagement/v13/Campaigns",
+          "requestBody": {
+            "AccountId": "12345",
+            "Campaigns": [
+              {
+                "Id": "98765",
+                "Status": "Paused"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-microsoft-advertising-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Customeraccountid": [
+              "12345"
+            ],
+            "Customerid": [
+              "73456"
+            ],
+            "Developertoken": [
+              "test-developer-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "campaignId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9ecf0050-2df6-5edb-a02c-60b5ef8a7578",
+      "input": {
+        "accountId": "12345",
+        "campaignId": "98765",
+        "status": "Paused"
+      },
+      "name": "updateCampaign-definite-refusal",
+      "operation": "updateCampaign"
+    },
+    {
+      "callId": "75349d63-a3df-5fd3-b376-6667f04638f6",
+      "exchanges": [
+        {
+          "body": "{\"Errors\":[{\"Code\":105,\"Message\":\"Operation is forbidden\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/CampaignManagement/v13/Campaigns",
+          "requestBody": {
+            "AccountId": "12345",
+            "CampaignIds": [
+              "98765"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-microsoft-advertising-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Customeraccountid": [
+              "12345"
+            ],
+            "Customerid": [
+              "73456"
+            ],
+            "Developertoken": [
+              "test-developer-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "campaignId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "75349d63-a3df-5fd3-b376-6667f04638f6",
+      "input": {
+        "accountId": "12345",
+        "campaignId": "98765"
+      },
+      "name": "deleteCampaign-definite-refusal",
+      "operation": "deleteCampaign"
+    },
+    {
+      "callId": "fcf3d8bf-9e68-5477-83ec-37c6274c8e34",
+      "exchanges": [
+        {
+          "body": "{\"Errors\":[{\"Code\":105,\"Message\":\"Operation is forbidden\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/CampaignManagement/v13/AdGroups",
+          "requestBody": {
+            "AdGroups": [
+              {
+                "Id": "33",
+                "Name": "Updated",
+                "Status": "Paused"
+              }
+            ],
+            "CampaignId": "98765"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-microsoft-advertising-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Customeraccountid": [
+              "12345"
+            ],
+            "Customerid": [
+              "73456"
+            ],
+            "Developertoken": [
+              "test-developer-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "adGroupId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "fcf3d8bf-9e68-5477-83ec-37c6274c8e34",
+      "input": {
+        "accountId": "12345",
+        "adGroupId": "33",
+        "campaignId": "98765",
+        "name": "Updated",
+        "status": "Paused"
+      },
+      "name": "updateAdGroup-definite-refusal",
+      "operation": "updateAdGroup"
+    },
+    {
+      "callId": "68b83cfc-d23e-5628-b5f4-db20073da528",
+      "exchanges": [
+        {
+          "body": "{\"Errors\":[{\"Code\":105,\"Message\":\"Operation is forbidden\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/CampaignManagement/v13/AdGroups",
+          "requestBody": {
+            "AdGroupIds": [
+              "33"
+            ],
+            "CampaignId": "98765"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-microsoft-advertising-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Customeraccountid": [
+              "12345"
+            ],
+            "Customerid": [
+              "73456"
+            ],
+            "Developertoken": [
+              "test-developer-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "adGroupId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "68b83cfc-d23e-5628-b5f4-db20073da528",
+      "input": {
+        "accountId": "12345",
+        "adGroupId": "33",
+        "campaignId": "98765"
+      },
+      "name": "deleteAdGroup-definite-refusal",
+      "operation": "deleteAdGroup"
+    },
+    {
+      "callId": "da82f44c-78b1-5623-8320-a2aed70bec50",
+      "exchanges": [
+        {
+          "body": "{\"Errors\":[{\"Code\":105,\"Message\":\"Operation is forbidden\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/CampaignManagement/v13/Keywords",
+          "requestBody": {
+            "AdGroupId": "33",
+            "Keywords": [
+              {
+                "Bid": {
+                  "Amount": 2
+                },
+                "Id": "44",
+                "Status": "Paused"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-microsoft-advertising-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Customeraccountid": [
+              "12345"
+            ],
+            "Customerid": [
+              "73456"
+            ],
+            "Developertoken": [
+              "test-developer-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "keywordId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "da82f44c-78b1-5623-8320-a2aed70bec50",
+      "input": {
+        "accountId": "12345",
+        "adGroupId": "33",
+        "bid": 2,
+        "keywordId": "44",
+        "status": "Paused"
+      },
+      "name": "updateKeyword-definite-refusal",
+      "operation": "updateKeyword"
+    },
+    {
+      "callId": "d5e876e8-4092-5fad-966d-fb2f1bebc64c",
+      "exchanges": [
+        {
+          "body": "{\"Errors\":[{\"Code\":105,\"Message\":\"Operation is forbidden\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/CampaignManagement/v13/Keywords",
+          "requestBody": {
+            "AdGroupId": "33",
+            "KeywordIds": [
+              "44"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-microsoft-advertising-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Customeraccountid": [
+              "12345"
+            ],
+            "Customerid": [
+              "73456"
+            ],
+            "Developertoken": [
+              "test-developer-token"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "keywordId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "d5e876e8-4092-5fad-966d-fb2f1bebc64c",
+      "input": {
+        "accountId": "12345",
+        "adGroupId": "33",
+        "keywordId": "44"
+      },
+      "name": "deleteKeyword-definite-refusal",
+      "operation": "deleteKeyword"
+    },
+    {
+      "callId": "7a5c202d-623a-5c79-bf5e-e1a68543c026",
+      "exchanges": [
+        {
+          "body": "{\"Errors\":[{\"Code\":105,\"Message\":\"Operation is forbidden\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/CampaignManagement/v13/Ads",
+          "requestBody": {
+            "AdGroupId": "33",
+            "Ads": [
+              {
+                "Id": "55",
+                "Status": "Paused",
+                "Type": "ResponsiveSearch"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-microsoft-advertising-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Customeraccountid": [
+              "12345"
+            ],
+            "Customerid": [
+              "73456"
+            ],
+            "Developertoken": [
+              "test-developer-token"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "adId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7a5c202d-623a-5c79-bf5e-e1a68543c026",
+      "input": {
+        "accountId": "12345",
+        "adGroupId": "33",
+        "adId": "55",
+        "status": "Paused"
+      },
+      "name": "updateAd-definite-refusal",
+      "operation": "updateAd"
+    },
+    {
+      "callId": "b42db904-5fe8-540a-b1c4-63a41af89587",
+      "exchanges": [
+        {
+          "body": "{\"Errors\":[{\"Code\":105,\"Message\":\"Operation is forbidden\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/CampaignManagement/v13/Ads",
+          "requestBody": {
+            "AdGroupId": "33",
+            "AdIds": [
+              "55"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-microsoft-advertising-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Customeraccountid": [
+              "12345"
+            ],
+            "Customerid": [
+              "73456"
+            ],
+            "Developertoken": [
+              "test-developer-token"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "adId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "b42db904-5fe8-540a-b1c4-63a41af89587",
+      "input": {
+        "accountId": "12345",
+        "adGroupId": "33",
+        "adId": "55"
+      },
+      "name": "deleteAd-definite-refusal",
+      "operation": "deleteAd"
     }
   ],
   "schemaVersion": 1
