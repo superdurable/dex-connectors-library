@@ -27,7 +27,11 @@ COMPATIBILITY_MODELS = {
         "ReplyToMessageInput",
         "SendMessageInput",
         "SendMessageOutput",
+        # Threads contain the public Message compatibility model.
+        "Thread",
     },
+    # Pages use the public Sitemap model to preserve numeric counts.
+    "google_search_console": {"Sitemap", "SitemapsPage"},
     "hackernews": {"Item"},
     "newsapi": {"SearchArticlesInput"},
     "openai": {"CreateRequest", "StructuredOutput"},
@@ -35,6 +39,7 @@ COMPATIBILITY_MODELS = {
     "resend": {"Email", "SendEmailInput"},
     "stripe": {
         "CheckoutSession",
+        "CheckoutSessionEvent",
         "CreateACHCheckoutSessionInput",
         "CreateCardCheckoutSessionInput",
         "CreateRefundInput",

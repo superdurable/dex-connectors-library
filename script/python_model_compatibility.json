@@ -135,6 +135,30 @@
     "publicDefault": "('default', ('list', ()))",
     "publicType": "('sequence', 'str')"
   },
+  "google_gmail.Thread.messages": {
+    "generatedDefault": "('default', ('tuple', ()))",
+    "generatedType": "('optional', ('sequence', ('record', (('from', 'str'), ('htmlBody', 'str'), ('inReplyTo', 'str'), ('labelIds', ('sequence', 'str')), ('messageId', 'str'), ('receivedAt', 'datetime'), ('references', 'str'), ('replyTo', 'str'), ('rfcMessageId', 'str'), ('snippet', 'str'), ('subject', 'str'), ('textBody', 'str'), ('threadId', 'str'), ('to', ('sequence', 'str'))))))",
+    "publicDefault": "('default', ('tuple', ()))",
+    "publicType": "('sequence', ('record', (('from', 'str'), ('htmlBody', 'str'), ('inReplyTo', 'str'), ('labelIds', ('sequence', 'str')), ('messageId', 'str'), ('receivedAt', 'datetime'), ('references', 'str'), ('replyTo', 'str'), ('rfcMessageId', 'str'), ('snippet', 'str'), ('subject', 'str'), ('textBody', 'str'), ('threadId', 'str'), ('to', ('sequence', 'str')))))"
+  },
+  "google_search_console.Sitemap.errors": {
+    "generatedDefault": "('default', '')",
+    "generatedType": "'str'",
+    "publicDefault": "('default', None)",
+    "publicType": "('optional', 'int')"
+  },
+  "google_search_console.Sitemap.warnings": {
+    "generatedDefault": "('default', '')",
+    "generatedType": "'str'",
+    "publicDefault": "('default', None)",
+    "publicType": "('optional', 'int')"
+  },
+  "google_search_console.SitemapsPage.sitemaps": {
+    "generatedDefault": "('default', ('tuple', ()))",
+    "generatedType": "('optional', ('sequence', ('record', (('errors', 'str'), ('isPending', 'bool'), ('isSitemapsIndex', 'bool'), ('lastDownloaded', 'str'), ('lastSubmitted', 'str'), ('path', 'str'), ('type', 'str'), ('warnings', 'str')))))",
+    "publicDefault": "('default', ('tuple', ()))",
+    "publicType": "('sequence', ('record', (('errors', ('optional', 'int')), ('isPending', 'bool'), ('isSitemapsIndex', 'bool'), ('lastDownloaded', 'str'), ('lastSubmitted', 'str'), ('path', 'str'), ('type', 'str'), ('warnings', ('optional', 'int')))))"
+  },
   "openai.CreateRequest.StructuredOutput": {
     "generatedDefault": "('default', None)",
     "generatedType": "('optional', ('record', (('description', 'str'), ('name', 'str'), ('schema', ('optional', ('map', 'str', 'any'))), ('strict', 'bool'))))",
@@ -176,6 +200,18 @@
     "generatedType": "'datetime'",
     "publicDefault": "('default', None)",
     "publicType": "('optional', 'datetime')"
+  },
+  "stripe.CheckoutSessionEvent.session": {
+    "generatedDefault": "('default', ('record', (('amountTotal', 0), ('clientReferenceId', ''), ('currency', ''), ('expiresAt', datetime.datetime(1, 1, 1, 0, 0, tzinfo=datetime.timezone.utc)), ('id', ''), ('metadata', ()), ('paymentIntentId', ''), ('paymentStatus', ''), ('status', ''), ('url', ''))))",
+    "generatedType": "('record', (('amountTotal', 'int'), ('clientReferenceId', 'str'), ('currency', 'str'), ('expiresAt', 'datetime'), ('id', 'str'), ('metadata', ('map', 'str', 'str')), ('paymentIntentId', 'str'), ('paymentStatus', 'str'), ('status', 'str'), ('url', 'str')))",
+    "publicDefault": "('required',)",
+    "publicType": "('record', (('amountTotal', 'int'), ('clientReferenceId', 'str'), ('currency', 'str'), ('expiresAt', ('optional', 'datetime')), ('id', 'str'), ('metadata', ('map', 'str', 'str')), ('paymentIntentId', 'str'), ('paymentStatus', 'str'), ('status', 'str'), ('url', 'str')))"
+  },
+  "stripe.CheckoutSessionEvent.type": {
+    "generatedDefault": "('default', '')",
+    "generatedType": "'str'",
+    "publicDefault": "('required',)",
+    "publicType": "'str'"
   },
   "stripe.CreateACHCheckoutSessionInput.cancelUrl": {
     "generatedDefault": "('default', '')",
