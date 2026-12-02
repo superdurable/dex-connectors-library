@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { BrevoClient, type BrevoClientOptions, type BrevoRequestSender } from './client.js';
 export { CreateOrUpdateContactOperation, GetContactOperation } from './operations.js';
+export { CreateContactOperation, ListContactsOperation, UpdateContactOperation, DeleteContactOperation, ListAttributesOperation, CreateAttributeOperation, UpdateAttributeOperation, DeleteAttributeOperation, ListSendersOperation, CreateSenderOperation, UpdateSenderOperation, DeleteSenderOperation, SendEmailOperation, SendTemplateEmailOperation } from './management.js';

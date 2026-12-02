@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -64,21 +130,204 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
+/** CreateContactInput supplies a new email-identified contact. */
+export interface CreateContactInput {
+  /** Email is the new contact's plain email address. */
+  "email": string;
+  /** Attributes sets existing uppercase Brevo contact attributes. */
+  "attributes"?: { [key: string]: string } | undefined;
+}
+/** ContactWriteResult confirms a contact create or update without exposing provider data. */
+export interface ContactWriteResult {
+  /** ID is available when Brevo created the contact. */
+  "id"?: SignedInteger | undefined;
+  /** Email is the submitted contact email. */
+  "email": string;
+  /** Created distinguishes a 201 create from a 204 update. */
+  "created": boolean;
+}
+/** ListContactsInput selects a bounded page of contacts. */
+export interface ListContactsInput {
+  /** Limit is the number of contacts from 1 to 1000; zero uses 50. */
+  "limit": SignedInteger;
+  /** Offset is the zero-based starting index. */
+  "offset": SignedInteger;
+}
+/** ContactIdentity identifies an email or phone-only contact in a list. */
+export interface ContactIdentity {
+  /** ID is Brevo's contact identifier. */
+  "id": SignedInteger;
+  /** Email is present for email-identified contacts. */
+  "email"?: string | undefined;
+}
+/** ContactsList contains minimal contact identities and the account's total count. */
+export interface ContactsList {
+  /** Contacts is the current page without attributes or statistics. */
+  "contacts": Array<ContactIdentity> | null;
+  /** Count is Brevo's total matching contact count. */
+  "count": SignedInteger;
+}
+/** UpdateContactInput sets absolute existing contact attributes by email. */
+export interface UpdateContactInput {
+  /** Email identifies the contact. */
+  "email": string;
+  /** Attributes maps uppercase Brevo names to absolute string values. */
+  "attributes": { [key: string]: string } | null;
+}
+/** ContactChangeResult identifies the updated or deleted contact. */
+export interface ContactChangeResult {
+  /** Email is the submitted address. */
+  "email": string;
+}
+/** DeleteContactInput identifies a contact to delete by email. */
+export interface DeleteContactInput {
+  /** Email identifies the contact. */
+  "email": string;
+}
+/** ListAttributesInput requests the account's contact attribute definitions. */
+export interface ListAttributesInput {
+}
+/** AttributeIdentity describes a contact attribute without its values. */
+export interface AttributeIdentity {
+  /** Name is the Brevo attribute name. */
+  "name": string;
+  /** Category identifies the attribute group. */
+  "category": string;
+  /** Type identifies the attribute value type. */
+  "type": string;
+}
+/** AttributesList contains the account's attribute definitions. */
+export interface AttributesList {
+  /** Attributes contains names, categories, and types only. */
+  "attributes": Array<AttributeIdentity> | null;
+}
+/** AttributeEnumerationValue defines one category attribute choice. */
+export interface AttributeEnumerationValue {
+  /** Value is Brevo's numeric category option value. */
+  "value": SignedInteger;
+  /** Label is the visible option label, up to 200 characters. */
+  "label": string;
+}
+/** CreateAttributeInput defines a contact attribute. */
+export interface CreateAttributeInput {
+  /** Category is normal, transactional, category, calculated, or global. */
+  "category": string;
+  /** Name is an uppercase contact attribute name. */
+  "name": string;
+  /** Type is required for normal, transactional, and category attributes. */
+  "type"?: string | undefined;
+  /** Value is required for calculated and global attributes. */
+  "value"?: string | undefined;
+  /** Options holds normal multiple-choice values, each up to 200 characters. */
+  "options"?: Array<string> | undefined;
+  /** Enumeration holds category choices. */
+  "enumeration"?: Array<AttributeEnumerationValue> | undefined;
+}
+/** AttributeChangeResult identifies the affected contact attribute. */
+export interface AttributeChangeResult {
+  /** Category is Brevo's attribute category. */
+  "category": string;
+  /** Name is the attribute name. */
+  "name": string;
+}
+/** UpdateAttributeInput replaces options or a calculated value. */
+export interface UpdateAttributeInput {
+  /** Category is normal, category, calculated, or global. */
+  "category": string;
+  /** Name is an uppercase contact attribute name. */
+  "name": string;
+  /** Options is the complete desired normal multiple-choice option set. */
+  "options"?: Array<string> | undefined;
+  /** Enumeration is the complete desired category option set. */
+  "enumeration"?: Array<AttributeEnumerationValue> | undefined;
+  /** Value replaces the calculated or global formula. */
+  "value"?: string | undefined;
+}
+/** DeleteAttributeInput identifies an attribute by category and name. */
+export interface DeleteAttributeInput {
+  /** Category is normal, transactional, category, calculated, or global. */
+  "category": string;
+  /** Name is an uppercase contact attribute name. */
+  "name": string;
+}
+/** ListSendersInput requests configured email senders. */
+export interface ListSendersInput {
+}
+/** SenderIdentity describes a configured sender without domain secrets. */
+export interface SenderIdentity {
+  /** ID is the Brevo sender identifier. */
+  "id": SignedInteger;
+  /** Name is the sender display name. */
+  "name": string;
+  /** Email is the sender address. */
+  "email": string;
+  /** Active indicates whether the sender is available for use. */
+  "active": boolean;
+}
+/** SendersList contains configured sender identities. */
+export interface SendersList {
+  /** Senders is the current account sender collection. */
+  "senders": Array<SenderIdentity> | null;
+}
+/** CreateSenderInput supplies a sender address and display name. */
+export interface CreateSenderInput {
+  /** Email is an address the owner can verify through Brevo. */
+  "email": string;
+  /** Name appears as the sender display name. */
+  "name": string;
+}
+/** SenderChangeResult identifies the created, updated, or deleted sender. */
+export interface SenderChangeResult {
+  /** ID is Brevo's numeric sender ID. */
+  "id": SignedInteger;
+}
+/** UpdateSenderInput sets a sender's absolute display name. */
+export interface UpdateSenderInput {
+  /** ID is Brevo's numeric sender ID. */
+  "id": SignedInteger;
+  /** Name replaces the current sender display name. */
+  "name": string;
+}
+/** DeleteSenderInput identifies the sender to delete. */
+export interface DeleteSenderInput {
+  /** ID is Brevo's numeric sender ID. */
+  "id": SignedInteger;
+}
+/** SendEmailInput supplies one recipient and inline transactional content. */
+export interface SendEmailInput {
+  /** SenderEmail is a verified Brevo sender address. */
+  "senderEmail": string;
+  /** SenderName is the sender's visible display name. */
+  "senderName": string;
+  /** ToEmail is the recipient address. */
+  "toEmail": string;
+  /** Subject is the email subject line. */
+  "subject": string;
+  /** TextContent is the optional plain text body. */
+  "textContent"?: string | undefined;
+  /** HTMLContent is the optional HTML body. */
+  "htmlContent"?: string | undefined;
+}
+/** EmailSendResult contains Brevo's non-secret message identifier. */
+export interface EmailSendResult {
+  /** MessageID identifies the accepted transactional email. */
+  "messageId": string;
+}
+/** SendTemplateEmailInput identifies a Brevo template and recipient. */
+export interface SendTemplateEmailInput {
+  /** TemplateID is the numeric ID of an active transactional template. */
+  "templateId": SignedInteger;
+  /** ToEmail is the recipient address. */
+  "toEmail": string;
+  /** Params supplies template variables without logging their values. */
+  "params"?: { [key: string]: string } | undefined;
+}
 /** CreateOrUpdateContactInput supplies an email and absolute attribute values. */
 export interface CreateOrUpdateContactInput {
   /** Email identifies the contact and must be a plain email address. */
   "email": string;
   /** Attributes sets existing Brevo contact attributes by their uppercase names. */
   "attributes"?: { [key: string]: string } | undefined;
-}
-/** ContactWriteResult confirms a contact create or update without exposing provider data. */
-export interface ContactWriteResult {
-  /** ID is available when Brevo created the contact. */
-  "id"?: number | undefined;
-  /** Email is the submitted contact email. */
-  "email": string;
-  /** Created distinguishes a 201 create from a 204 update. */
-  "created": boolean;
 }
 /** GetContactInput identifies a contact by email. */
 export interface GetContactInput {
@@ -88,23 +337,177 @@ export interface GetContactInput {
 /** Contact contains the minimal non-secret contact identity returned by Brevo. */
 export interface Contact {
   /** ID is Brevo's contact identifier. */
-  "id": number;
+  "id": SignedInteger;
   /** Email is the contact email. */
   "email": string;
 }
+
+/** Runtime validator for CreateContactInput. */
+export const CreateContactInputSchema = z.strictObject({
+  "email": z.string(),
+  "attributes": z.record(z.string(), z.string()).optional(),
+}) satisfies z.ZodType<CreateContactInput>;
+
+/** Runtime validator for ContactWriteResult. */
+export const ContactWriteResultSchema = z.strictObject({
+  "id": signedIntegerSchema.optional(),
+  "email": z.string(),
+  "created": z.boolean(),
+}) satisfies z.ZodType<ContactWriteResult>;
+
+/** Runtime validator for ListContactsInput. */
+export const ListContactsInputSchema = z.strictObject({
+  "limit": signedIntegerSchema,
+  "offset": signedIntegerSchema,
+}) satisfies z.ZodType<ListContactsInput>;
+
+/** Runtime validator for ContactIdentity. */
+export const ContactIdentitySchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "email": z.string().optional(),
+}) satisfies z.ZodType<ContactIdentity>;
+
+/** Runtime validator for ContactsList. */
+export const ContactsListSchema = z.strictObject({
+  "contacts": z.array(ContactIdentitySchema).nullable(),
+  "count": signedIntegerSchema,
+}) satisfies z.ZodType<ContactsList>;
+
+/** Runtime validator for UpdateContactInput. */
+export const UpdateContactInputSchema = z.strictObject({
+  "email": z.string(),
+  "attributes": z.record(z.string(), z.string()).nullable(),
+}) satisfies z.ZodType<UpdateContactInput>;
+
+/** Runtime validator for ContactChangeResult. */
+export const ContactChangeResultSchema = z.strictObject({
+  "email": z.string(),
+}) satisfies z.ZodType<ContactChangeResult>;
+
+/** Runtime validator for DeleteContactInput. */
+export const DeleteContactInputSchema = z.strictObject({
+  "email": z.string(),
+}) satisfies z.ZodType<DeleteContactInput>;
+
+/** Runtime validator for ListAttributesInput. */
+export const ListAttributesInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListAttributesInput>;
+
+/** Runtime validator for AttributeIdentity. */
+export const AttributeIdentitySchema = z.strictObject({
+  "name": z.string(),
+  "category": z.string(),
+  "type": z.string(),
+}) satisfies z.ZodType<AttributeIdentity>;
+
+/** Runtime validator for AttributesList. */
+export const AttributesListSchema = z.strictObject({
+  "attributes": z.array(AttributeIdentitySchema).nullable(),
+}) satisfies z.ZodType<AttributesList>;
+
+/** Runtime validator for AttributeEnumerationValue. */
+export const AttributeEnumerationValueSchema = z.strictObject({
+  "value": signedIntegerSchema,
+  "label": z.string(),
+}) satisfies z.ZodType<AttributeEnumerationValue>;
+
+/** Runtime validator for CreateAttributeInput. */
+export const CreateAttributeInputSchema = z.strictObject({
+  "category": z.string(),
+  "name": z.string(),
+  "type": z.string().optional(),
+  "value": z.string().optional(),
+  "options": z.array(z.string()).optional(),
+  "enumeration": z.array(AttributeEnumerationValueSchema).optional(),
+}) satisfies z.ZodType<CreateAttributeInput>;
+
+/** Runtime validator for AttributeChangeResult. */
+export const AttributeChangeResultSchema = z.strictObject({
+  "category": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<AttributeChangeResult>;
+
+/** Runtime validator for UpdateAttributeInput. */
+export const UpdateAttributeInputSchema = z.strictObject({
+  "category": z.string(),
+  "name": z.string(),
+  "options": z.array(z.string()).optional(),
+  "enumeration": z.array(AttributeEnumerationValueSchema).optional(),
+  "value": z.string().optional(),
+}) satisfies z.ZodType<UpdateAttributeInput>;
+
+/** Runtime validator for DeleteAttributeInput. */
+export const DeleteAttributeInputSchema = z.strictObject({
+  "category": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<DeleteAttributeInput>;
+
+/** Runtime validator for ListSendersInput. */
+export const ListSendersInputSchema = z.strictObject({
+}) satisfies z.ZodType<ListSendersInput>;
+
+/** Runtime validator for SenderIdentity. */
+export const SenderIdentitySchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+  "email": z.string(),
+  "active": z.boolean(),
+}) satisfies z.ZodType<SenderIdentity>;
+
+/** Runtime validator for SendersList. */
+export const SendersListSchema = z.strictObject({
+  "senders": z.array(SenderIdentitySchema).nullable(),
+}) satisfies z.ZodType<SendersList>;
+
+/** Runtime validator for CreateSenderInput. */
+export const CreateSenderInputSchema = z.strictObject({
+  "email": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<CreateSenderInput>;
+
+/** Runtime validator for SenderChangeResult. */
+export const SenderChangeResultSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<SenderChangeResult>;
+
+/** Runtime validator for UpdateSenderInput. */
+export const UpdateSenderInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateSenderInput>;
+
+/** Runtime validator for DeleteSenderInput. */
+export const DeleteSenderInputSchema = z.strictObject({
+  "id": signedIntegerSchema,
+}) satisfies z.ZodType<DeleteSenderInput>;
+
+/** Runtime validator for SendEmailInput. */
+export const SendEmailInputSchema = z.strictObject({
+  "senderEmail": z.string(),
+  "senderName": z.string(),
+  "toEmail": z.string(),
+  "subject": z.string(),
+  "textContent": z.string().optional(),
+  "htmlContent": z.string().optional(),
+}) satisfies z.ZodType<SendEmailInput>;
+
+/** Runtime validator for EmailSendResult. */
+export const EmailSendResultSchema = z.strictObject({
+  "messageId": z.string(),
+}) satisfies z.ZodType<EmailSendResult>;
+
+/** Runtime validator for SendTemplateEmailInput. */
+export const SendTemplateEmailInputSchema = z.strictObject({
+  "templateId": signedIntegerSchema,
+  "toEmail": z.string(),
+  "params": z.record(z.string(), z.string()).optional(),
+}) satisfies z.ZodType<SendTemplateEmailInput>;
 
 /** Runtime validator for CreateOrUpdateContactInput. */
 export const CreateOrUpdateContactInputSchema = z.strictObject({
   "email": z.string(),
   "attributes": z.record(z.string(), z.string()).optional(),
 }) satisfies z.ZodType<CreateOrUpdateContactInput>;
-
-/** Runtime validator for ContactWriteResult. */
-export const ContactWriteResultSchema = z.strictObject({
-  "id": z.number().int().optional(),
-  "email": z.string(),
-  "created": z.boolean(),
-}) satisfies z.ZodType<ContactWriteResult>;
 
 /** Runtime validator for GetContactInput. */
 export const GetContactInputSchema = z.strictObject({
@@ -113,6 +516,6 @@ export const GetContactInputSchema = z.strictObject({
 
 /** Runtime validator for Contact. */
 export const ContactSchema = z.strictObject({
-  "id": z.number().int(),
+  "id": signedIntegerSchema,
   "email": z.string(),
 }) satisfies z.ZodType<Contact>;

@@ -2,21 +2,138 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { CreateOrUpdateContactInput, ContactWriteResult, GetContactInput, Contact } from './models.js';
-import { CreateOrUpdateContactInputSchema, ContactWriteResultSchema, GetContactInputSchema, ContactSchema } from './models.js';
-import { ProviderID, CreateOrUpdateContactDefinition, GetContactDefinition } from './definitions.js';
+import type { CreateContactInput, ContactWriteResult, ListContactsInput, ContactIdentity, ContactsList, UpdateContactInput, ContactChangeResult, DeleteContactInput, ListAttributesInput, AttributeIdentity, AttributesList, AttributeEnumerationValue, CreateAttributeInput, AttributeChangeResult, UpdateAttributeInput, DeleteAttributeInput, ListSendersInput, SenderIdentity, SendersList, CreateSenderInput, SenderChangeResult, UpdateSenderInput, DeleteSenderInput, SendEmailInput, EmailSendResult, SendTemplateEmailInput, CreateOrUpdateContactInput, GetContactInput, Contact } from './models.js';
+import { parseExactIntegerJSON, CreateContactInputSchema, ContactWriteResultSchema, ListContactsInputSchema, ContactIdentitySchema, ContactsListSchema, UpdateContactInputSchema, ContactChangeResultSchema, DeleteContactInputSchema, ListAttributesInputSchema, AttributeIdentitySchema, AttributesListSchema, AttributeEnumerationValueSchema, CreateAttributeInputSchema, AttributeChangeResultSchema, UpdateAttributeInputSchema, DeleteAttributeInputSchema, ListSendersInputSchema, SenderIdentitySchema, SendersListSchema, CreateSenderInputSchema, SenderChangeResultSchema, UpdateSenderInputSchema, DeleteSenderInputSchema, SendEmailInputSchema, EmailSendResultSchema, SendTemplateEmailInputSchema, CreateOrUpdateContactInputSchema, GetContactInputSchema, ContactSchema } from './models.js';
+import { ProviderID, CreateContactDefinition, ListContactsDefinition, UpdateContactDefinition, DeleteContactDefinition, ListAttributesDefinition, CreateAttributeDefinition, UpdateAttributeDefinition, DeleteAttributeDefinition, ListSendersDefinition, CreateSenderDefinition, UpdateSenderDefinition, DeleteSenderDefinition, SendEmailDefinition, SendTemplateEmailDefinition, CreateOrUpdateContactDefinition, GetContactDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for CreateOrUpdateContactInput in scripted cases. */
-export const emptyCreateOrUpdateContactInput: CreateOrUpdateContactInput = CreateOrUpdateContactInputSchema.parse({
+/** Go zero value for CreateContactInput in scripted cases. */
+export const emptyCreateContactInput: CreateContactInput = CreateContactInputSchema.parse({
   "email": '',
 });
 /** Go zero value for ContactWriteResult in scripted cases. */
 export const emptyContactWriteResult: ContactWriteResult = ContactWriteResultSchema.parse({
   "email": '',
   "created": false,
+});
+/** Go zero value for ListContactsInput in scripted cases. */
+export const emptyListContactsInput: ListContactsInput = ListContactsInputSchema.parse({
+  "limit": 0,
+  "offset": 0,
+});
+/** Go zero value for ContactIdentity in scripted cases. */
+export const emptyContactIdentity: ContactIdentity = ContactIdentitySchema.parse({
+  "id": 0,
+});
+/** Go zero value for ContactsList in scripted cases. */
+export const emptyContactsList: ContactsList = ContactsListSchema.parse({
+  "contacts": [],
+  "count": 0,
+});
+/** Go zero value for UpdateContactInput in scripted cases. */
+export const emptyUpdateContactInput: UpdateContactInput = UpdateContactInputSchema.parse({
+  "email": '',
+  "attributes": {},
+});
+/** Go zero value for ContactChangeResult in scripted cases. */
+export const emptyContactChangeResult: ContactChangeResult = ContactChangeResultSchema.parse({
+  "email": '',
+});
+/** Go zero value for DeleteContactInput in scripted cases. */
+export const emptyDeleteContactInput: DeleteContactInput = DeleteContactInputSchema.parse({
+  "email": '',
+});
+/** Go zero value for ListAttributesInput in scripted cases. */
+export const emptyListAttributesInput: ListAttributesInput = ListAttributesInputSchema.parse({
+});
+/** Go zero value for AttributeIdentity in scripted cases. */
+export const emptyAttributeIdentity: AttributeIdentity = AttributeIdentitySchema.parse({
+  "name": '',
+  "category": '',
+  "type": '',
+});
+/** Go zero value for AttributesList in scripted cases. */
+export const emptyAttributesList: AttributesList = AttributesListSchema.parse({
+  "attributes": [],
+});
+/** Go zero value for AttributeEnumerationValue in scripted cases. */
+export const emptyAttributeEnumerationValue: AttributeEnumerationValue = AttributeEnumerationValueSchema.parse({
+  "value": 0,
+  "label": '',
+});
+/** Go zero value for CreateAttributeInput in scripted cases. */
+export const emptyCreateAttributeInput: CreateAttributeInput = CreateAttributeInputSchema.parse({
+  "category": '',
+  "name": '',
+});
+/** Go zero value for AttributeChangeResult in scripted cases. */
+export const emptyAttributeChangeResult: AttributeChangeResult = AttributeChangeResultSchema.parse({
+  "category": '',
+  "name": '',
+});
+/** Go zero value for UpdateAttributeInput in scripted cases. */
+export const emptyUpdateAttributeInput: UpdateAttributeInput = UpdateAttributeInputSchema.parse({
+  "category": '',
+  "name": '',
+});
+/** Go zero value for DeleteAttributeInput in scripted cases. */
+export const emptyDeleteAttributeInput: DeleteAttributeInput = DeleteAttributeInputSchema.parse({
+  "category": '',
+  "name": '',
+});
+/** Go zero value for ListSendersInput in scripted cases. */
+export const emptyListSendersInput: ListSendersInput = ListSendersInputSchema.parse({
+});
+/** Go zero value for SenderIdentity in scripted cases. */
+export const emptySenderIdentity: SenderIdentity = SenderIdentitySchema.parse({
+  "id": 0,
+  "name": '',
+  "email": '',
+  "active": false,
+});
+/** Go zero value for SendersList in scripted cases. */
+export const emptySendersList: SendersList = SendersListSchema.parse({
+  "senders": [],
+});
+/** Go zero value for CreateSenderInput in scripted cases. */
+export const emptyCreateSenderInput: CreateSenderInput = CreateSenderInputSchema.parse({
+  "email": '',
+  "name": '',
+});
+/** Go zero value for SenderChangeResult in scripted cases. */
+export const emptySenderChangeResult: SenderChangeResult = SenderChangeResultSchema.parse({
+  "id": 0,
+});
+/** Go zero value for UpdateSenderInput in scripted cases. */
+export const emptyUpdateSenderInput: UpdateSenderInput = UpdateSenderInputSchema.parse({
+  "id": 0,
+  "name": '',
+});
+/** Go zero value for DeleteSenderInput in scripted cases. */
+export const emptyDeleteSenderInput: DeleteSenderInput = DeleteSenderInputSchema.parse({
+  "id": 0,
+});
+/** Go zero value for SendEmailInput in scripted cases. */
+export const emptySendEmailInput: SendEmailInput = SendEmailInputSchema.parse({
+  "senderEmail": '',
+  "senderName": '',
+  "toEmail": '',
+  "subject": '',
+});
+/** Go zero value for EmailSendResult in scripted cases. */
+export const emptyEmailSendResult: EmailSendResult = EmailSendResultSchema.parse({
+  "messageId": '',
+});
+/** Go zero value for SendTemplateEmailInput in scripted cases. */
+export const emptySendTemplateEmailInput: SendTemplateEmailInput = SendTemplateEmailInputSchema.parse({
+  "templateId": 0,
+  "toEmail": '',
+});
+/** Go zero value for CreateOrUpdateContactInput in scripted cases. */
+export const emptyCreateOrUpdateContactInput: CreateOrUpdateContactInput = CreateOrUpdateContactInputSchema.parse({
+  "email": '',
 });
 /** Go zero value for GetContactInput in scripted cases. */
 export const emptyGetContactInput: GetContactInput = GetContactInputSchema.parse({
@@ -27,6 +144,258 @@ export const emptyContact: Contact = ContactSchema.parse({
   "id": 0,
   "email": '',
 });
+
+/** Script the created branch. */
+export function createContactCreated(value: ContactWriteResult, failure?: Failure): Case<ContactWriteResult> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createContactProviderRejected(value: ContactWriteResult, failure?: Failure): Case<ContactWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createContactDefect(value: ContactWriteResult, failure?: Failure): Case<ContactWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createContact. */
+export function createContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createContact attempt. */
+export function createContactUncertain(value: ContactWriteResult, failure: Failure): Case<ContactWriteResult> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createContact. */
+export function createContactCreatedDefault(): Case<ContactWriteResult> {
+  const value = ContactWriteResultSchema.parse(parseExactIntegerJSON("{\"created\":true,\"email\":\"member@meridian.example\",\"id\":21}"));
+  return branchCase("created", value);
+}
+/** Default createContact scenario. */
+export function createContactDefault(): Case<ContactWriteResult> { return createContactCreatedDefault(); }
+
+/** Script the listed branch. */
+export function listContactsListed(value: ContactsList, failure?: Failure): Case<ContactsList> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listContactsProviderRejected(value: ContactsList, failure?: Failure): Case<ContactsList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContactsInvalidResponse(value: ContactsList, failure?: Failure): Case<ContactsList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContactsDefect(value: ContactsList, failure?: Failure): Case<ContactsList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContacts. */
+export function listContactsRetry(failure: Failure, retryAfterMs = 0): Case<ContactsList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listContacts. */
+export function listContactsListedDefault(): Case<ContactsList> {
+  const value = ContactsListSchema.parse(parseExactIntegerJSON("{\"contacts\":[{\"email\":\"member@meridian.example\",\"id\":21}],\"count\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listContacts scenario. */
+export function listContactsDefault(): Case<ContactsList> { return listContactsListedDefault(); }
+
+/** Script the updated branch. */
+export function updateContactUpdated(value: ContactChangeResult, failure?: Failure): Case<ContactChangeResult> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateContactNotFound(value: ContactChangeResult, failure?: Failure): Case<ContactChangeResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateContactProviderRejected(value: ContactChangeResult, failure?: Failure): Case<ContactChangeResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateContactDefect(value: ContactChangeResult, failure?: Failure): Case<ContactChangeResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateContact. */
+export function updateContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactChangeResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateContact. */
+export function updateContactUpdatedDefault(): Case<ContactChangeResult> {
+  const value = ContactChangeResultSchema.parse(parseExactIntegerJSON("{\"email\":\"member@meridian.example\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateContact scenario. */
+export function updateContactDefault(): Case<ContactChangeResult> { return updateContactUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteContactDeleted(value: ContactChangeResult, failure?: Failure): Case<ContactChangeResult> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteContactNotFound(value: ContactChangeResult, failure?: Failure): Case<ContactChangeResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteContactProviderRejected(value: ContactChangeResult, failure?: Failure): Case<ContactChangeResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteContactDefect(value: ContactChangeResult, failure?: Failure): Case<ContactChangeResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteContact. */
+export function deleteContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactChangeResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteContact. */
+export function deleteContactDeletedDefault(): Case<ContactChangeResult> {
+  const value = ContactChangeResultSchema.parse(parseExactIntegerJSON("{\"email\":\"member@meridian.example\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteContact scenario. */
+export function deleteContactDefault(): Case<ContactChangeResult> { return deleteContactDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listAttributesListed(value: AttributesList, failure?: Failure): Case<AttributesList> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listAttributesProviderRejected(value: AttributesList, failure?: Failure): Case<AttributesList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listAttributesInvalidResponse(value: AttributesList, failure?: Failure): Case<AttributesList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listAttributesDefect(value: AttributesList, failure?: Failure): Case<AttributesList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listAttributes. */
+export function listAttributesRetry(failure: Failure, retryAfterMs = 0): Case<AttributesList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listAttributes. */
+export function listAttributesListedDefault(): Case<AttributesList> {
+  const value = AttributesListSchema.parse(parseExactIntegerJSON("{\"attributes\":[{\"category\":\"normal\",\"name\":\"FIRSTNAME\",\"type\":\"text\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listAttributes scenario. */
+export function listAttributesDefault(): Case<AttributesList> { return listAttributesListedDefault(); }
+
+/** Script the created branch. */
+export function createAttributeCreated(value: AttributeChangeResult, failure?: Failure): Case<AttributeChangeResult> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createAttributeProviderRejected(value: AttributeChangeResult, failure?: Failure): Case<AttributeChangeResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createAttributeDefect(value: AttributeChangeResult, failure?: Failure): Case<AttributeChangeResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createAttribute. */
+export function createAttributeRetry(failure: Failure, retryAfterMs = 0): Case<AttributeChangeResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createAttribute attempt. */
+export function createAttributeUncertain(value: AttributeChangeResult, failure: Failure): Case<AttributeChangeResult> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createAttribute. */
+export function createAttributeCreatedDefault(): Case<AttributeChangeResult> {
+  const value = AttributeChangeResultSchema.parse(parseExactIntegerJSON("{\"category\":\"normal\",\"name\":\"CUSTOMER_CODE\"}"));
+  return branchCase("created", value);
+}
+/** Default createAttribute scenario. */
+export function createAttributeDefault(): Case<AttributeChangeResult> { return createAttributeCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateAttributeUpdated(value: AttributeChangeResult, failure?: Failure): Case<AttributeChangeResult> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateAttributeNotFound(value: AttributeChangeResult, failure?: Failure): Case<AttributeChangeResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateAttributeProviderRejected(value: AttributeChangeResult, failure?: Failure): Case<AttributeChangeResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateAttributeDefect(value: AttributeChangeResult, failure?: Failure): Case<AttributeChangeResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateAttribute. */
+export function updateAttributeRetry(failure: Failure, retryAfterMs = 0): Case<AttributeChangeResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateAttribute. */
+export function updateAttributeUpdatedDefault(): Case<AttributeChangeResult> {
+  const value = AttributeChangeResultSchema.parse(parseExactIntegerJSON("{\"category\":\"normal\",\"name\":\"CUSTOMER_TIER\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateAttribute scenario. */
+export function updateAttributeDefault(): Case<AttributeChangeResult> { return updateAttributeUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteAttributeDeleted(value: AttributeChangeResult, failure?: Failure): Case<AttributeChangeResult> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteAttributeNotFound(value: AttributeChangeResult, failure?: Failure): Case<AttributeChangeResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteAttributeProviderRejected(value: AttributeChangeResult, failure?: Failure): Case<AttributeChangeResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteAttributeDefect(value: AttributeChangeResult, failure?: Failure): Case<AttributeChangeResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteAttribute. */
+export function deleteAttributeRetry(failure: Failure, retryAfterMs = 0): Case<AttributeChangeResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteAttribute. */
+export function deleteAttributeDeletedDefault(): Case<AttributeChangeResult> {
+  const value = AttributeChangeResultSchema.parse(parseExactIntegerJSON("{\"category\":\"normal\",\"name\":\"CUSTOMER_CODE\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteAttribute scenario. */
+export function deleteAttributeDefault(): Case<AttributeChangeResult> { return deleteAttributeDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listSendersListed(value: SendersList, failure?: Failure): Case<SendersList> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSendersProviderRejected(value: SendersList, failure?: Failure): Case<SendersList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSendersInvalidResponse(value: SendersList, failure?: Failure): Case<SendersList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSendersDefect(value: SendersList, failure?: Failure): Case<SendersList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSenders. */
+export function listSendersRetry(failure: Failure, retryAfterMs = 0): Case<SendersList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSenders. */
+export function listSendersListedDefault(): Case<SendersList> {
+  const value = SendersListSchema.parse(parseExactIntegerJSON("{\"senders\":[{\"active\":true,\"email\":\"support@example.com\",\"id\":1,\"name\":\"Support\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listSenders scenario. */
+export function listSendersDefault(): Case<SendersList> { return listSendersListedDefault(); }
+
+/** Script the created branch. */
+export function createSenderCreated(value: SenderChangeResult, failure?: Failure): Case<SenderChangeResult> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createSenderProviderRejected(value: SenderChangeResult, failure?: Failure): Case<SenderChangeResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createSenderDefect(value: SenderChangeResult, failure?: Failure): Case<SenderChangeResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createSender. */
+export function createSenderRetry(failure: Failure, retryAfterMs = 0): Case<SenderChangeResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createSender attempt. */
+export function createSenderUncertain(value: SenderChangeResult, failure: Failure): Case<SenderChangeResult> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createSender. */
+export function createSenderCreatedDefault(): Case<SenderChangeResult> {
+  const value = SenderChangeResultSchema.parse(parseExactIntegerJSON("{\"id\":1}"));
+  return branchCase("created", value);
+}
+/** Default createSender scenario. */
+export function createSenderDefault(): Case<SenderChangeResult> { return createSenderCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateSenderUpdated(value: SenderChangeResult, failure?: Failure): Case<SenderChangeResult> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateSenderNotFound(value: SenderChangeResult, failure?: Failure): Case<SenderChangeResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateSenderProviderRejected(value: SenderChangeResult, failure?: Failure): Case<SenderChangeResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateSenderDefect(value: SenderChangeResult, failure?: Failure): Case<SenderChangeResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateSender. */
+export function updateSenderRetry(failure: Failure, retryAfterMs = 0): Case<SenderChangeResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateSender. */
+export function updateSenderUpdatedDefault(): Case<SenderChangeResult> {
+  const value = SenderChangeResultSchema.parse(parseExactIntegerJSON("{\"id\":1}"));
+  return branchCase("updated", value);
+}
+/** Default updateSender scenario. */
+export function updateSenderDefault(): Case<SenderChangeResult> { return updateSenderUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteSenderDeleted(value: SenderChangeResult, failure?: Failure): Case<SenderChangeResult> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteSenderNotFound(value: SenderChangeResult, failure?: Failure): Case<SenderChangeResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteSenderProviderRejected(value: SenderChangeResult, failure?: Failure): Case<SenderChangeResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteSenderDefect(value: SenderChangeResult, failure?: Failure): Case<SenderChangeResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteSender. */
+export function deleteSenderRetry(failure: Failure, retryAfterMs = 0): Case<SenderChangeResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteSender. */
+export function deleteSenderDeletedDefault(): Case<SenderChangeResult> {
+  const value = SenderChangeResultSchema.parse(parseExactIntegerJSON("{\"id\":1}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteSender scenario. */
+export function deleteSenderDefault(): Case<SenderChangeResult> { return deleteSenderDeletedDefault(); }
+
+/** Script the sent branch. */
+export function sendEmailSent(value: EmailSendResult, failure?: Failure): Case<EmailSendResult> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendEmailProviderRejected(value: EmailSendResult, failure?: Failure): Case<EmailSendResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendEmailDefect(value: EmailSendResult, failure?: Failure): Case<EmailSendResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendEmail. */
+export function sendEmailRetry(failure: Failure, retryAfterMs = 0): Case<EmailSendResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendEmail attempt. */
+export function sendEmailUncertain(value: EmailSendResult, failure: Failure): Case<EmailSendResult> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendEmail. */
+export function sendEmailSentDefault(): Case<EmailSendResult> {
+  const value = EmailSendResultSchema.parse(parseExactIntegerJSON("{\"messageId\":\"\\u003csample@relay.example\\u003e\"}"));
+  return branchCase("sent", value);
+}
+/** Default sendEmail scenario. */
+export function sendEmailDefault(): Case<EmailSendResult> { return sendEmailSentDefault(); }
+
+/** Script the sent branch. */
+export function sendTemplateEmailSent(value: EmailSendResult, failure?: Failure): Case<EmailSendResult> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendTemplateEmailProviderRejected(value: EmailSendResult, failure?: Failure): Case<EmailSendResult> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendTemplateEmailDefect(value: EmailSendResult, failure?: Failure): Case<EmailSendResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendTemplateEmail. */
+export function sendTemplateEmailRetry(failure: Failure, retryAfterMs = 0): Case<EmailSendResult> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendTemplateEmail attempt. */
+export function sendTemplateEmailUncertain(value: EmailSendResult, failure: Failure): Case<EmailSendResult> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendTemplateEmail. */
+export function sendTemplateEmailSentDefault(): Case<EmailSendResult> {
+  const value = EmailSendResultSchema.parse(parseExactIntegerJSON("{\"messageId\":\"\\u003csample-template@relay.example\\u003e\"}"));
+  return branchCase("sent", value);
+}
+/** Default sendTemplateEmail scenario. */
+export function sendTemplateEmailDefault(): Case<EmailSendResult> { return sendTemplateEmailSentDefault(); }
 
 /** Script the saved branch. */
 export function createOrUpdateContactSaved(value: ContactWriteResult, failure?: Failure): Case<ContactWriteResult> { return branchCase("saved", value, failure); }
@@ -40,7 +409,7 @@ export function createOrUpdateContactDefect(value: ContactWriteResult, failure?:
 export function createOrUpdateContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactWriteResult> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario savedDefaultContact for createOrUpdateContact. */
 export function createOrUpdateContactSavedDefaultContact(): Case<ContactWriteResult> {
-  const value = ContactWriteResultSchema.parse({"created":true,"email":"member@meridian.example","id":21});
+  const value = ContactWriteResultSchema.parse(parseExactIntegerJSON("{\"created\":true,\"email\":\"member@meridian.example\",\"id\":21}"));
   return branchCase("saved", value);
 }
 /** Default createOrUpdateContact scenario. */
@@ -60,7 +429,7 @@ export function getContactDefect(value: Contact, failure?: Failure): Case<Contac
 export function getContactRetry(failure: Failure, retryAfterMs = 0): Case<Contact> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefaultContact for getContact. */
 export function getContactFoundDefaultContact(): Case<Contact> {
-  const value = ContactSchema.parse({"email":"member@meridian.example","id":21});
+  const value = ContactSchema.parse(parseExactIntegerJSON("{\"email\":\"member@meridian.example\",\"id\":21}"));
   return branchCase("found", value);
 }
 /** Default getContact scenario. */
@@ -68,20 +437,76 @@ export function getContactDefault(): Case<Contact> { return getContactFoundDefau
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createContact: MockMutation<CreateContactInput, ContactWriteResult>;
+  readonly #listContacts: MockQuery<ListContactsInput, ContactsList>;
+  readonly #updateContact: MockMutation<UpdateContactInput, ContactChangeResult>;
+  readonly #deleteContact: MockMutation<DeleteContactInput, ContactChangeResult>;
+  readonly #listAttributes: MockQuery<ListAttributesInput, AttributesList>;
+  readonly #createAttribute: MockMutation<CreateAttributeInput, AttributeChangeResult>;
+  readonly #updateAttribute: MockMutation<UpdateAttributeInput, AttributeChangeResult>;
+  readonly #deleteAttribute: MockMutation<DeleteAttributeInput, AttributeChangeResult>;
+  readonly #listSenders: MockQuery<ListSendersInput, SendersList>;
+  readonly #createSender: MockMutation<CreateSenderInput, SenderChangeResult>;
+  readonly #updateSender: MockMutation<UpdateSenderInput, SenderChangeResult>;
+  readonly #deleteSender: MockMutation<DeleteSenderInput, SenderChangeResult>;
+  readonly #sendEmail: MockMutation<SendEmailInput, EmailSendResult>;
+  readonly #sendTemplateEmail: MockMutation<SendTemplateEmailInput, EmailSendResult>;
   readonly #createOrUpdateContact: MockMutation<CreateOrUpdateContactInput, ContactWriteResult>;
   readonly #getContact: MockQuery<GetContactInput, Contact>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createContact = newMutation<CreateContactInput, ContactWriteResult>(CreateContactDefinition).default(createContactDefault());
+    this.#listContacts = newQuery<ListContactsInput, ContactsList>(ListContactsDefinition).default(listContactsDefault());
+    this.#updateContact = newMutation<UpdateContactInput, ContactChangeResult>(UpdateContactDefinition).default(updateContactDefault());
+    this.#deleteContact = newMutation<DeleteContactInput, ContactChangeResult>(DeleteContactDefinition).default(deleteContactDefault());
+    this.#listAttributes = newQuery<ListAttributesInput, AttributesList>(ListAttributesDefinition).default(listAttributesDefault());
+    this.#createAttribute = newMutation<CreateAttributeInput, AttributeChangeResult>(CreateAttributeDefinition).default(createAttributeDefault());
+    this.#updateAttribute = newMutation<UpdateAttributeInput, AttributeChangeResult>(UpdateAttributeDefinition).default(updateAttributeDefault());
+    this.#deleteAttribute = newMutation<DeleteAttributeInput, AttributeChangeResult>(DeleteAttributeDefinition).default(deleteAttributeDefault());
+    this.#listSenders = newQuery<ListSendersInput, SendersList>(ListSendersDefinition).default(listSendersDefault());
+    this.#createSender = newMutation<CreateSenderInput, SenderChangeResult>(CreateSenderDefinition).default(createSenderDefault());
+    this.#updateSender = newMutation<UpdateSenderInput, SenderChangeResult>(UpdateSenderDefinition).default(updateSenderDefault());
+    this.#deleteSender = newMutation<DeleteSenderInput, SenderChangeResult>(DeleteSenderDefinition).default(deleteSenderDefault());
+    this.#sendEmail = newMutation<SendEmailInput, EmailSendResult>(SendEmailDefinition).default(sendEmailDefault());
+    this.#sendTemplateEmail = newMutation<SendTemplateEmailInput, EmailSendResult>(SendTemplateEmailDefinition).default(sendTemplateEmailDefault());
     this.#createOrUpdateContact = newMutation<CreateOrUpdateContactInput, ContactWriteResult>(CreateOrUpdateContactDefinition).default(createOrUpdateContactDefault());
     this.#getContact = newQuery<GetContactInput, Contact>(GetContactDefinition).default(getContactDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createContact(): MockMutation<CreateContactInput, ContactWriteResult> { return this.#createContact; }
+  listContacts(): MockQuery<ListContactsInput, ContactsList> { return this.#listContacts; }
+  updateContact(): MockMutation<UpdateContactInput, ContactChangeResult> { return this.#updateContact; }
+  deleteContact(): MockMutation<DeleteContactInput, ContactChangeResult> { return this.#deleteContact; }
+  listAttributes(): MockQuery<ListAttributesInput, AttributesList> { return this.#listAttributes; }
+  createAttribute(): MockMutation<CreateAttributeInput, AttributeChangeResult> { return this.#createAttribute; }
+  updateAttribute(): MockMutation<UpdateAttributeInput, AttributeChangeResult> { return this.#updateAttribute; }
+  deleteAttribute(): MockMutation<DeleteAttributeInput, AttributeChangeResult> { return this.#deleteAttribute; }
+  listSenders(): MockQuery<ListSendersInput, SendersList> { return this.#listSenders; }
+  createSender(): MockMutation<CreateSenderInput, SenderChangeResult> { return this.#createSender; }
+  updateSender(): MockMutation<UpdateSenderInput, SenderChangeResult> { return this.#updateSender; }
+  deleteSender(): MockMutation<DeleteSenderInput, SenderChangeResult> { return this.#deleteSender; }
+  sendEmail(): MockMutation<SendEmailInput, EmailSendResult> { return this.#sendEmail; }
+  sendTemplateEmail(): MockMutation<SendTemplateEmailInput, EmailSendResult> { return this.#sendTemplateEmail; }
   createOrUpdateContact(): MockMutation<CreateOrUpdateContactInput, ContactWriteResult> { return this.#createOrUpdateContact; }
   getContact(): MockQuery<GetContactInput, Contact> { return this.#getContact; }
   assertNoFailures(): void {
+    this.#createContact.assertNoFailures();
+    this.#listContacts.assertNoFailures();
+    this.#updateContact.assertNoFailures();
+    this.#deleteContact.assertNoFailures();
+    this.#listAttributes.assertNoFailures();
+    this.#createAttribute.assertNoFailures();
+    this.#updateAttribute.assertNoFailures();
+    this.#deleteAttribute.assertNoFailures();
+    this.#listSenders.assertNoFailures();
+    this.#createSender.assertNoFailures();
+    this.#updateSender.assertNoFailures();
+    this.#deleteSender.assertNoFailures();
+    this.#sendEmail.assertNoFailures();
+    this.#sendTemplateEmail.assertNoFailures();
     this.#createOrUpdateContact.assertNoFailures();
     this.#getContact.assertNoFailures();
   }

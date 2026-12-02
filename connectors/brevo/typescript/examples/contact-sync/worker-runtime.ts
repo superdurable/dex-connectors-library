@@ -4,17 +4,16 @@
 import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { Registry, Worker, openBlobCache, type BlobCache, type Flow } from '@superdurable/dex';
-import type { CreateOrUpdateContactInput } from '@superdurable/connector-brevo';
+import { Registry, Worker, openBlobCache, type BlobCache } from '@superdurable/dex';
 
 /** Run the Brevo contact Flow Worker until the host aborts. */
-export async function runContactSyncWorker(flow: Flow<CreateOrUpdateContactInput>, signal: AbortSignal): Promise<void> {
+export async function runContactSyncWorker(registry: Registry, signal: AbortSignal): Promise<void> {
   const directory = await mkdtemp(join(tmpdir(), 'dex-brevo-sync-worker-'));
   let cache: BlobCache | undefined;
   let worker: Worker | undefined;
   try {
     cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
-    worker = new Worker(new Registry([flow]), cache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:21065' });
+    worker = new Worker(registry, cache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:21065' });
     await worker.start();
     await worker.waitPullRegistered({ timeoutMs: 30_000, signal });
     await new Promise<void>(resolve => {

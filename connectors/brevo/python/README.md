@@ -6,7 +6,7 @@ manifest operations `createOrUpdateContact` (Mutation) and `getContact`
 (Query) with the same branches, defaults, and failure classification as the Go
 module.
 
-## Operations
+## Contact sync operations
 
 | Operation | Factory | Happy branch | Optional branches |
 | --- | --- | --- | --- |
@@ -37,3 +37,5 @@ project containing the `brevo` connection.
 
 `brevomock.Mock` scripts both operations and defaults to the manifest answers.
 Run `uv run pytest tests` for provider parity and manifest contract checks.
+
+Python also exposes contact creation, listing, update and deletion, attribute and sender management, and inline and template email. See the [full operation table](../README.md) and [runnable examples](examples/contact_sync/README.md).

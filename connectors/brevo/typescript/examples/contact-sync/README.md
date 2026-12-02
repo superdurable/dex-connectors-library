@@ -38,3 +38,5 @@ dexcli visualize flow/workflow.ts --language typescript --schema-version 2.0 --l
 ```
 
 Live Brevo API key setup and real-provider calls have not been verified.
+
+The same Worker registers contact, attribute, sender, and email Flows from [operations.ts](operations.ts). Start `BrevoListContactsTypeScript` with `{"limit":25,"offset":0}` to read a contact page.

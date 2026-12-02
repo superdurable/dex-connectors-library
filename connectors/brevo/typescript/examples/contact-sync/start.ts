@@ -7,7 +7,7 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { Client, Registry, openBlobCache, type BlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
-import { CreateOrUpdateContactInputSchema, newProjectConnection, type Contact } from '@superdurable/connector-brevo';
+import { CreateOrUpdateContactInputSchema, exactIntegerJSONCodec, newProjectConnection, type Contact } from '@superdurable/connector-brevo';
 import { ConnectionName, ContactSyncFlow } from './flow/workflow.js';
 
 async function startContactSync(): Promise<void> {
@@ -26,7 +26,7 @@ async function startContactSync(): Promise<void> {
     await client.startFlow(flow, flowId, input);
     const result = await client.waitForFlow(flowId, 90_000);
     if (result.status !== 'completed') throw new Error('Brevo contact Flow did not complete');
-    process.stdout.write(`${JSON.stringify(result.singleOutput<Contact>())}\n`);
+    process.stdout.write(`${JSON.stringify(result.singleOutput(exactIntegerJSONCodec<Contact>()))}\n`);
   } finally {
     try { await client?.close(); } finally {
       cache?.close();

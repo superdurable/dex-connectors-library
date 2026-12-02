@@ -2,12 +2,15 @@
 # SPDX-License-Identifier: MIT
 """Brevo contact upserts and lookups with Go-compatible classification."""
 
+from __future__ import annotations
+
 import json
-import re
 from dataclasses import dataclass as dataclass
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
-from typing import Any
+from email.errors import HeaderParseError, NonASCIILocalPartDefect
+from email.headerregistry import AddressHeader, HeaderRegistry
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 import httpx
@@ -86,11 +89,14 @@ from ._generated.definitions import (
 )
 from .models import Contact, ContactWriteResult, CreateOrUpdateContactInput, GetContactInput
 
+if TYPE_CHECKING:
+    from . import management
+
 _DEFAULT_BASE_URL = "https://api.brevo.com/v3"
 _DEFAULT_TIMEOUT_SECONDS = 15
 _DEFAULT_MAX_RESPONSE_BYTES = 2_097_152
 _MAX_PAYLOAD_BYTES = 1 << 20
-_EMAIL = re.compile(r"[A-Za-z0-9!#$%&'*+/=?^_`{|}~.-]+@[A-Za-z0-9](?:[A-Za-z0-9.-]*[A-Za-z0-9])?")
+_EMAIL_HEADERS = HeaderRegistry()
 
 
 class Client:
@@ -115,13 +121,97 @@ class Client:
             config.timeout_seconds or _DEFAULT_TIMEOUT_SECONDS
         )
 
-    def create_or_update_contact(self) -> "CreateOrUpdateContactOperation":
+    def create_or_update_contact(self) -> CreateOrUpdateContactOperation:
         """Bind the contact upsert Mutation to this client."""
         return CreateOrUpdateContactOperation(self)
 
-    def get_contact(self) -> "GetContactOperation":
+    def get_contact(self) -> GetContactOperation:
         """Bind the contact Query to this client."""
         return GetContactOperation(self)
+
+    def create_contact(self) -> management.CreateContactOperation:
+        """Create a contact by email without updating an existing contact."""
+        from .management import CreateContactOperation
+
+        return CreateContactOperation(self)
+
+    def list_contacts(self) -> management.ListContactsOperation:
+        """List one page of contact IDs and emails."""
+        from .management import ListContactsOperation
+
+        return ListContactsOperation(self)
+
+    def update_contact(self) -> management.UpdateContactOperation:
+        """Set absolute attributes on a contact identified by email."""
+        from .management import UpdateContactOperation
+
+        return UpdateContactOperation(self)
+
+    def delete_contact(self) -> management.DeleteContactOperation:
+        """Delete a contact identified by email."""
+        from .management import DeleteContactOperation
+
+        return DeleteContactOperation(self)
+
+    def list_attributes(self) -> management.ListAttributesOperation:
+        """List contact attribute names, categories, and types."""
+        from .management import ListAttributesOperation
+
+        return ListAttributesOperation(self)
+
+    def create_attribute(self) -> management.CreateAttributeOperation:
+        """Create a contact attribute with its type, options, or formula."""
+        from .management import CreateAttributeOperation
+
+        return CreateAttributeOperation(self)
+
+    def update_attribute(self) -> management.UpdateAttributeOperation:
+        """Replace a contact attribute's choices or formula."""
+        from .management import UpdateAttributeOperation
+
+        return UpdateAttributeOperation(self)
+
+    def delete_attribute(self) -> management.DeleteAttributeOperation:
+        """Delete a contact attribute by category and name."""
+        from .management import DeleteAttributeOperation
+
+        return DeleteAttributeOperation(self)
+
+    def list_senders(self) -> management.ListSendersOperation:
+        """List email sender IDs, names, addresses, and active status."""
+        from .management import ListSendersOperation
+
+        return ListSendersOperation(self)
+
+    def create_sender(self) -> management.CreateSenderOperation:
+        """Create an email sender. Brevo sends an address verification message."""
+        from .management import CreateSenderOperation
+
+        return CreateSenderOperation(self)
+
+    def update_sender(self) -> management.UpdateSenderOperation:
+        """Set an existing sender's display name."""
+        from .management import UpdateSenderOperation
+
+        return UpdateSenderOperation(self)
+
+    def delete_sender(self) -> management.DeleteSenderOperation:
+        """Delete an email sender by numeric ID."""
+        from .management import DeleteSenderOperation
+
+        return DeleteSenderOperation(self)
+
+    def send_email(self) -> management.SendEmailOperation:
+        """Send one transactional email with inline text or HTML content."""
+        from .management import SendEmailOperation
+
+        return SendEmailOperation(self)
+
+    def send_template_email(self) -> management.SendTemplateEmailOperation:
+        """Send one transactional email from a configured Brevo template."""
+        from .management import SendTemplateEmailOperation
+
+        return SendTemplateEmailOperation(self)
 
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
@@ -206,7 +296,7 @@ class CreateOrUpdateContactOperation:
         if attributes:
             document["attributes"] = dict(attributes)
         document["updateEnabled"] = True
-        body = json.dumps(document).encode()
+        body = _encode_payload(document)
         if len(body) > _MAX_PAYLOAD_BYTES:
             return _mutation_branch(DEFECT, FailureKind.VALIDATION, "contact payload is invalid or too large")
         request = await self.client.build_request(call, operation, "POST", "/contacts", body)
@@ -232,8 +322,11 @@ class CreateOrUpdateContactOperation:
                     _retry_after_seconds(response),
                 )
             if status not in (201, 204):
-                if status not in (400, 401, 403, 404, 411, 413, 414, 415, 422):
-                    # A repeated upsert by email converges, so an ambiguous answer retries.
+                try:
+                    rejection = await read_bounded_body(response, self.client.max_response_bytes)
+                except (BodyTooLargeError, ProviderTransportError):
+                    rejection = b""
+                if not _definite_refusal(status, rejection):
                     return MutationAttempt.retry(
                         _failure(
                             operation,
@@ -247,7 +340,9 @@ class CreateOrUpdateContactOperation:
                     f"Brevo rejected contact request with HTTP {status}",
                 )
             if status == 204:
-                return MutationAttempt.branch_result(SAVED, ContactWriteResult(input.email, False), Receipt())
+                return MutationAttempt.branch_result(
+                    SAVED, ContactWriteResult(email=input.email, created=False), Receipt()
+                )
             try:
                 content = await read_bounded_body(response, self.client.max_response_bytes)
             except BodyTooLargeError:
@@ -266,7 +361,7 @@ class CreateOrUpdateContactOperation:
                     _failure(operation, FailureKind.PROTOCOL, "Brevo returned an invalid contact ID")
                 )
             return MutationAttempt.branch_result(
-                SAVED, ContactWriteResult(input.email, True, contact_id), Receipt()
+                SAVED, ContactWriteResult(id=contact_id, email=input.email, created=True), Receipt()
             )
         finally:
             await response.aclose()
@@ -290,7 +385,7 @@ class GetContactOperation:
         if not isinstance(input, GetContactInput) or not is_plain_email(input.email):
             return _query_branch(DEFECT, FailureKind.VALIDATION, "a plain email address is required")
         request = await self.client.build_request(
-            call, operation, "GET", "/contacts/" + quote(input.email, safe=""), None
+            call, operation, "GET", "/contacts/" + _email_path(input.email), None
         )
         if isinstance(request, Failure) and request.kind == FailureKind.AVAILABILITY:
             return QueryAttempt.retry(request)
@@ -343,7 +438,43 @@ class GetContactOperation:
 
 def is_plain_email(value: object) -> bool:
     """Accept a bare address without a display name, as the Go connector's net/mail check does."""
-    return isinstance(value, str) and _EMAIL.fullmatch(value) is not None
+    if not isinstance(value, str) or "@" not in value or any(char in value for char in '\"\r\n'):
+        return False
+    try:
+        header = _EMAIL_HEADERS("to", value)
+    except (ValueError, HeaderParseError):
+        return False
+    return (
+        isinstance(header, AddressHeader)
+        and len(header.addresses) == 1
+        and header.addresses[0].addr_spec == value
+        and all(isinstance(defect, NonASCIILocalPartDefect) for defect in header.defects)
+    )
+
+
+def _email_path(email: str) -> str:
+    return quote(email, safe="$&+:=@")
+
+
+def _encode_payload(document: dict[str, Any]) -> bytes:
+    text = json.dumps(document, ensure_ascii=False, separators=(",", ":"))
+    for character in "<>&\u2028\u2029":
+        text = text.replace(character, f"\\u{ord(character):04x}")
+    return text.encode()
+
+
+def _definite_refusal(status: int, body: bytes) -> bool:
+    if status not in (400, 401, 403, 404, 411, 413, 414, 415, 422):
+        return False
+    try:
+        value = json.loads(body)
+    except ValueError:
+        return False
+    if not isinstance(value, dict) or value.get("success") is True:
+        return False
+    if any(value.get(field) not in (None, {}, []) for field in ("data", "result", "results")):
+        return False
+    return any(value.get(field) not in (None, "", [], {}) for field in ("code", "message", "error", "errors"))
 
 
 def _created_id(content: bytes) -> int | None:
@@ -352,7 +483,7 @@ def _created_id(content: bytes) -> int | None:
     except (ValueError, UnicodeDecodeError):
         return None
     contact_id = document.get("id") if isinstance(document, dict) else None
-    return contact_id if type(contact_id) is int and contact_id > 0 else None
+    return contact_id if type(contact_id) is int and 0 < contact_id < 1 << 63 else None
 
 
 def _decode_contact(content: bytes) -> Contact | None:
@@ -364,7 +495,7 @@ def _decode_contact(content: bytes) -> Contact | None:
         return None
     contact_id = document.get("id")
     email = document.get("email")
-    if type(contact_id) is not int or contact_id <= 0 or not is_plain_email(email):
+    if type(contact_id) is not int or not 0 < contact_id < 1 << 63 or not is_plain_email(email):
         return None
     return Contact(contact_id, str(email))
 

@@ -9,30 +9,128 @@ from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretStrin
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, CREATE_OR_UPDATE_CONTACT_DEFINITION, GET_CONTACT_DEFINITION
-from ..models import Contact, ContactWriteResult, CreateOrUpdateContactInput, GetContactInput
+from .definitions import CONNECTOR_ID, CREATE_ATTRIBUTE_DEFINITION, CREATE_CONTACT_DEFINITION, CREATE_OR_UPDATE_CONTACT_DEFINITION, CREATE_SENDER_DEFINITION, DELETE_ATTRIBUTE_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_SENDER_DEFINITION, GET_CONTACT_DEFINITION, LIST_ATTRIBUTES_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_SENDERS_DEFINITION, SEND_EMAIL_DEFINITION, SEND_TEMPLATE_EMAIL_DEFINITION, UPDATE_ATTRIBUTE_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_SENDER_DEFINITION
+from ..models import AttributeChangeResult, AttributesList, Contact, ContactChangeResult, ContactWriteResult, ContactsList, CreateAttributeInput, CreateContactInput, CreateOrUpdateContactInput, CreateSenderInput, DeleteAttributeInput, DeleteContactInput, DeleteSenderInput, EmailSendResult, GetContactInput, ListAttributesInput, ListContactsInput, ListSendersInput, SendEmailInput, SendTemplateEmailInput, SenderChangeResult, SendersList, UpdateAttributeInput, UpdateContactInput, UpdateSenderInput
 
 class Connection:
 
-    __slots__ = ('_create_or_update_contact', '_get_contact', '_client', 'reference')
+    __slots__ = ('_create_contact', '_list_contacts', '_update_contact', '_delete_contact', '_list_attributes', '_create_attribute', '_update_attribute', '_delete_attribute', '_list_senders', '_create_sender', '_update_sender', '_delete_sender', '_send_email', '_send_template_email', '_create_or_update_contact', '_get_contact', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        create_contact: Mutation[CreateContactInput, ContactWriteResult],
+        list_contacts: Query[ListContactsInput, ContactsList],
+        update_contact: Mutation[UpdateContactInput, ContactChangeResult],
+        delete_contact: Mutation[DeleteContactInput, ContactChangeResult],
+        list_attributes: Query[ListAttributesInput, AttributesList],
+        create_attribute: Mutation[CreateAttributeInput, AttributeChangeResult],
+        update_attribute: Mutation[UpdateAttributeInput, AttributeChangeResult],
+        delete_attribute: Mutation[DeleteAttributeInput, AttributeChangeResult],
+        list_senders: Query[ListSendersInput, SendersList],
+        create_sender: Mutation[CreateSenderInput, SenderChangeResult],
+        update_sender: Mutation[UpdateSenderInput, SenderChangeResult],
+        delete_sender: Mutation[DeleteSenderInput, SenderChangeResult],
+        send_email: Mutation[SendEmailInput, EmailSendResult],
+        send_template_email: Mutation[SendTemplateEmailInput, EmailSendResult],
         create_or_update_contact: Mutation[CreateOrUpdateContactInput, ContactWriteResult],
         get_contact: Query[GetContactInput, Contact],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or create_or_update_contact is None or get_contact is None:
+        if reference.provider != CONNECTOR_ID or create_contact is None or list_contacts is None or update_contact is None or delete_contact is None or list_attributes is None or create_attribute is None or update_attribute is None or delete_attribute is None or list_senders is None or create_sender is None or update_sender is None or delete_sender is None or send_email is None or send_template_email is None or create_or_update_contact is None or get_contact is None:
             raise ValueError("Brevo connection provider and operations are required")
+        if create_contact.definition().operation != CREATE_CONTACT_DEFINITION.operation:
+            raise ValueError("Brevo connection operation identity differs")
+        if list_contacts.definition().operation != LIST_CONTACTS_DEFINITION.operation:
+            raise ValueError("Brevo connection operation identity differs")
+        if update_contact.definition().operation != UPDATE_CONTACT_DEFINITION.operation:
+            raise ValueError("Brevo connection operation identity differs")
+        if delete_contact.definition().operation != DELETE_CONTACT_DEFINITION.operation:
+            raise ValueError("Brevo connection operation identity differs")
+        if list_attributes.definition().operation != LIST_ATTRIBUTES_DEFINITION.operation:
+            raise ValueError("Brevo connection operation identity differs")
+        if create_attribute.definition().operation != CREATE_ATTRIBUTE_DEFINITION.operation:
+            raise ValueError("Brevo connection operation identity differs")
+        if update_attribute.definition().operation != UPDATE_ATTRIBUTE_DEFINITION.operation:
+            raise ValueError("Brevo connection operation identity differs")
+        if delete_attribute.definition().operation != DELETE_ATTRIBUTE_DEFINITION.operation:
+            raise ValueError("Brevo connection operation identity differs")
+        if list_senders.definition().operation != LIST_SENDERS_DEFINITION.operation:
+            raise ValueError("Brevo connection operation identity differs")
+        if create_sender.definition().operation != CREATE_SENDER_DEFINITION.operation:
+            raise ValueError("Brevo connection operation identity differs")
+        if update_sender.definition().operation != UPDATE_SENDER_DEFINITION.operation:
+            raise ValueError("Brevo connection operation identity differs")
+        if delete_sender.definition().operation != DELETE_SENDER_DEFINITION.operation:
+            raise ValueError("Brevo connection operation identity differs")
+        if send_email.definition().operation != SEND_EMAIL_DEFINITION.operation:
+            raise ValueError("Brevo connection operation identity differs")
+        if send_template_email.definition().operation != SEND_TEMPLATE_EMAIL_DEFINITION.operation:
+            raise ValueError("Brevo connection operation identity differs")
         if create_or_update_contact.definition().operation != CREATE_OR_UPDATE_CONTACT_DEFINITION.operation:
             raise ValueError("Brevo connection operation identity differs")
         if get_contact.definition().operation != GET_CONTACT_DEFINITION.operation:
             raise ValueError("Brevo connection operation identity differs")
         self.reference = reference
+        self._create_contact = create_contact
+        self._list_contacts = list_contacts
+        self._update_contact = update_contact
+        self._delete_contact = delete_contact
+        self._list_attributes = list_attributes
+        self._create_attribute = create_attribute
+        self._update_attribute = update_attribute
+        self._delete_attribute = delete_attribute
+        self._list_senders = list_senders
+        self._create_sender = create_sender
+        self._update_sender = update_sender
+        self._delete_sender = delete_sender
+        self._send_email = send_email
+        self._send_template_email = send_template_email
         self._create_or_update_contact = create_or_update_contact
         self._get_contact = get_contact
         self._client = client
+
+    def create_contact(self) -> Mutation[CreateContactInput, ContactWriteResult]:
+        return self._create_contact
+
+    def list_contacts(self) -> Query[ListContactsInput, ContactsList]:
+        return self._list_contacts
+
+    def update_contact(self) -> Mutation[UpdateContactInput, ContactChangeResult]:
+        return self._update_contact
+
+    def delete_contact(self) -> Mutation[DeleteContactInput, ContactChangeResult]:
+        return self._delete_contact
+
+    def list_attributes(self) -> Query[ListAttributesInput, AttributesList]:
+        return self._list_attributes
+
+    def create_attribute(self) -> Mutation[CreateAttributeInput, AttributeChangeResult]:
+        return self._create_attribute
+
+    def update_attribute(self) -> Mutation[UpdateAttributeInput, AttributeChangeResult]:
+        return self._update_attribute
+
+    def delete_attribute(self) -> Mutation[DeleteAttributeInput, AttributeChangeResult]:
+        return self._delete_attribute
+
+    def list_senders(self) -> Query[ListSendersInput, SendersList]:
+        return self._list_senders
+
+    def create_sender(self) -> Mutation[CreateSenderInput, SenderChangeResult]:
+        return self._create_sender
+
+    def update_sender(self) -> Mutation[UpdateSenderInput, SenderChangeResult]:
+        return self._update_sender
+
+    def delete_sender(self) -> Mutation[DeleteSenderInput, SenderChangeResult]:
+        return self._delete_sender
+
+    def send_email(self) -> Mutation[SendEmailInput, EmailSendResult]:
+        return self._send_email
+
+    def send_template_email(self) -> Mutation[SendTemplateEmailInput, EmailSendResult]:
+        return self._send_template_email
 
     def create_or_update_contact(self) -> Mutation[CreateOrUpdateContactInput, ContactWriteResult]:
         return self._create_or_update_contact
@@ -56,17 +154,31 @@ setattr(Connection, '__module__', 'dex_connectors.brevo.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Brevo client is required")
-    return Connection(reference, client.create_or_update_contact(), client.get_contact(), client)
+    return Connection(reference, client.create_contact(), client.list_contacts(), client.update_contact(), client.delete_contact(), client.list_attributes(), client.create_attribute(), client.update_attribute(), client.delete_attribute(), client.list_senders(), client.create_sender(), client.update_sender(), client.delete_sender(), client.send_email(), client.send_template_email(), client.create_or_update_contact(), client.get_contact(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.brevo.connection')
 
 
 def new_connection_with_operations(
+    create_contact: Mutation[CreateContactInput, ContactWriteResult],
+    list_contacts: Query[ListContactsInput, ContactsList],
+    update_contact: Mutation[UpdateContactInput, ContactChangeResult],
+    delete_contact: Mutation[DeleteContactInput, ContactChangeResult],
+    list_attributes: Query[ListAttributesInput, AttributesList],
+    create_attribute: Mutation[CreateAttributeInput, AttributeChangeResult],
+    update_attribute: Mutation[UpdateAttributeInput, AttributeChangeResult],
+    delete_attribute: Mutation[DeleteAttributeInput, AttributeChangeResult],
+    list_senders: Query[ListSendersInput, SendersList],
+    create_sender: Mutation[CreateSenderInput, SenderChangeResult],
+    update_sender: Mutation[UpdateSenderInput, SenderChangeResult],
+    delete_sender: Mutation[DeleteSenderInput, SenderChangeResult],
+    send_email: Mutation[SendEmailInput, EmailSendResult],
+    send_template_email: Mutation[SendTemplateEmailInput, EmailSendResult],
     create_or_update_contact: Mutation[CreateOrUpdateContactInput, ContactWriteResult],
     get_contact: Query[GetContactInput, Contact],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, create_or_update_contact, get_contact)
+    return Connection(reference, create_contact, list_contacts, update_contact, delete_contact, list_attributes, create_attribute, update_attribute, delete_attribute, list_senders, create_sender, update_sender, delete_sender, send_email, send_template_email, create_or_update_contact, get_contact)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.brevo.connection')
 

@@ -13,6 +13,22 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.brevo import new_project_connection
 
 from .flow import CONNECTION_NAME, ContactSyncFlow
+from .operations import (
+    CreateAttributeFlow,
+    CreateContactFlow,
+    CreateSenderFlow,
+    DeleteAttributeFlow,
+    DeleteContactFlow,
+    DeleteSenderFlow,
+    ListAttributesFlow,
+    ListContactsFlow,
+    ListSendersFlow,
+    SendEmailFlow,
+    SendTemplateEmailFlow,
+    UpdateAttributeFlow,
+    UpdateContactFlow,
+    UpdateSenderFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +38,26 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([ContactSyncFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                ContactSyncFlow(connection),
+                CreateContactFlow(connection),
+                ListContactsFlow(connection),
+                UpdateContactFlow(connection),
+                DeleteContactFlow(connection),
+                ListAttributesFlow(connection),
+                CreateAttributeFlow(connection),
+                UpdateAttributeFlow(connection),
+                DeleteAttributeFlow(connection),
+                ListSendersFlow(connection),
+                CreateSenderFlow(connection),
+                UpdateSenderFlow(connection),
+                DeleteSenderFlow(connection),
+                SendEmailFlow(connection),
+                SendTemplateEmailFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-brevo-contact-sync-blobs")
         )

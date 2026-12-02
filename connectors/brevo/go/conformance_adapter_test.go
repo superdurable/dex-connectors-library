@@ -46,8 +46,12 @@ func (option conformanceHTTPClientOption) applyClientOption(client *Client) {
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
+	credentials := Credentials{APIKey: sdkgo.NewSecretString("brevo-test-key")}
+	if scenario.Name == "listAttributes-missing-credentials" || scenario.Name == "listSenders-missing-credentials" {
+		credentials = Credentials{}
+	}
 	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
-		testConnection: {APIKey: sdkgo.NewSecretString("brevo-test-key")},
+		testConnection: credentials,
 	}, conformanceHTTPClientOption{client: transport})
 	require.NoError(t, err)
 	context := &brevoConformanceContext{attempt: 1}

@@ -19,12 +19,11 @@ describe('Brevo client configuration', () => {
     expect(() => new BrevoClient({ timeoutMs: -1 }, credentials)).toThrow();
   });
 
-  it('preserves a definitive rejection when its unused error body is oversized', async () => {
+  it('retries an upsert when an oversized error body leaves its outcome unknown', async () => {
     const client = new BrevoClient({}, credentials, { send: async () => { throw new BodyTooLargeError(403); } });
     const call = { context: { cancellationSignal: new AbortController().signal } } as Call;
     const result = await client.createOrUpdateContact().invoke(call, { email: 'member@meridian.example' });
-    expect(result.kind).toBe('branch');
-    if (result.kind === 'branch') expect(result.branch).toBe('providerRejected');
+    expect(result).toMatchObject({ kind: 'retry', failure: { kind: 'AVAILABILITY' } });
   });
 
   it('retries only transient credential resolve failures', async () => {
