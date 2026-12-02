@@ -488,6 +488,98 @@
       "operation": "updateTask"
     },
     {
+      "attempts": 2,
+      "callId": "137b79e3-55a6-5209-8113-65a24b6140ed",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/tasks/15",
+          "requestBody": {
+            "assigned_to_id": 7,
+            "due": "2026-11-18T00:00:00Z",
+            "name": "Updated Task Name",
+            "notes": "New notes",
+            "section_id": 9,
+            "status": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"id\":15,\"status\":2,\"name\":\"Updated Task Name\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/tasks/15",
+          "requestBody": {
+            "assigned_to_id": 7,
+            "due": "2026-11-18T00:00:00Z",
+            "name": "Updated Task Name",
+            "notes": "New notes",
+            "section_id": 9,
+            "status": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": "15",
+          "name": "Updated Task Name",
+          "status": "2"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "137b79e3-55a6-5209-8113-65a24b6140ed",
+      "input": {
+        "assignedToId": 7,
+        "due": "2026-11-18T00:00:00Z",
+        "name": "Updated Task Name",
+        "notes": "New notes",
+        "sectionId": 9,
+        "status": 2,
+        "taskId": "15"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateTask-serverFailureThenSuccess",
+      "operation": "updateTask"
+    },
+    {
       "callId": "137b79e3-55a6-5209-8113-65a24b6140ed",
       "exchanges": [
         {
@@ -587,6 +679,149 @@
         "taskId": "15"
       },
       "name": "updateTask-providerRejected",
+      "operation": "updateTask"
+    },
+    {
+      "callId": "137b79e3-55a6-5209-8113-65a24b6140ed",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"rejected\",\"data\":{ }}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/tasks/15",
+          "requestBody": {
+            "name": "Updated Task Name",
+            "notes": "New notes",
+            "status": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "id": "",
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "137b79e3-55a6-5209-8113-65a24b6140ed",
+      "input": {
+        "name": "Updated Task Name",
+        "notes": "New notes",
+        "status": 2,
+        "taskId": "15"
+      },
+      "name": "updateTask-explicitRefusalWithEmptyData",
+      "operation": "updateTask"
+    },
+    {
+      "callId": "137b79e3-55a6-5209-8113-65a24b6140ed",
+      "exchanges": [
+        {
+          "body": "{\"errors\":[ ],\"message\":\"\",\"data\":{ }}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/tasks/15",
+          "requestBody": {
+            "name": "Updated Task Name",
+            "notes": "New notes",
+            "status": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "137b79e3-55a6-5209-8113-65a24b6140ed",
+      "input": {
+        "name": "Updated Task Name",
+        "notes": "New notes",
+        "status": 2,
+        "taskId": "15"
+      },
+      "name": "updateTask-emptyRefusal",
+      "operation": "updateTask"
+    },
+    {
+      "callId": "137b79e3-55a6-5209-8113-65a24b6140ed",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"rejected\",\"data\":{\"id\":15}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/tasks/15",
+          "requestBody": {
+            "name": "Updated Task Name",
+            "notes": "New notes",
+            "status": 2
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "137b79e3-55a6-5209-8113-65a24b6140ed",
+      "input": {
+        "name": "Updated Task Name",
+        "notes": "New notes",
+        "status": 2,
+        "taskId": "15"
+      },
+      "name": "updateTask-contradictoryRefusal",
       "operation": "updateTask"
     },
     {
@@ -2172,6 +2407,32 @@
     },
     {
       "callId": "180da628-8922-5b57-8300-9921cf84a094",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "180da628-8922-5b57-8300-9921cf84a094",
+      "input": {
+        "name": "Updated Project",
+        "notes": "Updated notes",
+        "projectId": "0",
+        "status": 1
+      },
+      "name": "updateProject-defect",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "180da628-8922-5b57-8300-9921cf84a094",
       "exchanges": [
         {
           "body": "{\"error\":\"request not accepted\"}",
@@ -3486,6 +3747,32 @@
     },
     {
       "callId": "520f3758-aa1b-5e8e-b42f-673ccd36b258",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "projectId": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "520f3758-aa1b-5e8e-b42f-673ccd36b258",
+      "input": {
+        "name": "Updated Section",
+        "sectionId": "0",
+        "status": 1
+      },
+      "name": "updateSection-defect",
+      "operation": "updateSection"
+    },
+    {
+      "callId": "520f3758-aa1b-5e8e-b42f-673ccd36b258",
       "exchanges": [
         {
           "body": "{\"error\":\"request not accepted\"}",
@@ -4749,6 +5036,27 @@
     },
     {
       "callId": "2898f89e-ddaf-5bc1-9e39-f744d4e2d9bc",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "commentId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2898f89e-ddaf-5bc1-9e39-f744d4e2d9bc",
+      "input": {
+        "commentId": "0"
+      },
+      "name": "deleteComment-defect",
+      "operation": "deleteComment"
+    },
+    {
+      "callId": "2898f89e-ddaf-5bc1-9e39-f744d4e2d9bc",
       "exchanges": [
         {
           "body": "{\"error\":\"request not accepted\"}",
@@ -4768,10 +5076,13 @@
         }
       ],
       "expected": {
-        "branch": "",
-        "failureKind": "TRANSPORT",
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "commentId": ""
+        },
         "requestCount": 1,
-        "retry": true,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -4803,10 +5114,13 @@
         }
       ],
       "expected": {
-        "branch": "",
-        "failureKind": "TRANSPORT",
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "commentId": ""
+        },
         "requestCount": 1,
-        "retry": true,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -5809,6 +6123,27 @@
     },
     {
       "callId": "47d7c60e-19f8-512c-9adf-97bc40272174",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "taskLabelId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "47d7c60e-19f8-512c-9adf-97bc40272174",
+      "input": {
+        "taskLabelId": "0"
+      },
+      "name": "removeTaskLabel-defect",
+      "operation": "removeTaskLabel"
+    },
+    {
+      "callId": "47d7c60e-19f8-512c-9adf-97bc40272174",
       "exchanges": [
         {
           "body": "{\"error\":\"request not accepted\"}",
@@ -5828,10 +6163,13 @@
         }
       ],
       "expected": {
-        "branch": "",
-        "failureKind": "TRANSPORT",
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "taskLabelId": ""
+        },
         "requestCount": 1,
-        "retry": true,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -5863,10 +6201,13 @@
         }
       ],
       "expected": {
-        "branch": "",
-        "failureKind": "TRANSPORT",
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "taskLabelId": ""
+        },
         "requestCount": 1,
-        "retry": true,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -6977,6 +7318,30 @@
     },
     {
       "callId": "371308d5-3e61-582e-ad90-6d9cd2e3c195",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "taskId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "371308d5-3e61-582e-ad90-6d9cd2e3c195",
+      "input": {
+        "checklistId": "0",
+        "name": "Updated Steps"
+      },
+      "name": "updateChecklist-defect",
+      "operation": "updateChecklist"
+    },
+    {
+      "callId": "371308d5-3e61-582e-ad90-6d9cd2e3c195",
       "exchanges": [
         {
           "body": "{\"error\":\"request not accepted\"}",
@@ -7275,6 +7640,27 @@
     },
     {
       "callId": "8ee53887-8b05-5633-9958-fc96c7b3ec68",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "checklistId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "8ee53887-8b05-5633-9958-fc96c7b3ec68",
+      "input": {
+        "checklistId": "0"
+      },
+      "name": "deleteChecklist-defect",
+      "operation": "deleteChecklist"
+    },
+    {
+      "callId": "8ee53887-8b05-5633-9958-fc96c7b3ec68",
       "exchanges": [
         {
           "body": "{\"error\":\"request not accepted\"}",
@@ -7294,10 +7680,13 @@
         }
       ],
       "expected": {
-        "branch": "",
-        "failureKind": "TRANSPORT",
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "checklistId": ""
+        },
         "requestCount": 1,
-        "retry": true,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -7329,10 +7718,13 @@
         }
       ],
       "expected": {
-        "branch": "",
-        "failureKind": "TRANSPORT",
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "checklistId": ""
+        },
         "requestCount": 1,
-        "retry": true,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -8545,6 +8937,32 @@
     },
     {
       "callId": "177109c5-3b84-587a-bc12-eda3235a7a46",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "checklistId": "",
+          "id": "",
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "177109c5-3b84-587a-bc12-eda3235a7a46",
+      "input": {
+        "checklistItemId": "0",
+        "name": "Step One",
+        "status": 5
+      },
+      "name": "updateChecklistItem-defect",
+      "operation": "updateChecklistItem"
+    },
+    {
+      "callId": "177109c5-3b84-587a-bc12-eda3235a7a46",
       "exchanges": [
         {
           "body": "{\"error\":\"request not accepted\"}",
@@ -8857,6 +9275,27 @@
     },
     {
       "callId": "067dc24d-359e-5b52-91f6-7b2755fbc249",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "checklistItemId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "067dc24d-359e-5b52-91f6-7b2755fbc249",
+      "input": {
+        "checklistItemId": "0"
+      },
+      "name": "deleteChecklistItem-defect",
+      "operation": "deleteChecklistItem"
+    },
+    {
+      "callId": "067dc24d-359e-5b52-91f6-7b2755fbc249",
       "exchanges": [
         {
           "body": "{\"error\":\"request not accepted\"}",
@@ -8876,10 +9315,13 @@
         }
       ],
       "expected": {
-        "branch": "",
-        "failureKind": "TRANSPORT",
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "checklistItemId": ""
+        },
         "requestCount": 1,
-        "retry": true,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },
@@ -8911,10 +9353,13 @@
         }
       ],
       "expected": {
-        "branch": "",
-        "failureKind": "TRANSPORT",
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "checklistItemId": ""
+        },
         "requestCount": 1,
-        "retry": true,
+        "retry": false,
         "retryAfterMs": 0,
         "uncertain": false
       },

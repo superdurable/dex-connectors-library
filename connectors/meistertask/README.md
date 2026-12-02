@@ -1,6 +1,6 @@
 # MeisterTask connector
 
-Go, Python, and TypeScript provide all 14 MeisterTask Queries across tasks, projects, sections, comments, labels, checklists, and checklist items. Go also provides the write operations described below. Reads return selected metadata, such as IDs, names, status codes, and relationships. Task notes and comment text stay out of Flow state.
+Go, Python, and TypeScript provide all 14 MeisterTask Queries across tasks, projects, sections, comments, labels, checklists, and checklist items. All three languages provide the nine repeat-safe updates and deletions described below. Creation and label attachment are currently available in Go. Reads return selected metadata, such as IDs, names, status codes, and relationships. Task notes and comment text stay out of Flow state.
 
 `listTasks` requests one page of available tasks, optionally filtered by status. `updateTask` sets an absolute name, notes, status, assignee, destination section, or due timestamp and can repeat safely. Find positive person IDs in the project member list and section IDs on the project board; use RFC 3339 for `due`. `createTask` posts a new task in a section with a bounded send count; MeisterTask permits duplicate task names, so an ambiguous create cannot be confirmed through a name lookup. Inspect the section if the `uncertain` branch is selected.
 
@@ -28,4 +28,4 @@ The [section API reference](https://developers.meistertask.com/reference/section
 
 ## Examples and verification
 
-Run the [Go](go/examples/task-inspection/README.md), [Python](python/examples/task_inspection/README.md), or [TypeScript](typescript/examples/task-inspection/README.md) example with the static `meistertask` connection. Each Python and TypeScript read is registered as a runnable Flow. Go-recorded conformance checks requests, branches, retries, and outputs. Real Dex integration tests use fixture providers. Live MeisterTask authorization and provider calls remain unverified.
+Run the [Go](go/examples/task-inspection/README.md), [Python](python/examples/task_inspection/README.md), or [TypeScript](typescript/examples/task-inspection/README.md) example with the static `meistertask` connection. Each Python and TypeScript read and repeat-safe write is registered as a runnable Flow. Go-recorded conformance checks requests, branches, retries, and outputs. Real Dex integration tests use fixture providers. Live MeisterTask authorization and provider calls remain unverified.

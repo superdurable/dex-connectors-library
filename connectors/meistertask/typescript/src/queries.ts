@@ -26,7 +26,7 @@ abstract class ResourceQuery<Input, Output> implements Query<Input, Output> {
     if (exchange.status !== 200) return this.terminal('providerRejected', 'PROVIDER_REJECTION', 'MeisterTask rejected the request');
     if (exchange.error === 'tooLarge') return this.terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'MeisterTask response exceeded the configured limit');
     try {
-      return newQueryBranch(this.branch, decode(JSON.parse(Buffer.from(exchange.body).toString('utf8'), preserveIntegers) as unknown));
+      return newQueryBranch(this.branch, decode(decodeProviderJSON(exchange.body)));
     } catch {
       return this.terminal('invalidResponse', 'PROTOCOL', 'MeisterTask returned invalid metadata');
     }
@@ -65,6 +65,11 @@ function decodeList<Item>(value: unknown, decode: (entry: unknown) => Item, acce
   return value.map(entry => decode(entry));
 }
 
+/** Decode provider JSON without rounding integer IDs or status codes. */
+export function decodeProviderJSON(body: Uint8Array): unknown {
+  return JSON.parse(Buffer.from(body).toString('utf8'), preserveIntegers) as unknown;
+}
+
 function preserveIntegers(_key: string, value: unknown, context?: { source?: string }): unknown {
   if (typeof value === 'number' && context?.source && /^-?\d+$/.test(context.source)) return BigInt(context.source);
   return value;
@@ -99,7 +104,8 @@ function resourceStatus(raw: Record<string, unknown>, accepted: readonly number[
   return String(status);
 }
 
-function decodeChecklistItemSummary(value: unknown, requested = "", parent = ""): models.ChecklistItemSummary {
+/** Validate the provider checklistitem metadata and expected identity. */
+export function decodeChecklistItemSummary(value: unknown, requested = "", parent = ""): models.ChecklistItemSummary {
   const raw = metadata(value);
   return { id: resourceID(raw, "id", requested),
     checklistId: resourceID(raw, "checklist_id", parent),
@@ -108,7 +114,8 @@ function decodeChecklistItemSummary(value: unknown, requested = "", parent = "")
   };
 }
 
-function decodeChecklistSummary(value: unknown, requested = "", parent = ""): models.ChecklistSummary {
+/** Validate the provider checklist metadata and expected identity. */
+export function decodeChecklistSummary(value: unknown, requested = "", parent = ""): models.ChecklistSummary {
   const raw = metadata(value);
   return { id: resourceID(raw, "id", requested),
     taskId: resourceID(raw, "task_id", parent),
@@ -140,7 +147,8 @@ function decodeCommentSummary(value: unknown, requested = "", parent = ""): mode
   };
 }
 
-function decodeSectionSummary(value: unknown, requested = "", parent = ""): models.SectionSummary {
+/** Validate the provider section metadata and expected identity. */
+export function decodeSectionSummary(value: unknown, requested = "", parent = ""): models.SectionSummary {
   const raw = metadata(value);
   return { id: resourceID(raw, "id", requested),
     name: resourceName(raw),
@@ -149,7 +157,8 @@ function decodeSectionSummary(value: unknown, requested = "", parent = ""): mode
   };
 }
 
-function decodeProjectSummary(value: unknown, requested = ""): models.ProjectSummary {
+/** Validate the provider project metadata and expected identity. */
+export function decodeProjectSummary(value: unknown, requested = ""): models.ProjectSummary {
   const raw = metadata(value);
   return { id: resourceID(raw, "id", requested),
     name: resourceName(raw),
@@ -157,7 +166,8 @@ function decodeProjectSummary(value: unknown, requested = ""): models.ProjectSum
   };
 }
 
-function decodeTaskSummary(value: unknown, requested = ""): models.TaskSummary {
+/** Validate the provider task metadata and expected identity. */
+export function decodeTaskSummary(value: unknown, requested = ""): models.TaskSummary {
   const raw = metadata(value);
   return { id: resourceID(raw, "id", requested, true),
     name: resourceName(raw),

@@ -70,6 +70,40 @@ class GetChecklistItemInput:
 setattr(GetChecklistItemInput, '__module__', 'dex_connectors.meistertask.models')
 
 
+# UpdateChecklistItemInput replaces selected checklist fields.
+@dataclass(frozen=True, slots=True)
+class UpdateChecklistItemInput:
+    # ChecklistItemID is the positive checklist ID returned by MeisterTask.
+    checklist_item_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'checklistItemId'})
+    # Name replaces the checklist name when provided; blank is invalid.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Status sets 1 actionable or 5 completed.
+    status: int | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateChecklistItemInput, '__module__', 'dex_connectors.meistertask.models')
+
+
+# DeleteChecklistItemInput identifies the checklist to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteChecklistItemInput:
+    # ChecklistItemID is a positive decimal checklist ID.
+    checklist_item_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'checklistItemId'})
+
+
+setattr(DeleteChecklistItemInput, '__module__', 'dex_connectors.meistertask.models')
+
+
+# DeletedChecklistItem confirms the requested checklist ID.
+@dataclass(frozen=True, slots=True)
+class DeletedChecklistItem:
+    # ChecklistItemID is the ID submitted for deletion.
+    checklist_item_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'checklistItemId'})
+
+
+setattr(DeletedChecklistItem, '__module__', 'dex_connectors.meistertask.models')
+
+
 # ListTaskChecklistsInput selects a task and one page of checklists.
 @dataclass(frozen=True, slots=True)
 class ListTaskChecklistsInput:
@@ -123,6 +157,38 @@ class GetChecklistInput:
 
 
 setattr(GetChecklistInput, '__module__', 'dex_connectors.meistertask.models')
+
+
+# UpdateChecklistInput replaces selected checklist fields.
+@dataclass(frozen=True, slots=True)
+class UpdateChecklistInput:
+    # ChecklistID is the positive checklist ID returned by MeisterTask.
+    checklist_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'checklistId'})
+    # Name replaces the checklist name when provided; blank is invalid.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateChecklistInput, '__module__', 'dex_connectors.meistertask.models')
+
+
+# DeleteChecklistInput identifies the checklist to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteChecklistInput:
+    # ChecklistID is a positive decimal checklist ID.
+    checklist_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'checklistId'})
+
+
+setattr(DeleteChecklistInput, '__module__', 'dex_connectors.meistertask.models')
+
+
+# DeletedChecklist confirms the requested checklist ID.
+@dataclass(frozen=True, slots=True)
+class DeletedChecklist:
+    # ChecklistID is the ID submitted for deletion.
+    checklist_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'checklistId'})
+
+
+setattr(DeletedChecklist, '__module__', 'dex_connectors.meistertask.models')
 
 
 # ListProjectLabelsInput identifies a project.
@@ -207,6 +273,26 @@ TaskLabels.__dataclass_fields__['labels'].type = tuple[TaskLabelSummary, ...] | 
 setattr(TaskLabels, '__module__', 'dex_connectors.meistertask.models')
 
 
+# RemoveTaskLabelInput identifies the attachment to remove.
+@dataclass(frozen=True, slots=True)
+class RemoveTaskLabelInput:
+    # TaskLabelID is a positive decimal attachment ID.
+    task_label_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskLabelId'})
+
+
+setattr(RemoveTaskLabelInput, '__module__', 'dex_connectors.meistertask.models')
+
+
+# RemovedTaskLabel confirms the requested attachment ID.
+@dataclass(frozen=True, slots=True)
+class RemovedTaskLabel:
+    # TaskLabelID is the ID submitted for deletion.
+    task_label_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskLabelId'})
+
+
+setattr(RemovedTaskLabel, '__module__', 'dex_connectors.meistertask.models')
+
+
 # ListCommentsInput selects a task and one page of comments.
 @dataclass(frozen=True, slots=True)
 class ListCommentsInput:
@@ -260,6 +346,26 @@ class GetCommentInput:
 
 
 setattr(GetCommentInput, '__module__', 'dex_connectors.meistertask.models')
+
+
+# DeleteCommentInput identifies the comment to remove.
+@dataclass(frozen=True, slots=True)
+class DeleteCommentInput:
+    # CommentID is a positive decimal comment ID.
+    comment_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'commentId'})
+
+
+setattr(DeleteCommentInput, '__module__', 'dex_connectors.meistertask.models')
+
+
+# DeletedComment confirms the requested comment ID.
+@dataclass(frozen=True, slots=True)
+class DeletedComment:
+    # CommentID is the ID submitted for deletion.
+    comment_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'commentId'})
+
+
+setattr(DeletedComment, '__module__', 'dex_connectors.meistertask.models')
 
 
 # ListSectionsInput selects one page of sections.
@@ -319,6 +425,20 @@ class GetSectionInput:
 setattr(GetSectionInput, '__module__', 'dex_connectors.meistertask.models')
 
 
+# UpdateSectionInput replaces selected section fields.
+@dataclass(frozen=True, slots=True)
+class UpdateSectionInput:
+    # SectionID is the positive section ID returned by MeisterTask.
+    section_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'sectionId'})
+    # Name replaces the section name when provided; blank is invalid.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Status is 1 active or 2 trashed.
+    status: int | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateSectionInput, '__module__', 'dex_connectors.meistertask.models')
+
+
 # ListProjectsInput selects one page of projects.
 @dataclass(frozen=True, slots=True)
 class ListProjectsInput:
@@ -374,6 +494,22 @@ class GetProjectInput:
 setattr(GetProjectInput, '__module__', 'dex_connectors.meistertask.models')
 
 
+# UpdateProjectInput replaces selected project fields.
+@dataclass(frozen=True, slots=True)
+class UpdateProjectInput:
+    # ProjectID is the positive project ID returned by MeisterTask.
+    project_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'projectId'})
+    # Name replaces the project name when provided; blank is invalid.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Notes replaces the description; blank clears it.
+    notes: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Status is 1 active, 4 trashed, or 5 archived.
+    status: int | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateProjectInput, '__module__', 'dex_connectors.meistertask.models')
+
+
 # ListTasksInput selects one page from the MeisterTask tasks collection.
 @dataclass(frozen=True, slots=True)
 class ListTasksInput:
@@ -427,3 +563,25 @@ class GetTaskInput:
 
 
 setattr(GetTaskInput, '__module__', 'dex_connectors.meistertask.models')
+
+
+# UpdateTaskInput sets selected task fields to absolute values.
+@dataclass(frozen=True, slots=True)
+class UpdateTaskInput:
+    # TaskID is the positive task ID returned by MeisterTask.
+    task_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskId'})
+    # Name replaces the task name when provided; an empty name is invalid.
+    name: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Notes replaces task notes when provided; an empty string clears them.
+    notes: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # Status sets 1 open, 2 completed, 8 trashed, or 18 completed and archived.
+    status: int | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+    # AssignedToID replaces the assignee with a positive person ID.
+    assigned_to_id: int | None = _dataclass_field(default=None, metadata={'dex_json_name': 'assignedToId', 'dex_json_omit_default': True})
+    # SectionID moves the task to a positive destination section ID.
+    section_id: int | None = _dataclass_field(default=None, metadata={'dex_json_name': 'sectionId', 'dex_json_omit_default': True})
+    # Due replaces the due date with an RFC 3339 timestamp.
+    due: str | None = _dataclass_field(default=None, metadata={'dex_json_omit_default': True})
+
+
+setattr(UpdateTaskInput, '__module__', 'dex_connectors.meistertask.models')

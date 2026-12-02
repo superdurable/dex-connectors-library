@@ -37,7 +37,7 @@ from ._generated.definitions import GET_TASK_DEFINITION
 from .models import GetTaskInput, TaskSummary
 
 if TYPE_CHECKING:
-    from . import queries
+    from . import mutations, queries
 
 
 @dataclass(frozen=True, slots=True)
@@ -193,6 +193,60 @@ class Client:
 
         return ListTasksOperation(self)
 
+    def update_checklist_item(self) -> mutations.UpdateChecklistItemOperation:
+        """Bind the updateChecklistItem Mutation to this client."""
+        from .mutations import UpdateChecklistItemOperation
+
+        return UpdateChecklistItemOperation(self)
+
+    def delete_checklist_item(self) -> mutations.DeleteChecklistItemOperation:
+        """Bind the deleteChecklistItem Mutation to this client."""
+        from .mutations import DeleteChecklistItemOperation
+
+        return DeleteChecklistItemOperation(self)
+
+    def update_checklist(self) -> mutations.UpdateChecklistOperation:
+        """Bind the updateChecklist Mutation to this client."""
+        from .mutations import UpdateChecklistOperation
+
+        return UpdateChecklistOperation(self)
+
+    def delete_checklist(self) -> mutations.DeleteChecklistOperation:
+        """Bind the deleteChecklist Mutation to this client."""
+        from .mutations import DeleteChecklistOperation
+
+        return DeleteChecklistOperation(self)
+
+    def remove_task_label(self) -> mutations.RemoveTaskLabelOperation:
+        """Bind the removeTaskLabel Mutation to this client."""
+        from .mutations import RemoveTaskLabelOperation
+
+        return RemoveTaskLabelOperation(self)
+
+    def delete_comment(self) -> mutations.DeleteCommentOperation:
+        """Bind the deleteComment Mutation to this client."""
+        from .mutations import DeleteCommentOperation
+
+        return DeleteCommentOperation(self)
+
+    def update_section(self) -> mutations.UpdateSectionOperation:
+        """Bind the updateSection Mutation to this client."""
+        from .mutations import UpdateSectionOperation
+
+        return UpdateSectionOperation(self)
+
+    def update_project(self) -> mutations.UpdateProjectOperation:
+        """Bind the updateProject Mutation to this client."""
+        from .mutations import UpdateProjectOperation
+
+        return UpdateProjectOperation(self)
+
+    def update_task(self) -> mutations.UpdateTaskOperation:
+        """Bind the updateTask Mutation to this client."""
+        from .mutations import UpdateTaskOperation
+
+        return UpdateTaskOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
@@ -202,6 +256,11 @@ class Client:
         return await self._get_path(call, "/tasks/" + quote(task_id, safe=""))
 
     async def _get_path(self, call: Call, path: str) -> _Exchange:
+        return await self._request(call, "GET", path)
+
+    async def _request(
+        self, call: Call, method: str, path: str, payload: dict[str, str | int] | None = None
+    ) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             api_token = credential.api_token.reveal()
@@ -211,8 +270,9 @@ class Client:
             return _Exchange(error="credential")
         try:
             request = self.http_client.build_request(
-                "GET",
+                method,
                 self.base_url + path,
+                json=payload,
                 headers={"Accept": "application/json", "Authorization": "Bearer " + api_token},
             )
             response, _ = await send_traced(self.http_client, request)

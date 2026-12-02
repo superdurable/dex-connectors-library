@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "meistertask";
@@ -71,6 +71,68 @@ export const GetChecklistItemDefinition: QueryDefinition = {
 /** Manifest metadata for getChecklistItem. */
 export const GetChecklistItemMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateChecklistItem. */
+export const UpdateChecklistItemBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the checklist item outcome. */
+export const UpdateChecklistItemBranchUpdated = UpdateChecklistItemBranch.Updated;
+/** MeisterTask did not expose the item. */
+export const UpdateChecklistItemBranchNotFound = UpdateChecklistItemBranch.NotFound;
+/** MeisterTask conclusively rejected the request. */
+export const UpdateChecklistItemBranchProviderRejected = UpdateChecklistItemBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UpdateChecklistItemBranchInvalidResponse = UpdateChecklistItemBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateChecklistItemBranchDefect = UpdateChecklistItemBranch.Defect;
+/** Manifest definition for updateChecklistItem. */
+export const UpdateChecklistItemDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateChecklistItem" },
+  branches: [
+    { id: "updated", description: "MeisterTask returned the checklist item outcome." },
+    { id: "notFound", description: "MeisterTask did not expose the item.", optional: true },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateChecklistItem. */
+export const UpdateChecklistItemMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteChecklistItem. */
+export const DeleteChecklistItemBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the checklist item outcome. */
+export const DeleteChecklistItemBranchDeleted = DeleteChecklistItemBranch.Deleted;
+/** MeisterTask did not expose the item. */
+export const DeleteChecklistItemBranchNotFound = DeleteChecklistItemBranch.NotFound;
+/** MeisterTask conclusively rejected the request. */
+export const DeleteChecklistItemBranchProviderRejected = DeleteChecklistItemBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const DeleteChecklistItemBranchDefect = DeleteChecklistItemBranch.Defect;
+/** Manifest definition for deleteChecklistItem. */
+export const DeleteChecklistItemDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteChecklistItem" },
+  branches: [
+    { id: "deleted", description: "MeisterTask returned the checklist item outcome." },
+    { id: "notFound", description: "MeisterTask did not expose the item.", optional: true },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteChecklistItem. */
+export const DeleteChecklistItemMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listTaskChecklists. */
 export const ListTaskChecklistsBranch = {
   Listed: "listed",
@@ -133,6 +195,68 @@ export const GetChecklistDefinition: QueryDefinition = {
 /** Manifest metadata for getChecklist. */
 export const GetChecklistMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateChecklist. */
+export const UpdateChecklistBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the checklist outcome. */
+export const UpdateChecklistBranchUpdated = UpdateChecklistBranch.Updated;
+/** MeisterTask did not expose the checklist. */
+export const UpdateChecklistBranchNotFound = UpdateChecklistBranch.NotFound;
+/** MeisterTask conclusively rejected the request. */
+export const UpdateChecklistBranchProviderRejected = UpdateChecklistBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UpdateChecklistBranchInvalidResponse = UpdateChecklistBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateChecklistBranchDefect = UpdateChecklistBranch.Defect;
+/** Manifest definition for updateChecklist. */
+export const UpdateChecklistDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateChecklist" },
+  branches: [
+    { id: "updated", description: "MeisterTask returned the checklist outcome." },
+    { id: "notFound", description: "MeisterTask did not expose the checklist.", optional: true },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateChecklist. */
+export const UpdateChecklistMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteChecklist. */
+export const DeleteChecklistBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the checklist outcome. */
+export const DeleteChecklistBranchDeleted = DeleteChecklistBranch.Deleted;
+/** MeisterTask did not expose the checklist. */
+export const DeleteChecklistBranchNotFound = DeleteChecklistBranch.NotFound;
+/** MeisterTask conclusively rejected the request. */
+export const DeleteChecklistBranchProviderRejected = DeleteChecklistBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const DeleteChecklistBranchDefect = DeleteChecklistBranch.Defect;
+/** Manifest definition for deleteChecklist. */
+export const DeleteChecklistDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteChecklist" },
+  branches: [
+    { id: "deleted", description: "MeisterTask returned the checklist outcome." },
+    { id: "notFound", description: "MeisterTask did not expose the checklist.", optional: true },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteChecklist. */
+export const DeleteChecklistMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listProjectLabels. */
 export const ListProjectLabelsBranch = {
   Listed: "listed",
@@ -190,6 +314,35 @@ export const ListTaskLabelsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listTaskLabels. */
 export const ListTaskLabelsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for removeTaskLabel. */
+export const RemoveTaskLabelBranch = {
+  Removed: "removed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the label outcome. */
+export const RemoveTaskLabelBranchRemoved = RemoveTaskLabelBranch.Removed;
+/** MeisterTask did not expose the attachment. */
+export const RemoveTaskLabelBranchNotFound = RemoveTaskLabelBranch.NotFound;
+/** MeisterTask conclusively rejected the request. */
+export const RemoveTaskLabelBranchProviderRejected = RemoveTaskLabelBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const RemoveTaskLabelBranchDefect = RemoveTaskLabelBranch.Defect;
+/** Manifest definition for removeTaskLabel. */
+export const RemoveTaskLabelDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "removeTaskLabel" },
+  branches: [
+    { id: "removed", description: "MeisterTask returned the label outcome." },
+    { id: "notFound", description: "MeisterTask did not expose the attachment.", optional: true },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for removeTaskLabel. */
+export const RemoveTaskLabelMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listComments. */
 export const ListCommentsBranch = {
@@ -253,6 +406,35 @@ export const GetCommentDefinition: QueryDefinition = {
 /** Manifest metadata for getComment. */
 export const GetCommentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for deleteComment. */
+export const DeleteCommentBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the comment outcome. */
+export const DeleteCommentBranchDeleted = DeleteCommentBranch.Deleted;
+/** MeisterTask did not expose the comment. */
+export const DeleteCommentBranchNotFound = DeleteCommentBranch.NotFound;
+/** MeisterTask conclusively rejected the request. */
+export const DeleteCommentBranchProviderRejected = DeleteCommentBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const DeleteCommentBranchDefect = DeleteCommentBranch.Defect;
+/** Manifest definition for deleteComment. */
+export const DeleteCommentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteComment" },
+  branches: [
+    { id: "deleted", description: "MeisterTask returned the comment outcome." },
+    { id: "notFound", description: "MeisterTask did not expose the comment.", optional: true },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for deleteComment. */
+export const DeleteCommentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listSections. */
 export const ListSectionsBranch = {
   Listed: "listed",
@@ -314,6 +496,39 @@ export const GetSectionDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getSection. */
 export const GetSectionMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateSection. */
+export const UpdateSectionBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the section. */
+export const UpdateSectionBranchUpdated = UpdateSectionBranch.Updated;
+/** MeisterTask did not expose the section. */
+export const UpdateSectionBranchNotFound = UpdateSectionBranch.NotFound;
+/** MeisterTask conclusively rejected the request. */
+export const UpdateSectionBranchProviderRejected = UpdateSectionBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UpdateSectionBranchInvalidResponse = UpdateSectionBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateSectionBranchDefect = UpdateSectionBranch.Defect;
+/** Manifest definition for updateSection. */
+export const UpdateSectionDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateSection" },
+  branches: [
+    { id: "updated", description: "MeisterTask returned the section." },
+    { id: "notFound", description: "MeisterTask did not expose the section.", optional: true },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateSection. */
+export const UpdateSectionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listProjects. */
 export const ListProjectsBranch = {
@@ -377,6 +592,39 @@ export const GetProjectDefinition: QueryDefinition = {
 /** Manifest metadata for getProject. */
 export const GetProjectMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateProject. */
+export const UpdateProjectBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the project. */
+export const UpdateProjectBranchUpdated = UpdateProjectBranch.Updated;
+/** MeisterTask did not expose the project. */
+export const UpdateProjectBranchNotFound = UpdateProjectBranch.NotFound;
+/** MeisterTask conclusively rejected the request. */
+export const UpdateProjectBranchProviderRejected = UpdateProjectBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UpdateProjectBranchInvalidResponse = UpdateProjectBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateProjectBranchDefect = UpdateProjectBranch.Defect;
+/** Manifest definition for updateProject. */
+export const UpdateProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateProject" },
+  branches: [
+    { id: "updated", description: "MeisterTask returned the project." },
+    { id: "notFound", description: "MeisterTask did not expose the project.", optional: true },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateProject. */
+export const UpdateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listTasks. */
 export const ListTasksBranch = {
   Listed: "listed",
@@ -438,3 +686,36 @@ export const GetTaskDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getTask. */
 export const GetTaskMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateTask. */
+export const UpdateTaskBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the updated task. */
+export const UpdateTaskBranchUpdated = UpdateTaskBranch.Updated;
+/** MeisterTask did not expose the task. */
+export const UpdateTaskBranchNotFound = UpdateTaskBranch.NotFound;
+/** MeisterTask conclusively rejected the update. */
+export const UpdateTaskBranchProviderRejected = UpdateTaskBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UpdateTaskBranchInvalidResponse = UpdateTaskBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdateTaskBranchDefect = UpdateTaskBranch.Defect;
+/** Manifest definition for updateTask. */
+export const UpdateTaskDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateTask" },
+  branches: [
+    { id: "updated", description: "MeisterTask returned the updated task." },
+    { id: "notFound", description: "MeisterTask did not expose the task.", optional: true },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for updateTask. */
+export const UpdateTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

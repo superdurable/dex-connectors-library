@@ -9,6 +9,12 @@ from ._generated.models import ChecklistItemSummary as ChecklistItemSummary
 from ._generated.models import ChecklistSummary as ChecklistSummary
 from ._generated.models import CommentsPage as CommentsPage
 from ._generated.models import CommentSummary as CommentSummary
+from ._generated.models import DeleteChecklistInput as DeleteChecklistInput
+from ._generated.models import DeleteChecklistItemInput as DeleteChecklistItemInput
+from ._generated.models import DeleteCommentInput as DeleteCommentInput
+from ._generated.models import DeletedChecklist as DeletedChecklist
+from ._generated.models import DeletedChecklistItem as DeletedChecklistItem
+from ._generated.models import DeletedComment as DeletedComment
 from ._generated.models import GetChecklistInput as GetChecklistInput
 from ._generated.models import GetChecklistItemInput as GetChecklistItemInput
 from ._generated.models import GetCommentInput as GetCommentInput
@@ -27,6 +33,8 @@ from ._generated.models import ProjectLabels as ProjectLabels
 from ._generated.models import ProjectLabelSummary as ProjectLabelSummary
 from ._generated.models import ProjectsPage as ProjectsPage
 from ._generated.models import ProjectSummary as ProjectSummary
+from ._generated.models import RemovedTaskLabel as RemovedTaskLabel
+from ._generated.models import RemoveTaskLabelInput as RemoveTaskLabelInput
 from ._generated.models import SectionsPage as SectionsPage
 from ._generated.models import SectionSummary as SectionSummary
 from ._generated.models import TaskChecklistsPage as TaskChecklistsPage
@@ -34,3 +42,8 @@ from ._generated.models import TaskLabels as TaskLabels
 from ._generated.models import TaskLabelSummary as TaskLabelSummary
 from ._generated.models import TasksPage as TasksPage
 from ._generated.models import TaskSummary as TaskSummary
+from ._generated.models import UpdateChecklistInput as UpdateChecklistInput
+from ._generated.models import UpdateChecklistItemInput as UpdateChecklistItemInput
+from ._generated.models import UpdateProjectInput as UpdateProjectInput
+from ._generated.models import UpdateSectionInput as UpdateSectionInput
+from ._generated.models import UpdateTaskInput as UpdateTaskInput

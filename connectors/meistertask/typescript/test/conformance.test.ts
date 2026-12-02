@@ -2,13 +2,23 @@
 // SPDX-License-Identifier: MIT
 
 import { it } from 'vitest';
-import { SecretString, StaticCredentialProvider, type Call } from '@superdurable/connectors-sdk';
+import { RetryError, runMutation, SecretString, StaticCredentialProvider, type Call, type Mutation } from '@superdurable/connectors-sdk';
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { MeisterTaskClient } from '../src/client.js';
 import * as models from '../src/generated/models.js';
-import { answerRecordedRequest, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
+import { answerRecordedRequest, invokeProductionMutation, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
 const operations = new Set([
+  'updateChecklistItem',
+  'deleteChecklistItem',
+  'updateChecklist',
+  'deleteChecklist',
+  'removeTaskLabel',
+  'deleteComment',
+  'updateSection',
+  'updateProject',
+  'updateTask',
+
   'getChecklist',
   'getChecklistItem',
   'getComment',
@@ -27,6 +37,11 @@ const operations = new Set([
 const scenarios = loadScenarios(new URL('../../../../conformance/connectors/meistertask/scenarios.json', import.meta.url)).filter(scenario => operations.has(scenario.operation));
 const connection = { provider: 'meistertask', name: 'meistertask' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeMeisterTask, '/api'));
+
+function productionMutation<Input, Output>(operation: Mutation<Input, Output>, call: Call, input: Input, key: string) {
+  return invokeProductionMutation(operation, key,
+    recording => runMutation(recording as Mutation<Input, Output>, call, input), error => error instanceof RetryError);
+}
 
 async function invokeMeisterTask(scenario: Scenario, recorder: ExchangeRecorder) {
   const credentials: Array<[typeof connection, { apiToken: SecretString }]> = [[connection, { apiToken: new SecretString('sample-meistertask-api-token') }]];
@@ -52,5 +67,14 @@ async function invokeMeisterTask(scenario: Scenario, recorder: ExchangeRecorder)
   if (scenario.operation === 'listProjects') return client.listProjects().invoke(call, models.ListProjectsInputSchema.parse(scenario.input));
   if (scenario.operation === 'getProject') return client.getProject().invoke(call, models.GetProjectInputSchema.parse(scenario.input));
   if (scenario.operation === 'listTasks') return client.listTasks().invoke(call, models.ListTasksInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateChecklistItem') return productionMutation(client.updateChecklistItem(), call, models.UpdateChecklistItemInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteChecklistItem') return productionMutation(client.deleteChecklistItem(), call, models.DeleteChecklistItemInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateChecklist') return productionMutation(client.updateChecklist(), call, models.UpdateChecklistInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteChecklist') return productionMutation(client.deleteChecklist(), call, models.DeleteChecklistInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'removeTaskLabel') return productionMutation(client.removeTaskLabel(), call, models.RemoveTaskLabelInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteComment') return productionMutation(client.deleteComment(), call, models.DeleteCommentInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateSection') return productionMutation(client.updateSection(), call, models.UpdateSectionInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateProject') return productionMutation(client.updateProject(), call, models.UpdateProjectInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateTask') return productionMutation(client.updateTask(), call, models.UpdateTaskInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown MeisterTask operation ${scenario.operation}`);
 }

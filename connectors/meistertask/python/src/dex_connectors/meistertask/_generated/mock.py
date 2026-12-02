@@ -5,11 +5,11 @@
 from datetime import datetime
 
 from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
-from dex_connectors.sdk.connectormock import Case, Query
+from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import ChecklistItemSummary, ChecklistItemsPage, ChecklistSummary, CommentSummary, CommentsPage, GetChecklistInput, GetChecklistItemInput, GetCommentInput, GetProjectInput, GetSectionInput, GetTaskInput, ListChecklistItemsInput, ListCommentsInput, ListProjectLabelsInput, ListProjectsInput, ListSectionsInput, ListTaskChecklistsInput, ListTaskLabelsInput, ListTasksInput, ProjectLabelSummary, ProjectLabels, ProjectSummary, ProjectsPage, SectionSummary, SectionsPage, TaskChecklistsPage, TaskLabelSummary, TaskLabels, TaskSummary, TasksPage
-from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_CHECKLIST_DEFINITION, GET_CHECKLIST_ITEM_DEFINITION, GET_COMMENT_DEFINITION, GET_PROJECT_DEFINITION, GET_SECTION_DEFINITION, GET_TASK_DEFINITION, INVALID_RESPONSE, LISTED, LIST_CHECKLIST_ITEMS_DEFINITION, LIST_COMMENTS_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_PROJECT_LABELS_DEFINITION, LIST_SECTIONS_DEFINITION, LIST_TASKS_DEFINITION, LIST_TASK_CHECKLISTS_DEFINITION, LIST_TASK_LABELS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED
+from ..models import ChecklistItemSummary, ChecklistItemsPage, ChecklistSummary, CommentSummary, CommentsPage, DeleteChecklistInput, DeleteChecklistItemInput, DeleteCommentInput, DeletedChecklist, DeletedChecklistItem, DeletedComment, GetChecklistInput, GetChecklistItemInput, GetCommentInput, GetProjectInput, GetSectionInput, GetTaskInput, ListChecklistItemsInput, ListCommentsInput, ListProjectLabelsInput, ListProjectsInput, ListSectionsInput, ListTaskChecklistsInput, ListTaskLabelsInput, ListTasksInput, ProjectLabelSummary, ProjectLabels, ProjectSummary, ProjectsPage, RemoveTaskLabelInput, RemovedTaskLabel, SectionSummary, SectionsPage, TaskChecklistsPage, TaskLabelSummary, TaskLabels, TaskSummary, TasksPage, UpdateChecklistInput, UpdateChecklistItemInput, UpdateProjectInput, UpdateSectionInput, UpdateTaskInput
+from .definitions import CONNECTOR_ID, DEFECT, DELETED, DELETE_CHECKLIST_DEFINITION, DELETE_CHECKLIST_ITEM_DEFINITION, DELETE_COMMENT_DEFINITION, FOUND, GET_CHECKLIST_DEFINITION, GET_CHECKLIST_ITEM_DEFINITION, GET_COMMENT_DEFINITION, GET_PROJECT_DEFINITION, GET_SECTION_DEFINITION, GET_TASK_DEFINITION, INVALID_RESPONSE, LISTED, LIST_CHECKLIST_ITEMS_DEFINITION, LIST_COMMENTS_DEFINITION, LIST_PROJECTS_DEFINITION, LIST_PROJECT_LABELS_DEFINITION, LIST_SECTIONS_DEFINITION, LIST_TASKS_DEFINITION, LIST_TASK_CHECKLISTS_DEFINITION, LIST_TASK_LABELS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, REMOVED, REMOVE_TASK_LABEL_DEFINITION, UPDATED, UPDATE_CHECKLIST_DEFINITION, UPDATE_CHECKLIST_ITEM_DEFINITION, UPDATE_PROJECT_DEFINITION, UPDATE_SECTION_DEFINITION, UPDATE_TASK_DEFINITION
 
 def list_checklist_items_listed(value: ChecklistItemsPage, failure: Failure | None = None) -> Case[ChecklistItemsPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -76,6 +76,71 @@ def get_checklist_item_found_default() -> Case[ChecklistItemSummary]:
 
 setattr(get_checklist_item_found_default, '__module__', "dex_connectors.meistertask.meistertaskmock")
 
+def update_checklist_item_updated(value: ChecklistItemSummary, failure: Failure | None = None) -> Case[ChecklistItemSummary]:
+    return Case.branch_result(UPDATED, value, failure)
+
+setattr(update_checklist_item_updated, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_checklist_item_not_found(value: ChecklistItemSummary, failure: Failure | None = None) -> Case[ChecklistItemSummary]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(update_checklist_item_not_found, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_checklist_item_provider_rejected(value: ChecklistItemSummary, failure: Failure | None = None) -> Case[ChecklistItemSummary]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(update_checklist_item_provider_rejected, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_checklist_item_invalid_response(value: ChecklistItemSummary, failure: Failure | None = None) -> Case[ChecklistItemSummary]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(update_checklist_item_invalid_response, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_checklist_item_defect(value: ChecklistItemSummary, failure: Failure | None = None) -> Case[ChecklistItemSummary]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(update_checklist_item_defect, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_checklist_item_retry(failure: Failure, after_seconds: float = 0) -> Case[ChecklistItemSummary]:
+    return Case.retry(failure, after_seconds)
+
+setattr(update_checklist_item_retry, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_checklist_item_updated_default() -> Case[ChecklistItemSummary]:
+    return Case.branch_result(UPDATED, ChecklistItemSummary(id='27', checklist_id='20', name='Step One', status='5'))
+
+setattr(update_checklist_item_updated_default, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_checklist_item_deleted(value: DeletedChecklistItem, failure: Failure | None = None) -> Case[DeletedChecklistItem]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_checklist_item_deleted, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_checklist_item_not_found(value: DeletedChecklistItem, failure: Failure | None = None) -> Case[DeletedChecklistItem]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(delete_checklist_item_not_found, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_checklist_item_provider_rejected(value: DeletedChecklistItem, failure: Failure | None = None) -> Case[DeletedChecklistItem]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_checklist_item_provider_rejected, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_checklist_item_defect(value: DeletedChecklistItem, failure: Failure | None = None) -> Case[DeletedChecklistItem]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_checklist_item_defect, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_checklist_item_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedChecklistItem]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_checklist_item_retry, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_checklist_item_deleted_default() -> Case[DeletedChecklistItem]:
+    return Case.branch_result(DELETED, DeletedChecklistItem(checklist_item_id='27'))
+
+setattr(delete_checklist_item_deleted_default, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
 def list_task_checklists_listed(value: TaskChecklistsPage, failure: Failure | None = None) -> Case[TaskChecklistsPage]:
     return Case.branch_result(LISTED, value, failure)
 
@@ -141,6 +206,71 @@ def get_checklist_found_default() -> Case[ChecklistSummary]:
 
 setattr(get_checklist_found_default, '__module__', "dex_connectors.meistertask.meistertaskmock")
 
+def update_checklist_updated(value: ChecklistSummary, failure: Failure | None = None) -> Case[ChecklistSummary]:
+    return Case.branch_result(UPDATED, value, failure)
+
+setattr(update_checklist_updated, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_checklist_not_found(value: ChecklistSummary, failure: Failure | None = None) -> Case[ChecklistSummary]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(update_checklist_not_found, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_checklist_provider_rejected(value: ChecklistSummary, failure: Failure | None = None) -> Case[ChecklistSummary]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(update_checklist_provider_rejected, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_checklist_invalid_response(value: ChecklistSummary, failure: Failure | None = None) -> Case[ChecklistSummary]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(update_checklist_invalid_response, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_checklist_defect(value: ChecklistSummary, failure: Failure | None = None) -> Case[ChecklistSummary]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(update_checklist_defect, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_checklist_retry(failure: Failure, after_seconds: float = 0) -> Case[ChecklistSummary]:
+    return Case.retry(failure, after_seconds)
+
+setattr(update_checklist_retry, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_checklist_updated_default() -> Case[ChecklistSummary]:
+    return Case.branch_result(UPDATED, ChecklistSummary(id='20', task_id='15', name='Updated Steps'))
+
+setattr(update_checklist_updated_default, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_checklist_deleted(value: DeletedChecklist, failure: Failure | None = None) -> Case[DeletedChecklist]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_checklist_deleted, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_checklist_not_found(value: DeletedChecklist, failure: Failure | None = None) -> Case[DeletedChecklist]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(delete_checklist_not_found, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_checklist_provider_rejected(value: DeletedChecklist, failure: Failure | None = None) -> Case[DeletedChecklist]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_checklist_provider_rejected, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_checklist_defect(value: DeletedChecklist, failure: Failure | None = None) -> Case[DeletedChecklist]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_checklist_defect, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_checklist_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedChecklist]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_checklist_retry, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_checklist_deleted_default() -> Case[DeletedChecklist]:
+    return Case.branch_result(DELETED, DeletedChecklist(checklist_id='20'))
+
+setattr(delete_checklist_deleted_default, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
 def list_project_labels_listed(value: ProjectLabels, failure: Failure | None = None) -> Case[ProjectLabels]:
     return Case.branch_result(LISTED, value, failure)
 
@@ -200,6 +330,36 @@ def list_task_labels_listed_default() -> Case[TaskLabels]:
     return Case.branch_result(LISTED, TaskLabels(labels=(TaskLabelSummary(id='364', task_id='15', label_id='25'),), task_id='15'))
 
 setattr(list_task_labels_listed_default, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def remove_task_label_removed(value: RemovedTaskLabel, failure: Failure | None = None) -> Case[RemovedTaskLabel]:
+    return Case.branch_result(REMOVED, value, failure)
+
+setattr(remove_task_label_removed, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def remove_task_label_not_found(value: RemovedTaskLabel, failure: Failure | None = None) -> Case[RemovedTaskLabel]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(remove_task_label_not_found, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def remove_task_label_provider_rejected(value: RemovedTaskLabel, failure: Failure | None = None) -> Case[RemovedTaskLabel]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(remove_task_label_provider_rejected, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def remove_task_label_defect(value: RemovedTaskLabel, failure: Failure | None = None) -> Case[RemovedTaskLabel]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(remove_task_label_defect, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def remove_task_label_retry(failure: Failure, after_seconds: float = 0) -> Case[RemovedTaskLabel]:
+    return Case.retry(failure, after_seconds)
+
+setattr(remove_task_label_retry, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def remove_task_label_removed_default() -> Case[RemovedTaskLabel]:
+    return Case.branch_result(REMOVED, RemovedTaskLabel(task_label_id='364'))
+
+setattr(remove_task_label_removed_default, '__module__', "dex_connectors.meistertask.meistertaskmock")
 
 def list_comments_listed(value: CommentsPage, failure: Failure | None = None) -> Case[CommentsPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -266,6 +426,36 @@ def get_comment_found_default() -> Case[CommentSummary]:
 
 setattr(get_comment_found_default, '__module__', "dex_connectors.meistertask.meistertaskmock")
 
+def delete_comment_deleted(value: DeletedComment, failure: Failure | None = None) -> Case[DeletedComment]:
+    return Case.branch_result(DELETED, value, failure)
+
+setattr(delete_comment_deleted, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_comment_not_found(value: DeletedComment, failure: Failure | None = None) -> Case[DeletedComment]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(delete_comment_not_found, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_comment_provider_rejected(value: DeletedComment, failure: Failure | None = None) -> Case[DeletedComment]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(delete_comment_provider_rejected, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_comment_defect(value: DeletedComment, failure: Failure | None = None) -> Case[DeletedComment]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(delete_comment_defect, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_comment_retry(failure: Failure, after_seconds: float = 0) -> Case[DeletedComment]:
+    return Case.retry(failure, after_seconds)
+
+setattr(delete_comment_retry, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def delete_comment_deleted_default() -> Case[DeletedComment]:
+    return Case.branch_result(DELETED, DeletedComment(comment_id='2'))
+
+setattr(delete_comment_deleted_default, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
 def list_sections_listed(value: SectionsPage, failure: Failure | None = None) -> Case[SectionsPage]:
     return Case.branch_result(LISTED, value, failure)
 
@@ -330,6 +520,41 @@ def get_section_found_default() -> Case[SectionSummary]:
     return Case.branch_result(FOUND, SectionSummary(id='72', name='Example Section', status='1', project_id='123'))
 
 setattr(get_section_found_default, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_section_updated(value: SectionSummary, failure: Failure | None = None) -> Case[SectionSummary]:
+    return Case.branch_result(UPDATED, value, failure)
+
+setattr(update_section_updated, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_section_not_found(value: SectionSummary, failure: Failure | None = None) -> Case[SectionSummary]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(update_section_not_found, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_section_provider_rejected(value: SectionSummary, failure: Failure | None = None) -> Case[SectionSummary]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(update_section_provider_rejected, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_section_invalid_response(value: SectionSummary, failure: Failure | None = None) -> Case[SectionSummary]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(update_section_invalid_response, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_section_defect(value: SectionSummary, failure: Failure | None = None) -> Case[SectionSummary]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(update_section_defect, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_section_retry(failure: Failure, after_seconds: float = 0) -> Case[SectionSummary]:
+    return Case.retry(failure, after_seconds)
+
+setattr(update_section_retry, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_section_updated_default() -> Case[SectionSummary]:
+    return Case.branch_result(UPDATED, SectionSummary(id='72', name='Updated Section', status='1', project_id='123'))
+
+setattr(update_section_updated_default, '__module__', "dex_connectors.meistertask.meistertaskmock")
 
 def list_projects_listed(value: ProjectsPage, failure: Failure | None = None) -> Case[ProjectsPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -396,6 +621,41 @@ def get_project_found_default() -> Case[ProjectSummary]:
 
 setattr(get_project_found_default, '__module__', "dex_connectors.meistertask.meistertaskmock")
 
+def update_project_updated(value: ProjectSummary, failure: Failure | None = None) -> Case[ProjectSummary]:
+    return Case.branch_result(UPDATED, value, failure)
+
+setattr(update_project_updated, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_project_not_found(value: ProjectSummary, failure: Failure | None = None) -> Case[ProjectSummary]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(update_project_not_found, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_project_provider_rejected(value: ProjectSummary, failure: Failure | None = None) -> Case[ProjectSummary]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(update_project_provider_rejected, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_project_invalid_response(value: ProjectSummary, failure: Failure | None = None) -> Case[ProjectSummary]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(update_project_invalid_response, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_project_defect(value: ProjectSummary, failure: Failure | None = None) -> Case[ProjectSummary]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(update_project_defect, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_project_retry(failure: Failure, after_seconds: float = 0) -> Case[ProjectSummary]:
+    return Case.retry(failure, after_seconds)
+
+setattr(update_project_retry, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_project_updated_default() -> Case[ProjectSummary]:
+    return Case.branch_result(UPDATED, ProjectSummary(id='123', name='Updated Project', status='1'))
+
+setattr(update_project_updated_default, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
 def list_tasks_listed(value: TasksPage, failure: Failure | None = None) -> Case[TasksPage]:
     return Case.branch_result(LISTED, value, failure)
 
@@ -461,6 +721,41 @@ def get_task_found_default() -> Case[TaskSummary]:
 
 setattr(get_task_found_default, '__module__', "dex_connectors.meistertask.meistertaskmock")
 
+def update_task_updated(value: TaskSummary, failure: Failure | None = None) -> Case[TaskSummary]:
+    return Case.branch_result(UPDATED, value, failure)
+
+setattr(update_task_updated, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_task_not_found(value: TaskSummary, failure: Failure | None = None) -> Case[TaskSummary]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(update_task_not_found, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_task_provider_rejected(value: TaskSummary, failure: Failure | None = None) -> Case[TaskSummary]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(update_task_provider_rejected, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_task_invalid_response(value: TaskSummary, failure: Failure | None = None) -> Case[TaskSummary]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(update_task_invalid_response, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_task_defect(value: TaskSummary, failure: Failure | None = None) -> Case[TaskSummary]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(update_task_defect, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_task_retry(failure: Failure, after_seconds: float = 0) -> Case[TaskSummary]:
+    return Case.retry(failure, after_seconds)
+
+setattr(update_task_retry, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
+def update_task_updated_default() -> Case[TaskSummary]:
+    return Case.branch_result(UPDATED, TaskSummary(id='15', name='Updated Task Name', status='1'))
+
+setattr(update_task_updated_default, '__module__', "dex_connectors.meistertask.meistertaskmock")
+
 
 class Mock:
 
@@ -469,45 +764,72 @@ class Mock:
         self.list_checklist_items_script.default(list_checklist_items_listed_default())
         self.get_checklist_item_script: Query[GetChecklistItemInput, ChecklistItemSummary] = Query(GET_CHECKLIST_ITEM_DEFINITION)
         self.get_checklist_item_script.default(get_checklist_item_found_default())
+        self.update_checklist_item_script: Mutation[UpdateChecklistItemInput, ChecklistItemSummary] = Mutation(UPDATE_CHECKLIST_ITEM_DEFINITION)
+        self.update_checklist_item_script.default(update_checklist_item_updated_default())
+        self.delete_checklist_item_script: Mutation[DeleteChecklistItemInput, DeletedChecklistItem] = Mutation(DELETE_CHECKLIST_ITEM_DEFINITION)
+        self.delete_checklist_item_script.default(delete_checklist_item_deleted_default())
         self.list_task_checklists_script: Query[ListTaskChecklistsInput, TaskChecklistsPage] = Query(LIST_TASK_CHECKLISTS_DEFINITION)
         self.list_task_checklists_script.default(list_task_checklists_listed_default())
         self.get_checklist_script: Query[GetChecklistInput, ChecklistSummary] = Query(GET_CHECKLIST_DEFINITION)
         self.get_checklist_script.default(get_checklist_found_default())
+        self.update_checklist_script: Mutation[UpdateChecklistInput, ChecklistSummary] = Mutation(UPDATE_CHECKLIST_DEFINITION)
+        self.update_checklist_script.default(update_checklist_updated_default())
+        self.delete_checklist_script: Mutation[DeleteChecklistInput, DeletedChecklist] = Mutation(DELETE_CHECKLIST_DEFINITION)
+        self.delete_checklist_script.default(delete_checklist_deleted_default())
         self.list_project_labels_script: Query[ListProjectLabelsInput, ProjectLabels] = Query(LIST_PROJECT_LABELS_DEFINITION)
         self.list_project_labels_script.default(list_project_labels_listed_default())
         self.list_task_labels_script: Query[ListTaskLabelsInput, TaskLabels] = Query(LIST_TASK_LABELS_DEFINITION)
         self.list_task_labels_script.default(list_task_labels_listed_default())
+        self.remove_task_label_script: Mutation[RemoveTaskLabelInput, RemovedTaskLabel] = Mutation(REMOVE_TASK_LABEL_DEFINITION)
+        self.remove_task_label_script.default(remove_task_label_removed_default())
         self.list_comments_script: Query[ListCommentsInput, CommentsPage] = Query(LIST_COMMENTS_DEFINITION)
         self.list_comments_script.default(list_comments_listed_default())
         self.get_comment_script: Query[GetCommentInput, CommentSummary] = Query(GET_COMMENT_DEFINITION)
         self.get_comment_script.default(get_comment_found_default())
+        self.delete_comment_script: Mutation[DeleteCommentInput, DeletedComment] = Mutation(DELETE_COMMENT_DEFINITION)
+        self.delete_comment_script.default(delete_comment_deleted_default())
         self.list_sections_script: Query[ListSectionsInput, SectionsPage] = Query(LIST_SECTIONS_DEFINITION)
         self.list_sections_script.default(list_sections_listed_default())
         self.get_section_script: Query[GetSectionInput, SectionSummary] = Query(GET_SECTION_DEFINITION)
         self.get_section_script.default(get_section_found_default())
+        self.update_section_script: Mutation[UpdateSectionInput, SectionSummary] = Mutation(UPDATE_SECTION_DEFINITION)
+        self.update_section_script.default(update_section_updated_default())
         self.list_projects_script: Query[ListProjectsInput, ProjectsPage] = Query(LIST_PROJECTS_DEFINITION)
         self.list_projects_script.default(list_projects_listed_default())
         self.get_project_script: Query[GetProjectInput, ProjectSummary] = Query(GET_PROJECT_DEFINITION)
         self.get_project_script.default(get_project_found_default())
+        self.update_project_script: Mutation[UpdateProjectInput, ProjectSummary] = Mutation(UPDATE_PROJECT_DEFINITION)
+        self.update_project_script.default(update_project_updated_default())
         self.list_tasks_script: Query[ListTasksInput, TasksPage] = Query(LIST_TASKS_DEFINITION)
         self.list_tasks_script.default(list_tasks_listed_default())
         self.get_task_script: Query[GetTaskInput, TaskSummary] = Query(GET_TASK_DEFINITION)
         self.get_task_script.default(get_task_found_default())
+        self.update_task_script: Mutation[UpdateTaskInput, TaskSummary] = Mutation(UPDATE_TASK_DEFINITION)
+        self.update_task_script.default(update_task_updated_default())
         self._connection = new_connection_with_operations(
             list_checklist_items=self.list_checklist_items_script,
             get_checklist_item=self.get_checklist_item_script,
+            update_checklist_item=self.update_checklist_item_script,
+            delete_checklist_item=self.delete_checklist_item_script,
             list_task_checklists=self.list_task_checklists_script,
             get_checklist=self.get_checklist_script,
+            update_checklist=self.update_checklist_script,
+            delete_checklist=self.delete_checklist_script,
             list_project_labels=self.list_project_labels_script,
             list_task_labels=self.list_task_labels_script,
+            remove_task_label=self.remove_task_label_script,
             list_comments=self.list_comments_script,
             get_comment=self.get_comment_script,
+            delete_comment=self.delete_comment_script,
             list_sections=self.list_sections_script,
             get_section=self.get_section_script,
+            update_section=self.update_section_script,
             list_projects=self.list_projects_script,
             get_project=self.get_project_script,
+            update_project=self.update_project_script,
             list_tasks=self.list_tasks_script,
             get_task=self.get_task_script,
+            update_task=self.update_task_script,
             reference=ConnectionRef(CONNECTOR_ID, connection_name),
         )
 
@@ -531,6 +853,19 @@ __all__ = [
     "get_checklist_item_defect",
     "get_checklist_item_retry",
     "get_checklist_item_found_default",
+    "update_checklist_item_updated",
+    "update_checklist_item_not_found",
+    "update_checklist_item_provider_rejected",
+    "update_checklist_item_invalid_response",
+    "update_checklist_item_defect",
+    "update_checklist_item_retry",
+    "update_checklist_item_updated_default",
+    "delete_checklist_item_deleted",
+    "delete_checklist_item_not_found",
+    "delete_checklist_item_provider_rejected",
+    "delete_checklist_item_defect",
+    "delete_checklist_item_retry",
+    "delete_checklist_item_deleted_default",
     "list_task_checklists_listed",
     "list_task_checklists_provider_rejected",
     "list_task_checklists_invalid_response",
@@ -544,6 +879,19 @@ __all__ = [
     "get_checklist_defect",
     "get_checklist_retry",
     "get_checklist_found_default",
+    "update_checklist_updated",
+    "update_checklist_not_found",
+    "update_checklist_provider_rejected",
+    "update_checklist_invalid_response",
+    "update_checklist_defect",
+    "update_checklist_retry",
+    "update_checklist_updated_default",
+    "delete_checklist_deleted",
+    "delete_checklist_not_found",
+    "delete_checklist_provider_rejected",
+    "delete_checklist_defect",
+    "delete_checklist_retry",
+    "delete_checklist_deleted_default",
     "list_project_labels_listed",
     "list_project_labels_provider_rejected",
     "list_project_labels_invalid_response",
@@ -556,6 +904,12 @@ __all__ = [
     "list_task_labels_defect",
     "list_task_labels_retry",
     "list_task_labels_listed_default",
+    "remove_task_label_removed",
+    "remove_task_label_not_found",
+    "remove_task_label_provider_rejected",
+    "remove_task_label_defect",
+    "remove_task_label_retry",
+    "remove_task_label_removed_default",
     "list_comments_listed",
     "list_comments_provider_rejected",
     "list_comments_invalid_response",
@@ -569,6 +923,12 @@ __all__ = [
     "get_comment_defect",
     "get_comment_retry",
     "get_comment_found_default",
+    "delete_comment_deleted",
+    "delete_comment_not_found",
+    "delete_comment_provider_rejected",
+    "delete_comment_defect",
+    "delete_comment_retry",
+    "delete_comment_deleted_default",
     "list_sections_listed",
     "list_sections_provider_rejected",
     "list_sections_invalid_response",
@@ -582,6 +942,13 @@ __all__ = [
     "get_section_defect",
     "get_section_retry",
     "get_section_found_default",
+    "update_section_updated",
+    "update_section_not_found",
+    "update_section_provider_rejected",
+    "update_section_invalid_response",
+    "update_section_defect",
+    "update_section_retry",
+    "update_section_updated_default",
     "list_projects_listed",
     "list_projects_provider_rejected",
     "list_projects_invalid_response",
@@ -595,6 +962,13 @@ __all__ = [
     "get_project_defect",
     "get_project_retry",
     "get_project_found_default",
+    "update_project_updated",
+    "update_project_not_found",
+    "update_project_provider_rejected",
+    "update_project_invalid_response",
+    "update_project_defect",
+    "update_project_retry",
+    "update_project_updated_default",
     "list_tasks_listed",
     "list_tasks_provider_rejected",
     "list_tasks_invalid_response",
@@ -608,4 +982,11 @@ __all__ = [
     "get_task_defect",
     "get_task_retry",
     "get_task_found_default",
+    "update_task_updated",
+    "update_task_not_found",
+    "update_task_provider_rejected",
+    "update_task_invalid_response",
+    "update_task_defect",
+    "update_task_retry",
+    "update_task_updated_default",
 ]

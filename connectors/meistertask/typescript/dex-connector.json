@@ -121,6 +121,117 @@
       }
     },
     {
+      "name": "newUpdateChecklistItemStep",
+      "kind": "mutation",
+      "operationId": "updateChecklistItem",
+      "inputType": "UpdateChecklistItemInput",
+      "description": "Rename or complete one checklist item.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateChecklistItemInput replaces selected checklist fields.",
+        "properties": {
+          "checklistItemId": {
+            "description": "ChecklistItemID is the positive checklist ID returned by MeisterTask.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the checklist name when provided; blank is invalid.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status sets 1 actionable or 5 completed.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "checklistItemId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteChecklistItemStep",
+      "kind": "mutation",
+      "operationId": "deleteChecklistItem",
+      "inputType": "DeleteChecklistItemInput",
+      "description": "Delete one checklist item.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteChecklistItemInput identifies the checklist to remove.",
+        "properties": {
+          "checklistItemId": {
+            "description": "ChecklistItemID is a positive decimal checklist ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "checklistItemId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListTaskChecklistsStep",
       "kind": "query",
       "operationId": "listTaskChecklists",
@@ -234,6 +345,113 @@
       }
     },
     {
+      "name": "newUpdateChecklistStep",
+      "kind": "mutation",
+      "operationId": "updateChecklist",
+      "inputType": "UpdateChecklistInput",
+      "description": "Rename one task checklist.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateChecklistInput replaces selected checklist fields.",
+        "properties": {
+          "checklistId": {
+            "description": "ChecklistID is the positive checklist ID returned by MeisterTask.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the checklist name when provided; blank is invalid.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "checklistId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteChecklistStep",
+      "kind": "mutation",
+      "operationId": "deleteChecklist",
+      "inputType": "DeleteChecklistInput",
+      "description": "Delete one task checklist.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteChecklistInput identifies the checklist to remove.",
+        "properties": {
+          "checklistId": {
+            "description": "ChecklistID is a positive decimal checklist ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "checklistId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListProjectLabelsStep",
       "kind": "query",
       "operationId": "listProjectLabels",
@@ -327,6 +545,55 @@
         },
         "required": [
           "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newRemoveTaskLabelStep",
+      "kind": "mutation",
+      "operationId": "removeTaskLabel",
+      "inputType": "RemoveTaskLabelInput",
+      "description": "Remove one label attachment from a task.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "removed",
+          "field": "removed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RemoveTaskLabelInput identifies the attachment to remove.",
+        "properties": {
+          "taskLabelId": {
+            "description": "TaskLabelID is a positive decimal attachment ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskLabelId"
         ],
         "type": "object"
       }
@@ -432,6 +699,55 @@
       "inputSchema": {
         "additionalProperties": false,
         "description": "GetCommentInput selects one comment.",
+        "properties": {
+          "commentId": {
+            "description": "CommentID is a positive decimal comment ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteCommentStep",
+      "kind": "mutation",
+      "operationId": "deleteComment",
+      "inputType": "DeleteCommentInput",
+      "description": "Delete one comment by ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteCommentInput identifies the comment to remove.",
         "properties": {
           "commentId": {
             "description": "CommentID is a positive decimal comment ID.",
@@ -558,6 +874,68 @@
       }
     },
     {
+      "name": "newUpdateSectionStep",
+      "kind": "mutation",
+      "operationId": "updateSection",
+      "inputType": "UpdateSectionInput",
+      "description": "Set a section's name or status to absolute values.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateSectionInput replaces selected section fields.",
+        "properties": {
+          "name": {
+            "description": "Name replaces the section name when provided; blank is invalid.",
+            "type": "string"
+          },
+          "sectionId": {
+            "description": "SectionID is the positive section ID returned by MeisterTask.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is 1 active or 2 trashed.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sectionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListProjectsStep",
       "kind": "query",
       "operationId": "listProjects",
@@ -671,6 +1049,72 @@
       }
     },
     {
+      "name": "newUpdateProjectStep",
+      "kind": "mutation",
+      "operationId": "updateProject",
+      "inputType": "UpdateProjectInput",
+      "description": "Set a project's name, notes, or status to absolute values.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateProjectInput replaces selected project fields.",
+        "properties": {
+          "name": {
+            "description": "Name replaces the project name when provided; blank is invalid.",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Notes replaces the description; blank clears it.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the positive project ID returned by MeisterTask.",
+            "type": "string"
+          },
+          "status": {
+            "description": "Status is 1 active, 4 trashed, or 5 archived.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListTasksStep",
       "kind": "query",
       "operationId": "listTasks",
@@ -774,6 +1218,84 @@
         "properties": {
           "taskId": {
             "description": "TaskID is the ID shown in MeisterTask Tasks or returned by the API.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateTaskStep",
+      "kind": "mutation",
+      "operationId": "updateTask",
+      "inputType": "UpdateTaskInput",
+      "description": "Set a task's name, notes, status, assignee, destination section, or due timestamp to absolute values.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTaskInput sets selected task fields to absolute values.",
+        "properties": {
+          "assignedToId": {
+            "description": "AssignedToID replaces the assignee with a positive person ID.",
+            "type": "integer"
+          },
+          "due": {
+            "description": "Due replaces the due date with an RFC 3339 timestamp.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the task name when provided; an empty name is invalid.",
+            "type": "string"
+          },
+          "notes": {
+            "description": "Notes replaces task notes when provided; an empty string clears them.",
+            "type": "string"
+          },
+          "sectionId": {
+            "description": "SectionID moves the task to a positive destination section ID.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status sets 1 open, 2 completed, 8 trashed, or 18 completed and archived.",
+            "type": "integer"
+          },
+          "taskId": {
+            "description": "TaskID is the positive task ID returned by MeisterTask.",
             "type": "string"
           }
         },

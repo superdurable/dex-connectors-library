@@ -6,6 +6,7 @@ import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProvide
 import { GetTaskDefinition } from './generated/definitions.js';
 import type { Config, Credentials, TaskSummary, GetTaskInput } from './generated/models.js';
 
+import * as mutations from './mutations.js';
 import * as queries from './queries.js';
 
 const defaultBaseURL = 'https://www.meistertask.com/api';
@@ -58,6 +59,16 @@ export class MeisterTaskClient {
   /** Bind the getProject Query. */ getProject(): queries.GetProjectOperation { return new queries.GetProjectOperation(this); }
   /** Bind the listTasks Query. */ listTasks(): queries.ListTasksOperation { return new queries.ListTasksOperation(this); }
 
+  /** Bind the updateChecklistItem Mutation. */ updateChecklistItem(): mutations.UpdateChecklistItemOperation { return new mutations.UpdateChecklistItemOperation(this); }
+  /** Bind the deleteChecklistItem Mutation. */ deleteChecklistItem(): mutations.DeleteChecklistItemOperation { return new mutations.DeleteChecklistItemOperation(this); }
+  /** Bind the updateChecklist Mutation. */ updateChecklist(): mutations.UpdateChecklistOperation { return new mutations.UpdateChecklistOperation(this); }
+  /** Bind the deleteChecklist Mutation. */ deleteChecklist(): mutations.DeleteChecklistOperation { return new mutations.DeleteChecklistOperation(this); }
+  /** Bind the removeTaskLabel Mutation. */ removeTaskLabel(): mutations.RemoveTaskLabelOperation { return new mutations.RemoveTaskLabelOperation(this); }
+  /** Bind the deleteComment Mutation. */ deleteComment(): mutations.DeleteCommentOperation { return new mutations.DeleteCommentOperation(this); }
+  /** Bind the updateSection Mutation. */ updateSection(): mutations.UpdateSectionOperation { return new mutations.UpdateSectionOperation(this); }
+  /** Bind the updateProject Mutation. */ updateProject(): mutations.UpdateProjectOperation { return new mutations.UpdateProjectOperation(this); }
+  /** Bind the updateTask Mutation. */ updateTask(): mutations.UpdateTaskOperation { return new mutations.UpdateTaskOperation(this); }
+
   /** Resolve the API token and send one bounded task lookup. */
   async get(call: Call, taskID: string): Promise<Exchange> {
     return this.getPath(call, `/tasks/${encodeURIComponent(taskID)}`);
@@ -65,6 +76,12 @@ export class MeisterTaskClient {
 
   /** Send a bounded request to a connector-owned read endpoint. */
   async getPath(call: Call, path: string): Promise<Exchange> {
+    return this.request(call, 'GET', path);
+  }
+
+  /** Resolve credentials and send one bounded request to a connector-owned endpoint. */
+  async request(call: Call, method: 'GET' | 'PUT' | 'DELETE' | 'POST', path: string,
+    payload?: Record<string, string | number>): Promise<Exchange> {
     if (!path.startsWith('/')) return emptyExchange('request');
     let apiToken: string;
     try {
@@ -73,8 +90,9 @@ export class MeisterTaskClient {
     } catch { return emptyExchange('credential'); }
     if (!apiToken || !isHeaderSafeCredential(apiToken)) return emptyExchange('credential');
     const request: ProviderRequest = {
-      url: `${this.baseURL}${path}`, method: 'GET',
-      headers: { Accept: 'application/json', Authorization: `Bearer ${apiToken}` },
+      url: `${this.baseURL}${path}`, method,
+      headers: { Accept: 'application/json', Authorization: `Bearer ${apiToken}`, ...(payload ? { 'Content-Type': 'application/json' } : {}) },
+      ...(payload ? { body: Buffer.from(JSON.stringify(payload)) } : {}),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
       signal: call.context.cancellationSignal,

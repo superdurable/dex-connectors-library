@@ -15,6 +15,16 @@ sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
 OPERATIONS = {
+    "updateChecklistItem",
+    "deleteChecklistItem",
+    "updateChecklist",
+    "deleteChecklist",
+    "removeTaskLabel",
+    "deleteComment",
+    "updateSection",
+    "updateProject",
+    "updateTask",
+
     "getChecklist",
     "getChecklistItem",
     "getComment",

@@ -89,8 +89,8 @@ func (client *Client) delete(call sdkgo.Call, path string) providerResponse {
 	}
 	defer func() { _ = response.Body.Close() }()
 	retryAfter := providerhttp.ParseRetryAfter(response.Header.Get("Retry-After"), time.Now())
-	_, err = providerhttp.ReadBoundedBody(response.Body, client.maxResponseBytes)
-	return providerResponse{status: response.StatusCode, retryAfter: retryAfter, err: err}
+	body, err := providerhttp.ReadBoundedBody(response.Body, client.maxResponseBytes)
+	return providerResponse{body: body, status: response.StatusCode, retryAfter: retryAfter, err: err}
 }
 
 func commentMutationBranch[Output any](operation string, branch sdkgo.BranchID, value Output, kind sdkgo.FailureKind, message string) sdkgo.MutationAttempt[Output] {

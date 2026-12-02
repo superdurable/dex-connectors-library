@@ -13,12 +13,12 @@ spec:
     python:
       version: v0.2.0
       package: dex-connector-meistertask
-      operations: [listChecklistItems, getChecklistItem, listTaskChecklists, getChecklist, listProjectLabels, listTaskLabels, listComments, getComment, listSections, getSection, listProjects, getProject, listTasks, getTask]
+      operations: [listChecklistItems, getChecklistItem, updateChecklistItem, deleteChecklistItem, listTaskChecklists, getChecklist, updateChecklist, deleteChecklist, listProjectLabels, listTaskLabels, removeTaskLabel, listComments, getComment, deleteComment, listSections, getSection, updateSection, listProjects, getProject, updateProject, listTasks, getTask, updateTask]
       triggers: []
     typescript:
       version: v0.2.0
       package: "@superdurable/connector-meistertask"
-      operations: [listChecklistItems, getChecklistItem, listTaskChecklists, getChecklist, listProjectLabels, listTaskLabels, listComments, getComment, listSections, getSection, listProjects, getProject, listTasks, getTask]
+      operations: [listChecklistItems, getChecklistItem, updateChecklistItem, deleteChecklistItem, listTaskChecklists, getChecklist, updateChecklist, deleteChecklist, listProjectLabels, listTaskLabels, removeTaskLabel, listComments, getComment, deleteComment, listSections, getSection, updateSection, listProjects, getProject, updateProject, listTasks, getTask, updateTask]
       triggers: []
   codegen:
     go:

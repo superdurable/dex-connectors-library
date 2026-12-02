@@ -18,24 +18,36 @@ CONNECTOR_ID = "meistertask"
 PROVIDER = "meistertask"
 LIST_CHECKLIST_ITEMS_OPERATION_ID = "listChecklistItems"
 GET_CHECKLIST_ITEM_OPERATION_ID = "getChecklistItem"
+UPDATE_CHECKLIST_ITEM_OPERATION_ID = "updateChecklistItem"
+DELETE_CHECKLIST_ITEM_OPERATION_ID = "deleteChecklistItem"
 LIST_TASK_CHECKLISTS_OPERATION_ID = "listTaskChecklists"
 GET_CHECKLIST_OPERATION_ID = "getChecklist"
+UPDATE_CHECKLIST_OPERATION_ID = "updateChecklist"
+DELETE_CHECKLIST_OPERATION_ID = "deleteChecklist"
 LIST_PROJECT_LABELS_OPERATION_ID = "listProjectLabels"
 LIST_TASK_LABELS_OPERATION_ID = "listTaskLabels"
+REMOVE_TASK_LABEL_OPERATION_ID = "removeTaskLabel"
 LIST_COMMENTS_OPERATION_ID = "listComments"
 GET_COMMENT_OPERATION_ID = "getComment"
+DELETE_COMMENT_OPERATION_ID = "deleteComment"
 LIST_SECTIONS_OPERATION_ID = "listSections"
 GET_SECTION_OPERATION_ID = "getSection"
+UPDATE_SECTION_OPERATION_ID = "updateSection"
 LIST_PROJECTS_OPERATION_ID = "listProjects"
 GET_PROJECT_OPERATION_ID = "getProject"
+UPDATE_PROJECT_OPERATION_ID = "updateProject"
 LIST_TASKS_OPERATION_ID = "listTasks"
 GET_TASK_OPERATION_ID = "getTask"
+UPDATE_TASK_OPERATION_ID = "updateTask"
 DEFECT = "defect"
+DELETED = "deleted"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+REMOVED = "removed"
+UPDATED = "updated"
 
 LIST_CHECKLIST_ITEMS_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_CHECKLIST_ITEMS_OPERATION_ID),
@@ -59,6 +71,37 @@ GET_CHECKLIST_ITEM_DEFINITION = QueryDefinition(
         BranchDefinition(NOT_FOUND, "MeisterTask did not expose the item.", True),
         BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_CHECKLIST_ITEM_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_CHECKLIST_ITEM_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "MeisterTask returned the checklist item outcome.", False),
+        BranchDefinition(NOT_FOUND, "MeisterTask did not expose the item.", True),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Retired; unconfirmed successful writes retry.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_CHECKLIST_ITEM_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_CHECKLIST_ITEM_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "MeisterTask returned the checklist item outcome.", False),
+        BranchDefinition(NOT_FOUND, "MeisterTask did not expose the item.", True),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
         BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
     ),
     StepDefaults(
@@ -99,6 +142,37 @@ GET_CHECKLIST_DEFINITION = QueryDefinition(
     ),
 )
 
+UPDATE_CHECKLIST_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_CHECKLIST_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "MeisterTask returned the checklist outcome.", False),
+        BranchDefinition(NOT_FOUND, "MeisterTask did not expose the checklist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Retired; unconfirmed successful writes retry.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+DELETE_CHECKLIST_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_CHECKLIST_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "MeisterTask returned the checklist outcome.", False),
+        BranchDefinition(NOT_FOUND, "MeisterTask did not expose the checklist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
 LIST_PROJECT_LABELS_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_PROJECT_LABELS_OPERATION_ID),
     (
@@ -120,6 +194,21 @@ LIST_TASK_LABELS_DEFINITION = QueryDefinition(
         BranchDefinition(LISTED, "MeisterTask returned the label outcome.", False),
         BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+REMOVE_TASK_LABEL_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, REMOVE_TASK_LABEL_OPERATION_ID),
+    (
+        BranchDefinition(REMOVED, "MeisterTask returned the label outcome.", False),
+        BranchDefinition(NOT_FOUND, "MeisterTask did not expose the attachment.", True),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
         BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
     ),
     StepDefaults(
@@ -160,6 +249,21 @@ GET_COMMENT_DEFINITION = QueryDefinition(
     ),
 )
 
+DELETE_COMMENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_COMMENT_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "MeisterTask returned the comment outcome.", False),
+        BranchDefinition(NOT_FOUND, "MeisterTask did not expose the comment.", True),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
 LIST_SECTIONS_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_SECTIONS_OPERATION_ID),
     (
@@ -182,6 +286,22 @@ GET_SECTION_DEFINITION = QueryDefinition(
         BranchDefinition(NOT_FOUND, "MeisterTask did not expose the section.", True),
         BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
         BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_SECTION_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_SECTION_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "MeisterTask returned the section.", False),
+        BranchDefinition(NOT_FOUND, "MeisterTask did not expose the section.", True),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Retired; unconfirmed successful writes retry.", True),
         BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
     ),
     StepDefaults(
@@ -222,6 +342,22 @@ GET_PROJECT_DEFINITION = QueryDefinition(
     ),
 )
 
+UPDATE_PROJECT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_PROJECT_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "MeisterTask returned the project.", False),
+        BranchDefinition(NOT_FOUND, "MeisterTask did not expose the project.", True),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "Retired; unconfirmed successful writes retry.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
 LIST_TASKS_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_TASKS_OPERATION_ID),
     (
@@ -244,6 +380,22 @@ GET_TASK_DEFINITION = QueryDefinition(
         BranchDefinition(NOT_FOUND, "MeisterTask did not expose the task.", True),
         BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the lookup.", True),
         BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+UPDATE_TASK_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_TASK_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "MeisterTask returned the updated task.", False),
+        BranchDefinition(NOT_FOUND, "MeisterTask did not expose the task.", True),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the update.", True),
+        BranchDefinition(INVALID_RESPONSE, "Retired; unconfirmed successful writes retry.", True),
         BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
     ),
     StepDefaults(

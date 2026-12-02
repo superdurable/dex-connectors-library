@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListChecklistItemsInput, ChecklistItemsPage, GetChecklistItemInput, ChecklistItemSummary, ListTaskChecklistsInput, TaskChecklistsPage, GetChecklistInput, ChecklistSummary, ListProjectLabelsInput, ProjectLabels, ListTaskLabelsInput, TaskLabels, ListCommentsInput, CommentsPage, GetCommentInput, CommentSummary, ListSectionsInput, SectionsPage, GetSectionInput, SectionSummary, ListProjectsInput, ProjectsPage, GetProjectInput, ProjectSummary, ListTasksInput, TasksPage, GetTaskInput, TaskSummary } from './models.js';
+import type { ListChecklistItemsInput, ChecklistItemsPage, GetChecklistItemInput, ChecklistItemSummary, UpdateChecklistItemInput, DeleteChecklistItemInput, DeletedChecklistItem, ListTaskChecklistsInput, TaskChecklistsPage, GetChecklistInput, ChecklistSummary, UpdateChecklistInput, DeleteChecklistInput, DeletedChecklist, ListProjectLabelsInput, ProjectLabels, ListTaskLabelsInput, TaskLabels, RemoveTaskLabelInput, RemovedTaskLabel, ListCommentsInput, CommentsPage, GetCommentInput, CommentSummary, DeleteCommentInput, DeletedComment, ListSectionsInput, SectionsPage, GetSectionInput, SectionSummary, UpdateSectionInput, ListProjectsInput, ProjectsPage, GetProjectInput, ProjectSummary, UpdateProjectInput, ListTasksInput, TasksPage, GetTaskInput, TaskSummary, UpdateTaskInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,30 +13,48 @@ export interface Operations {
   listChecklistItems(): Query<ListChecklistItemsInput, ChecklistItemsPage>;
   /** Invoke getChecklistItem through this connection. */
   getChecklistItem(): Query<GetChecklistItemInput, ChecklistItemSummary>;
+  /** Invoke updateChecklistItem through this connection. */
+  updateChecklistItem(): Mutation<UpdateChecklistItemInput, ChecklistItemSummary>;
+  /** Invoke deleteChecklistItem through this connection. */
+  deleteChecklistItem(): Mutation<DeleteChecklistItemInput, DeletedChecklistItem>;
   /** Invoke listTaskChecklists through this connection. */
   listTaskChecklists(): Query<ListTaskChecklistsInput, TaskChecklistsPage>;
   /** Invoke getChecklist through this connection. */
   getChecklist(): Query<GetChecklistInput, ChecklistSummary>;
+  /** Invoke updateChecklist through this connection. */
+  updateChecklist(): Mutation<UpdateChecklistInput, ChecklistSummary>;
+  /** Invoke deleteChecklist through this connection. */
+  deleteChecklist(): Mutation<DeleteChecklistInput, DeletedChecklist>;
   /** Invoke listProjectLabels through this connection. */
   listProjectLabels(): Query<ListProjectLabelsInput, ProjectLabels>;
   /** Invoke listTaskLabels through this connection. */
   listTaskLabels(): Query<ListTaskLabelsInput, TaskLabels>;
+  /** Invoke removeTaskLabel through this connection. */
+  removeTaskLabel(): Mutation<RemoveTaskLabelInput, RemovedTaskLabel>;
   /** Invoke listComments through this connection. */
   listComments(): Query<ListCommentsInput, CommentsPage>;
   /** Invoke getComment through this connection. */
   getComment(): Query<GetCommentInput, CommentSummary>;
+  /** Invoke deleteComment through this connection. */
+  deleteComment(): Mutation<DeleteCommentInput, DeletedComment>;
   /** Invoke listSections through this connection. */
   listSections(): Query<ListSectionsInput, SectionsPage>;
   /** Invoke getSection through this connection. */
   getSection(): Query<GetSectionInput, SectionSummary>;
+  /** Invoke updateSection through this connection. */
+  updateSection(): Mutation<UpdateSectionInput, SectionSummary>;
   /** Invoke listProjects through this connection. */
   listProjects(): Query<ListProjectsInput, ProjectsPage>;
   /** Invoke getProject through this connection. */
   getProject(): Query<GetProjectInput, ProjectSummary>;
+  /** Invoke updateProject through this connection. */
+  updateProject(): Mutation<UpdateProjectInput, ProjectSummary>;
   /** Invoke listTasks through this connection. */
   listTasks(): Query<ListTasksInput, TasksPage>;
   /** Invoke getTask through this connection. */
   getTask(): Query<GetTaskInput, TaskSummary>;
+  /** Invoke updateTask through this connection. */
+  updateTask(): Mutation<UpdateTaskInput, TaskSummary>;
 }
 
 /** Named connector connection kept outside Flow state. */

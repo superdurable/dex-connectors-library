@@ -148,7 +148,7 @@ def _status(raw: dict[str, object], accepted: tuple[int, ...] = ()) -> str:
     return str(status)
 
 
-def _decode__checklist_item_summary(
+def _decode_checklist_item_summary(
     value: object, requested: str = "", parent: str = ""
 ) -> models.ChecklistItemSummary:
     raw = _metadata(value)
@@ -160,7 +160,7 @@ def _decode__checklist_item_summary(
     )
 
 
-def _decode__checklist_summary(
+def _decode_checklist_summary(
     value: object, requested: str = "", parent: str = ""
 ) -> models.ChecklistSummary:
     raw = _metadata(value)
@@ -171,7 +171,7 @@ def _decode__checklist_summary(
     )
 
 
-def _decode__project_label_summary(
+def _decode_project_label_summary(
     value: object, requested: str = "", parent: str = ""
 ) -> models.ProjectLabelSummary:
     raw = _metadata(value)
@@ -182,7 +182,7 @@ def _decode__project_label_summary(
     )
 
 
-def _decode__task_label_summary(
+def _decode_task_label_summary(
     value: object, requested: str = "", parent: str = ""
 ) -> models.TaskLabelSummary:
     raw = _metadata(value)
@@ -193,7 +193,7 @@ def _decode__task_label_summary(
     )
 
 
-def _decode__comment_summary(value: object, requested: str = "", parent: str = "") -> models.CommentSummary:
+def _decode_comment_summary(value: object, requested: str = "", parent: str = "") -> models.CommentSummary:
     raw = _metadata(value)
     return models.CommentSummary(
         id=_id(raw, "id", requested=requested),
@@ -202,7 +202,7 @@ def _decode__comment_summary(value: object, requested: str = "", parent: str = "
     )
 
 
-def _decode__section_summary(value: object, requested: str = "", parent: str = "") -> models.SectionSummary:
+def _decode_section_summary(value: object, requested: str = "", parent: str = "") -> models.SectionSummary:
     raw = _metadata(value)
     return models.SectionSummary(
         id=_id(raw, "id", requested=requested),
@@ -212,7 +212,7 @@ def _decode__section_summary(value: object, requested: str = "", parent: str = "
     )
 
 
-def _decode__project_summary(value: object, requested: str = "", parent: str = "") -> models.ProjectSummary:
+def _decode_project_summary(value: object, requested: str = "", parent: str = "") -> models.ProjectSummary:
     raw = _metadata(value)
     return models.ProjectSummary(
         id=_id(raw, "id", requested=requested),
@@ -221,7 +221,7 @@ def _decode__project_summary(value: object, requested: str = "", parent: str = "
     )
 
 
-def _decode__task_summary(value: object, requested: str = "", parent: str = "") -> models.TaskSummary:
+def _decode_task_summary(value: object, requested: str = "", parent: str = "") -> models.TaskSummary:
     raw = _metadata(value)
     return models.TaskSummary(
         id=_id(raw, "id", requested=requested, is_task_list=True),
@@ -251,7 +251,7 @@ class ListChecklistItemsOperation(_ResourceQuery[models.ListChecklistItemsInput,
             path,
             lambda value: models.ChecklistItemsPage(
                 items=_decode_list(
-                    value, lambda entry: _decode__checklist_item_summary(entry, parent=identity)
+                    value, lambda entry: _decode_checklist_item_summary(entry, parent=identity)
                 ),
                 page=input.page or 1,
             ),
@@ -274,7 +274,7 @@ class GetChecklistItemOperation(_ResourceQuery[models.GetChecklistItemInput, mod
         identity = input.checklist_item_id
         path = f"/checklist_items/{identity}" if _valid_task_id(identity) else ""
         return await self._read(
-            call, path, lambda value: _decode__checklist_item_summary(value, requested=identity)
+            call, path, lambda value: _decode_checklist_item_summary(value, requested=identity)
         )
 
 
@@ -299,7 +299,7 @@ class ListTaskChecklistsOperation(_ResourceQuery[models.ListTaskChecklistsInput,
             path,
             lambda value: models.TaskChecklistsPage(
                 checklists=_decode_list(
-                    value, lambda entry: _decode__checklist_summary(entry, parent=identity)
+                    value, lambda entry: _decode_checklist_summary(entry, parent=identity)
                 ),
                 page=input.page or 1,
             ),
@@ -320,7 +320,7 @@ class GetChecklistOperation(_ResourceQuery[models.GetChecklistInput, models.Chec
         identity = input.checklist_id
         path = f"/checklists/{identity}" if _valid_task_id(identity) else ""
         return await self._read(
-            call, path, lambda value: _decode__checklist_summary(value, requested=identity)
+            call, path, lambda value: _decode_checklist_summary(value, requested=identity)
         )
 
 
@@ -342,7 +342,7 @@ class ListProjectLabelsOperation(_ResourceQuery[models.ListProjectLabelsInput, m
             path,
             lambda value: models.ProjectLabels(
                 labels=_decode_list(
-                    value, lambda entry: _decode__project_label_summary(entry, parent=identity)
+                    value, lambda entry: _decode_project_label_summary(entry, parent=identity)
                 ),
                 project_id=identity,
             ),
@@ -364,7 +364,7 @@ class ListTaskLabelsOperation(_ResourceQuery[models.ListTaskLabelsInput, models.
             call,
             path,
             lambda value: models.TaskLabels(
-                labels=_decode_list(value, lambda entry: _decode__task_label_summary(entry, parent=identity)),
+                labels=_decode_list(value, lambda entry: _decode_task_label_summary(entry, parent=identity)),
                 task_id=identity,
             ),
         )
@@ -386,7 +386,7 @@ class ListCommentsOperation(_ResourceQuery[models.ListCommentsInput, models.Comm
             call,
             path,
             lambda value: models.CommentsPage(
-                comments=_decode_list(value, lambda entry: _decode__comment_summary(entry, parent=identity)),
+                comments=_decode_list(value, lambda entry: _decode_comment_summary(entry, parent=identity)),
                 page=input.page or 1,
             ),
         )
@@ -403,7 +403,7 @@ class GetCommentOperation(_ResourceQuery[models.GetCommentInput, models.CommentS
         """Validate input and read bounded provider metadata."""
         identity = input.comment_id
         path = f"/comments/{identity}" if _valid_task_id(identity) else ""
-        return await self._read(call, path, lambda value: _decode__comment_summary(value, requested=identity))
+        return await self._read(call, path, lambda value: _decode_comment_summary(value, requested=identity))
 
 
 class ListSectionsOperation(_ResourceQuery[models.ListSectionsInput, models.SectionsPage]):
@@ -421,7 +421,7 @@ class ListSectionsOperation(_ResourceQuery[models.ListSectionsInput, models.Sect
             call,
             path,
             lambda value: models.SectionsPage(
-                sections=_decode_list(value, _decode__section_summary),
+                sections=_decode_list(value, _decode_section_summary),
                 page=input.page or 1,
             ),
         )
@@ -438,7 +438,7 @@ class GetSectionOperation(_ResourceQuery[models.GetSectionInput, models.SectionS
         """Validate input and read bounded provider metadata."""
         identity = input.section_id
         path = f"/sections/{identity}" if _valid_task_id(identity) else ""
-        return await self._read(call, path, lambda value: _decode__section_summary(value, requested=identity))
+        return await self._read(call, path, lambda value: _decode_section_summary(value, requested=identity))
 
 
 class ListProjectsOperation(_ResourceQuery[models.ListProjectsInput, models.ProjectsPage]):
@@ -456,7 +456,7 @@ class ListProjectsOperation(_ResourceQuery[models.ListProjectsInput, models.Proj
             call,
             path,
             lambda value: models.ProjectsPage(
-                projects=_decode_list(value, _decode__project_summary),
+                projects=_decode_list(value, _decode_project_summary),
                 page=input.page or 1,
             ),
         )
@@ -473,7 +473,7 @@ class GetProjectOperation(_ResourceQuery[models.GetProjectInput, models.ProjectS
         """Validate input and read bounded provider metadata."""
         identity = input.project_id
         path = f"/projects/{identity}" if _valid_task_id(identity) else ""
-        return await self._read(call, path, lambda value: _decode__project_summary(value, requested=identity))
+        return await self._read(call, path, lambda value: _decode_project_summary(value, requested=identity))
 
 
 class ListTasksOperation(_ResourceQuery[models.ListTasksInput, models.TasksPage]):
@@ -497,7 +497,7 @@ class ListTasksOperation(_ResourceQuery[models.ListTasksInput, models.TasksPage]
             call,
             path,
             lambda value: models.TasksPage(
-                tasks=_decode_list(value, _decode__task_summary, accepts_null=True),
+                tasks=_decode_list(value, _decode_task_summary, accepts_null=True),
                 page=input.page or 1,
             ),
         )

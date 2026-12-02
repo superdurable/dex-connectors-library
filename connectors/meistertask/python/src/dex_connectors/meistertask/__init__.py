@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""MeisterTask task Queries for Dex Flows."""
+"""MeisterTask Queries and repeat-safe Mutations for Dex Flows."""
 
 from .client import Client, Config, Credentials, GetTaskOperation
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
@@ -10,6 +10,12 @@ from .models import (
     ChecklistSummary,
     CommentsPage,
     CommentSummary,
+    DeleteChecklistInput,
+    DeleteChecklistItemInput,
+    DeleteCommentInput,
+    DeletedChecklist,
+    DeletedChecklistItem,
+    DeletedComment,
     GetChecklistInput,
     GetChecklistItemInput,
     GetCommentInput,
@@ -28,6 +34,8 @@ from .models import (
     ProjectLabelSummary,
     ProjectsPage,
     ProjectSummary,
+    RemovedTaskLabel,
+    RemoveTaskLabelInput,
     SectionsPage,
     SectionSummary,
     TaskChecklistsPage,
@@ -35,6 +43,22 @@ from .models import (
     TaskLabelSummary,
     TasksPage,
     TaskSummary,
+    UpdateChecklistInput,
+    UpdateChecklistItemInput,
+    UpdateProjectInput,
+    UpdateSectionInput,
+    UpdateTaskInput,
+)
+from .mutations import (
+    DeleteChecklistItemOperation,
+    DeleteChecklistOperation,
+    DeleteCommentOperation,
+    RemoveTaskLabelOperation,
+    UpdateChecklistItemOperation,
+    UpdateChecklistOperation,
+    UpdateProjectOperation,
+    UpdateSectionOperation,
+    UpdateTaskOperation,
 )
 from .queries import (
     GetChecklistItemOperation,
@@ -52,6 +76,9 @@ from .queries import (
     ListTasksOperation,
 )
 from .steps import (
+    new_delete_checklist_item_step,
+    new_delete_checklist_step,
+    new_delete_comment_step,
     new_get_checklist_item_step,
     new_get_checklist_step,
     new_get_comment_step,
@@ -66,9 +93,46 @@ from .steps import (
     new_list_task_checklists_step,
     new_list_task_labels_step,
     new_list_tasks_step,
+    new_remove_task_label_step,
+    new_update_checklist_item_step,
+    new_update_checklist_step,
+    new_update_project_step,
+    new_update_section_step,
+    new_update_task_step,
 )
 
 __all__ = [
+    "DeleteChecklistItemOperation",
+    "DeleteChecklistOperation",
+    "DeleteCommentOperation",
+    "RemoveTaskLabelOperation",
+    "UpdateChecklistItemOperation",
+    "UpdateChecklistOperation",
+    "UpdateProjectOperation",
+    "UpdateSectionOperation",
+    "UpdateTaskOperation",
+    "new_delete_checklist_item_step",
+    "new_delete_checklist_step",
+    "new_delete_comment_step",
+    "new_remove_task_label_step",
+    "new_update_checklist_item_step",
+    "new_update_checklist_step",
+    "new_update_project_step",
+    "new_update_section_step",
+    "new_update_task_step",
+    "DeleteChecklistInput",
+    "DeleteChecklistItemInput",
+    "DeleteCommentInput",
+    "DeletedChecklist",
+    "DeletedChecklistItem",
+    "DeletedComment",
+    "RemoveTaskLabelInput",
+    "RemovedTaskLabel",
+    "UpdateChecklistInput",
+    "UpdateChecklistItemInput",
+    "UpdateProjectInput",
+    "UpdateSectionInput",
+    "UpdateTaskInput",
     "ListChecklistItemsOperation",
     "GetChecklistItemOperation",
     "ListTaskChecklistsOperation",
