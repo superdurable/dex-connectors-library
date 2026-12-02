@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -112,6 +178,122 @@ export interface TemplatesOutput {
   /** NextPageToken selects the next page when the provider supplies one. */
   "nextPageToken"?: string | undefined;
 }
+/** ContactIDInput identifies one marketing contact. */
+export interface ContactIDInput {
+  /** ID is the provider-issued contact ID from SendGrid Marketing > Contacts. */
+  "id": string;
+}
+/** Contact is the stable subset of a SendGrid marketing contact. */
+export interface Contact {
+  /** ID is the provider-issued contact ID. */
+  "id": string;
+  /** Email is the contact's primary address, when present. */
+  "email"?: string | undefined;
+  /** FirstName is the contact's given name. */
+  "firstName"?: string | undefined;
+  /** LastName is the contact's family name. */
+  "lastName"?: string | undefined;
+}
+/** SearchContactsInput contains one SGQL search expression. */
+export interface SearchContactsInput {
+  /** Query is a SendGrid Query Language expression, such as email LIKE 'a%'. */
+  "query": string;
+}
+/** SearchContactsOutput contains the provider's bounded result set. */
+export interface SearchContactsOutput {
+  /** Contacts contains at most the first 50 matching contacts. */
+  "contacts": Array<Contact> | null;
+  /** Count is the provider-reported matching count. */
+  "count": SignedInteger;
+}
+/** ListContactsInput bounds the recent sample returned by SendGrid. */
+export interface ListContactsInput {
+  /** Limit is 1 through 50; zero returns the provider's full sample. */
+  "limit"?: number | undefined;
+}
+/** UpsertContactInput supplies a contact's email and changed name fields. */
+export interface UpsertContactInput {
+  /** Email is the contact's primary address and stable upsert identity. */
+  "email": string;
+  /** FirstName sets the given name; blank omits it. */
+  "firstName"?: string | undefined;
+  /** LastName sets the family name; blank omits it. */
+  "lastName"?: string | undefined;
+}
+/** ContactJobOutput identifies an asynchronous marketing job. */
+export interface ContactJobOutput {
+  /** JobID is the SendGrid job ID; acceptance does not mean processing finished. */
+  "jobId": string;
+}
+/** ListIDInput identifies one static marketing list. */
+export interface ListIDInput {
+  /** ID is the provider-issued ID from SendGrid Marketing > Contacts > Lists. */
+  "id": string;
+}
+/** MarketingList identifies one static SendGrid contact list. */
+export interface MarketingList {
+  /** ID is the provider-issued list ID. */
+  "id": string;
+  /** Name is the list's display name. */
+  "name": string;
+  /** ContactCount is the provider-reported number of associated contacts. */
+  "contactCount": SignedInteger;
+}
+/** ListListsInput chooses a page of static marketing lists. */
+export interface ListListsInput {
+  /** PageSize is 1 to 1000; zero selects 100. */
+  "pageSize"?: number | undefined;
+  /** PageToken is the token from the previous page; blank starts at the beginning. */
+  "pageToken"?: string | undefined;
+}
+/** ListListsOutput contains one list page and its next-page token. */
+export interface ListListsOutput {
+  /** Lists contains the returned static lists. */
+  "lists": Array<MarketingList> | null;
+  /** Count is the provider-reported total across pages. */
+  "count": SignedInteger;
+  /** NextPageToken is blank on the final page. */
+  "nextPageToken"?: string | undefined;
+}
+/** UpdateListInput names one list and its replacement display name. */
+export interface UpdateListInput {
+  /** ID is the provider-issued list ID. */
+  "id": string;
+  /** Name is the new nonblank display name. */
+  "name": string;
+}
+/** DeletedListOutput identifies a removed static list. */
+export interface DeletedListOutput {
+  /** ID is the deleted provider-issued list ID. */
+  "id": string;
+}
+/** CreateListInput names the new SendGrid marketing list. */
+export interface CreateListInput {
+  /** Name is the nonblank list name shown in Marketing > Contacts > Lists. */
+  "name": string;
+}
+/** SendMailInput describes one transactional email without binary attachments. */
+export interface SendMailInput {
+  /** From is a verified SendGrid sender email address. */
+  "from": string;
+  /** To contains one or more recipient email addresses. */
+  "to": Array<string> | null;
+  /** CC contains optional copy recipients. */
+  "cc"?: Array<string> | undefined;
+  /** BCC contains optional blind-copy recipients. */
+  "bcc"?: Array<string> | undefined;
+  /** Subject is the nonblank email subject. */
+  "subject": string;
+  /** Text is the plain-text body; blank is allowed when HTML is nonblank. */
+  "text"?: string | undefined;
+  /** HTML is the HTML body; blank is allowed when Text is nonblank. */
+  "html"?: string | undefined;
+}
+/** SendMailOutput reports that SendGrid accepted the email for delivery. */
+export interface SendMailOutput {
+  /** Accepted means SendGrid returned HTTP 202; it does not prove delivery. */
+  "accepted": boolean;
+}
 
 /** Runtime validator for GetStatsInput. */
 export const GetStatsInputSchema = z.strictObject({
@@ -151,3 +333,101 @@ export const TemplatesOutputSchema = z.strictObject({
   "count": z.number().int(),
   "nextPageToken": z.string().optional(),
 }) satisfies z.ZodType<TemplatesOutput>;
+
+/** Runtime validator for ContactIDInput. */
+export const ContactIDInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<ContactIDInput>;
+
+/** Runtime validator for Contact. */
+export const ContactSchema = z.strictObject({
+  "id": z.string(),
+  "email": z.string().optional(),
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+}) satisfies z.ZodType<Contact>;
+
+/** Runtime validator for SearchContactsInput. */
+export const SearchContactsInputSchema = z.strictObject({
+  "query": z.string(),
+}) satisfies z.ZodType<SearchContactsInput>;
+
+/** Runtime validator for SearchContactsOutput. */
+export const SearchContactsOutputSchema = z.strictObject({
+  "contacts": z.array(ContactSchema).nullable(),
+  "count": signedIntegerSchema,
+}) satisfies z.ZodType<SearchContactsOutput>;
+
+/** Runtime validator for ListContactsInput. */
+export const ListContactsInputSchema = z.strictObject({
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListContactsInput>;
+
+/** Runtime validator for UpsertContactInput. */
+export const UpsertContactInputSchema = z.strictObject({
+  "email": z.string(),
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+}) satisfies z.ZodType<UpsertContactInput>;
+
+/** Runtime validator for ContactJobOutput. */
+export const ContactJobOutputSchema = z.strictObject({
+  "jobId": z.string(),
+}) satisfies z.ZodType<ContactJobOutput>;
+
+/** Runtime validator for ListIDInput. */
+export const ListIDInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<ListIDInput>;
+
+/** Runtime validator for MarketingList. */
+export const MarketingListSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "contactCount": signedIntegerSchema,
+}) satisfies z.ZodType<MarketingList>;
+
+/** Runtime validator for ListListsInput. */
+export const ListListsInputSchema = z.strictObject({
+  "pageSize": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListListsInput>;
+
+/** Runtime validator for ListListsOutput. */
+export const ListListsOutputSchema = z.strictObject({
+  "lists": z.array(MarketingListSchema).nullable(),
+  "count": signedIntegerSchema,
+  "nextPageToken": z.string().optional(),
+}) satisfies z.ZodType<ListListsOutput>;
+
+/** Runtime validator for UpdateListInput. */
+export const UpdateListInputSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateListInput>;
+
+/** Runtime validator for DeletedListOutput. */
+export const DeletedListOutputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeletedListOutput>;
+
+/** Runtime validator for CreateListInput. */
+export const CreateListInputSchema = z.strictObject({
+  "name": z.string(),
+}) satisfies z.ZodType<CreateListInput>;
+
+/** Runtime validator for SendMailInput. */
+export const SendMailInputSchema = z.strictObject({
+  "from": z.string(),
+  "to": z.array(z.string()).nullable(),
+  "cc": z.array(z.string()).optional(),
+  "bcc": z.array(z.string()).optional(),
+  "subject": z.string(),
+  "text": z.string().optional(),
+  "html": z.string().optional(),
+}) satisfies z.ZodType<SendMailInput>;
+
+/** Runtime validator for SendMailOutput. */
+export const SendMailOutputSchema = z.strictObject({
+  "accepted": z.boolean(),
+}) satisfies z.ZodType<SendMailOutput>;

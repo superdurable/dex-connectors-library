@@ -15,12 +15,23 @@ from dex_connectors.sdk import StepAnnotations as StepAnnotations
 from ._generated.steps import (
     StepInput as StepInput,
 )
+from ._generated.steps import new_create_list_step as new_create_list_step
+from ._generated.steps import new_delete_contact_step as new_delete_contact_step
+from ._generated.steps import new_delete_list_step as new_delete_list_step
+from ._generated.steps import new_get_contact_step as new_get_contact_step
+from ._generated.steps import new_get_list_step as new_get_list_step
 from ._generated.steps import (
     new_get_stats_step as new_get_stats_step,
 )
+from ._generated.steps import new_list_contacts_step as new_list_contacts_step
+from ._generated.steps import new_list_lists_step as new_list_lists_step
 from ._generated.steps import (
     new_list_templates_step as new_list_templates_step,
 )
+from ._generated.steps import new_search_contacts_step as new_search_contacts_step
+from ._generated.steps import new_send_mail_step as new_send_mail_step
+from ._generated.steps import new_update_list_step as new_update_list_step
+from ._generated.steps import new_upsert_contact_step as new_upsert_contact_step
 from .connection import Connection as Connection
 from .models import GetStatsInput as GetStatsInput
 from .models import ListTemplatesInput as ListTemplatesInput

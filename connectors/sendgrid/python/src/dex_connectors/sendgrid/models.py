@@ -2,12 +2,26 @@
 # SPDX-License-Identifier: MIT
 """Public model names backed by Go-derived generated dataclasses."""
 
+from ._generated.models import Contact as Contact
+from ._generated.models import ContactIDInput as ContactIDInput
+from ._generated.models import ContactJobOutput as ContactJobOutput
+from ._generated.models import CreateListInput as CreateListInput
+from ._generated.models import DeletedListOutput as DeletedListOutput
 from ._generated.models import (
     GetStatsInput as GetStatsInput,
 )
+from ._generated.models import ListContactsInput as ListContactsInput
+from ._generated.models import ListIDInput as ListIDInput
+from ._generated.models import ListListsInput as ListListsInput
+from ._generated.models import ListListsOutput as ListListsOutput
 from ._generated.models import (
     ListTemplatesInput as ListTemplatesInput,
 )
+from ._generated.models import MarketingList as MarketingList
+from ._generated.models import SearchContactsInput as SearchContactsInput
+from ._generated.models import SearchContactsOutput as SearchContactsOutput
+from ._generated.models import SendMailInput as SendMailInput
+from ._generated.models import SendMailOutput as SendMailOutput
 from ._generated.models import (
     StatsDay as StatsDay,
 )
@@ -16,6 +30,8 @@ from ._generated.models import (
     Template as Template,
 )
 from ._generated.models import TemplatesOutput as TemplatesOutput
+from ._generated.models import UpdateListInput as UpdateListInput
+from ._generated.models import UpsertContactInput as UpsertContactInput
 
 StatsOutput.__doc__ = "The returned daily global email statistics."
 TemplatesOutput.__doc__ = (

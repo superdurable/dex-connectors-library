@@ -5,33 +5,77 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_STATS_DEFINITION, LIST_TEMPLATES_DEFINITION
-from ..models import GetStatsInput, ListTemplatesInput, StatsOutput, TemplatesOutput
+from .definitions import CONNECTOR_ID, CREATE_LIST_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_LIST_DEFINITION, GET_CONTACT_DEFINITION, GET_LIST_DEFINITION, GET_STATS_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_LISTS_DEFINITION, LIST_TEMPLATES_DEFINITION, SEARCH_CONTACTS_DEFINITION, SEND_MAIL_DEFINITION, UPDATE_LIST_DEFINITION, UPSERT_CONTACT_DEFINITION
+from ..models import Contact, ContactIDInput, ContactJobOutput, CreateListInput, DeletedListOutput, GetStatsInput, ListContactsInput, ListIDInput, ListListsInput, ListListsOutput, ListTemplatesInput, MarketingList, SearchContactsInput, SearchContactsOutput, SendMailInput, SendMailOutput, StatsOutput, TemplatesOutput, UpdateListInput, UpsertContactInput
 
 class Connection:
 
-    __slots__ = ('_get_stats', '_list_templates', '_client', 'reference')
+    __slots__ = ('_get_stats', '_list_templates', '_get_contact', '_search_contacts', '_list_contacts', '_upsert_contact', '_delete_contact', '_get_list', '_list_lists', '_update_list', '_delete_list', '_create_list', '_send_mail', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         get_stats: Query[GetStatsInput, StatsOutput],
         list_templates: Query[ListTemplatesInput, TemplatesOutput],
+        get_contact: Query[ContactIDInput, Contact],
+        search_contacts: Query[SearchContactsInput, SearchContactsOutput],
+        list_contacts: Query[ListContactsInput, SearchContactsOutput],
+        upsert_contact: Mutation[UpsertContactInput, ContactJobOutput],
+        delete_contact: Mutation[ContactIDInput, ContactJobOutput],
+        get_list: Query[ListIDInput, MarketingList],
+        list_lists: Query[ListListsInput, ListListsOutput],
+        update_list: Mutation[UpdateListInput, MarketingList],
+        delete_list: Mutation[ListIDInput, DeletedListOutput],
+        create_list: Mutation[CreateListInput, MarketingList],
+        send_mail: Mutation[SendMailInput, SendMailOutput],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or get_stats is None or list_templates is None:
+        if reference.provider != CONNECTOR_ID or get_stats is None or list_templates is None or get_contact is None or search_contacts is None or list_contacts is None or upsert_contact is None or delete_contact is None or get_list is None or list_lists is None or update_list is None or delete_list is None or create_list is None or send_mail is None:
             raise ValueError("SendGrid connection provider and operations are required")
         if get_stats.definition().operation != GET_STATS_DEFINITION.operation:
             raise ValueError("SendGrid connection operation identity differs")
         if list_templates.definition().operation != LIST_TEMPLATES_DEFINITION.operation:
             raise ValueError("SendGrid connection operation identity differs")
+        if get_contact.definition().operation != GET_CONTACT_DEFINITION.operation:
+            raise ValueError("SendGrid connection operation identity differs")
+        if search_contacts.definition().operation != SEARCH_CONTACTS_DEFINITION.operation:
+            raise ValueError("SendGrid connection operation identity differs")
+        if list_contacts.definition().operation != LIST_CONTACTS_DEFINITION.operation:
+            raise ValueError("SendGrid connection operation identity differs")
+        if upsert_contact.definition().operation != UPSERT_CONTACT_DEFINITION.operation:
+            raise ValueError("SendGrid connection operation identity differs")
+        if delete_contact.definition().operation != DELETE_CONTACT_DEFINITION.operation:
+            raise ValueError("SendGrid connection operation identity differs")
+        if get_list.definition().operation != GET_LIST_DEFINITION.operation:
+            raise ValueError("SendGrid connection operation identity differs")
+        if list_lists.definition().operation != LIST_LISTS_DEFINITION.operation:
+            raise ValueError("SendGrid connection operation identity differs")
+        if update_list.definition().operation != UPDATE_LIST_DEFINITION.operation:
+            raise ValueError("SendGrid connection operation identity differs")
+        if delete_list.definition().operation != DELETE_LIST_DEFINITION.operation:
+            raise ValueError("SendGrid connection operation identity differs")
+        if create_list.definition().operation != CREATE_LIST_DEFINITION.operation:
+            raise ValueError("SendGrid connection operation identity differs")
+        if send_mail.definition().operation != SEND_MAIL_DEFINITION.operation:
+            raise ValueError("SendGrid connection operation identity differs")
         self.reference = reference
         self._get_stats = get_stats
         self._list_templates = list_templates
+        self._get_contact = get_contact
+        self._search_contacts = search_contacts
+        self._list_contacts = list_contacts
+        self._upsert_contact = upsert_contact
+        self._delete_contact = delete_contact
+        self._get_list = get_list
+        self._list_lists = list_lists
+        self._update_list = update_list
+        self._delete_list = delete_list
+        self._create_list = create_list
+        self._send_mail = send_mail
         self._client = client
 
     def get_stats(self) -> Query[GetStatsInput, StatsOutput]:
@@ -39,6 +83,39 @@ class Connection:
 
     def list_templates(self) -> Query[ListTemplatesInput, TemplatesOutput]:
         return self._list_templates
+
+    def get_contact(self) -> Query[ContactIDInput, Contact]:
+        return self._get_contact
+
+    def search_contacts(self) -> Query[SearchContactsInput, SearchContactsOutput]:
+        return self._search_contacts
+
+    def list_contacts(self) -> Query[ListContactsInput, SearchContactsOutput]:
+        return self._list_contacts
+
+    def upsert_contact(self) -> Mutation[UpsertContactInput, ContactJobOutput]:
+        return self._upsert_contact
+
+    def delete_contact(self) -> Mutation[ContactIDInput, ContactJobOutput]:
+        return self._delete_contact
+
+    def get_list(self) -> Query[ListIDInput, MarketingList]:
+        return self._get_list
+
+    def list_lists(self) -> Query[ListListsInput, ListListsOutput]:
+        return self._list_lists
+
+    def update_list(self) -> Mutation[UpdateListInput, MarketingList]:
+        return self._update_list
+
+    def delete_list(self) -> Mutation[ListIDInput, DeletedListOutput]:
+        return self._delete_list
+
+    def create_list(self) -> Mutation[CreateListInput, MarketingList]:
+        return self._create_list
+
+    def send_mail(self) -> Mutation[SendMailInput, SendMailOutput]:
+        return self._send_mail
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +133,7 @@ setattr(Connection, '__module__', 'dex_connectors.sendgrid.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("SendGrid client is required")
-    return Connection(reference, client.get_stats(), client.list_templates(), client)
+    return Connection(reference, client.get_stats(), client.list_templates(), client.get_contact(), client.search_contacts(), client.list_contacts(), client.upsert_contact(), client.delete_contact(), client.get_list(), client.list_lists(), client.update_list(), client.delete_list(), client.create_list(), client.send_mail(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.sendgrid.connection')
 
@@ -64,9 +141,20 @@ setattr(new_connection, '__module__', 'dex_connectors.sendgrid.connection')
 def new_connection_with_operations(
     get_stats: Query[GetStatsInput, StatsOutput],
     list_templates: Query[ListTemplatesInput, TemplatesOutput],
+    get_contact: Query[ContactIDInput, Contact],
+    search_contacts: Query[SearchContactsInput, SearchContactsOutput],
+    list_contacts: Query[ListContactsInput, SearchContactsOutput],
+    upsert_contact: Mutation[UpsertContactInput, ContactJobOutput],
+    delete_contact: Mutation[ContactIDInput, ContactJobOutput],
+    get_list: Query[ListIDInput, MarketingList],
+    list_lists: Query[ListListsInput, ListListsOutput],
+    update_list: Mutation[UpdateListInput, MarketingList],
+    delete_list: Mutation[ListIDInput, DeletedListOutput],
+    create_list: Mutation[CreateListInput, MarketingList],
+    send_mail: Mutation[SendMailInput, SendMailOutput],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, get_stats, list_templates)
+    return Connection(reference, get_stats, list_templates, get_contact, search_contacts, list_contacts, upsert_contact, delete_contact, get_list, list_lists, update_list, delete_list, create_list, send_mail)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.sendgrid.connection')
 

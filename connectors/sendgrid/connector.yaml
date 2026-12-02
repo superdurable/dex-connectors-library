@@ -11,13 +11,14 @@ spec:
   provider: sendgrid
   languages:
     python:
-      version: v0.1.0
-      operations: [getStats, listTemplates]
+      version: v0.2.0
+      operations: [getStats, listTemplates, getContact, searchContacts, listContacts, upsertContact, deleteContact, getList, listLists, updateList, deleteList, createList, sendMail]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-sendgrid'
-      operations: [getStats, listTemplates]
+      exactIntegerModels: [MarketingList, SearchContactsOutput, ListListsOutput]
+      operations: [getStats, listTemplates, getContact, searchContacts, listContacts, upsertContact, deleteContact, getList, listLists, updateList, deleteList, createList, sendMail]
       triggers: []
   codegen:
     go:

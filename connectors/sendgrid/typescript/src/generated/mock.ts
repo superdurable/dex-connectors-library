@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetStatsInput, StatsDay, StatsOutput, ListTemplatesInput, Template, TemplatesOutput } from './models.js';
-import { GetStatsInputSchema, StatsDaySchema, StatsOutputSchema, ListTemplatesInputSchema, TemplateSchema, TemplatesOutputSchema } from './models.js';
-import { ProviderID, GetStatsDefinition, ListTemplatesDefinition } from './definitions.js';
+import type { GetStatsInput, StatsDay, StatsOutput, ListTemplatesInput, Template, TemplatesOutput, ContactIDInput, Contact, SearchContactsInput, SearchContactsOutput, ListContactsInput, UpsertContactInput, ContactJobOutput, ListIDInput, MarketingList, ListListsInput, ListListsOutput, UpdateListInput, DeletedListOutput, CreateListInput, SendMailInput, SendMailOutput } from './models.js';
+import { parseExactIntegerJSON, GetStatsInputSchema, StatsDaySchema, StatsOutputSchema, ListTemplatesInputSchema, TemplateSchema, TemplatesOutputSchema, ContactIDInputSchema, ContactSchema, SearchContactsInputSchema, SearchContactsOutputSchema, ListContactsInputSchema, UpsertContactInputSchema, ContactJobOutputSchema, ListIDInputSchema, MarketingListSchema, ListListsInputSchema, ListListsOutputSchema, UpdateListInputSchema, DeletedListOutputSchema, CreateListInputSchema, SendMailInputSchema, SendMailOutputSchema } from './models.js';
+import { ProviderID, GetStatsDefinition, ListTemplatesDefinition, GetContactDefinition, SearchContactsDefinition, ListContactsDefinition, UpsertContactDefinition, DeleteContactDefinition, GetListDefinition, ListListsDefinition, UpdateListDefinition, DeleteListDefinition, CreateListDefinition, SendMailDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetStatsInput in scripted cases. */
@@ -37,6 +37,75 @@ export const emptyTemplatesOutput: TemplatesOutput = TemplatesOutputSchema.parse
   "templates": [],
   "count": 0,
 });
+/** Go zero value for ContactIDInput in scripted cases. */
+export const emptyContactIDInput: ContactIDInput = ContactIDInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for Contact in scripted cases. */
+export const emptyContact: Contact = ContactSchema.parse({
+  "id": '',
+});
+/** Go zero value for SearchContactsInput in scripted cases. */
+export const emptySearchContactsInput: SearchContactsInput = SearchContactsInputSchema.parse({
+  "query": '',
+});
+/** Go zero value for SearchContactsOutput in scripted cases. */
+export const emptySearchContactsOutput: SearchContactsOutput = SearchContactsOutputSchema.parse({
+  "contacts": [],
+  "count": 0,
+});
+/** Go zero value for ListContactsInput in scripted cases. */
+export const emptyListContactsInput: ListContactsInput = ListContactsInputSchema.parse({
+});
+/** Go zero value for UpsertContactInput in scripted cases. */
+export const emptyUpsertContactInput: UpsertContactInput = UpsertContactInputSchema.parse({
+  "email": '',
+});
+/** Go zero value for ContactJobOutput in scripted cases. */
+export const emptyContactJobOutput: ContactJobOutput = ContactJobOutputSchema.parse({
+  "jobId": '',
+});
+/** Go zero value for ListIDInput in scripted cases. */
+export const emptyListIDInput: ListIDInput = ListIDInputSchema.parse({
+  "id": '',
+});
+/** Go zero value for MarketingList in scripted cases. */
+export const emptyMarketingList: MarketingList = MarketingListSchema.parse({
+  "id": '',
+  "name": '',
+  "contactCount": 0,
+});
+/** Go zero value for ListListsInput in scripted cases. */
+export const emptyListListsInput: ListListsInput = ListListsInputSchema.parse({
+});
+/** Go zero value for ListListsOutput in scripted cases. */
+export const emptyListListsOutput: ListListsOutput = ListListsOutputSchema.parse({
+  "lists": [],
+  "count": 0,
+});
+/** Go zero value for UpdateListInput in scripted cases. */
+export const emptyUpdateListInput: UpdateListInput = UpdateListInputSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for DeletedListOutput in scripted cases. */
+export const emptyDeletedListOutput: DeletedListOutput = DeletedListOutputSchema.parse({
+  "id": '',
+});
+/** Go zero value for CreateListInput in scripted cases. */
+export const emptyCreateListInput: CreateListInput = CreateListInputSchema.parse({
+  "name": '',
+});
+/** Go zero value for SendMailInput in scripted cases. */
+export const emptySendMailInput: SendMailInput = SendMailInputSchema.parse({
+  "from": '',
+  "to": [],
+  "subject": '',
+});
+/** Go zero value for SendMailOutput in scripted cases. */
+export const emptySendMailOutput: SendMailOutput = SendMailOutputSchema.parse({
+  "accepted": false,
+});
 
 /** Script the found branch. */
 export function getStatsFound(value: StatsOutput, failure?: Failure): Case<StatsOutput> { return branchCase("found", value, failure); }
@@ -50,7 +119,7 @@ export function getStatsDefect(value: StatsOutput, failure?: Failure): Case<Stat
 export function getStatsRetry(failure: Failure, retryAfterMs = 0): Case<StatsOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getStats. */
 export function getStatsFoundDefault(): Case<StatsOutput> {
-  const value = StatsOutputSchema.parse({"days":[{"date":"2026-10-27","delivered":7,"requests":8}]});
+  const value = StatsOutputSchema.parse(parseExactIntegerJSON("{\"days\":[{\"date\":\"2026-10-27\",\"delivered\":7,\"requests\":8}]}"));
   return branchCase("found", value);
 }
 /** Default getStats scenario. */
@@ -68,29 +137,279 @@ export function listTemplatesDefect(value: TemplatesOutput, failure?: Failure): 
 export function listTemplatesRetry(failure: Failure, retryAfterMs = 0): Case<TemplatesOutput> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario listedDefault for listTemplates. */
 export function listTemplatesListedDefault(): Case<TemplatesOutput> {
-  const value = TemplatesOutputSchema.parse({"count":1,"templates":[{"generation":"dynamic","id":"d-meridian","name":"Meridian receipt"}]});
+  const value = TemplatesOutputSchema.parse(parseExactIntegerJSON("{\"count\":1,\"templates\":[{\"generation\":\"dynamic\",\"id\":\"d-meridian\",\"name\":\"Meridian receipt\"}]}"));
   return branchCase("listed", value);
 }
 /** Default listTemplates scenario. */
 export function listTemplatesDefault(): Case<TemplatesOutput> { return listTemplatesListedDefault(); }
 
+/** Script the found branch. */
+export function getContactFound(value: Contact, failure?: Failure): Case<Contact> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getContactNotFound(value: Contact, failure?: Failure): Case<Contact> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getContactProviderRejected(value: Contact, failure?: Failure): Case<Contact> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getContactInvalidResponse(value: Contact, failure?: Failure): Case<Contact> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getContactDefect(value: Contact, failure?: Failure): Case<Contact> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getContact. */
+export function getContactRetry(failure: Failure, retryAfterMs = 0): Case<Contact> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundContact for getContact. */
+export function getContactFoundContact(): Case<Contact> {
+  const value = ContactSchema.parse(parseExactIntegerJSON("{\"email\":\"priya@example.com\",\"id\":\"c-123\"}"));
+  return branchCase("found", value);
+}
+/** Default getContact scenario. */
+export function getContactDefault(): Case<Contact> { return getContactFoundContact(); }
+
+/** Script the found branch. */
+export function searchContactsFound(value: SearchContactsOutput, failure?: Failure): Case<SearchContactsOutput> { return branchCase("found", value, failure); }
+/** Script the providerRejected branch. */
+export function searchContactsProviderRejected(value: SearchContactsOutput, failure?: Failure): Case<SearchContactsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchContactsInvalidResponse(value: SearchContactsOutput, failure?: Failure): Case<SearchContactsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchContactsDefect(value: SearchContactsOutput, failure?: Failure): Case<SearchContactsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchContacts. */
+export function searchContactsRetry(failure: Failure, retryAfterMs = 0): Case<SearchContactsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario contactsFound for searchContacts. */
+export function searchContactsContactsFound(): Case<SearchContactsOutput> {
+  const value = SearchContactsOutputSchema.parse(parseExactIntegerJSON("{\"contacts\":[{\"email\":\"priya@example.com\",\"id\":\"c-123\"}],\"count\":1}"));
+  return branchCase("found", value);
+}
+/** Default searchContacts scenario. */
+export function searchContactsDefault(): Case<SearchContactsOutput> { return searchContactsContactsFound(); }
+
+/** Script the listed branch. */
+export function listContactsListed(value: SearchContactsOutput, failure?: Failure): Case<SearchContactsOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listContactsProviderRejected(value: SearchContactsOutput, failure?: Failure): Case<SearchContactsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContactsInvalidResponse(value: SearchContactsOutput, failure?: Failure): Case<SearchContactsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContactsDefect(value: SearchContactsOutput, failure?: Failure): Case<SearchContactsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContacts. */
+export function listContactsRetry(failure: Failure, retryAfterMs = 0): Case<SearchContactsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario recentContacts for listContacts. */
+export function listContactsRecentContacts(): Case<SearchContactsOutput> {
+  const value = SearchContactsOutputSchema.parse(parseExactIntegerJSON("{\"contacts\":[{\"email\":\"priya@example.com\",\"id\":\"c-123\"}],\"count\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listContacts scenario. */
+export function listContactsDefault(): Case<SearchContactsOutput> { return listContactsRecentContacts(); }
+
+/** Script the queued branch. */
+export function upsertContactQueued(value: ContactJobOutput, failure?: Failure): Case<ContactJobOutput> { return branchCase("queued", value, failure); }
+/** Script the providerRejected branch. */
+export function upsertContactProviderRejected(value: ContactJobOutput, failure?: Failure): Case<ContactJobOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function upsertContactInvalidResponse(value: ContactJobOutput, failure?: Failure): Case<ContactJobOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function upsertContactDefect(value: ContactJobOutput, failure?: Failure): Case<ContactJobOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of upsertContact. */
+export function upsertContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactJobOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario contactQueued for upsertContact. */
+export function upsertContactContactQueued(): Case<ContactJobOutput> {
+  const value = ContactJobOutputSchema.parse(parseExactIntegerJSON("{\"jobId\":\"job-123\"}"));
+  return branchCase("queued", value);
+}
+/** Default upsertContact scenario. */
+export function upsertContactDefault(): Case<ContactJobOutput> { return upsertContactContactQueued(); }
+
+/** Script the queued branch. */
+export function deleteContactQueued(value: ContactJobOutput, failure?: Failure): Case<ContactJobOutput> { return branchCase("queued", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteContactProviderRejected(value: ContactJobOutput, failure?: Failure): Case<ContactJobOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteContactInvalidResponse(value: ContactJobOutput, failure?: Failure): Case<ContactJobOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteContactDefect(value: ContactJobOutput, failure?: Failure): Case<ContactJobOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteContact. */
+export function deleteContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactJobOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario contactDeletionQueued for deleteContact. */
+export function deleteContactContactDeletionQueued(): Case<ContactJobOutput> {
+  const value = ContactJobOutputSchema.parse(parseExactIntegerJSON("{\"jobId\":\"job-456\"}"));
+  return branchCase("queued", value);
+}
+/** Default deleteContact scenario. */
+export function deleteContactDefault(): Case<ContactJobOutput> { return deleteContactContactDeletionQueued(); }
+
+/** Script the found branch. */
+export function getListFound(value: MarketingList, failure?: Failure): Case<MarketingList> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getListNotFound(value: MarketingList, failure?: Failure): Case<MarketingList> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getListProviderRejected(value: MarketingList, failure?: Failure): Case<MarketingList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getListInvalidResponse(value: MarketingList, failure?: Failure): Case<MarketingList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getListDefect(value: MarketingList, failure?: Failure): Case<MarketingList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getList. */
+export function getListRetry(failure: Failure, retryAfterMs = 0): Case<MarketingList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundList for getList. */
+export function getListFoundList(): Case<MarketingList> {
+  const value = MarketingListSchema.parse(parseExactIntegerJSON("{\"contactCount\":3,\"id\":\"list-123\",\"name\":\"Customers\"}"));
+  return branchCase("found", value);
+}
+/** Default getList scenario. */
+export function getListDefault(): Case<MarketingList> { return getListFoundList(); }
+
+/** Script the listed branch. */
+export function listListsListed(value: ListListsOutput, failure?: Failure): Case<ListListsOutput> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listListsProviderRejected(value: ListListsOutput, failure?: Failure): Case<ListListsOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listListsInvalidResponse(value: ListListsOutput, failure?: Failure): Case<ListListsOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listListsDefect(value: ListListsOutput, failure?: Failure): Case<ListListsOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listLists. */
+export function listListsRetry(failure: Failure, retryAfterMs = 0): Case<ListListsOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedLists for listLists. */
+export function listListsListedLists(): Case<ListListsOutput> {
+  const value = emptyListListsOutput;
+  return branchCase("listed", value);
+}
+/** Default listLists scenario. */
+export function listListsDefault(): Case<ListListsOutput> { return listListsListedLists(); }
+
+/** Script the updated branch. */
+export function updateListUpdated(value: MarketingList, failure?: Failure): Case<MarketingList> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateListNotFound(value: MarketingList, failure?: Failure): Case<MarketingList> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateListProviderRejected(value: MarketingList, failure?: Failure): Case<MarketingList> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateListInvalidResponse(value: MarketingList, failure?: Failure): Case<MarketingList> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateListDefect(value: MarketingList, failure?: Failure): Case<MarketingList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateList. */
+export function updateListRetry(failure: Failure, retryAfterMs = 0): Case<MarketingList> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario renamedList for updateList. */
+export function updateListRenamedList(): Case<MarketingList> {
+  const value = MarketingListSchema.parse(parseExactIntegerJSON("{\"contactCount\":3,\"id\":\"list-123\",\"name\":\"Active Customers\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateList scenario. */
+export function updateListDefault(): Case<MarketingList> { return updateListRenamedList(); }
+
+/** Script the deleted branch. */
+export function deleteListDeleted(value: DeletedListOutput, failure?: Failure): Case<DeletedListOutput> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteListNotFound(value: DeletedListOutput, failure?: Failure): Case<DeletedListOutput> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteListProviderRejected(value: DeletedListOutput, failure?: Failure): Case<DeletedListOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteListInvalidResponse(value: DeletedListOutput, failure?: Failure): Case<DeletedListOutput> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteListDefect(value: DeletedListOutput, failure?: Failure): Case<DeletedListOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteList. */
+export function deleteListRetry(failure: Failure, retryAfterMs = 0): Case<DeletedListOutput> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedList for deleteList. */
+export function deleteListDeletedList(): Case<DeletedListOutput> {
+  const value = DeletedListOutputSchema.parse(parseExactIntegerJSON("{\"id\":\"list-123\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteList scenario. */
+export function deleteListDefault(): Case<DeletedListOutput> { return deleteListDeletedList(); }
+
+/** Script the created branch. */
+export function createListCreated(value: MarketingList, failure?: Failure): Case<MarketingList> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createListProviderRejected(value: MarketingList, failure?: Failure): Case<MarketingList> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createListDefect(value: MarketingList, failure?: Failure): Case<MarketingList> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createList. */
+export function createListRetry(failure: Failure, retryAfterMs = 0): Case<MarketingList> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createList attempt. */
+export function createListUncertain(value: MarketingList, failure: Failure): Case<MarketingList> { return uncertainCase(value, failure); }
+/** Manifest scenario createdList for createList. */
+export function createListCreatedList(): Case<MarketingList> {
+  const value = MarketingListSchema.parse(parseExactIntegerJSON("{\"contactCount\":0,\"id\":\"list-123\",\"name\":\"Customers\"}"));
+  return branchCase("created", value);
+}
+/** Default createList scenario. */
+export function createListDefault(): Case<MarketingList> { return createListCreatedList(); }
+
+/** Script the accepted branch. */
+export function sendMailAccepted(value: SendMailOutput, failure?: Failure): Case<SendMailOutput> { return branchCase("accepted", value, failure); }
+/** Script the providerRejected branch. */
+export function sendMailProviderRejected(value: SendMailOutput, failure?: Failure): Case<SendMailOutput> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendMailDefect(value: SendMailOutput, failure?: Failure): Case<SendMailOutput> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendMail. */
+export function sendMailRetry(failure: Failure, retryAfterMs = 0): Case<SendMailOutput> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendMail attempt. */
+export function sendMailUncertain(value: SendMailOutput, failure: Failure): Case<SendMailOutput> { return uncertainCase(value, failure); }
+/** Manifest scenario acceptedMail for sendMail. */
+export function sendMailAcceptedMail(): Case<SendMailOutput> {
+  const value = SendMailOutputSchema.parse(parseExactIntegerJSON("{\"accepted\":true}"));
+  return branchCase("accepted", value);
+}
+/** Default sendMail scenario. */
+export function sendMailDefault(): Case<SendMailOutput> { return sendMailAcceptedMail(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getStats: MockQuery<GetStatsInput, StatsOutput>;
   readonly #listTemplates: MockQuery<ListTemplatesInput, TemplatesOutput>;
+  readonly #getContact: MockQuery<ContactIDInput, Contact>;
+  readonly #searchContacts: MockQuery<SearchContactsInput, SearchContactsOutput>;
+  readonly #listContacts: MockQuery<ListContactsInput, SearchContactsOutput>;
+  readonly #upsertContact: MockMutation<UpsertContactInput, ContactJobOutput>;
+  readonly #deleteContact: MockMutation<ContactIDInput, ContactJobOutput>;
+  readonly #getList: MockQuery<ListIDInput, MarketingList>;
+  readonly #listLists: MockQuery<ListListsInput, ListListsOutput>;
+  readonly #updateList: MockMutation<UpdateListInput, MarketingList>;
+  readonly #deleteList: MockMutation<ListIDInput, DeletedListOutput>;
+  readonly #createList: MockMutation<CreateListInput, MarketingList>;
+  readonly #sendMail: MockMutation<SendMailInput, SendMailOutput>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#getStats = newQuery<GetStatsInput, StatsOutput>(GetStatsDefinition).default(getStatsDefault());
     this.#listTemplates = newQuery<ListTemplatesInput, TemplatesOutput>(ListTemplatesDefinition).default(listTemplatesDefault());
+    this.#getContact = newQuery<ContactIDInput, Contact>(GetContactDefinition).default(getContactDefault());
+    this.#searchContacts = newQuery<SearchContactsInput, SearchContactsOutput>(SearchContactsDefinition).default(searchContactsDefault());
+    this.#listContacts = newQuery<ListContactsInput, SearchContactsOutput>(ListContactsDefinition).default(listContactsDefault());
+    this.#upsertContact = newMutation<UpsertContactInput, ContactJobOutput>(UpsertContactDefinition).default(upsertContactDefault());
+    this.#deleteContact = newMutation<ContactIDInput, ContactJobOutput>(DeleteContactDefinition).default(deleteContactDefault());
+    this.#getList = newQuery<ListIDInput, MarketingList>(GetListDefinition).default(getListDefault());
+    this.#listLists = newQuery<ListListsInput, ListListsOutput>(ListListsDefinition).default(listListsDefault());
+    this.#updateList = newMutation<UpdateListInput, MarketingList>(UpdateListDefinition).default(updateListDefault());
+    this.#deleteList = newMutation<ListIDInput, DeletedListOutput>(DeleteListDefinition).default(deleteListDefault());
+    this.#createList = newMutation<CreateListInput, MarketingList>(CreateListDefinition).default(createListDefault());
+    this.#sendMail = newMutation<SendMailInput, SendMailOutput>(SendMailDefinition).default(sendMailDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   getStats(): MockQuery<GetStatsInput, StatsOutput> { return this.#getStats; }
   listTemplates(): MockQuery<ListTemplatesInput, TemplatesOutput> { return this.#listTemplates; }
+  getContact(): MockQuery<ContactIDInput, Contact> { return this.#getContact; }
+  searchContacts(): MockQuery<SearchContactsInput, SearchContactsOutput> { return this.#searchContacts; }
+  listContacts(): MockQuery<ListContactsInput, SearchContactsOutput> { return this.#listContacts; }
+  upsertContact(): MockMutation<UpsertContactInput, ContactJobOutput> { return this.#upsertContact; }
+  deleteContact(): MockMutation<ContactIDInput, ContactJobOutput> { return this.#deleteContact; }
+  getList(): MockQuery<ListIDInput, MarketingList> { return this.#getList; }
+  listLists(): MockQuery<ListListsInput, ListListsOutput> { return this.#listLists; }
+  updateList(): MockMutation<UpdateListInput, MarketingList> { return this.#updateList; }
+  deleteList(): MockMutation<ListIDInput, DeletedListOutput> { return this.#deleteList; }
+  createList(): MockMutation<CreateListInput, MarketingList> { return this.#createList; }
+  sendMail(): MockMutation<SendMailInput, SendMailOutput> { return this.#sendMail; }
   assertNoFailures(): void {
     this.#getStats.assertNoFailures();
     this.#listTemplates.assertNoFailures();
+    this.#getContact.assertNoFailures();
+    this.#searchContacts.assertNoFailures();
+    this.#listContacts.assertNoFailures();
+    this.#upsertContact.assertNoFailures();
+    this.#deleteContact.assertNoFailures();
+    this.#getList.assertNoFailures();
+    this.#listLists.assertNoFailures();
+    this.#updateList.assertNoFailures();
+    this.#deleteList.assertNoFailures();
+    this.#createList.assertNoFailures();
+    this.#sendMail.assertNoFailures();
   }
 }
