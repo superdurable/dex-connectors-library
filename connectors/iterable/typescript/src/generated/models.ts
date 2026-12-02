@@ -64,10 +64,68 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetUserInput selects a user by a non-secret email address. */
-export interface GetUserInput {
-  /** Email is the user's email in an Iterable email-based or hybrid project. */
-  "email": string;
+/** TrackEventInput identifies a user and supplies one custom event with non-secret data. */
+export interface TrackEventInput {
+  /** EventName is the non-empty event name configured in Iterable. */
+  "eventName": string;
+  /** Email identifies an email-based or hybrid project user. */
+  "email"?: string | undefined;
+  /** UserID identifies a user ID-based or hybrid project user. */
+  "userId"?: string | undefined;
+  /** DataFields contains non-secret event properties. */
+  "dataFields"?: { [key: string]: unknown | null } | undefined;
+  /** CreatedAt is an optional Unix timestamp in seconds. */
+  "createdAt"?: number | undefined;
+  /** CampaignID is an optional positive campaign ID for attribution. */
+  "campaignId"?: number | undefined;
+}
+/** UserWriteResult records Iterable's acceptance without exposing profile data. */
+export interface UserWriteResult {
+  /** Accepted is true when Iterable accepted the write. */
+  "accepted": boolean;
+}
+/** SubscribeUserToListInput selects a static list and one user. */
+export interface SubscribeUserToListInput {
+  /** ListID is the positive numeric ID shown under Audience > Lists. */
+  "listId": number;
+  /** Email identifies an email-based or hybrid project user. */
+  "email"?: string | undefined;
+  /** UserID identifies a user ID-based or hybrid project user. */
+  "userId"?: string | undefined;
+}
+/** UnsubscribeUserFromListInput selects a static list and one user. */
+export interface UnsubscribeUserFromListInput {
+  /** ListID is the positive numeric ID shown under Audience > Lists. */
+  "listId": number;
+  /** Email identifies an email-based or hybrid project user. */
+  "email"?: string | undefined;
+  /** UserID identifies a user ID-based or hybrid project user. */
+  "userId"?: string | undefined;
+  /** CampaignID optionally attributes the unsubscribe to a positive campaign ID. */
+  "campaignId"?: number | undefined;
+  /** ChannelUnsubscribe also removes channel-level consent when true. */
+  "channelUnsubscribe"?: boolean | undefined;
+}
+/** UpsertUserInput identifies an Iterable user and supplies non-secret profile fields. */
+export interface UpsertUserInput {
+  /** Email identifies an email-based or hybrid project user; use either Email or UserID. */
+  "email"?: string | undefined;
+  /** UserID identifies a user ID-based project user; use either Email or UserID. */
+  "userId"?: string | undefined;
+  /** DataFields contains non-secret profile properties to create or update. */
+  "dataFields"?: { [key: string]: unknown | null } | undefined;
+}
+/** DeleteUserInput identifies a user by exactly one of email or user ID. */
+export interface DeleteUserInput {
+  /** Email is the email of a user in an email-based or hybrid project. */
+  "email"?: string | undefined;
+  /** UserID is the stable ID of a user in a user ID-based or hybrid project. */
+  "userId"?: string | undefined;
+}
+/** GetUserByIDInput selects a user by their stable Iterable user ID. */
+export interface GetUserByIDInput {
+  /** UserID is the ID shown on the user's Iterable profile. */
+  "userId": string;
 }
 /** UserIdentity excludes arbitrary profile data fields. */
 export interface UserIdentity {
@@ -76,14 +134,68 @@ export interface UserIdentity {
   /** UserID is Iterable's optional stable user identifier. */
   "userId": string;
 }
+/** GetUserInput selects a user by a non-secret email address. */
+export interface GetUserInput {
+  /** Email is the user's email in an Iterable email-based or hybrid project. */
+  "email": string;
+}
 
-/** Runtime validator for GetUserInput. */
-export const GetUserInputSchema = z.strictObject({
-  "email": z.string(),
-}) satisfies z.ZodType<GetUserInput>;
+/** Runtime validator for TrackEventInput. */
+export const TrackEventInputSchema = z.strictObject({
+  "eventName": z.string(),
+  "email": z.string().optional(),
+  "userId": z.string().optional(),
+  "dataFields": z.record(z.string(), z.unknown().nullable()).optional(),
+  "createdAt": z.number().int().optional(),
+  "campaignId": z.number().int().optional(),
+}) satisfies z.ZodType<TrackEventInput>;
+
+/** Runtime validator for UserWriteResult. */
+export const UserWriteResultSchema = z.strictObject({
+  "accepted": z.boolean(),
+}) satisfies z.ZodType<UserWriteResult>;
+
+/** Runtime validator for SubscribeUserToListInput. */
+export const SubscribeUserToListInputSchema = z.strictObject({
+  "listId": z.number().int(),
+  "email": z.string().optional(),
+  "userId": z.string().optional(),
+}) satisfies z.ZodType<SubscribeUserToListInput>;
+
+/** Runtime validator for UnsubscribeUserFromListInput. */
+export const UnsubscribeUserFromListInputSchema = z.strictObject({
+  "listId": z.number().int(),
+  "email": z.string().optional(),
+  "userId": z.string().optional(),
+  "campaignId": z.number().int().optional(),
+  "channelUnsubscribe": z.boolean().optional(),
+}) satisfies z.ZodType<UnsubscribeUserFromListInput>;
+
+/** Runtime validator for UpsertUserInput. */
+export const UpsertUserInputSchema = z.strictObject({
+  "email": z.string().optional(),
+  "userId": z.string().optional(),
+  "dataFields": z.record(z.string(), z.unknown().nullable()).optional(),
+}) satisfies z.ZodType<UpsertUserInput>;
+
+/** Runtime validator for DeleteUserInput. */
+export const DeleteUserInputSchema = z.strictObject({
+  "email": z.string().optional(),
+  "userId": z.string().optional(),
+}) satisfies z.ZodType<DeleteUserInput>;
+
+/** Runtime validator for GetUserByIDInput. */
+export const GetUserByIDInputSchema = z.strictObject({
+  "userId": z.string(),
+}) satisfies z.ZodType<GetUserByIDInput>;
 
 /** Runtime validator for UserIdentity. */
 export const UserIdentitySchema = z.strictObject({
   "email": z.string(),
   "userId": z.string(),
 }) satisfies z.ZodType<UserIdentity>;
+
+/** Runtime validator for GetUserInput. */
+export const GetUserInputSchema = z.strictObject({
+  "email": z.string(),
+}) satisfies z.ZodType<GetUserInput>;

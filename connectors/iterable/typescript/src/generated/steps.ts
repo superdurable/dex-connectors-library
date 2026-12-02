@@ -2,10 +2,199 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetUserInput, UserIdentity } from './models.js';
+import type { TrackEventInput, UserWriteResult, SubscribeUserToListInput, UnsubscribeUserFromListInput, UpsertUserInput, DeleteUserInput, GetUserByIDInput, UserIdentity, GetUserInput } from './models.js';
+
+/** Configuration for the trackEvent connector Step. */
+export interface TrackEventStepConfig<StepInput, OperationInput = TrackEventInput, OperationOutput = UserWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ trackEvent(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Iterable accepted the event. */
+  tracked: StepTarget<MutationResult<OperationOutput>>;
+  /** Iterable conclusively rejected the event. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the trackEvent Step from a named connection. */
+export function newTrackEventStep<StepInput, OperationInput = TrackEventInput, OperationOutput = UserWriteResult>(configuration: TrackEventStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, tracked, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.trackEvent(), connection: connection.reference, branches: [
+    goToBranch("tracked", tracked),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the subscribeUserToList connector Step. */
+export interface SubscribeUserToListStepConfig<StepInput, OperationInput = SubscribeUserToListInput, OperationOutput = UserWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ subscribeUserToList(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Iterable accepted the list subscription. */
+  subscribed: StepTarget<MutationResult<OperationOutput>>;
+  /** Iterable conclusively rejected the subscription. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the subscribeUserToList Step from a named connection. */
+export function newSubscribeUserToListStep<StepInput, OperationInput = SubscribeUserToListInput, OperationOutput = UserWriteResult>(configuration: SubscribeUserToListStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, subscribed, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.subscribeUserToList(), connection: connection.reference, branches: [
+    goToBranch("subscribed", subscribed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the unsubscribeUserFromList connector Step. */
+export interface UnsubscribeUserFromListStepConfig<StepInput, OperationInput = UnsubscribeUserFromListInput, OperationOutput = UserWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ unsubscribeUserFromList(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Iterable accepted the list unsubscription. */
+  unsubscribed: StepTarget<MutationResult<OperationOutput>>;
+  /** Iterable conclusively rejected the unsubscription. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the unsubscribeUserFromList Step from a named connection. */
+export function newUnsubscribeUserFromListStep<StepInput, OperationInput = UnsubscribeUserFromListInput, OperationOutput = UserWriteResult>(configuration: UnsubscribeUserFromListStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, unsubscribed, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.unsubscribeUserFromList(), connection: connection.reference, branches: [
+    goToBranch("unsubscribed", unsubscribed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the upsertUser connector Step. */
+export interface UpsertUserStepConfig<StepInput, OperationInput = UpsertUserInput, OperationOutput = UserWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ upsertUser(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Iterable accepted the user update. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** Iterable conclusively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the upsertUser Step from a named connection. */
+export function newUpsertUserStep<StepInput, OperationInput = UpsertUserInput, OperationOutput = UserWriteResult>(configuration: UpsertUserStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.upsertUser(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteUser connector Step. */
+export interface DeleteUserStepConfig<StepInput, OperationInput = DeleteUserInput, OperationOutput = UserWriteResult> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteUser(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Iterable accepted the deletion. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Iterable did not find the user. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Iterable conclusively rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Retired; unconfirmed successful writes retry. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteUser Step from a named connection. */
+export function newDeleteUserStep<StepInput, OperationInput = DeleteUserInput, OperationOutput = UserWriteResult>(configuration: DeleteUserStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteUser(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getUserByID connector Step. */
+export interface GetUserByIDStepConfig<StepInput, OperationInput = GetUserByIDInput, OperationOutput = UserIdentity> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getUserByID(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Iterable returned the user. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Iterable did not expose the user. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Iterable conclusively rejected the lookup. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Iterable returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getUserByID Step from a named connection. */
+export function newGetUserByIDStep<StepInput, OperationInput = GetUserByIDInput, OperationOutput = UserIdentity>(configuration: GetUserByIDStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getUserByID(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
 
 /** Configuration for the getUser connector Step. */
 export interface GetUserStepConfig<StepInput, OperationInput = GetUserInput, OperationOutput = UserIdentity> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {

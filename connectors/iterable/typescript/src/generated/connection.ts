@@ -2,13 +2,25 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetUserInput, UserIdentity } from './models.js';
+import type { TrackEventInput, UserWriteResult, SubscribeUserToListInput, UnsubscribeUserFromListInput, UpsertUserInput, DeleteUserInput, GetUserByIDInput, UserIdentity, GetUserInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke trackEvent through this connection. */
+  trackEvent(): Mutation<TrackEventInput, UserWriteResult>;
+  /** Invoke subscribeUserToList through this connection. */
+  subscribeUserToList(): Mutation<SubscribeUserToListInput, UserWriteResult>;
+  /** Invoke unsubscribeUserFromList through this connection. */
+  unsubscribeUserFromList(): Mutation<UnsubscribeUserFromListInput, UserWriteResult>;
+  /** Invoke upsertUser through this connection. */
+  upsertUser(): Mutation<UpsertUserInput, UserWriteResult>;
+  /** Invoke deleteUser through this connection. */
+  deleteUser(): Mutation<DeleteUserInput, UserWriteResult>;
+  /** Invoke getUserByID through this connection. */
+  getUserByID(): Query<GetUserByIDInput, UserIdentity>;
   /** Invoke getUser through this connection. */
   getUser(): Query<GetUserInput, UserIdentity>;
 }

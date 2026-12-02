@@ -2,22 +2,160 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetUserInput, UserIdentity } from './models.js';
-import { GetUserInputSchema, UserIdentitySchema } from './models.js';
-import { ProviderID, GetUserDefinition } from './definitions.js';
+import type { TrackEventInput, UserWriteResult, SubscribeUserToListInput, UnsubscribeUserFromListInput, UpsertUserInput, DeleteUserInput, GetUserByIDInput, UserIdentity, GetUserInput } from './models.js';
+import { TrackEventInputSchema, UserWriteResultSchema, SubscribeUserToListInputSchema, UnsubscribeUserFromListInputSchema, UpsertUserInputSchema, DeleteUserInputSchema, GetUserByIDInputSchema, UserIdentitySchema, GetUserInputSchema } from './models.js';
+import { ProviderID, TrackEventDefinition, SubscribeUserToListDefinition, UnsubscribeUserFromListDefinition, UpsertUserDefinition, DeleteUserDefinition, GetUserByIDDefinition, GetUserDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetUserInput in scripted cases. */
-export const emptyGetUserInput: GetUserInput = GetUserInputSchema.parse({
-  "email": '',
+/** Go zero value for TrackEventInput in scripted cases. */
+export const emptyTrackEventInput: TrackEventInput = TrackEventInputSchema.parse({
+  "eventName": '',
+});
+/** Go zero value for UserWriteResult in scripted cases. */
+export const emptyUserWriteResult: UserWriteResult = UserWriteResultSchema.parse({
+  "accepted": false,
+});
+/** Go zero value for SubscribeUserToListInput in scripted cases. */
+export const emptySubscribeUserToListInput: SubscribeUserToListInput = SubscribeUserToListInputSchema.parse({
+  "listId": 0,
+});
+/** Go zero value for UnsubscribeUserFromListInput in scripted cases. */
+export const emptyUnsubscribeUserFromListInput: UnsubscribeUserFromListInput = UnsubscribeUserFromListInputSchema.parse({
+  "listId": 0,
+});
+/** Go zero value for UpsertUserInput in scripted cases. */
+export const emptyUpsertUserInput: UpsertUserInput = UpsertUserInputSchema.parse({
+});
+/** Go zero value for DeleteUserInput in scripted cases. */
+export const emptyDeleteUserInput: DeleteUserInput = DeleteUserInputSchema.parse({
+});
+/** Go zero value for GetUserByIDInput in scripted cases. */
+export const emptyGetUserByIDInput: GetUserByIDInput = GetUserByIDInputSchema.parse({
+  "userId": '',
 });
 /** Go zero value for UserIdentity in scripted cases. */
 export const emptyUserIdentity: UserIdentity = UserIdentitySchema.parse({
   "email": '',
   "userId": '',
 });
+/** Go zero value for GetUserInput in scripted cases. */
+export const emptyGetUserInput: GetUserInput = GetUserInputSchema.parse({
+  "email": '',
+});
+
+/** Script the tracked branch. */
+export function trackEventTracked(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("tracked", value, failure); }
+/** Script the providerRejected branch. */
+export function trackEventProviderRejected(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function trackEventInvalidResponse(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function trackEventDefect(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of trackEvent. */
+export function trackEventRetry(failure: Failure, retryAfterMs = 0): Case<UserWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario trackedDefault for trackEvent. */
+export function trackEventTrackedDefault(): Case<UserWriteResult> {
+  const value = UserWriteResultSchema.parse({"accepted":true});
+  return branchCase("tracked", value);
+}
+/** Default trackEvent scenario. */
+export function trackEventDefault(): Case<UserWriteResult> { return trackEventTrackedDefault(); }
+
+/** Script the subscribed branch. */
+export function subscribeUserToListSubscribed(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("subscribed", value, failure); }
+/** Script the providerRejected branch. */
+export function subscribeUserToListProviderRejected(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function subscribeUserToListInvalidResponse(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function subscribeUserToListDefect(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of subscribeUserToList. */
+export function subscribeUserToListRetry(failure: Failure, retryAfterMs = 0): Case<UserWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario subscribedDefault for subscribeUserToList. */
+export function subscribeUserToListSubscribedDefault(): Case<UserWriteResult> {
+  const value = UserWriteResultSchema.parse({"accepted":true});
+  return branchCase("subscribed", value);
+}
+/** Default subscribeUserToList scenario. */
+export function subscribeUserToListDefault(): Case<UserWriteResult> { return subscribeUserToListSubscribedDefault(); }
+
+/** Script the unsubscribed branch. */
+export function unsubscribeUserFromListUnsubscribed(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("unsubscribed", value, failure); }
+/** Script the providerRejected branch. */
+export function unsubscribeUserFromListProviderRejected(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function unsubscribeUserFromListInvalidResponse(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function unsubscribeUserFromListDefect(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of unsubscribeUserFromList. */
+export function unsubscribeUserFromListRetry(failure: Failure, retryAfterMs = 0): Case<UserWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario unsubscribedDefault for unsubscribeUserFromList. */
+export function unsubscribeUserFromListUnsubscribedDefault(): Case<UserWriteResult> {
+  const value = UserWriteResultSchema.parse({"accepted":true});
+  return branchCase("unsubscribed", value);
+}
+/** Default unsubscribeUserFromList scenario. */
+export function unsubscribeUserFromListDefault(): Case<UserWriteResult> { return unsubscribeUserFromListUnsubscribedDefault(); }
+
+/** Script the updated branch. */
+export function upsertUserUpdated(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function upsertUserProviderRejected(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function upsertUserInvalidResponse(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function upsertUserDefect(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of upsertUser. */
+export function upsertUserRetry(failure: Failure, retryAfterMs = 0): Case<UserWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for upsertUser. */
+export function upsertUserUpdatedDefault(): Case<UserWriteResult> {
+  const value = UserWriteResultSchema.parse({"accepted":true});
+  return branchCase("updated", value);
+}
+/** Default upsertUser scenario. */
+export function upsertUserDefault(): Case<UserWriteResult> { return upsertUserUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteUserDeleted(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteUserNotFound(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteUserProviderRejected(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteUserInvalidResponse(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteUserDefect(value: UserWriteResult, failure?: Failure): Case<UserWriteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteUser. */
+export function deleteUserRetry(failure: Failure, retryAfterMs = 0): Case<UserWriteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteUser. */
+export function deleteUserDeletedDefault(): Case<UserWriteResult> {
+  const value = UserWriteResultSchema.parse({"accepted":true});
+  return branchCase("deleted", value);
+}
+/** Default deleteUser scenario. */
+export function deleteUserDefault(): Case<UserWriteResult> { return deleteUserDeletedDefault(); }
+
+/** Script the found branch. */
+export function getUserByIDFound(value: UserIdentity, failure?: Failure): Case<UserIdentity> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getUserByIDNotFound(value: UserIdentity, failure?: Failure): Case<UserIdentity> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getUserByIDProviderRejected(value: UserIdentity, failure?: Failure): Case<UserIdentity> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getUserByIDInvalidResponse(value: UserIdentity, failure?: Failure): Case<UserIdentity> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getUserByIDDefect(value: UserIdentity, failure?: Failure): Case<UserIdentity> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getUserByID. */
+export function getUserByIDRetry(failure: Failure, retryAfterMs = 0): Case<UserIdentity> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getUserByID. */
+export function getUserByIDFoundDefault(): Case<UserIdentity> {
+  const value = UserIdentitySchema.parse({"email":"user@example.com","userId":"example-user-id"});
+  return branchCase("found", value);
+}
+/** Default getUserByID scenario. */
+export function getUserByIDDefault(): Case<UserIdentity> { return getUserByIDFoundDefault(); }
 
 /** Script the found branch. */
 export function getUserFound(value: UserIdentity, failure?: Failure): Case<UserIdentity> { return branchCase("found", value, failure); }
@@ -41,17 +179,41 @@ export function getUserDefault(): Case<UserIdentity> { return getUserFoundDefaul
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #trackEvent: MockMutation<TrackEventInput, UserWriteResult>;
+  readonly #subscribeUserToList: MockMutation<SubscribeUserToListInput, UserWriteResult>;
+  readonly #unsubscribeUserFromList: MockMutation<UnsubscribeUserFromListInput, UserWriteResult>;
+  readonly #upsertUser: MockMutation<UpsertUserInput, UserWriteResult>;
+  readonly #deleteUser: MockMutation<DeleteUserInput, UserWriteResult>;
+  readonly #getUserByID: MockQuery<GetUserByIDInput, UserIdentity>;
   readonly #getUser: MockQuery<GetUserInput, UserIdentity>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#trackEvent = newMutation<TrackEventInput, UserWriteResult>(TrackEventDefinition).default(trackEventDefault());
+    this.#subscribeUserToList = newMutation<SubscribeUserToListInput, UserWriteResult>(SubscribeUserToListDefinition).default(subscribeUserToListDefault());
+    this.#unsubscribeUserFromList = newMutation<UnsubscribeUserFromListInput, UserWriteResult>(UnsubscribeUserFromListDefinition).default(unsubscribeUserFromListDefault());
+    this.#upsertUser = newMutation<UpsertUserInput, UserWriteResult>(UpsertUserDefinition).default(upsertUserDefault());
+    this.#deleteUser = newMutation<DeleteUserInput, UserWriteResult>(DeleteUserDefinition).default(deleteUserDefault());
+    this.#getUserByID = newQuery<GetUserByIDInput, UserIdentity>(GetUserByIDDefinition).default(getUserByIDDefault());
     this.#getUser = newQuery<GetUserInput, UserIdentity>(GetUserDefinition).default(getUserDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  trackEvent(): MockMutation<TrackEventInput, UserWriteResult> { return this.#trackEvent; }
+  subscribeUserToList(): MockMutation<SubscribeUserToListInput, UserWriteResult> { return this.#subscribeUserToList; }
+  unsubscribeUserFromList(): MockMutation<UnsubscribeUserFromListInput, UserWriteResult> { return this.#unsubscribeUserFromList; }
+  upsertUser(): MockMutation<UpsertUserInput, UserWriteResult> { return this.#upsertUser; }
+  deleteUser(): MockMutation<DeleteUserInput, UserWriteResult> { return this.#deleteUser; }
+  getUserByID(): MockQuery<GetUserByIDInput, UserIdentity> { return this.#getUserByID; }
   getUser(): MockQuery<GetUserInput, UserIdentity> { return this.#getUser; }
   assertNoFailures(): void {
+    this.#trackEvent.assertNoFailures();
+    this.#subscribeUserToList.assertNoFailures();
+    this.#unsubscribeUserFromList.assertNoFailures();
+    this.#upsertUser.assertNoFailures();
+    this.#deleteUser.assertNoFailures();
+    this.#getUserByID.assertNoFailures();
     this.#getUser.assertNoFailures();
   }
 }

@@ -7,12 +7,21 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, UserInspectionFlow } from './flow.js';
+import { GetUserByIDFlow, TrackEventFlow, SubscribeUserToListFlow, UnsubscribeUserFromListFlow, UpsertUserFlow, DeleteUserFlow } from './operations.js';
 
 /** Serve the user inspection Flow with its static project connection. */
 export async function runIterableWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new UserInspectionFlow(connection)]);
+  const registry = new Registry([
+    new UserInspectionFlow(connection),
+    new GetUserByIDFlow(connection),
+    new TrackEventFlow(connection),
+    new SubscribeUserToListFlow(connection),
+    new UnsubscribeUserFromListFlow(connection),
+    new UpsertUserFlow(connection),
+    new DeleteUserFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-iterable-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

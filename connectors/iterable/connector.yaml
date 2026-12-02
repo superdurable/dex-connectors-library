@@ -11,14 +11,14 @@ spec:
   provider: iterable
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-iterable
-      operations: [getUser]
+      operations: [getUser, getUserByID, trackEvent, subscribeUserToList, unsubscribeUserFromList, upsertUser, deleteUser]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-iterable"
-      operations: [getUser]
+      operations: [getUser, getUserByID, trackEvent, subscribeUserToList, unsubscribeUserFromList, upsertUser, deleteUser]
       triggers: []
   codegen:
     go:

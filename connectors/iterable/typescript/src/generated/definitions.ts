@@ -2,12 +2,199 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "iterable";
 /** Provider identity for named connections. */
 export const ProviderID = "iterable";
+
+/** Branch IDs for trackEvent. */
+export const TrackEventBranch = {
+  Tracked: "tracked",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Iterable accepted the event. */
+export const TrackEventBranchTracked = TrackEventBranch.Tracked;
+/** Iterable conclusively rejected the event. */
+export const TrackEventBranchProviderRejected = TrackEventBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const TrackEventBranchInvalidResponse = TrackEventBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const TrackEventBranchDefect = TrackEventBranch.Defect;
+/** Manifest definition for trackEvent. */
+export const TrackEventDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "trackEvent" },
+  branches: [
+    { id: "tracked", description: "Iterable accepted the event." },
+    { id: "providerRejected", description: "Iterable conclusively rejected the event.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for trackEvent. */
+export const TrackEventMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for subscribeUserToList. */
+export const SubscribeUserToListBranch = {
+  Subscribed: "subscribed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Iterable accepted the list subscription. */
+export const SubscribeUserToListBranchSubscribed = SubscribeUserToListBranch.Subscribed;
+/** Iterable conclusively rejected the subscription. */
+export const SubscribeUserToListBranchProviderRejected = SubscribeUserToListBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const SubscribeUserToListBranchInvalidResponse = SubscribeUserToListBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const SubscribeUserToListBranchDefect = SubscribeUserToListBranch.Defect;
+/** Manifest definition for subscribeUserToList. */
+export const SubscribeUserToListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "subscribeUserToList" },
+  branches: [
+    { id: "subscribed", description: "Iterable accepted the list subscription." },
+    { id: "providerRejected", description: "Iterable conclusively rejected the subscription.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for subscribeUserToList. */
+export const SubscribeUserToListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for unsubscribeUserFromList. */
+export const UnsubscribeUserFromListBranch = {
+  Unsubscribed: "unsubscribed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Iterable accepted the list unsubscription. */
+export const UnsubscribeUserFromListBranchUnsubscribed = UnsubscribeUserFromListBranch.Unsubscribed;
+/** Iterable conclusively rejected the unsubscription. */
+export const UnsubscribeUserFromListBranchProviderRejected = UnsubscribeUserFromListBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UnsubscribeUserFromListBranchInvalidResponse = UnsubscribeUserFromListBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UnsubscribeUserFromListBranchDefect = UnsubscribeUserFromListBranch.Defect;
+/** Manifest definition for unsubscribeUserFromList. */
+export const UnsubscribeUserFromListDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "unsubscribeUserFromList" },
+  branches: [
+    { id: "unsubscribed", description: "Iterable accepted the list unsubscription." },
+    { id: "providerRejected", description: "Iterable conclusively rejected the unsubscription.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for unsubscribeUserFromList. */
+export const UnsubscribeUserFromListMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for upsertUser. */
+export const UpsertUserBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Iterable accepted the user update. */
+export const UpsertUserBranchUpdated = UpsertUserBranch.Updated;
+/** Iterable conclusively rejected the update. */
+export const UpsertUserBranchProviderRejected = UpsertUserBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const UpsertUserBranchInvalidResponse = UpsertUserBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpsertUserBranchDefect = UpsertUserBranch.Defect;
+/** Manifest definition for upsertUser. */
+export const UpsertUserDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "upsertUser" },
+  branches: [
+    { id: "updated", description: "Iterable accepted the user update." },
+    { id: "providerRejected", description: "Iterable conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for upsertUser. */
+export const UpsertUserMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteUser. */
+export const DeleteUserBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Iterable accepted the deletion. */
+export const DeleteUserBranchDeleted = DeleteUserBranch.Deleted;
+/** Iterable did not find the user. */
+export const DeleteUserBranchNotFound = DeleteUserBranch.NotFound;
+/** Iterable conclusively rejected the deletion. */
+export const DeleteUserBranchProviderRejected = DeleteUserBranch.ProviderRejected;
+/** Retired; unconfirmed successful writes retry. */
+export const DeleteUserBranchInvalidResponse = DeleteUserBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const DeleteUserBranchDefect = DeleteUserBranch.Defect;
+/** Manifest definition for deleteUser. */
+export const DeleteUserDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteUser" },
+  branches: [
+    { id: "deleted", description: "Iterable accepted the deletion." },
+    { id: "notFound", description: "Iterable did not find the user.", optional: true },
+    { id: "providerRejected", description: "Iterable conclusively rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Retired; unconfirmed successful writes retry.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteUser. */
+export const DeleteUserMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getUserByID. */
+export const GetUserByIDBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Iterable returned the user. */
+export const GetUserByIDBranchFound = GetUserByIDBranch.Found;
+/** Iterable did not expose the user. */
+export const GetUserByIDBranchNotFound = GetUserByIDBranch.NotFound;
+/** Iterable conclusively rejected the lookup. */
+export const GetUserByIDBranchProviderRejected = GetUserByIDBranch.ProviderRejected;
+/** Iterable returned malformed or oversized JSON. */
+export const GetUserByIDBranchInvalidResponse = GetUserByIDBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetUserByIDBranchDefect = GetUserByIDBranch.Defect;
+/** Manifest definition for getUserByID. */
+export const GetUserByIDDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getUserByID" },
+  branches: [
+    { id: "found", description: "Iterable returned the user." },
+    { id: "notFound", description: "Iterable did not expose the user.", optional: true },
+    { id: "providerRejected", description: "Iterable conclusively rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Iterable returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getUserByID. */
+export const GetUserByIDMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
 /** Branch IDs for getUser. */
 export const GetUserBranch = {

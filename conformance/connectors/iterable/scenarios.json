@@ -1412,6 +1412,171 @@
       "callId": "3ca1a97b-4a35-5ae6-ab98-914c772290bc",
       "exchanges": [
         {
+          "body": "{\"error\":\"not accepted\",\"data\":{}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events/track",
+          "requestBody": {
+            "campaignId": 123,
+            "createdAt": 1700000000,
+            "dataFields": {
+              "source": "site"
+            },
+            "email": "user@example.com",
+            "eventName": "Signup",
+            "id": "3ca1a97b-4a35-5ae6-ab98-914c772290bc"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "sample-iterable-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "PROVIDER_REJECTION",
+        "output": {
+          "accepted": false
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3ca1a97b-4a35-5ae6-ab98-914c772290bc",
+      "input": {
+        "campaignId": 123,
+        "createdAt": 1700000000,
+        "dataFields": {
+          "source": "site"
+        },
+        "email": "user@example.com",
+        "eventName": "Signup"
+      },
+      "name": "trackEvent-refusalWithEmptyData",
+      "operation": "trackEvent"
+    },
+    {
+      "callId": "3ca1a97b-4a35-5ae6-ab98-914c772290bc",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"not accepted\",\"data\":{ }}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events/track",
+          "requestBody": {
+            "campaignId": 123,
+            "createdAt": 1700000000,
+            "dataFields": {
+              "source": "site"
+            },
+            "email": "user@example.com",
+            "eventName": "Signup",
+            "id": "3ca1a97b-4a35-5ae6-ab98-914c772290bc"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "sample-iterable-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3ca1a97b-4a35-5ae6-ab98-914c772290bc",
+      "input": {
+        "campaignId": 123,
+        "createdAt": 1700000000,
+        "dataFields": {
+          "source": "site"
+        },
+        "email": "user@example.com",
+        "eventName": "Signup"
+      },
+      "name": "trackEvent-ambiguousRefusalWithData",
+      "operation": "trackEvent"
+    },
+    {
+      "callId": "3ca1a97b-4a35-5ae6-ab98-914c772290bc",
+      "exchanges": [
+        {
+          "body": "{\"error\":\"request not accepted\",\"accepted\":true}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/events/track",
+          "requestBody": {
+            "campaignId": 123,
+            "createdAt": 1700000000,
+            "dataFields": {
+              "source": "site"
+            },
+            "email": "user@example.com",
+            "eventName": "Signup",
+            "id": "3ca1a97b-4a35-5ae6-ab98-914c772290bc"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "sample-iterable-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 400
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3ca1a97b-4a35-5ae6-ab98-914c772290bc",
+      "input": {
+        "campaignId": 123,
+        "createdAt": 1700000000,
+        "dataFields": {
+          "source": "site"
+        },
+        "email": "user@example.com",
+        "eventName": "Signup"
+      },
+      "name": "trackEvent-contradictoryRefusal",
+      "operation": "trackEvent"
+    },
+    {
+      "callId": "3ca1a97b-4a35-5ae6-ab98-914c772290bc",
+      "exchanges": [
+        {
           "body": "{}",
           "headers": {},
           "keyMode": "absent",
@@ -1845,6 +2010,53 @@
     },
     {
       "callId": "c4edd5aa-0825-59a1-b14d-8ab04f20668d",
+      "exchanges": [
+        {
+          "body": "{\"successCount\":1.0,\"failCount\":0}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/lists/subscribe",
+          "requestBody": {
+            "listId": 123,
+            "subscribers": [
+              {
+                "email": "user@example.com"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "sample-iterable-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c4edd5aa-0825-59a1-b14d-8ab04f20668d",
+      "input": {
+        "email": "user@example.com",
+        "listId": 123
+      },
+      "name": "subscribeUserToList-fractionalCounts",
+      "operation": "subscribeUserToList"
+    },
+    {
+      "callId": "c4edd5aa-0825-59a1-b14d-8ab04f20668d",
       "exchanges": [],
       "expected": {
         "branch": "defect",
@@ -2211,6 +2423,57 @@
         "listId": 123
       },
       "name": "unsubscribeUserFromList-invalidResponse",
+      "operation": "unsubscribeUserFromList"
+    },
+    {
+      "callId": "acc55b66-6c29-5270-af53-09b5cda06901",
+      "exchanges": [
+        {
+          "body": "{\"successCount\":1,\"failCount\":1}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/lists/unsubscribe",
+          "requestBody": {
+            "campaignId": 456,
+            "channelUnsubscribe": true,
+            "listId": 123,
+            "subscribers": [
+              {
+                "email": "user@example.com"
+              }
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Api-Key": [
+              "sample-iterable-api-key"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "acc55b66-6c29-5270-af53-09b5cda06901",
+      "input": {
+        "campaignId": 456,
+        "channelUnsubscribe": true,
+        "email": "user@example.com",
+        "listId": 123
+      },
+      "name": "unsubscribeUserFromList-mixedCounts",
       "operation": "unsubscribeUserFromList"
     },
     {
