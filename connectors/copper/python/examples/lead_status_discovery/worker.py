@@ -12,7 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.copper import new_project_connection
 
-from . import operations
+from . import operations, safe_flows
 from .flow import CONNECTION_NAME, LeadStatusDiscoveryFlow
 
 
@@ -39,6 +39,18 @@ async def run_worker() -> None:
                 operations.ListOpportunitiesFlow(connection),
                 operations.GetOpportunityFlow(connection),
                 operations.ListLeadsFlow(connection),
+                safe_flows.UpdateCompanyFlow(connection),
+                safe_flows.DeleteCompanyFlow(connection),
+                safe_flows.UpdatePersonFlow(connection),
+                safe_flows.DeletePersonFlow(connection),
+                safe_flows.UpdateTaskFlow(connection),
+                safe_flows.DeleteTaskFlow(connection),
+                safe_flows.UpdateProjectFlow(connection),
+                safe_flows.DeleteProjectFlow(connection),
+                safe_flows.UpdateOpportunityFlow(connection),
+                safe_flows.DeleteOpportunityFlow(connection),
+                safe_flows.UpdateLeadFlow(connection),
+                safe_flows.DeleteLeadFlow(connection),
             ],
             allow_async_handlers=True,
         )

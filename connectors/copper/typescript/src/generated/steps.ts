@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetCompanyInput, CompanyMetadata, ListCompaniesInput, CompaniesPage, GetPersonInput, PersonMetadata, ListPeopleInput, PeoplePage, ListCustomerSourcesInput, CustomerSourcesList, ListLeadStatusesInput, LeadStatusesList, ListUsersInput, UsersPage, ListTasksInput, TasksPage, GetTaskInput, TaskMetadata, ListProjectsInput, ProjectsPage, GetProjectInput, ProjectMetadata, ListOpportunitiesInput, OpportunitiesPage, GetOpportunityInput, OpportunityMetadata, ListLeadsInput, LeadsPage, GetLeadInput, LeadMetadata } from './models.js';
+import type { GetCompanyInput, CompanyMetadata, ListCompaniesInput, CompaniesPage, UpdateCompanyInput, DeleteCompanyInput, DeleteCompanyOutput, GetPersonInput, PersonMetadata, ListPeopleInput, PeoplePage, UpdatePersonInput, DeletePersonInput, DeletePersonOutput, ListCustomerSourcesInput, CustomerSourcesList, ListLeadStatusesInput, LeadStatusesList, ListUsersInput, UsersPage, ListTasksInput, TasksPage, UpdateTaskInput, TaskMetadata, DeleteTaskInput, DeleteTaskOutput, GetTaskInput, ListProjectsInput, ProjectsPage, UpdateProjectInput, ProjectMetadata, DeleteProjectInput, DeleteProjectOutput, GetProjectInput, ListOpportunitiesInput, OpportunitiesPage, UpdateOpportunityInput, OpportunityMetadata, DeleteOpportunityInput, DeleteOpportunityOutput, GetOpportunityInput, ListLeadsInput, LeadsPage, UpdateLeadInput, LeadMetadata, DeleteLeadInput, DeleteLeadOutput, GetLeadInput } from './models.js';
 
 /** Configuration for the getCompany connector Step. */
 export interface GetCompanyStepConfig<StepInput, OperationInput = GetCompanyInput, OperationOutput = CompanyMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -66,6 +66,68 @@ export function newListCompaniesStep<StepInput, OperationInput = ListCompaniesIn
   ] });
 }
 
+/** Configuration for the updateCompany connector Step. */
+export interface UpdateCompanyStepConfig<StepInput, OperationInput = UpdateCompanyInput, OperationOutput = CompanyMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateCompany(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper updated the company. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** No company matches the ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateCompany Step from a named connection. */
+export function newUpdateCompanyStep<StepInput, OperationInput = UpdateCompanyInput, OperationOutput = CompanyMetadata>(configuration: UpdateCompanyStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateCompany(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteCompany connector Step. */
+export interface DeleteCompanyStepConfig<StepInput, OperationInput = DeleteCompanyInput, OperationOutput = DeleteCompanyOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteCompany(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper deleted the company. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** No company matches the ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteCompany Step from a named connection. */
+export function newDeleteCompanyStep<StepInput, OperationInput = DeleteCompanyInput, OperationOutput = DeleteCompanyOutput>(configuration: DeleteCompanyStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteCompany(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the getPerson connector Step. */
 export interface GetPersonStepConfig<StepInput, OperationInput = GetPersonInput, OperationOutput = PersonMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -121,6 +183,68 @@ export function newListPeopleStep<StepInput, OperationInput = ListPeopleInput, O
     goToBranch("listed", listed),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updatePerson connector Step. */
+export interface UpdatePersonStepConfig<StepInput, OperationInput = UpdatePersonInput, OperationOutput = PersonMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updatePerson(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper updated the person. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** No person matches the ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updatePerson Step from a named connection. */
+export function newUpdatePersonStep<StepInput, OperationInput = UpdatePersonInput, OperationOutput = PersonMetadata>(configuration: UpdatePersonStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updatePerson(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deletePerson connector Step. */
+export interface DeletePersonStepConfig<StepInput, OperationInput = DeletePersonInput, OperationOutput = DeletePersonOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deletePerson(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper deleted the person. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** No person matches the ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deletePerson Step from a named connection. */
+export function newDeletePersonStep<StepInput, OperationInput = DeletePersonInput, OperationOutput = DeletePersonOutput>(configuration: DeletePersonStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deletePerson(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }
@@ -237,6 +361,68 @@ export function newListTasksStep<StepInput, OperationInput = ListTasksInput, Ope
   ] });
 }
 
+/** Configuration for the updateTask connector Step. */
+export interface UpdateTaskStepConfig<StepInput, OperationInput = UpdateTaskInput, OperationOutput = TaskMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateTask(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper updated the task. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** No task matches the ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateTask Step from a named connection. */
+export function newUpdateTaskStep<StepInput, OperationInput = UpdateTaskInput, OperationOutput = TaskMetadata>(configuration: UpdateTaskStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateTask(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteTask connector Step. */
+export interface DeleteTaskStepConfig<StepInput, OperationInput = DeleteTaskInput, OperationOutput = DeleteTaskOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteTask(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper deleted the task. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** No task matches the ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteTask Step from a named connection. */
+export function newDeleteTaskStep<StepInput, OperationInput = DeleteTaskInput, OperationOutput = DeleteTaskOutput>(configuration: DeleteTaskStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteTask(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the getTask connector Step. */
 export interface GetTaskStepConfig<StepInput, OperationInput = GetTaskInput, OperationOutput = TaskMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -292,6 +478,68 @@ export function newListProjectsStep<StepInput, OperationInput = ListProjectsInpu
     goToBranch("listed", listed),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateProject connector Step. */
+export interface UpdateProjectStepConfig<StepInput, OperationInput = UpdateProjectInput, OperationOutput = ProjectMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateProject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper updated the project. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** No project matches the ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateProject Step from a named connection. */
+export function newUpdateProjectStep<StepInput, OperationInput = UpdateProjectInput, OperationOutput = ProjectMetadata>(configuration: UpdateProjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateProject(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteProject connector Step. */
+export interface DeleteProjectStepConfig<StepInput, OperationInput = DeleteProjectInput, OperationOutput = DeleteProjectOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteProject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper deleted the project. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** No project matches the ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteProject Step from a named connection. */
+export function newDeleteProjectStep<StepInput, OperationInput = DeleteProjectInput, OperationOutput = DeleteProjectOutput>(configuration: DeleteProjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteProject(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }
@@ -355,6 +603,68 @@ export function newListOpportunitiesStep<StepInput, OperationInput = ListOpportu
   ] });
 }
 
+/** Configuration for the updateOpportunity connector Step. */
+export interface UpdateOpportunityStepConfig<StepInput, OperationInput = UpdateOpportunityInput, OperationOutput = OpportunityMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateOpportunity(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper updated the opportunity. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** No opportunity matches the ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateOpportunity Step from a named connection. */
+export function newUpdateOpportunityStep<StepInput, OperationInput = UpdateOpportunityInput, OperationOutput = OpportunityMetadata>(configuration: UpdateOpportunityStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateOpportunity(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteOpportunity connector Step. */
+export interface DeleteOpportunityStepConfig<StepInput, OperationInput = DeleteOpportunityInput, OperationOutput = DeleteOpportunityOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteOpportunity(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper deleted the opportunity. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** No opportunity matches the ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteOpportunity Step from a named connection. */
+export function newDeleteOpportunityStep<StepInput, OperationInput = DeleteOpportunityInput, OperationOutput = DeleteOpportunityOutput>(configuration: DeleteOpportunityStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteOpportunity(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the getOpportunity connector Step. */
 export interface GetOpportunityStepConfig<StepInput, OperationInput = GetOpportunityInput, OperationOutput = OpportunityMetadata> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -410,6 +720,68 @@ export function newListLeadsStep<StepInput, OperationInput = ListLeadsInput, Ope
     goToBranch("listed", listed),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateLead connector Step. */
+export interface UpdateLeadStepConfig<StepInput, OperationInput = UpdateLeadInput, OperationOutput = LeadMetadata> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateLead(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper updated the lead. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** No lead matches the ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateLead Step from a named connection. */
+export function newUpdateLeadStep<StepInput, OperationInput = UpdateLeadInput, OperationOutput = LeadMetadata>(configuration: UpdateLeadStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateLead(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteLead connector Step. */
+export interface DeleteLeadStepConfig<StepInput, OperationInput = DeleteLeadInput, OperationOutput = DeleteLeadOutput> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteLead(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Copper deleted the lead. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** No lead matches the ID. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Copper rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Input or credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteLead Step from a named connection. */
+export function newDeleteLeadStep<StepInput, OperationInput = DeleteLeadInput, OperationOutput = DeleteLeadOutput>(configuration: DeleteLeadStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteLead(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

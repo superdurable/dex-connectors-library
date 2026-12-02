@@ -11,12 +11,12 @@ spec:
   languages:
     python:
       version: v0.2.0
-      operations: [getCompany, listCompanies, getPerson, listPeople, listCustomerSources, listLeadStatuses, listUsers, listTasks, getTask, listProjects, getProject, listOpportunities, getOpportunity, listLeads, getLead]
+      operations: [getCompany, listCompanies, updateCompany, deleteCompany, getPerson, listPeople, updatePerson, deletePerson, listCustomerSources, listLeadStatuses, listUsers, listTasks, updateTask, deleteTask, getTask, listProjects, updateProject, deleteProject, getProject, listOpportunities, updateOpportunity, deleteOpportunity, getOpportunity, listLeads, updateLead, deleteLead, getLead]
       triggers: []
     typescript:
       version: v0.2.0
       package: '@superdurable/connector-copper'
-      operations: [getCompany, listCompanies, getPerson, listPeople, listCustomerSources, listLeadStatuses, listUsers, listTasks, getTask, listProjects, getProject, listOpportunities, getOpportunity, listLeads, getLead]
+      operations: [getCompany, listCompanies, updateCompany, deleteCompany, getPerson, listPeople, updatePerson, deletePerson, listCustomerSources, listLeadStatuses, listUsers, listTasks, updateTask, deleteTask, getTask, listProjects, updateProject, deleteProject, getProject, listOpportunities, updateOpportunity, deleteOpportunity, getOpportunity, listLeads, updateLead, deleteLead, getLead]
       triggers: []
   provider: copper
   codegen:

@@ -2065,6 +2065,30 @@
     },
     {
       "callId": "642d35e4-7753-5078-8e72-0e1d7a38c512",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "642d35e4-7753-5078-8e72-0e1d7a38c512",
+      "input": {
+        "details": "Updated",
+        "name": "Sample Person",
+        "personId": "0"
+      },
+      "name": "updatePerson-defect",
+      "operation": "updatePerson"
+    },
+    {
+      "callId": "642d35e4-7753-5078-8e72-0e1d7a38c512",
       "exchanges": [
         {
           "body": "{\"error\":\"not_found\"}",
@@ -2383,6 +2407,75 @@
         "personId": "26443553"
       },
       "name": "deletePerson-success",
+      "operation": "deletePerson"
+    },
+    {
+      "callId": "28232112-be93-5b82-90ff-e2d022da132a",
+      "exchanges": [
+        {
+          "body": "{\"id\":26443553,\"is_deleted\":false}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "DELETE",
+          "path": "/people/26443553",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "28232112-be93-5b82-90ff-e2d022da132a",
+      "input": {
+        "personId": "26443553"
+      },
+      "name": "deletePerson-notConfirmed",
+      "operation": "deletePerson"
+    },
+    {
+      "callId": "28232112-be93-5b82-90ff-e2d022da132a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "28232112-be93-5b82-90ff-e2d022da132a",
+      "input": {
+        "personId": "0"
+      },
+      "name": "deletePerson-defect",
       "operation": "deletePerson"
     },
     {
@@ -3817,6 +3910,30 @@
     },
     {
       "callId": "ce14f06e-68e1-556b-8a63-7d2fa5ec636a",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ce14f06e-68e1-556b-8a63-7d2fa5ec636a",
+      "input": {
+        "companyId": "0",
+        "details": "Updated",
+        "name": "Sample Company"
+      },
+      "name": "updateCompany-defect",
+      "operation": "updateCompany"
+    },
+    {
+      "callId": "ce14f06e-68e1-556b-8a63-7d2fa5ec636a",
       "exchanges": [
         {
           "body": "{\"error\":\"not_found\"}",
@@ -3927,6 +4044,112 @@
         "name": "Sample Company"
       },
       "name": "updateCompany-providerRejected",
+      "operation": "updateCompany"
+    },
+    {
+      "callId": "ce14f06e-68e1-556b-8a63-7d2fa5ec636a",
+      "exchanges": [
+        {
+          "body": "{\"ID\":null,\"error\":\"provider rejected\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/companies/26443553",
+          "requestBody": {
+            "details": "Updated",
+            "name": "Sample Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ce14f06e-68e1-556b-8a63-7d2fa5ec636a",
+      "input": {
+        "companyId": "26443553",
+        "details": "Updated",
+        "name": "Sample Company"
+      },
+      "name": "updateCompany-conflictingID",
+      "operation": "updateCompany"
+    },
+    {
+      "callId": "ce14f06e-68e1-556b-8a63-7d2fa5ec636a",
+      "exchanges": [
+        {
+          "body": "{\"error\": { }}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/companies/26443553",
+          "requestBody": {
+            "details": "Updated",
+            "name": "Sample Company"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "ce14f06e-68e1-556b-8a63-7d2fa5ec636a",
+      "input": {
+        "companyId": "26443553",
+        "details": "Updated",
+        "name": "Sample Company"
+      },
+      "name": "updateCompany-emptyErrorEnvelope",
       "operation": "updateCompany"
     },
     {
@@ -4135,6 +4358,28 @@
         "companyId": "26443553"
       },
       "name": "deleteCompany-success",
+      "operation": "deleteCompany"
+    },
+    {
+      "callId": "6b2ba3fb-b13c-5cce-b47b-76a08ea196d0",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6b2ba3fb-b13c-5cce-b47b-76a08ea196d0",
+      "input": {
+        "companyId": "0"
+      },
+      "name": "deleteCompany-defect",
       "operation": "deleteCompany"
     },
     {
@@ -5529,6 +5774,32 @@
     },
     {
       "callId": "3c02b5f2-3f56-50aa-bed3-b001bdff7788",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "companyName": "",
+          "id": 0,
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3c02b5f2-3f56-50aa-bed3-b001bdff7788",
+      "input": {
+        "details": "Updated",
+        "leadId": "0",
+        "name": "Sample Lead"
+      },
+      "name": "updateLead-defect",
+      "operation": "updateLead"
+    },
+    {
+      "callId": "3c02b5f2-3f56-50aa-bed3-b001bdff7788",
       "exchanges": [
         {
           "body": "{\"error\":\"not_found\"}",
@@ -5851,6 +6122,28 @@
         "leadId": "8894157"
       },
       "name": "deleteLead-success",
+      "operation": "deleteLead"
+    },
+    {
+      "callId": "757fb7d8-d938-5b0a-a11e-c2a2e9b96580",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "757fb7d8-d938-5b0a-a11e-c2a2e9b96580",
+      "input": {
+        "leadId": "0"
+      },
+      "name": "deleteLead-defect",
       "operation": "deleteLead"
     },
     {
@@ -7268,6 +7561,31 @@
     },
     {
       "callId": "e877fbac-d3a6-5db4-bf02-e4287e0f1af3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "e877fbac-d3a6-5db4-bf02-e4287e0f1af3",
+      "input": {
+        "details": "Updated",
+        "name": "Sample Opportunity",
+        "opportunityId": "0"
+      },
+      "name": "updateOpportunity-defect",
+      "operation": "updateOpportunity"
+    },
+    {
+      "callId": "e877fbac-d3a6-5db4-bf02-e4287e0f1af3",
       "exchanges": [
         {
           "body": "{\"error\":\"not_found\"}",
@@ -7588,6 +7906,28 @@
         "opportunityId": "4956209"
       },
       "name": "deleteOpportunity-success",
+      "operation": "deleteOpportunity"
+    },
+    {
+      "callId": "8ba31c7f-2f6a-51f0-8bf8-21ada8cc04a8",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "8ba31c7f-2f6a-51f0-8bf8-21ada8cc04a8",
+      "input": {
+        "opportunityId": "0"
+      },
+      "name": "deleteOpportunity-defect",
       "operation": "deleteOpportunity"
     },
     {
@@ -9005,6 +9345,31 @@
     },
     {
       "callId": "21dfc251-9a8b-5e3f-8529-555aeef6ef2c",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "21dfc251-9a8b-5e3f-8529-555aeef6ef2c",
+      "input": {
+        "details": "Updated",
+        "name": "Sample Project",
+        "projectId": "0"
+      },
+      "name": "updateProject-defect",
+      "operation": "updateProject"
+    },
+    {
+      "callId": "21dfc251-9a8b-5e3f-8529-555aeef6ef2c",
       "exchanges": [
         {
           "body": "{\"error\":\"not_found\"}",
@@ -9325,6 +9690,28 @@
         "projectId": "208105"
       },
       "name": "deleteProject-success",
+      "operation": "deleteProject"
+    },
+    {
+      "callId": "9429ec9b-e63a-5ab9-89b2-0272fe71a4b3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "9429ec9b-e63a-5ab9-89b2-0272fe71a4b3",
+      "input": {
+        "projectId": "0"
+      },
+      "name": "deleteProject-defect",
       "operation": "deleteProject"
     },
     {
@@ -10723,6 +11110,129 @@
       "operation": "updateTask"
     },
     {
+      "attempts": 2,
+      "callId": "1b620a47-1f6b-55bb-a1b2-c0fa3de8018e",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/tasks/3726701",
+          "requestBody": {
+            "details": "Updated",
+            "name": "Sample Task"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"id\":3726701,\"name\":\"Sample Task\",\"status\":\"Open\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/tasks/3726701",
+          "requestBody": {
+            "details": "Updated",
+            "name": "Sample Task"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "Dex Connector (https://superdurable.io)"
+            ],
+            "X-Pw-Accesstoken": [
+              "test-token"
+            ],
+            "X-Pw-Application": [
+              "developer_api"
+            ],
+            "X-Pw-Useremail": [
+              "user@example.com"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "id": 3726701,
+          "name": "Sample Task",
+          "status": "Open"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1b620a47-1f6b-55bb-a1b2-c0fa3de8018e",
+      "input": {
+        "details": "Updated",
+        "name": "Sample Task",
+        "taskId": "3726701"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "updateTask-serverFailureThenSuccess",
+      "operation": "updateTask"
+    },
+    {
+      "callId": "1b620a47-1f6b-55bb-a1b2-c0fa3de8018e",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": 0,
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "1b620a47-1f6b-55bb-a1b2-c0fa3de8018e",
+      "input": {
+        "details": "Updated",
+        "name": "Sample Task",
+        "taskId": "0"
+      },
+      "name": "updateTask-defect",
+      "operation": "updateTask"
+    },
+    {
       "callId": "1b620a47-1f6b-55bb-a1b2-c0fa3de8018e",
       "exchanges": [
         {
@@ -11044,6 +11554,28 @@
         "taskId": "3726701"
       },
       "name": "deleteTask-success",
+      "operation": "deleteTask"
+    },
+    {
+      "callId": "138b6ccb-364b-519c-9efc-f33ff7f3f5c6",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "deleted": false,
+          "id": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "138b6ccb-364b-519c-9efc-f33ff7f3f5c6",
+      "input": {
+        "taskId": "0"
+      },
+      "name": "deleteTask-defect",
       "operation": "deleteTask"
     },
     {

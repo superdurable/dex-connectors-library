@@ -120,6 +120,114 @@
       }
     },
     {
+      "name": "newUpdateCompanyStep",
+      "kind": "mutation",
+      "operationId": "updateCompany",
+      "inputType": "UpdateCompanyInput",
+      "description": "Replace a Copper company's name and details without changing other fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCompanyInput changes the named fields of one company.",
+        "properties": {
+          "companyId": {
+            "description": "CompanyID is a positive numeric ID.",
+            "type": "string"
+          },
+          "details": {
+            "description": "Details replaces the notes; blank clears them.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "companyId",
+          "details",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteCompanyStep",
+      "kind": "mutation",
+      "operationId": "deleteCompany",
+      "inputType": "DeleteCompanyInput",
+      "description": "Permanently delete a Copper company by numeric ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteCompanyInput identifies the company to remove permanently.",
+        "properties": {
+          "companyId": {
+            "description": "CompanyID is a positive decimal Copper company ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "companyId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetPersonStep",
       "kind": "query",
       "operationId": "getPerson",
@@ -228,6 +336,114 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdatePersonStep",
+      "kind": "mutation",
+      "operationId": "updatePerson",
+      "inputType": "UpdatePersonInput",
+      "description": "Replace a Copper person's name and details without changing other fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdatePersonInput changes the named fields of one person.",
+        "properties": {
+          "details": {
+            "description": "Details replaces the notes; blank clears them.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the display name.",
+            "type": "string"
+          },
+          "personId": {
+            "description": "PersonID is a positive numeric ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "details",
+          "name",
+          "personId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeletePersonStep",
+      "kind": "mutation",
+      "operationId": "deletePerson",
+      "inputType": "DeletePersonInput",
+      "description": "Permanently delete a Copper person by numeric ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeletePersonInput identifies the person to remove permanently.",
+        "properties": {
+          "personId": {
+            "description": "PersonID is a positive decimal Copper person ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "personId"
+        ],
         "type": "object"
       }
     },
@@ -418,6 +634,114 @@
       }
     },
     {
+      "name": "newUpdateTaskStep",
+      "kind": "mutation",
+      "operationId": "updateTask",
+      "inputType": "UpdateTaskInput",
+      "description": "Replace a Copper task's name and details without changing other fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateTaskInput changes the named fields of one task.",
+        "properties": {
+          "details": {
+            "description": "Details replaces the notes; blank clears them.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the display name.",
+            "type": "string"
+          },
+          "taskId": {
+            "description": "TaskID is a positive numeric ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "details",
+          "name",
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteTaskStep",
+      "kind": "mutation",
+      "operationId": "deleteTask",
+      "inputType": "DeleteTaskInput",
+      "description": "Permanently delete a Copper task by numeric ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteTaskInput identifies the task to remove permanently.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID is a positive decimal Copper task ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetTaskStep",
       "kind": "query",
       "operationId": "getTask",
@@ -522,6 +846,114 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateProjectStep",
+      "kind": "mutation",
+      "operationId": "updateProject",
+      "inputType": "UpdateProjectInput",
+      "description": "Replace a Copper project's name and details without changing other fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateProjectInput changes the named fields of one project.",
+        "properties": {
+          "details": {
+            "description": "Details replaces the notes; blank clears them.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the display name.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is a positive numeric ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "details",
+          "name",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteProjectStep",
+      "kind": "mutation",
+      "operationId": "deleteProject",
+      "inputType": "DeleteProjectInput",
+      "description": "Permanently delete a Copper project by numeric ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteProjectInput identifies the project to remove permanently.",
+        "properties": {
+          "projectId": {
+            "description": "ProjectID is a positive decimal Copper project ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
         "type": "object"
       }
     },
@@ -634,6 +1066,114 @@
       }
     },
     {
+      "name": "newUpdateOpportunityStep",
+      "kind": "mutation",
+      "operationId": "updateOpportunity",
+      "inputType": "UpdateOpportunityInput",
+      "description": "Replace a Copper opportunity's name and details without changing other fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateOpportunityInput changes the named fields of one opportunity.",
+        "properties": {
+          "details": {
+            "description": "Details replaces the notes; blank clears them.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the display name.",
+            "type": "string"
+          },
+          "opportunityId": {
+            "description": "OpportunityID is a positive numeric ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "details",
+          "name",
+          "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteOpportunityStep",
+      "kind": "mutation",
+      "operationId": "deleteOpportunity",
+      "inputType": "DeleteOpportunityInput",
+      "description": "Permanently delete a Copper opportunity by numeric ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteOpportunityInput identifies the opportunity to remove permanently.",
+        "properties": {
+          "opportunityId": {
+            "description": "OpportunityID is a positive decimal Copper opportunity ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetOpportunityStep",
       "kind": "query",
       "operationId": "getOpportunity",
@@ -742,6 +1282,114 @@
             "type": "integer"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateLeadStep",
+      "kind": "mutation",
+      "operationId": "updateLead",
+      "inputType": "UpdateLeadInput",
+      "description": "Replace a Copper lead's name and details without changing other fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateLeadInput changes the named fields of one lead.",
+        "properties": {
+          "details": {
+            "description": "Details replaces the notes; blank clears them.",
+            "type": "string"
+          },
+          "leadId": {
+            "description": "LeadID is a positive numeric ID.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name replaces the display name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "details",
+          "leadId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteLeadStep",
+      "kind": "mutation",
+      "operationId": "deleteLead",
+      "inputType": "DeleteLeadInput",
+      "description": "Permanently delete a Copper lead by numeric ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteLeadInput identifies the lead to remove permanently.",
+        "properties": {
+          "leadId": {
+            "description": "LeadID is a positive decimal Copper lead ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "leadId"
+        ],
         "type": "object"
       }
     },

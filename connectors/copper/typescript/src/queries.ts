@@ -35,7 +35,8 @@ abstract class ResourceQuery<Input, Output> implements Query<Input, Output> {
   }
 }
 
-function object(raw: unknown): Record<string, unknown> {
+/** Decode or validate the Copper provider wire format for object. */
+export function object(raw: unknown): Record<string, unknown> {
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) throw new TypeError('Copper returned a non-object');
   return raw as Record<string, unknown>;
 }
@@ -47,7 +48,8 @@ function text(item: Record<string, unknown>, key: string): string {
   return value;
 }
 
-function id(item: Record<string, unknown>): number {
+/** Decode or validate the Copper provider wire format for id. */
+export function id(item: Record<string, unknown>): number {
   const value = item.id;
   if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1) throw new TypeError('Copper returned an invalid ID');
   return value;
@@ -87,13 +89,15 @@ function isValidEmail(value: string): boolean {
   return Buffer.byteLength(value) <= 254 && parts.length === 2 && !!parts[0] && !!parts[1]?.includes('.')
     && !' /\\\r\n\t'.split('').some(c => value.includes(c)) && value.trim() === value;
 }
-function isValidID(value: string): boolean {
+/** Decode or validate the Copper provider wire format for isValidID. */
+export function isValidID(value: string): boolean {
   if (typeof value !== 'string' || /[^0-9]/.test(value)) return false;
   const digits = value.replace(/^0+/, '');
   return digits.length > 0 && digits.length <= 19 && BigInt(digits) <= 9223372036854775807n;
 }
 
-function decodeCompany(raw: unknown): models.CompanyMetadata {
+/** Decode or validate the Copper provider wire format for decodeCompany. */
+export function decodeCompany(raw: unknown): models.CompanyMetadata {
   const item = object(raw);
   const name = text(item, "name");
   const details = text(item, "details");
@@ -102,7 +106,8 @@ function decodeCompany(raw: unknown): models.CompanyMetadata {
   return { id: id(item), name, ...(details ? { details } : {}), ...(emailDomain ? { emailDomain } : {}) };
 }
 
-function decodePerson(raw: unknown): models.PersonMetadata {
+/** Decode or validate the Copper provider wire format for decodePerson. */
+export function decodePerson(raw: unknown): models.PersonMetadata {
   const item = object(raw);
   const name = text(item, "name");
   const details = text(item, "details");
@@ -111,7 +116,8 @@ function decodePerson(raw: unknown): models.PersonMetadata {
   return { id: id(item), name, ...(details ? { details } : {}), ...(email ? { email } : {}) };
 }
 
-function decodeLead(raw: unknown): models.LeadMetadata {
+/** Decode or validate the Copper provider wire format for decodeLead. */
+export function decodeLead(raw: unknown): models.LeadMetadata {
   const item = object(raw);
   const name = text(item, "name");
   const status = text(item, "status");
@@ -120,7 +126,8 @@ function decodeLead(raw: unknown): models.LeadMetadata {
   return { id: id(item), name, status, companyName };
 }
 
-function decodeTask(raw: unknown): models.TaskMetadata {
+/** Decode or validate the Copper provider wire format for decodeTask. */
+export function decodeTask(raw: unknown): models.TaskMetadata {
   const item = object(raw);
   const name = text(item, "name");
   const status = text(item, "status");
@@ -128,7 +135,8 @@ function decodeTask(raw: unknown): models.TaskMetadata {
   return { id: id(item), name, status };
 }
 
-function decodeProject(raw: unknown): models.ProjectMetadata {
+/** Decode or validate the Copper provider wire format for decodeProject. */
+export function decodeProject(raw: unknown): models.ProjectMetadata {
   const item = object(raw);
   const name = text(item, "name");
   const status = text(item, "status");
@@ -136,7 +144,8 @@ function decodeProject(raw: unknown): models.ProjectMetadata {
   return { id: id(item), name, status };
 }
 
-function decodeOpportunity(raw: unknown): models.OpportunityMetadata {
+/** Decode or validate the Copper provider wire format for decodeOpportunity. */
+export function decodeOpportunity(raw: unknown): models.OpportunityMetadata {
   const item = object(raw);
   const name = text(item, "name");
   const status = text(item, "status");

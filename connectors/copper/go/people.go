@@ -295,7 +295,11 @@ func isDefiniteCopperWriteRefusal(response personResponse) bool {
 	if json.Unmarshal(response.body, &answer) != nil || len(bytes.TrimSpace(answer.ID)) != 0 {
 		return false
 	}
-	errorBody := string(bytes.TrimSpace(answer.Error))
+	var compact bytes.Buffer
+	if json.Compact(&compact, answer.Error) != nil {
+		return false
+	}
+	errorBody := compact.String()
 	return errorBody != "" && errorBody != "null" && errorBody != "{}" && errorBody != "[]" && errorBody != `""`
 }
 

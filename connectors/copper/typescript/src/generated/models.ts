@@ -101,6 +101,27 @@ export interface CompaniesPage {
   /** Companies are the records returned by Copper for this page. */
   "companies": Array<CompanyMetadata> | null;
 }
+/** UpdateCompanyInput changes the named fields of one company. */
+export interface UpdateCompanyInput {
+  /** CompanyID is a positive numeric ID. */
+  "companyId": string;
+  /** Name replaces the display name. */
+  "name": string;
+  /** Details replaces the notes; blank clears them. */
+  "details": string;
+}
+/** DeleteCompanyInput identifies the company to remove permanently. */
+export interface DeleteCompanyInput {
+  /** CompanyID is a positive decimal Copper company ID. */
+  "companyId": string;
+}
+/** DeleteCompanyOutput confirms a deleted company ID. */
+export interface DeleteCompanyOutput {
+  /** ID is the deleted numeric ID. */
+  "id": number;
+  /** Deleted is true when Copper confirms deletion. */
+  "deleted": boolean;
+}
 /** GetPersonInput identifies a person by positive numeric ID. */
 export interface GetPersonInput {
   /** PersonID is a positive decimal Copper person ID. */
@@ -132,6 +153,27 @@ export interface ListPeopleInput {
 export interface PeoplePage {
   /** People are the records returned by Copper for this page. */
   "people": Array<PersonMetadata> | null;
+}
+/** UpdatePersonInput changes the named fields of one person. */
+export interface UpdatePersonInput {
+  /** PersonID is a positive numeric ID. */
+  "personId": string;
+  /** Name replaces the display name. */
+  "name": string;
+  /** Details replaces the notes; blank clears them. */
+  "details": string;
+}
+/** DeletePersonInput identifies the person to remove permanently. */
+export interface DeletePersonInput {
+  /** PersonID is a positive decimal Copper person ID. */
+  "personId": string;
+}
+/** DeletePersonOutput confirms a deleted person ID. */
+export interface DeletePersonOutput {
+  /** ID is the deleted numeric ID. */
+  "id": number;
+  /** Deleted is true when Copper confirms deletion. */
+  "deleted": boolean;
 }
 /** ListCustomerSourcesInput requests the sources visible to this Copper user. */
 export interface ListCustomerSourcesInput {
@@ -207,6 +249,27 @@ export interface TasksPage {
   /** Tasks are the records returned by Copper for this page. */
   "tasks": Array<TaskMetadata> | null;
 }
+/** UpdateTaskInput changes the named fields of one task. */
+export interface UpdateTaskInput {
+  /** TaskID is a positive numeric ID. */
+  "taskId": string;
+  /** Name replaces the display name. */
+  "name": string;
+  /** Details replaces the notes; blank clears them. */
+  "details": string;
+}
+/** DeleteTaskInput identifies the task to remove permanently. */
+export interface DeleteTaskInput {
+  /** TaskID is a positive decimal Copper task ID. */
+  "taskId": string;
+}
+/** DeleteTaskOutput confirms a deleted task ID. */
+export interface DeleteTaskOutput {
+  /** ID is the deleted numeric ID. */
+  "id": number;
+  /** Deleted is true when Copper confirms deletion. */
+  "deleted": boolean;
+}
 /** GetTaskInput identifies one task by Copper ID. */
 export interface GetTaskInput {
   /** TaskID is a positive decimal identifier. */
@@ -235,6 +298,27 @@ export interface ProjectsPage {
   /** Projects are the records returned by Copper for this page. */
   "projects": Array<ProjectMetadata> | null;
 }
+/** UpdateProjectInput changes the named fields of one project. */
+export interface UpdateProjectInput {
+  /** ProjectID is a positive numeric ID. */
+  "projectId": string;
+  /** Name replaces the display name. */
+  "name": string;
+  /** Details replaces the notes; blank clears them. */
+  "details": string;
+}
+/** DeleteProjectInput identifies the project to remove permanently. */
+export interface DeleteProjectInput {
+  /** ProjectID is a positive decimal Copper project ID. */
+  "projectId": string;
+}
+/** DeleteProjectOutput confirms a deleted project ID. */
+export interface DeleteProjectOutput {
+  /** ID is the deleted numeric ID. */
+  "id": number;
+  /** Deleted is true when Copper confirms deletion. */
+  "deleted": boolean;
+}
 /** GetProjectInput identifies one project by Copper ID. */
 export interface GetProjectInput {
   /** ProjectID is a positive decimal identifier. */
@@ -262,6 +346,27 @@ export interface OpportunityMetadata {
 export interface OpportunitiesPage {
   /** Opportunities are the records returned by Copper for this page. */
   "opportunities": Array<OpportunityMetadata> | null;
+}
+/** UpdateOpportunityInput changes the named fields of one opportunity. */
+export interface UpdateOpportunityInput {
+  /** OpportunityID is a positive numeric ID. */
+  "opportunityId": string;
+  /** Name replaces the display name. */
+  "name": string;
+  /** Details replaces the notes; blank clears them. */
+  "details": string;
+}
+/** DeleteOpportunityInput identifies the opportunity to remove permanently. */
+export interface DeleteOpportunityInput {
+  /** OpportunityID is a positive decimal Copper opportunity ID. */
+  "opportunityId": string;
+}
+/** DeleteOpportunityOutput confirms a deleted opportunity ID. */
+export interface DeleteOpportunityOutput {
+  /** ID is the deleted numeric ID. */
+  "id": number;
+  /** Deleted is true when Copper confirms deletion. */
+  "deleted": boolean;
 }
 /** GetOpportunityInput identifies one opportunity by Copper ID. */
 export interface GetOpportunityInput {
@@ -295,6 +400,27 @@ export interface LeadsPage {
   /** Leads are the records returned by Copper for this page. */
   "leads": Array<LeadMetadata> | null;
 }
+/** UpdateLeadInput changes the named fields of one lead. */
+export interface UpdateLeadInput {
+  /** LeadID is a positive numeric ID. */
+  "leadId": string;
+  /** Name replaces the display name. */
+  "name": string;
+  /** Details replaces the notes; blank clears them. */
+  "details": string;
+}
+/** DeleteLeadInput identifies the lead to remove permanently. */
+export interface DeleteLeadInput {
+  /** LeadID is a positive decimal Copper lead ID. */
+  "leadId": string;
+}
+/** DeleteLeadOutput confirms a deleted lead ID. */
+export interface DeleteLeadOutput {
+  /** ID is the deleted numeric ID. */
+  "id": number;
+  /** Deleted is true when Copper confirms deletion. */
+  "deleted": boolean;
+}
 /** GetLeadInput selects a Copper lead by its numeric ID. */
 export interface GetLeadInput {
   /** LeadID is the numeric ID shown on a Copper lead and returned by its API. */
@@ -327,6 +453,24 @@ export const CompaniesPageSchema = z.strictObject({
   "companies": z.array(CompanyMetadataSchema).nullable(),
 }) satisfies z.ZodType<CompaniesPage>;
 
+/** Runtime validator for UpdateCompanyInput. */
+export const UpdateCompanyInputSchema = z.strictObject({
+  "companyId": z.string(),
+  "name": z.string(),
+  "details": z.string(),
+}) satisfies z.ZodType<UpdateCompanyInput>;
+
+/** Runtime validator for DeleteCompanyInput. */
+export const DeleteCompanyInputSchema = z.strictObject({
+  "companyId": z.string(),
+}) satisfies z.ZodType<DeleteCompanyInput>;
+
+/** Runtime validator for DeleteCompanyOutput. */
+export const DeleteCompanyOutputSchema = z.strictObject({
+  "id": z.number().int(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeleteCompanyOutput>;
+
 /** Runtime validator for GetPersonInput. */
 export const GetPersonInputSchema = z.strictObject({
   "personId": z.string(),
@@ -352,6 +496,24 @@ export const ListPeopleInputSchema = z.strictObject({
 export const PeoplePageSchema = z.strictObject({
   "people": z.array(PersonMetadataSchema).nullable(),
 }) satisfies z.ZodType<PeoplePage>;
+
+/** Runtime validator for UpdatePersonInput. */
+export const UpdatePersonInputSchema = z.strictObject({
+  "personId": z.string(),
+  "name": z.string(),
+  "details": z.string(),
+}) satisfies z.ZodType<UpdatePersonInput>;
+
+/** Runtime validator for DeletePersonInput. */
+export const DeletePersonInputSchema = z.strictObject({
+  "personId": z.string(),
+}) satisfies z.ZodType<DeletePersonInput>;
+
+/** Runtime validator for DeletePersonOutput. */
+export const DeletePersonOutputSchema = z.strictObject({
+  "id": z.number().int(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeletePersonOutput>;
 
 /** Runtime validator for ListCustomerSourcesInput. */
 export const ListCustomerSourcesInputSchema = z.strictObject({
@@ -420,6 +582,24 @@ export const TasksPageSchema = z.strictObject({
   "tasks": z.array(TaskMetadataSchema).nullable(),
 }) satisfies z.ZodType<TasksPage>;
 
+/** Runtime validator for UpdateTaskInput. */
+export const UpdateTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+  "name": z.string(),
+  "details": z.string(),
+}) satisfies z.ZodType<UpdateTaskInput>;
+
+/** Runtime validator for DeleteTaskInput. */
+export const DeleteTaskInputSchema = z.strictObject({
+  "taskId": z.string(),
+}) satisfies z.ZodType<DeleteTaskInput>;
+
+/** Runtime validator for DeleteTaskOutput. */
+export const DeleteTaskOutputSchema = z.strictObject({
+  "id": z.number().int(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeleteTaskOutput>;
+
 /** Runtime validator for GetTaskInput. */
 export const GetTaskInputSchema = z.strictObject({
   "taskId": z.string(),
@@ -444,6 +624,24 @@ export const ProjectsPageSchema = z.strictObject({
   "projects": z.array(ProjectMetadataSchema).nullable(),
 }) satisfies z.ZodType<ProjectsPage>;
 
+/** Runtime validator for UpdateProjectInput. */
+export const UpdateProjectInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "name": z.string(),
+  "details": z.string(),
+}) satisfies z.ZodType<UpdateProjectInput>;
+
+/** Runtime validator for DeleteProjectInput. */
+export const DeleteProjectInputSchema = z.strictObject({
+  "projectId": z.string(),
+}) satisfies z.ZodType<DeleteProjectInput>;
+
+/** Runtime validator for DeleteProjectOutput. */
+export const DeleteProjectOutputSchema = z.strictObject({
+  "id": z.number().int(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeleteProjectOutput>;
+
 /** Runtime validator for GetProjectInput. */
 export const GetProjectInputSchema = z.strictObject({
   "projectId": z.string(),
@@ -467,6 +665,24 @@ export const OpportunityMetadataSchema = z.strictObject({
 export const OpportunitiesPageSchema = z.strictObject({
   "opportunities": z.array(OpportunityMetadataSchema).nullable(),
 }) satisfies z.ZodType<OpportunitiesPage>;
+
+/** Runtime validator for UpdateOpportunityInput. */
+export const UpdateOpportunityInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+  "name": z.string(),
+  "details": z.string(),
+}) satisfies z.ZodType<UpdateOpportunityInput>;
+
+/** Runtime validator for DeleteOpportunityInput. */
+export const DeleteOpportunityInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+}) satisfies z.ZodType<DeleteOpportunityInput>;
+
+/** Runtime validator for DeleteOpportunityOutput. */
+export const DeleteOpportunityOutputSchema = z.strictObject({
+  "id": z.number().int(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeleteOpportunityOutput>;
 
 /** Runtime validator for GetOpportunityInput. */
 export const GetOpportunityInputSchema = z.strictObject({
@@ -493,6 +709,24 @@ export const LeadMetadataSchema = z.strictObject({
 export const LeadsPageSchema = z.strictObject({
   "leads": z.array(LeadMetadataSchema).nullable(),
 }) satisfies z.ZodType<LeadsPage>;
+
+/** Runtime validator for UpdateLeadInput. */
+export const UpdateLeadInputSchema = z.strictObject({
+  "leadId": z.string(),
+  "name": z.string(),
+  "details": z.string(),
+}) satisfies z.ZodType<UpdateLeadInput>;
+
+/** Runtime validator for DeleteLeadInput. */
+export const DeleteLeadInputSchema = z.strictObject({
+  "leadId": z.string(),
+}) satisfies z.ZodType<DeleteLeadInput>;
+
+/** Runtime validator for DeleteLeadOutput. */
+export const DeleteLeadOutputSchema = z.strictObject({
+  "id": z.number().int(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DeleteLeadOutput>;
 
 /** Runtime validator for GetLeadInput. */
 export const GetLeadInputSchema = z.strictObject({

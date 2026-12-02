@@ -9,6 +9,7 @@ from dex_connectors.sdk import (
     MutationDefinition,
     OperationRef,
     QueryDefinition,
+    RepeatOnUnknown,
     RetryPolicy,
     StepDefaults,
     default_connector_step_execute_retry_policy,
@@ -18,25 +19,39 @@ CONNECTOR_ID = "copper"
 PROVIDER = "copper"
 GET_COMPANY_OPERATION_ID = "getCompany"
 LIST_COMPANIES_OPERATION_ID = "listCompanies"
+UPDATE_COMPANY_OPERATION_ID = "updateCompany"
+DELETE_COMPANY_OPERATION_ID = "deleteCompany"
 GET_PERSON_OPERATION_ID = "getPerson"
 LIST_PEOPLE_OPERATION_ID = "listPeople"
+UPDATE_PERSON_OPERATION_ID = "updatePerson"
+DELETE_PERSON_OPERATION_ID = "deletePerson"
 LIST_CUSTOMER_SOURCES_OPERATION_ID = "listCustomerSources"
 LIST_LEAD_STATUSES_OPERATION_ID = "listLeadStatuses"
 LIST_USERS_OPERATION_ID = "listUsers"
 LIST_TASKS_OPERATION_ID = "listTasks"
+UPDATE_TASK_OPERATION_ID = "updateTask"
+DELETE_TASK_OPERATION_ID = "deleteTask"
 GET_TASK_OPERATION_ID = "getTask"
 LIST_PROJECTS_OPERATION_ID = "listProjects"
+UPDATE_PROJECT_OPERATION_ID = "updateProject"
+DELETE_PROJECT_OPERATION_ID = "deleteProject"
 GET_PROJECT_OPERATION_ID = "getProject"
 LIST_OPPORTUNITIES_OPERATION_ID = "listOpportunities"
+UPDATE_OPPORTUNITY_OPERATION_ID = "updateOpportunity"
+DELETE_OPPORTUNITY_OPERATION_ID = "deleteOpportunity"
 GET_OPPORTUNITY_OPERATION_ID = "getOpportunity"
 LIST_LEADS_OPERATION_ID = "listLeads"
+UPDATE_LEAD_OPERATION_ID = "updateLead"
+DELETE_LEAD_OPERATION_ID = "deleteLead"
 GET_LEAD_OPERATION_ID = "getLead"
 DEFECT = "defect"
+DELETED = "deleted"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+UPDATED = "updated"
 
 GET_COMPANY_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, GET_COMPANY_OPERATION_ID),
@@ -69,6 +84,38 @@ LIST_COMPANIES_DEFINITION = QueryDefinition(
     ),
 )
 
+UPDATE_COMPANY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_COMPANY_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Copper updated the company.", False),
+        BranchDefinition(NOT_FOUND, "No company matches the ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the update.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+DELETE_COMPANY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_COMPANY_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Copper deleted the company.", False),
+        BranchDefinition(NOT_FOUND, "No company matches the ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the deletion.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
 GET_PERSON_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, GET_PERSON_OPERATION_ID),
     (
@@ -98,6 +145,38 @@ LIST_PEOPLE_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+UPDATE_PERSON_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_PERSON_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Copper updated the person.", False),
+        BranchDefinition(NOT_FOUND, "No person matches the ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the update.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+DELETE_PERSON_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_PERSON_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Copper deleted the person.", False),
+        BranchDefinition(NOT_FOUND, "No person matches the ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the deletion.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 LIST_CUSTOMER_SOURCES_DEFINITION = QueryDefinition(
@@ -160,6 +239,38 @@ LIST_TASKS_DEFINITION = QueryDefinition(
     ),
 )
 
+UPDATE_TASK_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_TASK_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Copper updated the task.", False),
+        BranchDefinition(NOT_FOUND, "No task matches the ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the update.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+DELETE_TASK_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_TASK_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Copper deleted the task.", False),
+        BranchDefinition(NOT_FOUND, "No task matches the ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the deletion.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
 GET_TASK_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, GET_TASK_OPERATION_ID),
     (
@@ -189,6 +300,38 @@ LIST_PROJECTS_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+UPDATE_PROJECT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_PROJECT_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Copper updated the project.", False),
+        BranchDefinition(NOT_FOUND, "No project matches the ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the update.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+DELETE_PROJECT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_PROJECT_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Copper deleted the project.", False),
+        BranchDefinition(NOT_FOUND, "No project matches the ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the deletion.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 GET_PROJECT_DEFINITION = QueryDefinition(
@@ -222,6 +365,38 @@ LIST_OPPORTUNITIES_DEFINITION = QueryDefinition(
     ),
 )
 
+UPDATE_OPPORTUNITY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_OPPORTUNITY_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Copper updated the opportunity.", False),
+        BranchDefinition(NOT_FOUND, "No opportunity matches the ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the update.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+DELETE_OPPORTUNITY_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_OPPORTUNITY_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Copper deleted the opportunity.", False),
+        BranchDefinition(NOT_FOUND, "No opportunity matches the ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the deletion.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
 GET_OPPORTUNITY_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, GET_OPPORTUNITY_OPERATION_ID),
     (
@@ -251,6 +426,38 @@ LIST_LEADS_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+UPDATE_LEAD_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_LEAD_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Copper updated the lead.", False),
+        BranchDefinition(NOT_FOUND, "No lead matches the ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the update.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+DELETE_LEAD_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, DELETE_LEAD_OPERATION_ID),
+    (
+        BranchDefinition(DELETED, "Copper deleted the lead.", False),
+        BranchDefinition(NOT_FOUND, "No lead matches the ID.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Copper rejected the deletion.", True),
+        BranchDefinition(DEFECT, "Input or credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 GET_LEAD_DEFINITION = QueryDefinition(

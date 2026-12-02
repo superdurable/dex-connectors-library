@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { CopperClient, GetLeadOperation, ListLeadStatusesOperation, type CopperClientOptions } from './client.js';
 export { GetCompanyOperation, ListCompaniesOperation, GetPersonOperation, ListPeopleOperation, ListCustomerSourcesOperation, ListUsersOperation, ListTasksOperation, GetTaskOperation, ListProjectsOperation, GetProjectOperation, ListOpportunitiesOperation, GetOpportunityOperation, ListLeadsOperation } from './queries.js';
+export { UpdateCompanyOperation, DeleteCompanyOperation, UpdatePersonOperation, DeletePersonOperation, UpdateTaskOperation, DeleteTaskOperation, UpdateProjectOperation, DeleteProjectOperation, UpdateOpportunityOperation, DeleteOpportunityOperation, UpdateLeadOperation, DeleteLeadOperation } from './mutations.js';

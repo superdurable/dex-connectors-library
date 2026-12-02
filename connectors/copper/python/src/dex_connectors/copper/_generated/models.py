@@ -70,6 +70,42 @@ CompaniesPage.__dataclass_fields__['companies'].type = tuple[CompanyMetadata, ..
 setattr(CompaniesPage, '__module__', 'dex_connectors.copper.models')
 
 
+# UpdateCompanyInput changes the named fields of one company.
+@dataclass(frozen=True, slots=True)
+class UpdateCompanyInput:
+    # CompanyID is a positive numeric ID.
+    company_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'companyId'})
+    # Name replaces the display name.
+    name: str = ''
+    # Details replaces the notes; blank clears them.
+    details: str = ''
+
+
+setattr(UpdateCompanyInput, '__module__', 'dex_connectors.copper.models')
+
+
+# DeleteCompanyInput identifies the company to remove permanently.
+@dataclass(frozen=True, slots=True)
+class DeleteCompanyInput:
+    # CompanyID is a positive decimal Copper company ID.
+    company_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'companyId'})
+
+
+setattr(DeleteCompanyInput, '__module__', 'dex_connectors.copper.models')
+
+
+# DeleteCompanyOutput confirms a deleted company ID.
+@dataclass(frozen=True, slots=True)
+class DeleteCompanyOutput:
+    # ID is the deleted numeric ID.
+    id: int = 0
+    # Deleted is true when Copper confirms deletion.
+    deleted: bool = False
+
+
+setattr(DeleteCompanyOutput, '__module__', 'dex_connectors.copper.models')
+
+
 # GetPersonInput identifies a person by positive numeric ID.
 @dataclass(frozen=True, slots=True)
 class GetPersonInput:
@@ -125,6 +161,42 @@ class PeoplePage:
 PeoplePage.__annotations__['people'] = tuple[PersonMetadata, ...] | None
 PeoplePage.__dataclass_fields__['people'].type = tuple[PersonMetadata, ...] | None
 setattr(PeoplePage, '__module__', 'dex_connectors.copper.models')
+
+
+# UpdatePersonInput changes the named fields of one person.
+@dataclass(frozen=True, slots=True)
+class UpdatePersonInput:
+    # PersonID is a positive numeric ID.
+    person_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'personId'})
+    # Name replaces the display name.
+    name: str = ''
+    # Details replaces the notes; blank clears them.
+    details: str = ''
+
+
+setattr(UpdatePersonInput, '__module__', 'dex_connectors.copper.models')
+
+
+# DeletePersonInput identifies the person to remove permanently.
+@dataclass(frozen=True, slots=True)
+class DeletePersonInput:
+    # PersonID is a positive decimal Copper person ID.
+    person_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'personId'})
+
+
+setattr(DeletePersonInput, '__module__', 'dex_connectors.copper.models')
+
+
+# DeletePersonOutput confirms a deleted person ID.
+@dataclass(frozen=True, slots=True)
+class DeletePersonOutput:
+    # ID is the deleted numeric ID.
+    id: int = 0
+    # Deleted is true when Copper confirms deletion.
+    deleted: bool = False
+
+
+setattr(DeletePersonOutput, '__module__', 'dex_connectors.copper.models')
 
 
 # ListCustomerSourcesInput requests the sources visible to this Copper user.
@@ -283,6 +355,42 @@ TasksPage.__dataclass_fields__['tasks'].type = tuple[TaskMetadata, ...] | None
 setattr(TasksPage, '__module__', 'dex_connectors.copper.models')
 
 
+# UpdateTaskInput changes the named fields of one task.
+@dataclass(frozen=True, slots=True)
+class UpdateTaskInput:
+    # TaskID is a positive numeric ID.
+    task_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskId'})
+    # Name replaces the display name.
+    name: str = ''
+    # Details replaces the notes; blank clears them.
+    details: str = ''
+
+
+setattr(UpdateTaskInput, '__module__', 'dex_connectors.copper.models')
+
+
+# DeleteTaskInput identifies the task to remove permanently.
+@dataclass(frozen=True, slots=True)
+class DeleteTaskInput:
+    # TaskID is a positive decimal Copper task ID.
+    task_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'taskId'})
+
+
+setattr(DeleteTaskInput, '__module__', 'dex_connectors.copper.models')
+
+
+# DeleteTaskOutput confirms a deleted task ID.
+@dataclass(frozen=True, slots=True)
+class DeleteTaskOutput:
+    # ID is the deleted numeric ID.
+    id: int = 0
+    # Deleted is true when Copper confirms deletion.
+    deleted: bool = False
+
+
+setattr(DeleteTaskOutput, '__module__', 'dex_connectors.copper.models')
+
+
 # GetTaskInput identifies one task by Copper ID.
 @dataclass(frozen=True, slots=True)
 class GetTaskInput:
@@ -336,6 +444,42 @@ ProjectsPage.__dataclass_fields__['projects'].type = tuple[ProjectMetadata, ...]
 setattr(ProjectsPage, '__module__', 'dex_connectors.copper.models')
 
 
+# UpdateProjectInput changes the named fields of one project.
+@dataclass(frozen=True, slots=True)
+class UpdateProjectInput:
+    # ProjectID is a positive numeric ID.
+    project_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'projectId'})
+    # Name replaces the display name.
+    name: str = ''
+    # Details replaces the notes; blank clears them.
+    details: str = ''
+
+
+setattr(UpdateProjectInput, '__module__', 'dex_connectors.copper.models')
+
+
+# DeleteProjectInput identifies the project to remove permanently.
+@dataclass(frozen=True, slots=True)
+class DeleteProjectInput:
+    # ProjectID is a positive decimal Copper project ID.
+    project_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'projectId'})
+
+
+setattr(DeleteProjectInput, '__module__', 'dex_connectors.copper.models')
+
+
+# DeleteProjectOutput confirms a deleted project ID.
+@dataclass(frozen=True, slots=True)
+class DeleteProjectOutput:
+    # ID is the deleted numeric ID.
+    id: int = 0
+    # Deleted is true when Copper confirms deletion.
+    deleted: bool = False
+
+
+setattr(DeleteProjectOutput, '__module__', 'dex_connectors.copper.models')
+
+
 # GetProjectInput identifies one project by Copper ID.
 @dataclass(frozen=True, slots=True)
 class GetProjectInput:
@@ -387,6 +531,42 @@ class OpportunitiesPage:
 OpportunitiesPage.__annotations__['opportunities'] = tuple[OpportunityMetadata, ...] | None
 OpportunitiesPage.__dataclass_fields__['opportunities'].type = tuple[OpportunityMetadata, ...] | None
 setattr(OpportunitiesPage, '__module__', 'dex_connectors.copper.models')
+
+
+# UpdateOpportunityInput changes the named fields of one opportunity.
+@dataclass(frozen=True, slots=True)
+class UpdateOpportunityInput:
+    # OpportunityID is a positive numeric ID.
+    opportunity_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'opportunityId'})
+    # Name replaces the display name.
+    name: str = ''
+    # Details replaces the notes; blank clears them.
+    details: str = ''
+
+
+setattr(UpdateOpportunityInput, '__module__', 'dex_connectors.copper.models')
+
+
+# DeleteOpportunityInput identifies the opportunity to remove permanently.
+@dataclass(frozen=True, slots=True)
+class DeleteOpportunityInput:
+    # OpportunityID is a positive decimal Copper opportunity ID.
+    opportunity_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'opportunityId'})
+
+
+setattr(DeleteOpportunityInput, '__module__', 'dex_connectors.copper.models')
+
+
+# DeleteOpportunityOutput confirms a deleted opportunity ID.
+@dataclass(frozen=True, slots=True)
+class DeleteOpportunityOutput:
+    # ID is the deleted numeric ID.
+    id: int = 0
+    # Deleted is true when Copper confirms deletion.
+    deleted: bool = False
+
+
+setattr(DeleteOpportunityOutput, '__module__', 'dex_connectors.copper.models')
 
 
 # GetOpportunityInput identifies one opportunity by Copper ID.
@@ -444,6 +624,42 @@ class LeadsPage:
 LeadsPage.__annotations__['leads'] = tuple[LeadMetadata, ...] | None
 LeadsPage.__dataclass_fields__['leads'].type = tuple[LeadMetadata, ...] | None
 setattr(LeadsPage, '__module__', 'dex_connectors.copper.models')
+
+
+# UpdateLeadInput changes the named fields of one lead.
+@dataclass(frozen=True, slots=True)
+class UpdateLeadInput:
+    # LeadID is a positive numeric ID.
+    lead_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'leadId'})
+    # Name replaces the display name.
+    name: str = ''
+    # Details replaces the notes; blank clears them.
+    details: str = ''
+
+
+setattr(UpdateLeadInput, '__module__', 'dex_connectors.copper.models')
+
+
+# DeleteLeadInput identifies the lead to remove permanently.
+@dataclass(frozen=True, slots=True)
+class DeleteLeadInput:
+    # LeadID is a positive decimal Copper lead ID.
+    lead_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'leadId'})
+
+
+setattr(DeleteLeadInput, '__module__', 'dex_connectors.copper.models')
+
+
+# DeleteLeadOutput confirms a deleted lead ID.
+@dataclass(frozen=True, slots=True)
+class DeleteLeadOutput:
+    # ID is the deleted numeric ID.
+    id: int = 0
+    # Deleted is true when Copper confirms deletion.
+    deleted: bool = False
+
+
+setattr(DeleteLeadOutput, '__module__', 'dex_connectors.copper.models')
 
 
 # GetLeadInput selects a Copper lead by its numeric ID.

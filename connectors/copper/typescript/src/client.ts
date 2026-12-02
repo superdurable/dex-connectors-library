@@ -6,6 +6,7 @@ import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, pars
 import { GetLeadDefinition, ListLeadStatusesDefinition } from './generated/definitions.js';
 import type { Config, Credentials, GetLeadInput, LeadMetadata, LeadStatusMetadata, LeadStatusesList, ListLeadStatusesInput } from './generated/models.js';
 
+import * as mutations from './mutations.js';
 import * as queries from './queries.js';
 
 const emptyStatuses = (): LeadStatusesList => ({ statuses: [] });
@@ -24,6 +25,16 @@ interface ProviderOutcome {
   retry?: boolean;
   retryAfterMs?: number;
 }
+
+interface RawResponse {
+  status: number;
+  body: Uint8Array;
+  retryAfterMs: number;
+  error?: 'credential' | 'request' | 'interrupted' | 'tooLarge';
+}
+
+/** Requests accepted by the Copper transport. */
+export type ProviderMethod = 'GET' | 'POST' | 'PUT' | 'DELETE';
 
 /** Authenticated Copper Developer API v1 client with call-time credential resolution. */
 export class CopperClient {
@@ -60,48 +71,81 @@ export class CopperClient {
   /** Bind the getOpportunity Query. */ getOpportunity(): queries.GetOpportunityOperation { return new queries.GetOpportunityOperation(this); }
   /** Bind the listLeads Query. */ listLeads(): queries.ListLeadsOperation { return new queries.ListLeadsOperation(this); }
 
+  /** Bind the updateCompany Mutation. */ updateCompany(): mutations.UpdateCompanyOperation { return new mutations.UpdateCompanyOperation(this); }
+  /** Bind the deleteCompany Mutation. */ deleteCompany(): mutations.DeleteCompanyOperation { return new mutations.DeleteCompanyOperation(this); }
+  /** Bind the updatePerson Mutation. */ updatePerson(): mutations.UpdatePersonOperation { return new mutations.UpdatePersonOperation(this); }
+  /** Bind the deletePerson Mutation. */ deletePerson(): mutations.DeletePersonOperation { return new mutations.DeletePersonOperation(this); }
+  /** Bind the updateTask Mutation. */ updateTask(): mutations.UpdateTaskOperation { return new mutations.UpdateTaskOperation(this); }
+  /** Bind the deleteTask Mutation. */ deleteTask(): mutations.DeleteTaskOperation { return new mutations.DeleteTaskOperation(this); }
+  /** Bind the updateProject Mutation. */ updateProject(): mutations.UpdateProjectOperation { return new mutations.UpdateProjectOperation(this); }
+  /** Bind the deleteProject Mutation. */ deleteProject(): mutations.DeleteProjectOperation { return new mutations.DeleteProjectOperation(this); }
+  /** Bind the updateOpportunity Mutation. */ updateOpportunity(): mutations.UpdateOpportunityOperation { return new mutations.UpdateOpportunityOperation(this); }
+  /** Bind the deleteOpportunity Mutation. */ deleteOpportunity(): mutations.DeleteOpportunityOperation { return new mutations.DeleteOpportunityOperation(this); }
+  /** Bind the updateLead Mutation. */ updateLead(): mutations.UpdateLeadOperation { return new mutations.UpdateLeadOperation(this); }
+  /** Bind the deleteLead Mutation. */ deleteLead(): mutations.DeleteLeadOperation { return new mutations.DeleteLeadOperation(this); }
+
   /** Send one read and classify transport, HTTP, and response-size outcomes. */
   async exchange(call: Call, operation: string, path: string, hasNotFound: boolean, payload?: Record<string, unknown>): Promise<ProviderOutcome> {
     const isSearch = payload !== undefined;
-    let apiKey: string;
-    let userEmail: string;
-    try {
-      const resolved = await this.credentials.resolve(call, call.context.cancellationSignal);
-      apiKey = resolved.apiKey instanceof SecretString ? resolved.apiKey.reveal() : '';
-      userEmail = resolved.userEmail instanceof SecretString ? resolved.userEmail.reveal() : '';
-    } catch { return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') }; }
-    if (!isHeaderSafeCredential(apiKey) || !isHeaderSafeCredential(userEmail) || !userEmail.includes('@') || userEmail.trim() !== userEmail) return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'connection credentials are unavailable or invalid') };
-    const request: ProviderRequest = {
-      url: `${this.baseUrl}${path}`, method: isSearch ? 'POST' : 'GET',
-      ...(isSearch ? { body: Buffer.from(JSON.stringify(payload)) } : {}),
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-PW-AccessToken': apiKey, 'X-PW-Application': 'developer_api', 'X-PW-UserEmail': userEmail, 'User-Agent': userAgent },
-      maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
-      addressPolicy: this.baseUrl.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
-    };
-    let response: ProviderResponse;
-    let responseFailure: 'RESPONSE_TOO_LARGE' | 'TRANSPORT' | undefined;
-    try { response = await this.sendRequest(request); }
-    catch (error) {
-      if (error instanceof BodyTooLargeError && error.status !== undefined) {
-        response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
-        responseFailure = 'RESPONSE_TOO_LARGE';
-      } else if (error instanceof ProviderTransportError && error.status !== undefined) {
-        response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
-        responseFailure = 'TRANSPORT';
-      } else return { retry: true, failure: failure(operation, isSearch ? 'AVAILABILITY' : 'TRANSPORT', 'Copper request failed') };
-    }
-    const status = response.status;
-    const retryAfter = parseRetryAfter(headerValue(Object.entries(response.headers).find(([key]) => key.toLowerCase() === 'retry-after')?.[1]));
-    if (status === 429) return { retry: true, retryAfterMs: retryAfter, failure: failure(operation, 'RATE_LIMIT', 'Copper rate limited the request') };
-    if ((!isSearch && status === 408) || status >= 500) return { retry: true, retryAfterMs: retryAfter, failure: failure(operation, 'AVAILABILITY', 'Copper is temporarily unavailable') };
+    const response = await this.request(call, isSearch ? 'POST' : 'GET', path, payload);
+    const { status, retryAfterMs, error } = response;
+    if (error === 'credential') return { branch: 'defect', failure: failure(operation, 'AUTHENTICATION', 'Copper credentials are invalid') };
+    if (error === 'request') return { retry: true, failure: failure(operation, isSearch ? 'AVAILABILITY' : 'TRANSPORT', 'Copper request failed') };
+    if (status === 429) return { retry: true, retryAfterMs, failure: failure(operation, 'RATE_LIMIT', 'Copper rate limited the request') };
+    if ((!isSearch && status === 408) || status >= 500) return { retry: true, retryAfterMs, failure: failure(operation, 'AVAILABILITY', 'Copper is temporarily unavailable') };
     if (status === 404 && hasNotFound) return { branch: 'notFound', failure: failure(operation, 'NOT_FOUND', 'Copper did not find the resource') };
-    if (status !== 200 && !isSearch) return { branch: 'providerRejected', failure: failure(operation, 'PROVIDER_REJECTION', `Copper rejected HTTP ${status}`) };
-    if (responseFailure === 'TRANSPORT') return { retry: true, failure: failure(operation, 'TRANSPORT', 'Copper response was interrupted') };
-    if (responseFailure === 'RESPONSE_TOO_LARGE' || response.body.length > this.maxResponseBytes) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'Copper response exceeded the configured limit') };
+    if (isSearch || status === 200) {
+      if (error === 'interrupted') return { retry: true, failure: failure(operation, 'TRANSPORT', 'Copper response was interrupted') };
+      if (error === 'tooLarge') return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', 'Copper response exceeded the configured limit') };
+    }
     if (status !== 200) return { branch: 'providerRejected', failure: failure(operation, 'PROVIDER_REJECTION', `Copper rejected HTTP ${status}`) };
     return { body: response.body };
   }
+
+  /** Send a bounded request to a connector-owned endpoint. */
+  async request(call: Call, method: ProviderMethod, path: string, payload?: Record<string, unknown>,
+    signal = call.context.cancellationSignal): Promise<RawResponse> {
+    if (!path.startsWith('/')) return emptyResponse('request');
+    let apiKey: string;
+    let userEmail: string;
+    try {
+      const credentials = await this.credentials.resolve(call, signal);
+      apiKey = credentials.apiKey instanceof SecretString ? credentials.apiKey.reveal() : '';
+      userEmail = credentials.userEmail instanceof SecretString ? credentials.userEmail.reveal() : '';
+    } catch { return emptyResponse('credential'); }
+    if (!isHeaderSafeCredential(apiKey) || !isHeaderSafeCredential(userEmail) || !userEmail.includes('@')
+      || (method === 'GET' && userEmail.trim() !== userEmail)) return emptyResponse('credential');
+    const request: ProviderRequest = {
+      url: `${this.baseUrl}${path}`, method,
+      ...(payload === undefined ? {} : { body: Buffer.from(JSON.stringify(payload)) }),
+      headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'X-PW-AccessToken': apiKey, 'X-PW-Application': 'developer_api', 'X-PW-UserEmail': userEmail, 'User-Agent': userAgent },
+      maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
+      addressPolicy: this.baseUrl.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
+      signal,
+    };
+    let response: ProviderResponse;
+    try { response = await this.sendRequest(request); }
+    catch (error) {
+      if (error instanceof BodyTooLargeError && error.status !== undefined)
+        return { status: error.status, body: new Uint8Array(), retryAfterMs: copperRetryAfter(error.headers ?? {}), error: 'tooLarge' };
+      if (error instanceof ProviderTransportError && error.status !== undefined)
+        return { status: error.status, body: new Uint8Array(), retryAfterMs: copperRetryAfter(error.headers ?? {}), error: 'interrupted' };
+      return emptyResponse('request');
+    }
+    const retryAfterMs = copperRetryAfter(response.headers);
+    if (response.body.length > this.maxResponseBytes)
+      return { status: response.status, body: new Uint8Array(), retryAfterMs, error: 'tooLarge' };
+    return { status: response.status, body: response.body, retryAfterMs };
+  }
+
+}
+
+function emptyResponse(error: 'credential' | 'request'): RawResponse {
+  return { status: 0, body: new Uint8Array(), retryAfterMs: 0, error };
+}
+
+function copperRetryAfter(headers: ProviderResponse['headers']): number {
+  return parseRetryAfter(headerValue(Object.entries(headers).find(([key]) => key.toLowerCase() === 'retry-after')?.[1]));
 }
 
 /** List Copper lead status IDs and names without private fields. */

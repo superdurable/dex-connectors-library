@@ -2,13 +2,26 @@
 // SPDX-License-Identifier: MIT
 
 import { it } from 'vitest';
-import { SecretString, StaticCredentialProvider, type Call } from '@superdurable/connectors-sdk';
+import { RetryError, runMutation, SecretString, StaticCredentialProvider, type Call, type Mutation } from '@superdurable/connectors-sdk';
 import { ProviderTransportError } from '@superdurable/connectors-sdk/providerhttp';
 import { CopperClient } from '../src/client.js';
 import * as models from '../src/generated/models.js';
-import { answerRecordedRequest, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
+import { answerRecordedRequest, invokeProductionMutation, loadScenarios, replay, type ExchangeRecorder, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 
 const operations = new Set([
+  'updateCompany',
+  'deleteCompany',
+  'updatePerson',
+  'deletePerson',
+  'updateTask',
+  'deleteTask',
+  'updateProject',
+  'deleteProject',
+  'updateOpportunity',
+  'deleteOpportunity',
+  'updateLead',
+  'deleteLead',
+
   'getCompany',
   'getLead',
   'getOpportunity',
@@ -28,6 +41,11 @@ const operations = new Set([
 const scenarios = loadScenarios(new URL('../../../../conformance/connectors/copper/scenarios.json', import.meta.url)).filter(scenario => operations.has(scenario.operation));
 const connection = { provider: 'copper', name: 'copper' };
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeCopper, '/developer_api/v1'));
+
+function productionMutation<Input, Output>(operation: Mutation<Input, Output>, call: Call, input: Input, key: string) {
+  return invokeProductionMutation(operation, key,
+    recording => runMutation(recording as Mutation<Input, Output>, call, input), error => error instanceof RetryError);
+}
 
 async function invokeCopper(scenario: Scenario, recorder: ExchangeRecorder) {
   const credentials: Array<[typeof connection, { apiKey: SecretString; userEmail: SecretString }]> = scenario.expected.failureKind === 'AUTHENTICATION' ? [] : [[connection, { apiKey: new SecretString('test-token'), userEmail: new SecretString('user@example.com') }]];
@@ -54,5 +72,17 @@ async function invokeCopper(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation === 'listOpportunities') return client.listOpportunities().invoke(call, models.ListOpportunitiesInputSchema.parse(scenario.input));
   if (scenario.operation === 'getOpportunity') return client.getOpportunity().invoke(call, models.GetOpportunityInputSchema.parse(scenario.input));
   if (scenario.operation === 'listLeads') return client.listLeads().invoke(call, models.ListLeadsInputSchema.parse(scenario.input));
+  if (scenario.operation === 'updateCompany') return productionMutation(client.updateCompany(), call, models.UpdateCompanyInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteCompany') return productionMutation(client.deleteCompany(), call, models.DeleteCompanyInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updatePerson') return productionMutation(client.updatePerson(), call, models.UpdatePersonInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deletePerson') return productionMutation(client.deletePerson(), call, models.DeletePersonInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateTask') return productionMutation(client.updateTask(), call, models.UpdateTaskInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteTask') return productionMutation(client.deleteTask(), call, models.DeleteTaskInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateProject') return productionMutation(client.updateProject(), call, models.UpdateProjectInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteProject') return productionMutation(client.deleteProject(), call, models.DeleteProjectInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateOpportunity') return productionMutation(client.updateOpportunity(), call, models.UpdateOpportunityInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteOpportunity') return productionMutation(client.deleteOpportunity(), call, models.DeleteOpportunityInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updateLead') return productionMutation(client.updateLead(), call, models.UpdateLeadInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'deleteLead') return productionMutation(client.deleteLead(), call, models.DeleteLeadInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown Copper operation ${scenario.operation}`);
 }

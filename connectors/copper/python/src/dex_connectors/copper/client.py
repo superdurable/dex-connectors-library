@@ -37,7 +37,7 @@ from ._generated.definitions import GET_LEAD_DEFINITION, LIST_LEAD_STATUSES_DEFI
 from .models import GetLeadInput, LeadMetadata, LeadStatusesList, LeadStatusMetadata, ListLeadStatusesInput
 
 if TYPE_CHECKING:
-    from . import queries
+    from . import mutations, queries
 
 Output = TypeVar("Output")
 USER_AGENT = "Dex Connector (https://superdurable.io)"
@@ -57,6 +57,14 @@ class _Outcome:
         if self.is_retry:
             return QueryAttempt.retry(self.failure, self.retry_after_seconds)
         return QueryAttempt.branch_result(self.branch, empty, Receipt(), self.failure)
+
+
+@dataclass(frozen=True, slots=True)
+class _ProviderResponse:
+    status: int = 0
+    body: bytes = b""
+    retry_after: float = 0
+    error: str = ""
 
 
 def _failure(operation: str, branch: str, kind: FailureKind, message: str) -> _Outcome:
@@ -176,6 +184,78 @@ class Client:
 
         return ListLeadsOperation(self)
 
+    def update_company(self) -> mutations.UpdateCompanyOperation:
+        """Bind the updateCompany Mutation to this client."""
+        from .mutations import UpdateCompanyOperation
+
+        return UpdateCompanyOperation(self)
+
+    def delete_company(self) -> mutations.DeleteCompanyOperation:
+        """Bind the deleteCompany Mutation to this client."""
+        from .mutations import DeleteCompanyOperation
+
+        return DeleteCompanyOperation(self)
+
+    def update_person(self) -> mutations.UpdatePersonOperation:
+        """Bind the updatePerson Mutation to this client."""
+        from .mutations import UpdatePersonOperation
+
+        return UpdatePersonOperation(self)
+
+    def delete_person(self) -> mutations.DeletePersonOperation:
+        """Bind the deletePerson Mutation to this client."""
+        from .mutations import DeletePersonOperation
+
+        return DeletePersonOperation(self)
+
+    def update_task(self) -> mutations.UpdateTaskOperation:
+        """Bind the updateTask Mutation to this client."""
+        from .mutations import UpdateTaskOperation
+
+        return UpdateTaskOperation(self)
+
+    def delete_task(self) -> mutations.DeleteTaskOperation:
+        """Bind the deleteTask Mutation to this client."""
+        from .mutations import DeleteTaskOperation
+
+        return DeleteTaskOperation(self)
+
+    def update_project(self) -> mutations.UpdateProjectOperation:
+        """Bind the updateProject Mutation to this client."""
+        from .mutations import UpdateProjectOperation
+
+        return UpdateProjectOperation(self)
+
+    def delete_project(self) -> mutations.DeleteProjectOperation:
+        """Bind the deleteProject Mutation to this client."""
+        from .mutations import DeleteProjectOperation
+
+        return DeleteProjectOperation(self)
+
+    def update_opportunity(self) -> mutations.UpdateOpportunityOperation:
+        """Bind the updateOpportunity Mutation to this client."""
+        from .mutations import UpdateOpportunityOperation
+
+        return UpdateOpportunityOperation(self)
+
+    def delete_opportunity(self) -> mutations.DeleteOpportunityOperation:
+        """Bind the deleteOpportunity Mutation to this client."""
+        from .mutations import DeleteOpportunityOperation
+
+        return DeleteOpportunityOperation(self)
+
+    def update_lead(self) -> mutations.UpdateLeadOperation:
+        """Bind the updateLead Mutation to this client."""
+        from .mutations import UpdateLeadOperation
+
+        return UpdateLeadOperation(self)
+
+    def delete_lead(self) -> mutations.DeleteLeadOperation:
+        """Bind the deleteLead Mutation to this client."""
+        from .mutations import DeleteLeadOperation
+
+        return DeleteLeadOperation(self)
+
     async def aclose(self) -> None:
         """Close the transport when this client created it."""
         if self._owns_client:
@@ -194,6 +274,64 @@ class Client:
         payload: dict[str, object] | None = None,
     ) -> Any:
         is_search = payload is not None
+        response = await self._request(call, "POST" if is_search else "GET", path, payload)
+        status = response.status
+        if response.error == "credential":
+            return _failure(operation, "defect", FailureKind.AUTHENTICATION, "Copper credentials are invalid")
+        if response.error == "request":
+            kind = FailureKind.AVAILABILITY if is_search else FailureKind.TRANSPORT
+            return _Outcome("", Failure(kind, "copper", operation, "Copper request failed"), True)
+        if status == 429:
+            return _Outcome(
+                "",
+                Failure(FailureKind.RATE_LIMIT, "copper", operation, "Copper rate limited the request"),
+                True,
+                response.retry_after,
+            )
+        if (status == 408 and not is_search) or status >= 500:
+            return _Outcome(
+                "",
+                Failure(FailureKind.AVAILABILITY, "copper", operation, "Copper is temporarily unavailable"),
+                True,
+                response.retry_after,
+            )
+        if status == 404 and has_not_found:
+            return _failure(operation, "notFound", FailureKind.NOT_FOUND, "Copper did not find the resource")
+        if is_search or status == 200:
+            if response.error == "too_large":
+                return _failure(
+                    operation,
+                    "invalidResponse",
+                    FailureKind.RESPONSE_TOO_LARGE,
+                    "Copper response exceeded the configured limit",
+                )
+            if response.error:
+                return _Outcome(
+                    "",
+                    Failure(FailureKind.TRANSPORT, "copper", operation, "Copper response was interrupted"),
+                    True,
+                )
+        if status != 200:
+            return _failure(
+                operation,
+                "providerRejected",
+                FailureKind.PROVIDER_REJECTION,
+                f"Copper rejected HTTP {status}",
+            )
+        try:
+            return json.loads(response.body)
+        except (ValueError, UnicodeDecodeError):
+            return _failure(
+                operation, "invalidResponse", FailureKind.PROTOCOL, "Copper returned invalid JSON"
+            )
+
+    async def _request(
+        self,
+        call: Call,
+        method: str,
+        path: str,
+        payload: dict[str, object] | None = None,
+    ) -> _ProviderResponse:
         try:
             credential = await self.credentials.resolve(call)
             api_key = credential.api_key.reveal()
@@ -202,19 +340,14 @@ class Client:
                 not is_header_safe_credential(api_key)
                 or not is_header_safe_credential(user_email)
                 or "@" not in user_email
-                or user_email.strip() != user_email
+                or (method == "GET" and user_email.strip() != user_email)
             ):
-                raise ValueError("invalid Copper credentials")
+                return _ProviderResponse(error="credential")
         except (ValueError, LookupError, OSError, AttributeError):
-            return _failure(
-                operation,
-                "defect",
-                FailureKind.AUTHENTICATION,
-                "connection credentials are unavailable or invalid",
-            )
+            return _ProviderResponse(error="credential")
         try:
             request = self.http_client.build_request(
-                "POST" if is_search else "GET",
+                method,
                 self.base_url + path,
                 json=payload,
                 headers={
@@ -226,91 +359,19 @@ class Client:
                     "User-Agent": USER_AGENT,
                 },
             )
-        except (httpx.HTTPError, ValueError):
-            return _Outcome(
-                "",
-                Failure(
-                    FailureKind.AVAILABILITY if is_search else FailureKind.TRANSPORT,
-                    "copper",
-                    operation,
-                    "Copper request failed",
-                ),
-                True,
-            )
-        try:
             response, _ = await send_traced(self.http_client, request)
-        except ProviderTransportError:
-            return _Outcome(
-                "",
-                Failure(
-                    FailureKind.AVAILABILITY if is_search else FailureKind.TRANSPORT,
-                    "copper",
-                    operation,
-                    "Copper request failed",
-                ),
-                True,
-            )
+        except (ProviderTransportError, httpx.HTTPError, ValueError):
+            return _ProviderResponse(error="request")
         try:
             status = response.status_code
             retry_after = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
-            if status == 429:
-                return _Outcome(
-                    "",
-                    Failure(FailureKind.RATE_LIMIT, "copper", operation, "Copper rate limited the request"),
-                    True,
-                    retry_after,
-                )
-            if (status == 408 and not is_search) or status >= 500:
-                return _Outcome(
-                    "",
-                    Failure(
-                        FailureKind.AVAILABILITY,
-                        "copper",
-                        operation,
-                        "Copper is temporarily unavailable",
-                    ),
-                    True,
-                    retry_after,
-                )
-            if status == 404 and has_not_found:
-                return _failure(
-                    operation, "notFound", FailureKind.NOT_FOUND, "Copper did not find the resource"
-                )
-            if status != 200 and not is_search:
-                return _failure(
-                    operation,
-                    "providerRejected",
-                    FailureKind.PROVIDER_REJECTION,
-                    f"Copper rejected HTTP {status}",
-                )
             try:
                 body = await read_bounded_body(response, self.max_response_bytes)
             except BodyTooLargeError:
-                return _failure(
-                    operation,
-                    "invalidResponse",
-                    FailureKind.RESPONSE_TOO_LARGE,
-                    "Copper response exceeded the configured limit",
-                )
+                return _ProviderResponse(status=status, retry_after=retry_after, error="too_large")
             except ProviderTransportError:
-                return _Outcome(
-                    "",
-                    Failure(FailureKind.TRANSPORT, "copper", operation, "Copper response was interrupted"),
-                    True,
-                )
-            if status != 200:
-                return _failure(
-                    operation,
-                    "providerRejected",
-                    FailureKind.PROVIDER_REJECTION,
-                    f"Copper rejected HTTP {status}",
-                )
-            try:
-                return json.loads(body)
-            except (ValueError, UnicodeDecodeError):
-                return _failure(
-                    operation, "invalidResponse", FailureKind.PROTOCOL, "Copper returned invalid JSON"
-                )
+                return _ProviderResponse(status=status, retry_after=retry_after, error="interrupted")
+            return _ProviderResponse(status, body, retry_after)
         finally:
             await response.aclose()
 

@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "copper";
@@ -71,6 +71,66 @@ export const ListCompaniesDefinition: QueryDefinition = {
 /** Manifest metadata for listCompanies. */
 export const ListCompaniesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateCompany. */
+export const UpdateCompanyBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Copper updated the company. */
+export const UpdateCompanyBranchUpdated = UpdateCompanyBranch.Updated;
+/** No company matches the ID. */
+export const UpdateCompanyBranchNotFound = UpdateCompanyBranch.NotFound;
+/** Copper rejected the update. */
+export const UpdateCompanyBranchProviderRejected = UpdateCompanyBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const UpdateCompanyBranchDefect = UpdateCompanyBranch.Defect;
+/** Manifest definition for updateCompany. */
+export const UpdateCompanyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCompany" },
+  branches: [
+    { id: "updated", description: "Copper updated the company." },
+    { id: "notFound", description: "No company matches the ID.", optional: true },
+    { id: "providerRejected", description: "Copper rejected the update.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCompany. */
+export const UpdateCompanyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteCompany. */
+export const DeleteCompanyBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Copper deleted the company. */
+export const DeleteCompanyBranchDeleted = DeleteCompanyBranch.Deleted;
+/** No company matches the ID. */
+export const DeleteCompanyBranchNotFound = DeleteCompanyBranch.NotFound;
+/** Copper rejected the deletion. */
+export const DeleteCompanyBranchProviderRejected = DeleteCompanyBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const DeleteCompanyBranchDefect = DeleteCompanyBranch.Defect;
+/** Manifest definition for deleteCompany. */
+export const DeleteCompanyDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteCompany" },
+  branches: [
+    { id: "deleted", description: "Copper deleted the company." },
+    { id: "notFound", description: "No company matches the ID.", optional: true },
+    { id: "providerRejected", description: "Copper rejected the deletion.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteCompany. */
+export const DeleteCompanyMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getPerson. */
 export const GetPersonBranch = {
   Found: "found",
@@ -132,6 +192,66 @@ export const ListPeopleDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listPeople. */
 export const ListPeopleMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updatePerson. */
+export const UpdatePersonBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Copper updated the person. */
+export const UpdatePersonBranchUpdated = UpdatePersonBranch.Updated;
+/** No person matches the ID. */
+export const UpdatePersonBranchNotFound = UpdatePersonBranch.NotFound;
+/** Copper rejected the update. */
+export const UpdatePersonBranchProviderRejected = UpdatePersonBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const UpdatePersonBranchDefect = UpdatePersonBranch.Defect;
+/** Manifest definition for updatePerson. */
+export const UpdatePersonDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updatePerson" },
+  branches: [
+    { id: "updated", description: "Copper updated the person." },
+    { id: "notFound", description: "No person matches the ID.", optional: true },
+    { id: "providerRejected", description: "Copper rejected the update.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updatePerson. */
+export const UpdatePersonMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deletePerson. */
+export const DeletePersonBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Copper deleted the person. */
+export const DeletePersonBranchDeleted = DeletePersonBranch.Deleted;
+/** No person matches the ID. */
+export const DeletePersonBranchNotFound = DeletePersonBranch.NotFound;
+/** Copper rejected the deletion. */
+export const DeletePersonBranchProviderRejected = DeletePersonBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const DeletePersonBranchDefect = DeletePersonBranch.Defect;
+/** Manifest definition for deletePerson. */
+export const DeletePersonDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deletePerson" },
+  branches: [
+    { id: "deleted", description: "Copper deleted the person." },
+    { id: "notFound", description: "No person matches the ID.", optional: true },
+    { id: "providerRejected", description: "Copper rejected the deletion.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deletePerson. */
+export const DeletePersonMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listCustomerSources. */
 export const ListCustomerSourcesBranch = {
@@ -249,6 +369,66 @@ export const ListTasksDefinition: QueryDefinition = {
 /** Manifest metadata for listTasks. */
 export const ListTasksMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateTask. */
+export const UpdateTaskBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Copper updated the task. */
+export const UpdateTaskBranchUpdated = UpdateTaskBranch.Updated;
+/** No task matches the ID. */
+export const UpdateTaskBranchNotFound = UpdateTaskBranch.NotFound;
+/** Copper rejected the update. */
+export const UpdateTaskBranchProviderRejected = UpdateTaskBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const UpdateTaskBranchDefect = UpdateTaskBranch.Defect;
+/** Manifest definition for updateTask. */
+export const UpdateTaskDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateTask" },
+  branches: [
+    { id: "updated", description: "Copper updated the task." },
+    { id: "notFound", description: "No task matches the ID.", optional: true },
+    { id: "providerRejected", description: "Copper rejected the update.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateTask. */
+export const UpdateTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteTask. */
+export const DeleteTaskBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Copper deleted the task. */
+export const DeleteTaskBranchDeleted = DeleteTaskBranch.Deleted;
+/** No task matches the ID. */
+export const DeleteTaskBranchNotFound = DeleteTaskBranch.NotFound;
+/** Copper rejected the deletion. */
+export const DeleteTaskBranchProviderRejected = DeleteTaskBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const DeleteTaskBranchDefect = DeleteTaskBranch.Defect;
+/** Manifest definition for deleteTask. */
+export const DeleteTaskDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteTask" },
+  branches: [
+    { id: "deleted", description: "Copper deleted the task." },
+    { id: "notFound", description: "No task matches the ID.", optional: true },
+    { id: "providerRejected", description: "Copper rejected the deletion.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteTask. */
+export const DeleteTaskMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getTask. */
 export const GetTaskBranch = {
   Found: "found",
@@ -310,6 +490,66 @@ export const ListProjectsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listProjects. */
 export const ListProjectsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateProject. */
+export const UpdateProjectBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Copper updated the project. */
+export const UpdateProjectBranchUpdated = UpdateProjectBranch.Updated;
+/** No project matches the ID. */
+export const UpdateProjectBranchNotFound = UpdateProjectBranch.NotFound;
+/** Copper rejected the update. */
+export const UpdateProjectBranchProviderRejected = UpdateProjectBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const UpdateProjectBranchDefect = UpdateProjectBranch.Defect;
+/** Manifest definition for updateProject. */
+export const UpdateProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateProject" },
+  branches: [
+    { id: "updated", description: "Copper updated the project." },
+    { id: "notFound", description: "No project matches the ID.", optional: true },
+    { id: "providerRejected", description: "Copper rejected the update.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateProject. */
+export const UpdateProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteProject. */
+export const DeleteProjectBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Copper deleted the project. */
+export const DeleteProjectBranchDeleted = DeleteProjectBranch.Deleted;
+/** No project matches the ID. */
+export const DeleteProjectBranchNotFound = DeleteProjectBranch.NotFound;
+/** Copper rejected the deletion. */
+export const DeleteProjectBranchProviderRejected = DeleteProjectBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const DeleteProjectBranchDefect = DeleteProjectBranch.Defect;
+/** Manifest definition for deleteProject. */
+export const DeleteProjectDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteProject" },
+  branches: [
+    { id: "deleted", description: "Copper deleted the project." },
+    { id: "notFound", description: "No project matches the ID.", optional: true },
+    { id: "providerRejected", description: "Copper rejected the deletion.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteProject. */
+export const DeleteProjectMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getProject. */
 export const GetProjectBranch = {
@@ -373,6 +613,66 @@ export const ListOpportunitiesDefinition: QueryDefinition = {
 /** Manifest metadata for listOpportunities. */
 export const ListOpportunitiesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for updateOpportunity. */
+export const UpdateOpportunityBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Copper updated the opportunity. */
+export const UpdateOpportunityBranchUpdated = UpdateOpportunityBranch.Updated;
+/** No opportunity matches the ID. */
+export const UpdateOpportunityBranchNotFound = UpdateOpportunityBranch.NotFound;
+/** Copper rejected the update. */
+export const UpdateOpportunityBranchProviderRejected = UpdateOpportunityBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const UpdateOpportunityBranchDefect = UpdateOpportunityBranch.Defect;
+/** Manifest definition for updateOpportunity. */
+export const UpdateOpportunityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateOpportunity" },
+  branches: [
+    { id: "updated", description: "Copper updated the opportunity." },
+    { id: "notFound", description: "No opportunity matches the ID.", optional: true },
+    { id: "providerRejected", description: "Copper rejected the update.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateOpportunity. */
+export const UpdateOpportunityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteOpportunity. */
+export const DeleteOpportunityBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Copper deleted the opportunity. */
+export const DeleteOpportunityBranchDeleted = DeleteOpportunityBranch.Deleted;
+/** No opportunity matches the ID. */
+export const DeleteOpportunityBranchNotFound = DeleteOpportunityBranch.NotFound;
+/** Copper rejected the deletion. */
+export const DeleteOpportunityBranchProviderRejected = DeleteOpportunityBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const DeleteOpportunityBranchDefect = DeleteOpportunityBranch.Defect;
+/** Manifest definition for deleteOpportunity. */
+export const DeleteOpportunityDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteOpportunity" },
+  branches: [
+    { id: "deleted", description: "Copper deleted the opportunity." },
+    { id: "notFound", description: "No opportunity matches the ID.", optional: true },
+    { id: "providerRejected", description: "Copper rejected the deletion.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteOpportunity. */
+export const DeleteOpportunityMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for getOpportunity. */
 export const GetOpportunityBranch = {
   Found: "found",
@@ -434,6 +734,66 @@ export const ListLeadsDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listLeads. */
 export const ListLeadsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateLead. */
+export const UpdateLeadBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Copper updated the lead. */
+export const UpdateLeadBranchUpdated = UpdateLeadBranch.Updated;
+/** No lead matches the ID. */
+export const UpdateLeadBranchNotFound = UpdateLeadBranch.NotFound;
+/** Copper rejected the update. */
+export const UpdateLeadBranchProviderRejected = UpdateLeadBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const UpdateLeadBranchDefect = UpdateLeadBranch.Defect;
+/** Manifest definition for updateLead. */
+export const UpdateLeadDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateLead" },
+  branches: [
+    { id: "updated", description: "Copper updated the lead." },
+    { id: "notFound", description: "No lead matches the ID.", optional: true },
+    { id: "providerRejected", description: "Copper rejected the update.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateLead. */
+export const UpdateLeadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteLead. */
+export const DeleteLeadBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Copper deleted the lead. */
+export const DeleteLeadBranchDeleted = DeleteLeadBranch.Deleted;
+/** No lead matches the ID. */
+export const DeleteLeadBranchNotFound = DeleteLeadBranch.NotFound;
+/** Copper rejected the deletion. */
+export const DeleteLeadBranchProviderRejected = DeleteLeadBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const DeleteLeadBranchDefect = DeleteLeadBranch.Defect;
+/** Manifest definition for deleteLead. */
+export const DeleteLeadDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteLead" },
+  branches: [
+    { id: "deleted", description: "Copper deleted the lead." },
+    { id: "notFound", description: "No lead matches the ID.", optional: true },
+    { id: "providerRejected", description: "Copper rejected the deletion.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteLead. */
+export const DeleteLeadMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getLead. */
 export const GetLeadBranch = {
