@@ -2,15 +2,47 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetCustomerInput, CustomerProfile } from './models.js';
+import type { GetCustomerInput, CustomerProfile, ListCustomersInput, CustomerPage, CreateCustomerInput, UpdateCustomerInput, DeleteCustomerInput, DeletedCustomer, ListProductsInput, ProductPage, GetProductInput, ProductProfile, CreateProductInput, UpdateProductInput, ArchiveProductInput, ListInvoicesInput, InvoicePage, GetInvoiceInput, InvoiceProfile, CreateInvoiceInput, UpdateInvoiceInput, ApproveInvoiceInput, DeleteInvoiceInput, DeletedInvoice, SendInvoiceInput, SentInvoice } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
   /** Invoke getCustomer through this connection. */
   getCustomer(): Query<GetCustomerInput, CustomerProfile>;
+  /** Invoke listCustomers through this connection. */
+  listCustomers(): Query<ListCustomersInput, CustomerPage>;
+  /** Invoke createCustomer through this connection. */
+  createCustomer(): Mutation<CreateCustomerInput, CustomerProfile>;
+  /** Invoke updateCustomer through this connection. */
+  updateCustomer(): Mutation<UpdateCustomerInput, CustomerProfile>;
+  /** Invoke deleteCustomer through this connection. */
+  deleteCustomer(): Mutation<DeleteCustomerInput, DeletedCustomer>;
+  /** Invoke listProducts through this connection. */
+  listProducts(): Query<ListProductsInput, ProductPage>;
+  /** Invoke getProduct through this connection. */
+  getProduct(): Query<GetProductInput, ProductProfile>;
+  /** Invoke createProduct through this connection. */
+  createProduct(): Mutation<CreateProductInput, ProductProfile>;
+  /** Invoke updateProduct through this connection. */
+  updateProduct(): Mutation<UpdateProductInput, ProductProfile>;
+  /** Invoke archiveProduct through this connection. */
+  archiveProduct(): Mutation<ArchiveProductInput, ProductProfile>;
+  /** Invoke listInvoices through this connection. */
+  listInvoices(): Query<ListInvoicesInput, InvoicePage>;
+  /** Invoke getInvoice through this connection. */
+  getInvoice(): Query<GetInvoiceInput, InvoiceProfile>;
+  /** Invoke createInvoice through this connection. */
+  createInvoice(): Mutation<CreateInvoiceInput, InvoiceProfile>;
+  /** Invoke updateInvoice through this connection. */
+  updateInvoice(): Mutation<UpdateInvoiceInput, InvoiceProfile>;
+  /** Invoke approveInvoice through this connection. */
+  approveInvoice(): Mutation<ApproveInvoiceInput, InvoiceProfile>;
+  /** Invoke deleteInvoice through this connection. */
+  deleteInvoice(): Mutation<DeleteInvoiceInput, DeletedInvoice>;
+  /** Invoke sendInvoice through this connection. */
+  sendInvoice(): Mutation<SendInvoiceInput, SentInvoice>;
 }
 
 /** Named connector connection kept outside Flow state. */

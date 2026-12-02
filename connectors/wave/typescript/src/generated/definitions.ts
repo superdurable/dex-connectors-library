@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "wave";
@@ -41,3 +41,502 @@ export const GetCustomerDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getCustomer. */
 export const GetCustomerMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listCustomers. */
+export const ListCustomersBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wave returned a page of customers. */
+export const ListCustomersBranchListed = ListCustomersBranch.Listed;
+/** The business was not found. */
+export const ListCustomersBranchNotFound = ListCustomersBranch.NotFound;
+/** Wave rejected the query. */
+export const ListCustomersBranchProviderRejected = ListCustomersBranch.ProviderRejected;
+/** Wave returned malformed or oversized JSON. */
+export const ListCustomersBranchInvalidResponse = ListCustomersBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListCustomersBranchDefect = ListCustomersBranch.Defect;
+/** Manifest definition for listCustomers. */
+export const ListCustomersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listCustomers" },
+  branches: [
+    { id: "listed", description: "Wave returned a page of customers." },
+    { id: "notFound", description: "The business was not found.", optional: true },
+    { id: "providerRejected", description: "Wave rejected the query.", optional: true },
+    { id: "invalidResponse", description: "Wave returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listCustomers. */
+export const ListCustomersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createCustomer. */
+export const CreateCustomerBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Wave created the customer. */
+export const CreateCustomerBranchCreated = CreateCustomerBranch.Created;
+/** Wave rejected the customer input. */
+export const CreateCustomerBranchProviderRejected = CreateCustomerBranch.ProviderRejected;
+/** Creation may have succeeded but could not be confirmed. */
+export const CreateCustomerBranchUncertain = CreateCustomerBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateCustomerBranchDefect = CreateCustomerBranch.Defect;
+/** Manifest definition for createCustomer. */
+export const CreateCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCustomer" },
+  branches: [
+    { id: "created", description: "Wave created the customer." },
+    { id: "providerRejected", description: "Wave rejected the customer input.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded but could not be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCustomer. */
+export const CreateCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCustomer. */
+export const UpdateCustomerBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wave updated the customer. */
+export const UpdateCustomerBranchUpdated = UpdateCustomerBranch.Updated;
+/** Wave rejected the update. */
+export const UpdateCustomerBranchProviderRejected = UpdateCustomerBranch.ProviderRejected;
+/** Wave returned malformed or oversized JSON. */
+export const UpdateCustomerBranchInvalidResponse = UpdateCustomerBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const UpdateCustomerBranchDefect = UpdateCustomerBranch.Defect;
+/** Manifest definition for updateCustomer. */
+export const UpdateCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCustomer" },
+  branches: [
+    { id: "updated", description: "Wave updated the customer." },
+    { id: "providerRejected", description: "Wave rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Wave returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateCustomer. */
+export const UpdateCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteCustomer. */
+export const DeleteCustomerBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wave deleted the customer. */
+export const DeleteCustomerBranchDeleted = DeleteCustomerBranch.Deleted;
+/** Wave rejected the deletion. */
+export const DeleteCustomerBranchProviderRejected = DeleteCustomerBranch.ProviderRejected;
+/** Wave returned malformed JSON. */
+export const DeleteCustomerBranchInvalidResponse = DeleteCustomerBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const DeleteCustomerBranchDefect = DeleteCustomerBranch.Defect;
+/** Manifest definition for deleteCustomer. */
+export const DeleteCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteCustomer" },
+  branches: [
+    { id: "deleted", description: "Wave deleted the customer." },
+    { id: "providerRejected", description: "Wave rejected the deletion.", optional: true },
+    { id: "invalidResponse", description: "Wave returned malformed JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteCustomer. */
+export const DeleteCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listProducts. */
+export const ListProductsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wave returned a page of products. */
+export const ListProductsBranchListed = ListProductsBranch.Listed;
+/** The business was not found. */
+export const ListProductsBranchNotFound = ListProductsBranch.NotFound;
+/** Wave rejected the query. */
+export const ListProductsBranchProviderRejected = ListProductsBranch.ProviderRejected;
+/** Wave returned malformed or oversized JSON. */
+export const ListProductsBranchInvalidResponse = ListProductsBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListProductsBranchDefect = ListProductsBranch.Defect;
+/** Manifest definition for listProducts. */
+export const ListProductsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProducts" },
+  branches: [
+    { id: "listed", description: "Wave returned a page of products." },
+    { id: "notFound", description: "The business was not found.", optional: true },
+    { id: "providerRejected", description: "Wave rejected the query.", optional: true },
+    { id: "invalidResponse", description: "Wave returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProducts. */
+export const ListProductsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getProduct. */
+export const GetProductBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wave returned the product. */
+export const GetProductBranchFound = GetProductBranch.Found;
+/** The business or product was not found. */
+export const GetProductBranchNotFound = GetProductBranch.NotFound;
+/** Wave rejected the query. */
+export const GetProductBranchProviderRejected = GetProductBranch.ProviderRejected;
+/** Wave returned malformed or oversized JSON. */
+export const GetProductBranchInvalidResponse = GetProductBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetProductBranchDefect = GetProductBranch.Defect;
+/** Manifest definition for getProduct. */
+export const GetProductDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getProduct" },
+  branches: [
+    { id: "found", description: "Wave returned the product." },
+    { id: "notFound", description: "The business or product was not found.", optional: true },
+    { id: "providerRejected", description: "Wave rejected the query.", optional: true },
+    { id: "invalidResponse", description: "Wave returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getProduct. */
+export const GetProductMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createProduct. */
+export const CreateProductBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Wave created the product. */
+export const CreateProductBranchCreated = CreateProductBranch.Created;
+/** Wave rejected the product input. */
+export const CreateProductBranchProviderRejected = CreateProductBranch.ProviderRejected;
+/** Creation may have succeeded but could not be confirmed. */
+export const CreateProductBranchUncertain = CreateProductBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateProductBranchDefect = CreateProductBranch.Defect;
+/** Manifest definition for createProduct. */
+export const CreateProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createProduct" },
+  branches: [
+    { id: "created", description: "Wave created the product." },
+    { id: "providerRejected", description: "Wave rejected the product input.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded but could not be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createProduct. */
+export const CreateProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateProduct. */
+export const UpdateProductBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wave updated the product. */
+export const UpdateProductBranchUpdated = UpdateProductBranch.Updated;
+/** Wave rejected the update. */
+export const UpdateProductBranchProviderRejected = UpdateProductBranch.ProviderRejected;
+/** Wave returned malformed or oversized JSON. */
+export const UpdateProductBranchInvalidResponse = UpdateProductBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const UpdateProductBranchDefect = UpdateProductBranch.Defect;
+/** Manifest definition for updateProduct. */
+export const UpdateProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateProduct" },
+  branches: [
+    { id: "updated", description: "Wave updated the product." },
+    { id: "providerRejected", description: "Wave rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Wave returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateProduct. */
+export const UpdateProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for archiveProduct. */
+export const ArchiveProductBranch = {
+  Archived: "archived",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wave archived the product. */
+export const ArchiveProductBranchArchived = ArchiveProductBranch.Archived;
+/** Wave rejected the archive request. */
+export const ArchiveProductBranchProviderRejected = ArchiveProductBranch.ProviderRejected;
+/** Wave returned malformed or oversized JSON. */
+export const ArchiveProductBranchInvalidResponse = ArchiveProductBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ArchiveProductBranchDefect = ArchiveProductBranch.Defect;
+/** Manifest definition for archiveProduct. */
+export const ArchiveProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "archiveProduct" },
+  branches: [
+    { id: "archived", description: "Wave archived the product." },
+    { id: "providerRejected", description: "Wave rejected the archive request.", optional: true },
+    { id: "invalidResponse", description: "Wave returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for archiveProduct. */
+export const ArchiveProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listInvoices. */
+export const ListInvoicesBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wave returned a page of invoices. */
+export const ListInvoicesBranchListed = ListInvoicesBranch.Listed;
+/** The business was not found. */
+export const ListInvoicesBranchNotFound = ListInvoicesBranch.NotFound;
+/** Wave rejected the query. */
+export const ListInvoicesBranchProviderRejected = ListInvoicesBranch.ProviderRejected;
+/** Wave returned malformed or oversized JSON. */
+export const ListInvoicesBranchInvalidResponse = ListInvoicesBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ListInvoicesBranchDefect = ListInvoicesBranch.Defect;
+/** Manifest definition for listInvoices. */
+export const ListInvoicesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listInvoices" },
+  branches: [
+    { id: "listed", description: "Wave returned a page of invoices." },
+    { id: "notFound", description: "The business was not found.", optional: true },
+    { id: "providerRejected", description: "Wave rejected the query.", optional: true },
+    { id: "invalidResponse", description: "Wave returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listInvoices. */
+export const ListInvoicesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getInvoice. */
+export const GetInvoiceBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wave returned the invoice. */
+export const GetInvoiceBranchFound = GetInvoiceBranch.Found;
+/** The business or invoice was not found. */
+export const GetInvoiceBranchNotFound = GetInvoiceBranch.NotFound;
+/** Wave rejected the query. */
+export const GetInvoiceBranchProviderRejected = GetInvoiceBranch.ProviderRejected;
+/** Wave returned malformed or oversized JSON. */
+export const GetInvoiceBranchInvalidResponse = GetInvoiceBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const GetInvoiceBranchDefect = GetInvoiceBranch.Defect;
+/** Manifest definition for getInvoice. */
+export const GetInvoiceDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getInvoice" },
+  branches: [
+    { id: "found", description: "Wave returned the invoice." },
+    { id: "notFound", description: "The business or invoice was not found.", optional: true },
+    { id: "providerRejected", description: "Wave rejected the query.", optional: true },
+    { id: "invalidResponse", description: "Wave returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getInvoice. */
+export const GetInvoiceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createInvoice. */
+export const CreateInvoiceBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Wave created the invoice. */
+export const CreateInvoiceBranchCreated = CreateInvoiceBranch.Created;
+/** Wave rejected the invoice input. */
+export const CreateInvoiceBranchProviderRejected = CreateInvoiceBranch.ProviderRejected;
+/** Creation may have succeeded but could not be confirmed. */
+export const CreateInvoiceBranchUncertain = CreateInvoiceBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const CreateInvoiceBranchDefect = CreateInvoiceBranch.Defect;
+/** Manifest definition for createInvoice. */
+export const CreateInvoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createInvoice" },
+  branches: [
+    { id: "created", description: "Wave created the invoice." },
+    { id: "providerRejected", description: "Wave rejected the invoice input.", optional: true },
+    { id: "uncertain", description: "Creation may have succeeded but could not be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createInvoice. */
+export const CreateInvoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateInvoice. */
+export const UpdateInvoiceBranch = {
+  Updated: "updated",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wave updated the invoice. */
+export const UpdateInvoiceBranchUpdated = UpdateInvoiceBranch.Updated;
+/** Wave rejected the update. */
+export const UpdateInvoiceBranchProviderRejected = UpdateInvoiceBranch.ProviderRejected;
+/** Wave returned malformed or oversized JSON. */
+export const UpdateInvoiceBranchInvalidResponse = UpdateInvoiceBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const UpdateInvoiceBranchDefect = UpdateInvoiceBranch.Defect;
+/** Manifest definition for updateInvoice. */
+export const UpdateInvoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateInvoice" },
+  branches: [
+    { id: "updated", description: "Wave updated the invoice." },
+    { id: "providerRejected", description: "Wave rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Wave returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateInvoice. */
+export const UpdateInvoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for approveInvoice. */
+export const ApproveInvoiceBranch = {
+  Approved: "approved",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wave approved the invoice. */
+export const ApproveInvoiceBranchApproved = ApproveInvoiceBranch.Approved;
+/** Wave rejected approval. */
+export const ApproveInvoiceBranchProviderRejected = ApproveInvoiceBranch.ProviderRejected;
+/** Wave returned malformed or oversized JSON. */
+export const ApproveInvoiceBranchInvalidResponse = ApproveInvoiceBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const ApproveInvoiceBranchDefect = ApproveInvoiceBranch.Defect;
+/** Manifest definition for approveInvoice. */
+export const ApproveInvoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "approveInvoice" },
+  branches: [
+    { id: "approved", description: "Wave approved the invoice." },
+    { id: "providerRejected", description: "Wave rejected approval.", optional: true },
+    { id: "invalidResponse", description: "Wave returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for approveInvoice. */
+export const ApproveInvoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteInvoice. */
+export const DeleteInvoiceBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wave deleted the invoice. */
+export const DeleteInvoiceBranchDeleted = DeleteInvoiceBranch.Deleted;
+/** Wave rejected deletion. */
+export const DeleteInvoiceBranchProviderRejected = DeleteInvoiceBranch.ProviderRejected;
+/** Wave returned malformed JSON. */
+export const DeleteInvoiceBranchInvalidResponse = DeleteInvoiceBranch.InvalidResponse;
+/** Input or credentials are invalid. */
+export const DeleteInvoiceBranchDefect = DeleteInvoiceBranch.Defect;
+/** Manifest definition for deleteInvoice. */
+export const DeleteInvoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteInvoice" },
+  branches: [
+    { id: "deleted", description: "Wave deleted the invoice." },
+    { id: "providerRejected", description: "Wave rejected deletion.", optional: true },
+    { id: "invalidResponse", description: "Wave returned malformed JSON.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteInvoice. */
+export const DeleteInvoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for sendInvoice. */
+export const SendInvoiceBranch = {
+  Sent: "sent",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Wave queued the invoice email. */
+export const SendInvoiceBranchSent = SendInvoiceBranch.Sent;
+/** Wave rejected the send request. */
+export const SendInvoiceBranchProviderRejected = SendInvoiceBranch.ProviderRejected;
+/** The email may have been queued but could not be confirmed. */
+export const SendInvoiceBranchUncertain = SendInvoiceBranch.Uncertain;
+/** Input or credentials are invalid. */
+export const SendInvoiceBranchDefect = SendInvoiceBranch.Defect;
+/** Manifest definition for sendInvoice. */
+export const SendInvoiceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "sendInvoice" },
+  branches: [
+    { id: "sent", description: "Wave queued the invoice email." },
+    { id: "providerRejected", description: "Wave rejected the send request.", optional: true },
+    { id: "uncertain", description: "The email may have been queued but could not be confirmed.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for sendInvoice. */
+export const SendInvoiceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetCustomerInput, CustomerProfile } from './models.js';
-import { GetCustomerInputSchema, CustomerProfileSchema } from './models.js';
-import { ProviderID, GetCustomerDefinition } from './definitions.js';
+import type { GetCustomerInput, CustomerProfile, ListCustomersInput, CustomerPage, CreateCustomerInput, UpdateCustomerInput, DeleteCustomerInput, DeletedCustomer, ListProductsInput, ProductProfile, ProductPage, GetProductInput, CreateProductInput, UpdateProductInput, ArchiveProductInput, ListInvoicesInput, InvoiceProfile, InvoicePage, GetInvoiceInput, CreateInvoiceInput, UpdateInvoiceInput, ApproveInvoiceInput, DeleteInvoiceInput, DeletedInvoice, SendInvoiceInput, SentInvoice } from './models.js';
+import { parseExactIntegerJSON, GetCustomerInputSchema, CustomerProfileSchema, ListCustomersInputSchema, CustomerPageSchema, CreateCustomerInputSchema, UpdateCustomerInputSchema, DeleteCustomerInputSchema, DeletedCustomerSchema, ListProductsInputSchema, ProductProfileSchema, ProductPageSchema, GetProductInputSchema, CreateProductInputSchema, UpdateProductInputSchema, ArchiveProductInputSchema, ListInvoicesInputSchema, InvoiceProfileSchema, InvoicePageSchema, GetInvoiceInputSchema, CreateInvoiceInputSchema, UpdateInvoiceInputSchema, ApproveInvoiceInputSchema, DeleteInvoiceInputSchema, DeletedInvoiceSchema, SendInvoiceInputSchema, SentInvoiceSchema } from './models.js';
+import { ProviderID, GetCustomerDefinition, ListCustomersDefinition, CreateCustomerDefinition, UpdateCustomerDefinition, DeleteCustomerDefinition, ListProductsDefinition, GetProductDefinition, CreateProductDefinition, UpdateProductDefinition, ArchiveProductDefinition, ListInvoicesDefinition, GetInvoiceDefinition, CreateInvoiceDefinition, UpdateInvoiceDefinition, ApproveInvoiceDefinition, DeleteInvoiceDefinition, SendInvoiceDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetCustomerInput in scripted cases. */
@@ -19,6 +19,149 @@ export const emptyCustomerProfile: CustomerProfile = CustomerProfileSchema.parse
   "businessId": '',
   "id": '',
   "name": '',
+});
+/** Go zero value for ListCustomersInput in scripted cases. */
+export const emptyListCustomersInput: ListCustomersInput = ListCustomersInputSchema.parse({
+  "businessId": '',
+  "page": 0,
+  "pageSize": 0,
+});
+/** Go zero value for CustomerPage in scripted cases. */
+export const emptyCustomerPage: CustomerPage = CustomerPageSchema.parse({
+  "businessId": '',
+  "customers": [],
+  "currentPage": 0,
+  "totalPages": 0,
+  "totalCount": 0,
+});
+/** Go zero value for CreateCustomerInput in scripted cases. */
+export const emptyCreateCustomerInput: CreateCustomerInput = CreateCustomerInputSchema.parse({
+  "businessId": '',
+  "name": '',
+});
+/** Go zero value for UpdateCustomerInput in scripted cases. */
+export const emptyUpdateCustomerInput: UpdateCustomerInput = UpdateCustomerInputSchema.parse({
+  "businessId": '',
+  "customerId": '',
+  "name": '',
+});
+/** Go zero value for DeleteCustomerInput in scripted cases. */
+export const emptyDeleteCustomerInput: DeleteCustomerInput = DeleteCustomerInputSchema.parse({
+  "customerId": '',
+});
+/** Go zero value for DeletedCustomer in scripted cases. */
+export const emptyDeletedCustomer: DeletedCustomer = DeletedCustomerSchema.parse({
+  "id": '',
+});
+/** Go zero value for ListProductsInput in scripted cases. */
+export const emptyListProductsInput: ListProductsInput = ListProductsInputSchema.parse({
+  "businessId": '',
+  "page": 0,
+  "pageSize": 0,
+});
+/** Go zero value for ProductProfile in scripted cases. */
+export const emptyProductProfile: ProductProfile = ProductProfileSchema.parse({
+  "businessId": '',
+  "id": '',
+  "name": '',
+  "description": '',
+  "unitPrice": '',
+  "isArchived": false,
+});
+/** Go zero value for ProductPage in scripted cases. */
+export const emptyProductPage: ProductPage = ProductPageSchema.parse({
+  "businessId": '',
+  "products": [],
+  "currentPage": 0,
+  "totalPages": 0,
+  "totalCount": 0,
+});
+/** Go zero value for GetProductInput in scripted cases. */
+export const emptyGetProductInput: GetProductInput = GetProductInputSchema.parse({
+  "businessId": '',
+  "productId": '',
+});
+/** Go zero value for CreateProductInput in scripted cases. */
+export const emptyCreateProductInput: CreateProductInput = CreateProductInputSchema.parse({
+  "businessId": '',
+  "name": '',
+  "unitPrice": '',
+  "incomeAccountId": '',
+});
+/** Go zero value for UpdateProductInput in scripted cases. */
+export const emptyUpdateProductInput: UpdateProductInput = UpdateProductInputSchema.parse({
+  "businessId": '',
+  "productId": '',
+  "name": '',
+  "unitPrice": '',
+});
+/** Go zero value for ArchiveProductInput in scripted cases. */
+export const emptyArchiveProductInput: ArchiveProductInput = ArchiveProductInputSchema.parse({
+  "businessId": '',
+  "productId": '',
+});
+/** Go zero value for ListInvoicesInput in scripted cases. */
+export const emptyListInvoicesInput: ListInvoicesInput = ListInvoicesInputSchema.parse({
+  "businessId": '',
+  "page": 0,
+  "pageSize": 0,
+});
+/** Go zero value for InvoiceProfile in scripted cases. */
+export const emptyInvoiceProfile: InvoiceProfile = InvoiceProfileSchema.parse({
+  "businessId": '',
+  "id": '',
+  "customerId": '',
+  "status": '',
+  "title": '',
+  "invoiceNumber": '',
+});
+/** Go zero value for InvoicePage in scripted cases. */
+export const emptyInvoicePage: InvoicePage = InvoicePageSchema.parse({
+  "businessId": '',
+  "invoices": [],
+  "currentPage": 0,
+  "totalPages": 0,
+  "totalCount": 0,
+});
+/** Go zero value for GetInvoiceInput in scripted cases. */
+export const emptyGetInvoiceInput: GetInvoiceInput = GetInvoiceInputSchema.parse({
+  "businessId": '',
+  "invoiceId": '',
+});
+/** Go zero value for CreateInvoiceInput in scripted cases. */
+export const emptyCreateInvoiceInput: CreateInvoiceInput = CreateInvoiceInputSchema.parse({
+  "businessId": '',
+  "customerId": '',
+  "productId": '',
+});
+/** Go zero value for UpdateInvoiceInput in scripted cases. */
+export const emptyUpdateInvoiceInput: UpdateInvoiceInput = UpdateInvoiceInputSchema.parse({
+  "businessId": '',
+  "invoiceId": '',
+  "title": '',
+});
+/** Go zero value for ApproveInvoiceInput in scripted cases. */
+export const emptyApproveInvoiceInput: ApproveInvoiceInput = ApproveInvoiceInputSchema.parse({
+  "businessId": '',
+  "invoiceId": '',
+});
+/** Go zero value for DeleteInvoiceInput in scripted cases. */
+export const emptyDeleteInvoiceInput: DeleteInvoiceInput = DeleteInvoiceInputSchema.parse({
+  "invoiceId": '',
+});
+/** Go zero value for DeletedInvoice in scripted cases. */
+export const emptyDeletedInvoice: DeletedInvoice = DeletedInvoiceSchema.parse({
+  "id": '',
+});
+/** Go zero value for SendInvoiceInput in scripted cases. */
+export const emptySendInvoiceInput: SendInvoiceInput = SendInvoiceInputSchema.parse({
+  "invoiceId": '',
+  "to": [],
+  "attachPDF": false,
+});
+/** Go zero value for SentInvoice in scripted cases. */
+export const emptySentInvoice: SentInvoice = SentInvoiceSchema.parse({
+  "id": '',
 });
 
 /** Script the found branch. */
@@ -35,25 +178,387 @@ export function getCustomerDefect(value: CustomerProfile, failure?: Failure): Ca
 export function getCustomerRetry(failure: Failure, retryAfterMs = 0): Case<CustomerProfile> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario foundDefault for getCustomer. */
 export function getCustomerFoundDefault(): Case<CustomerProfile> {
-  const value = CustomerProfileSchema.parse({"businessId":"business-1","id":"customer-1","name":"Example Customer"});
+  const value = CustomerProfileSchema.parse(parseExactIntegerJSON("{\"businessId\":\"business-1\",\"id\":\"customer-1\",\"name\":\"Example Customer\"}"));
   return branchCase("found", value);
 }
 /** Default getCustomer scenario. */
 export function getCustomerDefault(): Case<CustomerProfile> { return getCustomerFoundDefault(); }
 
+/** Script the listed branch. */
+export function listCustomersListed(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listCustomersNotFound(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listCustomersProviderRejected(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCustomersInvalidResponse(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCustomersDefect(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listCustomers. */
+export function listCustomersRetry(failure: Failure, retryAfterMs = 0): Case<CustomerPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listCustomers. */
+export function listCustomersListedDefault(): Case<CustomerPage> {
+  const value = CustomerPageSchema.parse(parseExactIntegerJSON("{\"businessId\":\"business-1\",\"currentPage\":1,\"customers\":[{\"businessId\":\"business-1\",\"id\":\"customer-1\",\"name\":\"Example Customer\"}],\"totalCount\":1,\"totalPages\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listCustomers scenario. */
+export function listCustomersDefault(): Case<CustomerPage> { return listCustomersListedDefault(); }
+
+/** Script the created branch. */
+export function createCustomerCreated(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCustomerProviderRejected(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createCustomerDefect(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCustomer. */
+export function createCustomerRetry(failure: Failure, retryAfterMs = 0): Case<CustomerProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createCustomer attempt. */
+export function createCustomerUncertain(value: CustomerProfile, failure: Failure): Case<CustomerProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createCustomer. */
+export function createCustomerCreatedDefault(): Case<CustomerProfile> {
+  const value = CustomerProfileSchema.parse(parseExactIntegerJSON("{\"businessId\":\"business-1\",\"id\":\"customer-1\",\"name\":\"Example Customer\"}"));
+  return branchCase("created", value);
+}
+/** Default createCustomer scenario. */
+export function createCustomerDefault(): Case<CustomerProfile> { return createCustomerCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateCustomerUpdated(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCustomerProviderRejected(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateCustomerInvalidResponse(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateCustomerDefect(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCustomer. */
+export function updateCustomerRetry(failure: Failure, retryAfterMs = 0): Case<CustomerProfile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateCustomer. */
+export function updateCustomerUpdatedDefault(): Case<CustomerProfile> {
+  const value = CustomerProfileSchema.parse(parseExactIntegerJSON("{\"businessId\":\"business-1\",\"id\":\"customer-1\",\"name\":\"Updated Customer\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateCustomer scenario. */
+export function updateCustomerDefault(): Case<CustomerProfile> { return updateCustomerUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteCustomerDeleted(value: DeletedCustomer, failure?: Failure): Case<DeletedCustomer> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteCustomerProviderRejected(value: DeletedCustomer, failure?: Failure): Case<DeletedCustomer> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteCustomerInvalidResponse(value: DeletedCustomer, failure?: Failure): Case<DeletedCustomer> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteCustomerDefect(value: DeletedCustomer, failure?: Failure): Case<DeletedCustomer> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteCustomer. */
+export function deleteCustomerRetry(failure: Failure, retryAfterMs = 0): Case<DeletedCustomer> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteCustomer. */
+export function deleteCustomerDeletedDefault(): Case<DeletedCustomer> {
+  const value = DeletedCustomerSchema.parse(parseExactIntegerJSON("{\"id\":\"customer-1\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteCustomer scenario. */
+export function deleteCustomerDefault(): Case<DeletedCustomer> { return deleteCustomerDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listProductsListed(value: ProductPage, failure?: Failure): Case<ProductPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listProductsNotFound(value: ProductPage, failure?: Failure): Case<ProductPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listProductsProviderRejected(value: ProductPage, failure?: Failure): Case<ProductPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProductsInvalidResponse(value: ProductPage, failure?: Failure): Case<ProductPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProductsDefect(value: ProductPage, failure?: Failure): Case<ProductPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProducts. */
+export function listProductsRetry(failure: Failure, retryAfterMs = 0): Case<ProductPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listProducts. */
+export function listProductsListedDefault(): Case<ProductPage> {
+  const value = ProductPageSchema.parse(parseExactIntegerJSON("{\"businessId\":\"business-1\",\"currentPage\":1,\"products\":[{\"businessId\":\"business-1\",\"description\":\"\",\"id\":\"product-1\",\"isArchived\":false,\"name\":\"Example Product\",\"unitPrice\":\"2.50\"}],\"totalCount\":1,\"totalPages\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listProducts scenario. */
+export function listProductsDefault(): Case<ProductPage> { return listProductsListedDefault(); }
+
+/** Script the found branch. */
+export function getProductFound(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getProductNotFound(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getProductProviderRejected(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getProductInvalidResponse(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getProductDefect(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getProduct. */
+export function getProductRetry(failure: Failure, retryAfterMs = 0): Case<ProductProfile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getProduct. */
+export function getProductFoundDefault(): Case<ProductProfile> {
+  const value = ProductProfileSchema.parse(parseExactIntegerJSON("{\"businessId\":\"business-1\",\"description\":\"\",\"id\":\"product-1\",\"isArchived\":false,\"name\":\"Example Product\",\"unitPrice\":\"2.50\"}"));
+  return branchCase("found", value);
+}
+/** Default getProduct scenario. */
+export function getProductDefault(): Case<ProductProfile> { return getProductFoundDefault(); }
+
+/** Script the created branch. */
+export function createProductCreated(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createProductProviderRejected(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createProductDefect(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createProduct. */
+export function createProductRetry(failure: Failure, retryAfterMs = 0): Case<ProductProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createProduct attempt. */
+export function createProductUncertain(value: ProductProfile, failure: Failure): Case<ProductProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createProduct. */
+export function createProductCreatedDefault(): Case<ProductProfile> {
+  const value = ProductProfileSchema.parse(parseExactIntegerJSON("{\"businessId\":\"business-1\",\"description\":\"\",\"id\":\"product-1\",\"isArchived\":false,\"name\":\"Example Product\",\"unitPrice\":\"2.50\"}"));
+  return branchCase("created", value);
+}
+/** Default createProduct scenario. */
+export function createProductDefault(): Case<ProductProfile> { return createProductCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateProductUpdated(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateProductProviderRejected(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateProductInvalidResponse(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateProductDefect(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateProduct. */
+export function updateProductRetry(failure: Failure, retryAfterMs = 0): Case<ProductProfile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateProduct. */
+export function updateProductUpdatedDefault(): Case<ProductProfile> {
+  const value = ProductProfileSchema.parse(parseExactIntegerJSON("{\"businessId\":\"business-1\",\"description\":\"\",\"id\":\"product-1\",\"isArchived\":false,\"name\":\"Updated Product\",\"unitPrice\":\"3.00\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateProduct scenario. */
+export function updateProductDefault(): Case<ProductProfile> { return updateProductUpdatedDefault(); }
+
+/** Script the archived branch. */
+export function archiveProductArchived(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("archived", value, failure); }
+/** Script the providerRejected branch. */
+export function archiveProductProviderRejected(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function archiveProductInvalidResponse(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function archiveProductDefect(value: ProductProfile, failure?: Failure): Case<ProductProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of archiveProduct. */
+export function archiveProductRetry(failure: Failure, retryAfterMs = 0): Case<ProductProfile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario archivedDefault for archiveProduct. */
+export function archiveProductArchivedDefault(): Case<ProductProfile> {
+  const value = ProductProfileSchema.parse(parseExactIntegerJSON("{\"businessId\":\"business-1\",\"description\":\"\",\"id\":\"product-1\",\"isArchived\":true,\"name\":\"Example Product\",\"unitPrice\":\"2.50\"}"));
+  return branchCase("archived", value);
+}
+/** Default archiveProduct scenario. */
+export function archiveProductDefault(): Case<ProductProfile> { return archiveProductArchivedDefault(); }
+
+/** Script the listed branch. */
+export function listInvoicesListed(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listInvoicesNotFound(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listInvoicesProviderRejected(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listInvoicesInvalidResponse(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listInvoicesDefect(value: InvoicePage, failure?: Failure): Case<InvoicePage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listInvoices. */
+export function listInvoicesRetry(failure: Failure, retryAfterMs = 0): Case<InvoicePage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listInvoices. */
+export function listInvoicesListedDefault(): Case<InvoicePage> {
+  const value = InvoicePageSchema.parse(parseExactIntegerJSON("{\"businessId\":\"business-1\",\"currentPage\":1,\"invoices\":[{\"businessId\":\"business-1\",\"customerId\":\"customer-1\",\"id\":\"invoice-1\",\"invoiceNumber\":\"1001\",\"status\":\"DRAFT\",\"title\":\"Example Invoice\"}],\"totalCount\":1,\"totalPages\":1}"));
+  return branchCase("listed", value);
+}
+/** Default listInvoices scenario. */
+export function listInvoicesDefault(): Case<InvoicePage> { return listInvoicesListedDefault(); }
+
+/** Script the found branch. */
+export function getInvoiceFound(value: InvoiceProfile, failure?: Failure): Case<InvoiceProfile> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getInvoiceNotFound(value: InvoiceProfile, failure?: Failure): Case<InvoiceProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getInvoiceProviderRejected(value: InvoiceProfile, failure?: Failure): Case<InvoiceProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getInvoiceInvalidResponse(value: InvoiceProfile, failure?: Failure): Case<InvoiceProfile> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getInvoiceDefect(value: InvoiceProfile, failure?: Failure): Case<InvoiceProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getInvoice. */
+export function getInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<InvoiceProfile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getInvoice. */
+export function getInvoiceFoundDefault(): Case<InvoiceProfile> {
+  const value = InvoiceProfileSchema.parse(parseExactIntegerJSON("{\"businessId\":\"business-1\",\"customerId\":\"customer-1\",\"id\":\"invoice-1\",\"invoiceNumber\":\"1001\",\"status\":\"DRAFT\",\"title\":\"Example Invoice\"}"));
+  return branchCase("found", value);
+}
+/** Default getInvoice scenario. */
+export function getInvoiceDefault(): Case<InvoiceProfile> { return getInvoiceFoundDefault(); }
+
+/** Script the created branch. */
+export function createInvoiceCreated(value: InvoiceProfile, failure?: Failure): Case<InvoiceProfile> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createInvoiceProviderRejected(value: InvoiceProfile, failure?: Failure): Case<InvoiceProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createInvoiceDefect(value: InvoiceProfile, failure?: Failure): Case<InvoiceProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createInvoice. */
+export function createInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<InvoiceProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createInvoice attempt. */
+export function createInvoiceUncertain(value: InvoiceProfile, failure: Failure): Case<InvoiceProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createInvoice. */
+export function createInvoiceCreatedDefault(): Case<InvoiceProfile> {
+  const value = InvoiceProfileSchema.parse(parseExactIntegerJSON("{\"businessId\":\"business-1\",\"customerId\":\"customer-1\",\"id\":\"invoice-1\",\"invoiceNumber\":\"1001\",\"status\":\"DRAFT\",\"title\":\"Example Invoice\"}"));
+  return branchCase("created", value);
+}
+/** Default createInvoice scenario. */
+export function createInvoiceDefault(): Case<InvoiceProfile> { return createInvoiceCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateInvoiceUpdated(value: InvoiceProfile, failure?: Failure): Case<InvoiceProfile> { return branchCase("updated", value, failure); }
+/** Script the providerRejected branch. */
+export function updateInvoiceProviderRejected(value: InvoiceProfile, failure?: Failure): Case<InvoiceProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateInvoiceInvalidResponse(value: InvoiceProfile, failure?: Failure): Case<InvoiceProfile> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateInvoiceDefect(value: InvoiceProfile, failure?: Failure): Case<InvoiceProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateInvoice. */
+export function updateInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<InvoiceProfile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateInvoice. */
+export function updateInvoiceUpdatedDefault(): Case<InvoiceProfile> {
+  const value = InvoiceProfileSchema.parse(parseExactIntegerJSON("{\"businessId\":\"business-1\",\"customerId\":\"customer-1\",\"id\":\"invoice-1\",\"invoiceNumber\":\"1001\",\"status\":\"DRAFT\",\"title\":\"Updated Invoice\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateInvoice scenario. */
+export function updateInvoiceDefault(): Case<InvoiceProfile> { return updateInvoiceUpdatedDefault(); }
+
+/** Script the approved branch. */
+export function approveInvoiceApproved(value: InvoiceProfile, failure?: Failure): Case<InvoiceProfile> { return branchCase("approved", value, failure); }
+/** Script the providerRejected branch. */
+export function approveInvoiceProviderRejected(value: InvoiceProfile, failure?: Failure): Case<InvoiceProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function approveInvoiceInvalidResponse(value: InvoiceProfile, failure?: Failure): Case<InvoiceProfile> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function approveInvoiceDefect(value: InvoiceProfile, failure?: Failure): Case<InvoiceProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of approveInvoice. */
+export function approveInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<InvoiceProfile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario approvedDefault for approveInvoice. */
+export function approveInvoiceApprovedDefault(): Case<InvoiceProfile> {
+  const value = InvoiceProfileSchema.parse(parseExactIntegerJSON("{\"businessId\":\"business-1\",\"customerId\":\"customer-1\",\"id\":\"invoice-1\",\"invoiceNumber\":\"1001\",\"status\":\"SAVED\",\"title\":\"Example Invoice\"}"));
+  return branchCase("approved", value);
+}
+/** Default approveInvoice scenario. */
+export function approveInvoiceDefault(): Case<InvoiceProfile> { return approveInvoiceApprovedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteInvoiceDeleted(value: DeletedInvoice, failure?: Failure): Case<DeletedInvoice> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteInvoiceProviderRejected(value: DeletedInvoice, failure?: Failure): Case<DeletedInvoice> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteInvoiceInvalidResponse(value: DeletedInvoice, failure?: Failure): Case<DeletedInvoice> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteInvoiceDefect(value: DeletedInvoice, failure?: Failure): Case<DeletedInvoice> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteInvoice. */
+export function deleteInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<DeletedInvoice> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteInvoice. */
+export function deleteInvoiceDeletedDefault(): Case<DeletedInvoice> {
+  const value = DeletedInvoiceSchema.parse(parseExactIntegerJSON("{\"id\":\"invoice-1\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteInvoice scenario. */
+export function deleteInvoiceDefault(): Case<DeletedInvoice> { return deleteInvoiceDeletedDefault(); }
+
+/** Script the sent branch. */
+export function sendInvoiceSent(value: SentInvoice, failure?: Failure): Case<SentInvoice> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendInvoiceProviderRejected(value: SentInvoice, failure?: Failure): Case<SentInvoice> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendInvoiceDefect(value: SentInvoice, failure?: Failure): Case<SentInvoice> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendInvoice. */
+export function sendInvoiceRetry(failure: Failure, retryAfterMs = 0): Case<SentInvoice> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendInvoice attempt. */
+export function sendInvoiceUncertain(value: SentInvoice, failure: Failure): Case<SentInvoice> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendInvoice. */
+export function sendInvoiceSentDefault(): Case<SentInvoice> {
+  const value = SentInvoiceSchema.parse(parseExactIntegerJSON("{\"id\":\"invoice-1\"}"));
+  return branchCase("sent", value);
+}
+/** Default sendInvoice scenario. */
+export function sendInvoiceDefault(): Case<SentInvoice> { return sendInvoiceSentDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getCustomer: MockQuery<GetCustomerInput, CustomerProfile>;
+  readonly #listCustomers: MockQuery<ListCustomersInput, CustomerPage>;
+  readonly #createCustomer: MockMutation<CreateCustomerInput, CustomerProfile>;
+  readonly #updateCustomer: MockMutation<UpdateCustomerInput, CustomerProfile>;
+  readonly #deleteCustomer: MockMutation<DeleteCustomerInput, DeletedCustomer>;
+  readonly #listProducts: MockQuery<ListProductsInput, ProductPage>;
+  readonly #getProduct: MockQuery<GetProductInput, ProductProfile>;
+  readonly #createProduct: MockMutation<CreateProductInput, ProductProfile>;
+  readonly #updateProduct: MockMutation<UpdateProductInput, ProductProfile>;
+  readonly #archiveProduct: MockMutation<ArchiveProductInput, ProductProfile>;
+  readonly #listInvoices: MockQuery<ListInvoicesInput, InvoicePage>;
+  readonly #getInvoice: MockQuery<GetInvoiceInput, InvoiceProfile>;
+  readonly #createInvoice: MockMutation<CreateInvoiceInput, InvoiceProfile>;
+  readonly #updateInvoice: MockMutation<UpdateInvoiceInput, InvoiceProfile>;
+  readonly #approveInvoice: MockMutation<ApproveInvoiceInput, InvoiceProfile>;
+  readonly #deleteInvoice: MockMutation<DeleteInvoiceInput, DeletedInvoice>;
+  readonly #sendInvoice: MockMutation<SendInvoiceInput, SentInvoice>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#getCustomer = newQuery<GetCustomerInput, CustomerProfile>(GetCustomerDefinition).default(getCustomerDefault());
+    this.#listCustomers = newQuery<ListCustomersInput, CustomerPage>(ListCustomersDefinition).default(listCustomersDefault());
+    this.#createCustomer = newMutation<CreateCustomerInput, CustomerProfile>(CreateCustomerDefinition).default(createCustomerDefault());
+    this.#updateCustomer = newMutation<UpdateCustomerInput, CustomerProfile>(UpdateCustomerDefinition).default(updateCustomerDefault());
+    this.#deleteCustomer = newMutation<DeleteCustomerInput, DeletedCustomer>(DeleteCustomerDefinition).default(deleteCustomerDefault());
+    this.#listProducts = newQuery<ListProductsInput, ProductPage>(ListProductsDefinition).default(listProductsDefault());
+    this.#getProduct = newQuery<GetProductInput, ProductProfile>(GetProductDefinition).default(getProductDefault());
+    this.#createProduct = newMutation<CreateProductInput, ProductProfile>(CreateProductDefinition).default(createProductDefault());
+    this.#updateProduct = newMutation<UpdateProductInput, ProductProfile>(UpdateProductDefinition).default(updateProductDefault());
+    this.#archiveProduct = newMutation<ArchiveProductInput, ProductProfile>(ArchiveProductDefinition).default(archiveProductDefault());
+    this.#listInvoices = newQuery<ListInvoicesInput, InvoicePage>(ListInvoicesDefinition).default(listInvoicesDefault());
+    this.#getInvoice = newQuery<GetInvoiceInput, InvoiceProfile>(GetInvoiceDefinition).default(getInvoiceDefault());
+    this.#createInvoice = newMutation<CreateInvoiceInput, InvoiceProfile>(CreateInvoiceDefinition).default(createInvoiceDefault());
+    this.#updateInvoice = newMutation<UpdateInvoiceInput, InvoiceProfile>(UpdateInvoiceDefinition).default(updateInvoiceDefault());
+    this.#approveInvoice = newMutation<ApproveInvoiceInput, InvoiceProfile>(ApproveInvoiceDefinition).default(approveInvoiceDefault());
+    this.#deleteInvoice = newMutation<DeleteInvoiceInput, DeletedInvoice>(DeleteInvoiceDefinition).default(deleteInvoiceDefault());
+    this.#sendInvoice = newMutation<SendInvoiceInput, SentInvoice>(SendInvoiceDefinition).default(sendInvoiceDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   getCustomer(): MockQuery<GetCustomerInput, CustomerProfile> { return this.#getCustomer; }
+  listCustomers(): MockQuery<ListCustomersInput, CustomerPage> { return this.#listCustomers; }
+  createCustomer(): MockMutation<CreateCustomerInput, CustomerProfile> { return this.#createCustomer; }
+  updateCustomer(): MockMutation<UpdateCustomerInput, CustomerProfile> { return this.#updateCustomer; }
+  deleteCustomer(): MockMutation<DeleteCustomerInput, DeletedCustomer> { return this.#deleteCustomer; }
+  listProducts(): MockQuery<ListProductsInput, ProductPage> { return this.#listProducts; }
+  getProduct(): MockQuery<GetProductInput, ProductProfile> { return this.#getProduct; }
+  createProduct(): MockMutation<CreateProductInput, ProductProfile> { return this.#createProduct; }
+  updateProduct(): MockMutation<UpdateProductInput, ProductProfile> { return this.#updateProduct; }
+  archiveProduct(): MockMutation<ArchiveProductInput, ProductProfile> { return this.#archiveProduct; }
+  listInvoices(): MockQuery<ListInvoicesInput, InvoicePage> { return this.#listInvoices; }
+  getInvoice(): MockQuery<GetInvoiceInput, InvoiceProfile> { return this.#getInvoice; }
+  createInvoice(): MockMutation<CreateInvoiceInput, InvoiceProfile> { return this.#createInvoice; }
+  updateInvoice(): MockMutation<UpdateInvoiceInput, InvoiceProfile> { return this.#updateInvoice; }
+  approveInvoice(): MockMutation<ApproveInvoiceInput, InvoiceProfile> { return this.#approveInvoice; }
+  deleteInvoice(): MockMutation<DeleteInvoiceInput, DeletedInvoice> { return this.#deleteInvoice; }
+  sendInvoice(): MockMutation<SendInvoiceInput, SentInvoice> { return this.#sendInvoice; }
   assertNoFailures(): void {
     this.#getCustomer.assertNoFailures();
+    this.#listCustomers.assertNoFailures();
+    this.#createCustomer.assertNoFailures();
+    this.#updateCustomer.assertNoFailures();
+    this.#deleteCustomer.assertNoFailures();
+    this.#listProducts.assertNoFailures();
+    this.#getProduct.assertNoFailures();
+    this.#createProduct.assertNoFailures();
+    this.#updateProduct.assertNoFailures();
+    this.#archiveProduct.assertNoFailures();
+    this.#listInvoices.assertNoFailures();
+    this.#getInvoice.assertNoFailures();
+    this.#createInvoice.assertNoFailures();
+    this.#updateInvoice.assertNoFailures();
+    this.#approveInvoice.assertNoFailures();
+    this.#deleteInvoice.assertNoFailures();
+    this.#sendInvoice.assertNoFailures();
   }
 }

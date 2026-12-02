@@ -11,14 +11,15 @@ spec:
   provider: wave
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-wave
-      operations: [getCustomer]
+      operations: [getCustomer, listCustomers, createCustomer, updateCustomer, deleteCustomer, listProducts, getProduct, createProduct, updateProduct, archiveProduct, listInvoices, getInvoice, createInvoice, updateInvoice, approveInvoice, deleteInvoice, sendInvoice]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-wave"
-      operations: [getCustomer]
+      exactIntegerModels: [ListCustomersInput, CustomerPage, ListProductsInput, ProductPage, ListInvoicesInput, InvoicePage]
+      operations: [getCustomer, listCustomers, createCustomer, updateCustomer, deleteCustomer, listProducts, getProduct, createProduct, updateProduct, archiveProduct, listInvoices, getInvoice, createInvoice, updateInvoice, approveInvoice, deleteInvoice, sendInvoice]
       triggers: []
   codegen:
     go:

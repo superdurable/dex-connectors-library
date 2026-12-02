@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/wave/scenarios.json")
-    if scenario["operation"] == "getCustomer"
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/wave/scenarios.json")
 CONNECTION = sdk.ConnectionRef("wave", "wave")
 TEST_CREDENTIALS = wave.Credentials(sdk.SecretString("sample-wave-access-token"))
 ADAPTER = conformance.PythonOperationAdapter(
@@ -30,6 +26,8 @@ ADAPTER = conformance.PythonOperationAdapter(
         conformance.static_credentials(CONNECTION, TEST_CREDENTIALS),
         http_client,
     ),
+    with_context=True,
+    decode_input_with_dex=True,
 )
 
 

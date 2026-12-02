@@ -2,7 +2,8 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderTransportError, ProviderStalledError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { ListCustomersOperation, CreateCustomerOperation, UpdateCustomerOperation, DeleteCustomerOperation, ListProductsOperation, GetProductOperation, CreateProductOperation, UpdateProductOperation, ArchiveProductOperation, ListInvoicesOperation, GetInvoiceOperation, CreateInvoiceOperation, UpdateInvoiceOperation, ApproveInvoiceOperation, DeleteInvoiceOperation, SendInvoiceOperation } from './management.js';
 import { GetCustomerDefinition } from './generated/definitions.js';
 import type { Config, Credentials, CustomerProfile, GetCustomerInput } from './generated/models.js';
 
@@ -14,14 +15,15 @@ export interface WaveClientOptions {
   /** Provider sender; omitted uses the SDK transport. */ send?: (request: ProviderRequest) => Promise<ProviderResponse>;
 }
 
-interface Exchange {
-  status: number;
-  body: Uint8Array;
-  retryAfterMs: number;
-  error?: 'credential' | 'request' | 'tooLarge';
+/** Bounded result of one Wave GraphQL request. */
+export interface Exchange {
+  /** HTTP status, or zero when no headers arrived. */ status: number;
+  /** Complete response body. */ body: Uint8Array;
+  /** Retry-After header in milliseconds. */ retryAfterMs: number;
+  /** Local request or response failure. */ error?: 'credential' | 'request' | 'tooLarge' | 'interrupted';
 }
 
-/** Authenticated Wave App API client for customer lookups. */
+/** Authenticated Wave App API client for customers, products, and invoices. */
 export class WaveClient {
   private readonly baseURL: string;
   private readonly timeoutMs: number;
@@ -42,11 +44,64 @@ export class WaveClient {
 
   /** Bind the getCustomer Query. */ getCustomer(): GetCustomerOperation { return new GetCustomerOperation(this); }
 
+  /** List one page of customers for a business. */
+  listCustomers(): ListCustomersOperation { return new ListCustomersOperation(this); }
+
+  /** Create a named customer in a business. */
+  createCustomer(): CreateCustomerOperation { return new CreateCustomerOperation(this); }
+
+  /** Replace a customer's name by ID. */
+  updateCustomer(): UpdateCustomerOperation { return new UpdateCustomerOperation(this); }
+
+  /** Delete a customer by ID. */
+  deleteCustomer(): DeleteCustomerOperation { return new DeleteCustomerOperation(this); }
+
+  /** List one page of products and services for a business. */
+  listProducts(): ListProductsOperation { return new ListProductsOperation(this); }
+
+  /** Read a product by business and product IDs. */
+  getProduct(): GetProductOperation { return new GetProductOperation(this); }
+
+  /** Create a priced product in a business. */
+  createProduct(): CreateProductOperation { return new CreateProductOperation(this); }
+
+  /** Replace a product's name and unit price. */
+  updateProduct(): UpdateProductOperation { return new UpdateProductOperation(this); }
+
+  /** Archive a product by ID. */
+  archiveProduct(): ArchiveProductOperation { return new ArchiveProductOperation(this); }
+
+  /** List one page of invoices for a business. */
+  listInvoices(): ListInvoicesOperation { return new ListInvoicesOperation(this); }
+
+  /** Read an invoice by business and invoice IDs. */
+  getInvoice(): GetInvoiceOperation { return new GetInvoiceOperation(this); }
+
+  /** Create an invoice for one customer and one product. */
+  createInvoice(): CreateInvoiceOperation { return new CreateInvoiceOperation(this); }
+
+  /** Replace an invoice title by ID. */
+  updateInvoice(): UpdateInvoiceOperation { return new UpdateInvoiceOperation(this); }
+
+  /** Approve an invoice by ID. */
+  approveInvoice(): ApproveInvoiceOperation { return new ApproveInvoiceOperation(this); }
+
+  /** Delete an invoice by ID. */
+  deleteInvoice(): DeleteInvoiceOperation { return new DeleteInvoiceOperation(this); }
+
+  /** Email an approved invoice to a recipient. */
+  sendInvoice(): SendInvoiceOperation { return new SendInvoiceOperation(this); }
+
   /** Resolve credentials and send one bounded customer lookup. */
   async get(call: Call, input: GetCustomerInput): Promise<Exchange> {
+    return this.request(call, getCustomerGraphQL, { businessId: input.businessId, customerId: input.customerId });
+  }
+
+  /** Resolve credentials and send a bounded GraphQL request. */
+  async request(call: Call, query: string, variables: Record<string, unknown>, signal = call.context.cancellationSignal): Promise<Exchange> {
     let accessToken: string;
     try {
-      const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
+      const credentials = await this.credentials.resolve(call, signal);
       accessToken = credentials.accessToken instanceof SecretString ? credentials.accessToken.reveal() : '';
     } catch { return emptyExchange('credential'); }
     if (!isHeaderSafeCredential(accessToken)) return emptyExchange('credential');
@@ -54,10 +109,10 @@ export class WaveClient {
     const request: ProviderRequest = {
       url: url.toString(), method: 'POST',
       headers: { Accept: 'application/json', 'Content-Type': 'application/json', Authorization: `Bearer ${accessToken}` },
-      body: new TextEncoder().encode(JSON.stringify({ query: getCustomerGraphQL, variables: { businessId: input.businessId, customerId: input.customerId } })),
+      body: new TextEncoder().encode(JSON.stringify({ query, variables })),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     let response: ProviderResponse;
     let isTooLarge = false;
@@ -66,6 +121,8 @@ export class WaveClient {
       if (error instanceof BodyTooLargeError && error.status !== undefined) {
         response = { status: error.status, headers: error.headers ?? {}, body: new Uint8Array() };
         isTooLarge = true;
+      } else if ((error instanceof ProviderTransportError || error instanceof ProviderStalledError) && error.status !== undefined) {
+        return { status: error.status, body: new Uint8Array(), retryAfterMs: parseRetryAfter(header(error.headers ?? {}, 'retry-after')), error: 'interrupted' };
       } else return emptyExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'));
@@ -90,6 +147,7 @@ export class GetCustomerOperation implements Query<GetCustomerInput, CustomerPro
     if (exchange.status === 408 || exchange.status >= 500) return retry('AVAILABILITY', 'Wave is temporarily unavailable', exchange.retryAfterMs);
     if (exchange.status !== 200) return terminal('providerRejected', 'PROVIDER_REJECTION', `Wave rejected HTTP ${exchange.status}`);
     if (exchange.error === 'tooLarge') return terminal('invalidResponse', 'RESPONSE_TOO_LARGE', 'Wave response exceeded the configured limit');
+    if (exchange.error === 'interrupted') return retry('TRANSPORT', 'Wave response was interrupted');
     const customer = decodeCustomer(exchange.body, input);
     if (customer === undefined) return terminal('invalidResponse', 'PROTOCOL', 'Wave returned invalid customer JSON');
     if (customer === null) return terminal('notFound', 'NOT_FOUND', 'Wave did not expose the customer');
@@ -97,7 +155,8 @@ export class GetCustomerOperation implements Query<GetCustomerInput, CustomerPro
   }
 }
 
-function isValidGraphQLID(value: unknown): value is string {
+/** Check the byte length and printable GraphQL ID syntax. */
+export function isValidGraphQLID(value: unknown): value is string {
   return typeof value === 'string' && value.length > 0 && value.trim() === value &&
     new TextEncoder().encode(value).length <= 128 && ![...value].some(character => character.codePointAt(0)! < 0x20 || character.codePointAt(0)! === 0x7f) &&
     !/(?:[\uD800-\uDBFF](?![\uDC00-\uDFFF])|(?<![\uD800-\uDBFF])[\uDC00-\uDFFF])/.test(value);

@@ -2,7 +2,7 @@
 
 Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/wave/go@v0.2.0`.
 
-The Go, Python, and TypeScript `getCustomer` Query reads one customer from a Wave business by GraphQL ID. The Go module also lists, creates, renames, and deletes customers. These operations send fixed GraphQL documents to [Wave's public GraphQL API](https://developer.waveapps.com/hc/en-us/articles/360019968212-API-Reference). A missing business or customer selects the optional `notFound` branch when declared. Rate limits, server failures, and transport failures retry.
+The Go, Python, and TypeScript packages expose all 17 Wave operations for customers, products, and invoices. They send fixed GraphQL documents to [Wave's public GraphQL API](https://developer.waveapps.com/hc/en-us/articles/360019968212-API-Reference). A missing business or resource selects the optional `notFound` branch when declared. Rate limits, server failures, and transport failures retry.
 
 ## Go operations
 
