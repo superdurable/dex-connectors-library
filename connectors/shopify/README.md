@@ -9,7 +9,8 @@ Dex Query and Mutation Steps for Shopify orders and products. The module is `git
 The Python package is [`dex-connector-shopify`](python/README.md), imported as
 `dex_connectors.shopify`.
 The TypeScript package is [`@superdurable/connector-shopify`](typescript/README.md),
-with a [runnable order read Flow](typescript/examples/order-read/README.md).
+with [runnable order and product Flows](typescript/examples/order-read/README.md).
+All 11 operations are available in Go, Python, and TypeScript.
 
 ## Operations
 
@@ -45,16 +46,20 @@ Follow the authorization guide in `connector.yaml` from [https://admin.shopify.c
 
 ## Failure handling
 
-| Provider response | Result |
-| --- | --- |
-| HTTP 200 with valid JSON | Happy branch |
-| HTTP 404 | `notFound` |
-| HTTP 401, 403, or other definite 4xx (except 408/429) | `providerRejected` |
-| HTTP 408, 429, or 5xx; transport interruption | Retry |
-| Malformed or oversized JSON | `invalidResponse` |
-| Invalid local input or unavailable credentials | `defect` |
+Reads select the happy branch on a valid 200 response. HTTP 404 selects
+`notFound`, and 401, 403, or other unexpected non-retry statuses select
+`providerRejected`. HTTP 408, 429, 5xx, and transport interruptions retry.
+Malformed or oversized read responses select `invalidResponse`.
 
-Provider error text is never copied into a Failure. Responses are bounded and redirects are not followed. Only limited-tier creation has an `uncertain` branch.
+Updates and deletes retry ambiguous outcomes because the same replacement
+or deletion can be attempted again. Shopify must return a recognizable refusal
+before a write selects `providerRejected` or `notFound`. Creation selects
+`uncertain` when the configured send cap is exhausted and read-back cannot
+confirm the write. Invalid inputs or unavailable credentials on the initial
+attempt select `defect`.
+
+Failures omit provider error text. The client bounds responses and does not
+follow redirects.
 
 ## Mocks
 
@@ -73,6 +78,10 @@ flow := resourceread.NewFlow(mock.Connection())
 - [https://shopify.dev/docs/api/admin-rest/usage/access-scopes](https://shopify.dev/docs/api/admin-rest/usage/access-scopes)
 - [https://shopify.dev/docs/api/admin-rest](https://shopify.dev/docs/api/admin-rest)
 
-## Unverified live behavior
+## Verification
 
-No real Shopify account or Dex Web connection was available in this dispatch. Live credential creation, access scope selection, store configuration, provider data shapes beyond the documented fields, and response behavior remain unverified. GitHub Actions runs real Dex integration coverage; a user-controlled connection is needed for a live provider check.
+The Python and TypeScript suites replay the Go-recorded Shopify exchanges.
+The example integration tests run a real Dex Worker and Client against
+synthetic Shopify responses. Live Dex Web credential setup and scope selection,
+and actual Shopify order and product reads and writes, still need a
+user-controlled Shopify connection.

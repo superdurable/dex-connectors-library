@@ -1,38 +1,31 @@
 # Shopify connector for Python
 
-Install with `pip install dex-connector-shopify==0.1.0`. The package requires
-`dex-connectors-sdk==0.1.0` and `dex-python-sdk>=1.28.0`, and implements the
-manifest Queries `getOrder` and `listOrders` with the same branches, defaults,
-and failure classification as the Go module.
+Install with `pip install dex-connector-shopify==0.2.0`. The package requires
+`dex-connectors-sdk>=0.12.0,<1` and `dex-python-sdk>=1.28.0`.
 
-## Operations
+| Resource | Step factories |
+| --- | --- |
+| Order | `new_get_order_step`, `new_list_orders_step`, `new_count_orders_step`, `new_create_order_step`, `new_update_order_step`, `new_delete_order_step` |
+| Product | `new_get_product_step`, `new_list_products_step`, `new_create_product_step`, `new_update_product_step`, `new_delete_product_step` |
 
-| Operation | Factory | Happy branch | Optional branches |
-| --- | --- | --- | --- |
-| `getOrder` | `new_get_order_step` | `found` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
-| `listOrders` | `new_list_orders_step` | `listed` | `notFound`, `providerRejected`, `invalidResponse`, `defect` |
+Pass `next_page_info` back as `page_info` with only the optional page limit.
+Creation checks the provider for its Dex call marker after an ambiguous
+response and bounds POST sends with `max_sends`. Set a product update field to
+an empty string to clear its text, or leave it as `None` to keep its value.
+See the [operation and failure behavior](../README.md#operations).
 
-Requests go to `https://<shopSubdomain>.myshopify.com/admin/api/2026-10`.
-`getOrder` requires a positive order ID and unwraps Shopify's `order` object;
-`listOrders` reads orders in any status with an optional `limit` of at most
-250. HTTP 404 selects `notFound`; 408, 429, 5xx, and transport failures retry;
-401, 403, and other non-200 responses select `providerRejected`.
+If you build connections by supplying your own operations, pass all 11
+bindings to `new_connection_with_operations`. Generated `shopifymock.Mock`
+supplies each binding from its manifest defaults.
 
-## Authorization
+## Run the Flows
 
-Create a Dex Web connection named `shopify` as described in the
-[connector README](../README.md#authentication-and-configuration). The Admin
-API access token travels only in `X-Shopify-Access-Token` and is resolved for
-every attempt.
+Configure the private `shopify` connection in [Dex Web](../README.md#authentication-and-configuration).
+Start the Worker with `uv run python -m examples.resource_read.worker`.
+The Worker registers the [single-order example](examples/resource_read/flow.py)
+and the [order and product Flows](examples/resource_read/operations.py).
 
-## Example
-
-[`examples/resource_read`](examples/resource_read/flow.py) reads one order and
-records it. Run the Worker with
-`uv run python -m examples.resource_read.worker` after `dexcli dev` has loaded
-a project containing the `shopify` connection.
-
-## Tests
-
-`shopifymock.Mock` scripts both Queries and defaults to the manifest answers.
-Run `uv run pytest tests` for provider parity and manifest contract checks.
+Run `uv run pytest tests` to replay Go-recorded provider cases. With
+`DEX_FLOW_SERVICE_ADDRESS` set to the gRPC address of a running `dexcli dev`,
+run `uv run pytest examples/resource_read/resource_integration_test.py` to
+exercise the Flows through a real Worker and a synthetic Shopify transport.

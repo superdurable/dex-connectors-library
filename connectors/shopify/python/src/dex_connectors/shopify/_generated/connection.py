@@ -5,40 +5,103 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_ORDER_DEFINITION, LIST_ORDERS_DEFINITION
-from ..models import GetOrderInput, ListOrdersInput, Order, OrderPage
+from .definitions import CONNECTOR_ID, COUNT_ORDERS_DEFINITION, CREATE_ORDER_DEFINITION, CREATE_PRODUCT_DEFINITION, DELETE_ORDER_DEFINITION, DELETE_PRODUCT_DEFINITION, GET_ORDER_DEFINITION, GET_PRODUCT_DEFINITION, LIST_ORDERS_DEFINITION, LIST_PRODUCTS_DEFINITION, UPDATE_ORDER_DEFINITION, UPDATE_PRODUCT_DEFINITION
+from ..models import CountOrdersInput, CreateOrderInput, CreateProductInput, DeleteOrderInput, DeleteProductInput, DeletedOrder, DeletedProduct, GetOrderInput, GetProductInput, ListOrdersInput, ListProductsInput, Order, OrderCount, OrderPage, Product, ProductPage, UpdateOrderInput, UpdateProductInput
 
 class Connection:
 
-    __slots__ = ('_list_orders', '_get_order', '_client', 'reference')
+    __slots__ = ('_get_order', '_list_orders', '_count_orders', '_create_order', '_update_order', '_delete_order', '_get_product', '_list_products', '_create_product', '_update_product', '_delete_product', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
-        list_orders: Query[ListOrdersInput, OrderPage],
         get_order: Query[GetOrderInput, Order],
+        list_orders: Query[ListOrdersInput, OrderPage],
+        count_orders: Query[CountOrdersInput, OrderCount],
+        create_order: Mutation[CreateOrderInput, Order],
+        update_order: Mutation[UpdateOrderInput, Order],
+        delete_order: Mutation[DeleteOrderInput, DeletedOrder],
+        get_product: Query[GetProductInput, Product],
+        list_products: Query[ListProductsInput, ProductPage],
+        create_product: Mutation[CreateProductInput, Product],
+        update_product: Mutation[UpdateProductInput, Product],
+        delete_product: Mutation[DeleteProductInput, DeletedProduct],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_orders is None or get_order is None:
+        if reference.provider != CONNECTOR_ID or get_order is None or list_orders is None or count_orders is None or create_order is None or update_order is None or delete_order is None or get_product is None or list_products is None or create_product is None or update_product is None or delete_product is None:
             raise ValueError("Shopify connection provider and operations are required")
-        if list_orders.definition().operation != LIST_ORDERS_DEFINITION.operation:
-            raise ValueError("Shopify connection operation identity differs")
         if get_order.definition().operation != GET_ORDER_DEFINITION.operation:
             raise ValueError("Shopify connection operation identity differs")
+        if list_orders.definition().operation != LIST_ORDERS_DEFINITION.operation:
+            raise ValueError("Shopify connection operation identity differs")
+        if count_orders.definition().operation != COUNT_ORDERS_DEFINITION.operation:
+            raise ValueError("Shopify connection operation identity differs")
+        if create_order.definition().operation != CREATE_ORDER_DEFINITION.operation:
+            raise ValueError("Shopify connection operation identity differs")
+        if update_order.definition().operation != UPDATE_ORDER_DEFINITION.operation:
+            raise ValueError("Shopify connection operation identity differs")
+        if delete_order.definition().operation != DELETE_ORDER_DEFINITION.operation:
+            raise ValueError("Shopify connection operation identity differs")
+        if get_product.definition().operation != GET_PRODUCT_DEFINITION.operation:
+            raise ValueError("Shopify connection operation identity differs")
+        if list_products.definition().operation != LIST_PRODUCTS_DEFINITION.operation:
+            raise ValueError("Shopify connection operation identity differs")
+        if create_product.definition().operation != CREATE_PRODUCT_DEFINITION.operation:
+            raise ValueError("Shopify connection operation identity differs")
+        if update_product.definition().operation != UPDATE_PRODUCT_DEFINITION.operation:
+            raise ValueError("Shopify connection operation identity differs")
+        if delete_product.definition().operation != DELETE_PRODUCT_DEFINITION.operation:
+            raise ValueError("Shopify connection operation identity differs")
         self.reference = reference
-        self._list_orders = list_orders
         self._get_order = get_order
+        self._list_orders = list_orders
+        self._count_orders = count_orders
+        self._create_order = create_order
+        self._update_order = update_order
+        self._delete_order = delete_order
+        self._get_product = get_product
+        self._list_products = list_products
+        self._create_product = create_product
+        self._update_product = update_product
+        self._delete_product = delete_product
         self._client = client
+
+    def get_order(self) -> Query[GetOrderInput, Order]:
+        return self._get_order
 
     def list_orders(self) -> Query[ListOrdersInput, OrderPage]:
         return self._list_orders
 
-    def get_order(self) -> Query[GetOrderInput, Order]:
-        return self._get_order
+    def count_orders(self) -> Query[CountOrdersInput, OrderCount]:
+        return self._count_orders
+
+    def create_order(self) -> Mutation[CreateOrderInput, Order]:
+        return self._create_order
+
+    def update_order(self) -> Mutation[UpdateOrderInput, Order]:
+        return self._update_order
+
+    def delete_order(self) -> Mutation[DeleteOrderInput, DeletedOrder]:
+        return self._delete_order
+
+    def get_product(self) -> Query[GetProductInput, Product]:
+        return self._get_product
+
+    def list_products(self) -> Query[ListProductsInput, ProductPage]:
+        return self._list_products
+
+    def create_product(self) -> Mutation[CreateProductInput, Product]:
+        return self._create_product
+
+    def update_product(self) -> Mutation[UpdateProductInput, Product]:
+        return self._update_product
+
+    def delete_product(self) -> Mutation[DeleteProductInput, DeletedProduct]:
+        return self._delete_product
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,17 +119,26 @@ setattr(Connection, '__module__', 'dex_connectors.shopify.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Shopify client is required")
-    return Connection(reference, client.list_orders(), client.get_order(), client)
+    return Connection(reference, client.get_order(), client.list_orders(), client.count_orders(), client.create_order(), client.update_order(), client.delete_order(), client.get_product(), client.list_products(), client.create_product(), client.update_product(), client.delete_product(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.shopify.connection')
 
 
 def new_connection_with_operations(
-    list_orders: Query[ListOrdersInput, OrderPage],
     get_order: Query[GetOrderInput, Order],
+    list_orders: Query[ListOrdersInput, OrderPage],
+    count_orders: Query[CountOrdersInput, OrderCount],
+    create_order: Mutation[CreateOrderInput, Order],
+    update_order: Mutation[UpdateOrderInput, Order],
+    delete_order: Mutation[DeleteOrderInput, DeletedOrder],
+    get_product: Query[GetProductInput, Product],
+    list_products: Query[ListProductsInput, ProductPage],
+    create_product: Mutation[CreateProductInput, Product],
+    update_product: Mutation[UpdateProductInput, Product],
+    delete_product: Mutation[DeleteProductInput, DeletedProduct],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_orders, get_order)
+    return Connection(reference, get_order, list_orders, count_orders, create_order, update_order, delete_order, get_product, list_products, create_product, update_product, delete_product)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.shopify.connection')
 

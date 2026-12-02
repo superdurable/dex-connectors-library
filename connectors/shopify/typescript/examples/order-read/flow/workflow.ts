@@ -1,20 +1,24 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Attribute, StepList, StepRef, forceFail, goTo, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
+import { Attribute, StepList, StepRef, forceFail, goTo, gracefulComplete, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newGetOrderStep, type Connection, type GetOrderInput, type Order } from '@superdurable/connector-shopify';
+import { exactIntegerJSONCodec, newGetOrderStep, type Connection, type Order } from '@superdurable/connector-shopify';
 
 /** Static Dex Web connection name for the Worker and starter. */
 export const ConnectionName = 'shopify-orders';
 
+interface OrderReadRequest {
+  orderId: number;
+}
+
 /** Nonsecret order lookup retained for inspection. */
-export const orderRequest = new Attribute<GetOrderInput>('shopify-order-request', jsonCodec<GetOrderInput>());
+export const orderRequest = new Attribute<OrderReadRequest>('shopify-order-request', exactIntegerJSONCodec<OrderReadRequest>());
 /** Safe order summary retained for inspection. */
-export const foundOrder = new Attribute<Order>('shopify-found-order', jsonCodec<Order>());
+export const foundOrder = new Attribute<Order>('shopify-found-order', exactIntegerJSONCodec<Order>());
 
 /** Read one Shopify order through a named connection. */
-export class GetOrderFlow implements Flow<GetOrderInput> {
+export class GetOrderFlow implements Flow<OrderReadRequest> {
   private readonly prepare = new PrepareOrderRead();
   private readonly complete = new CompleteOrderRead();
 
@@ -25,10 +29,11 @@ export class GetOrderFlow implements Flow<GetOrderInput> {
 
   /** Stable Flow type. */ getFlowType(): string { return 'ShopifyGetOrderFlow'; }
   /** Register preparation, provider read, and completion Steps. */
-  getSteps(): StepList<GetOrderInput> {
+  getSteps(): StepList<OrderReadRequest> {
     return StepList.startStep(this.prepare).otherSteps(
       newGetOrderStep({
         stepType: 'ReadShopifyOrder',
+        inputCodec: exactIntegerJSONCodec<OrderReadRequest>(),
         annotations: { groupId: 'shopify-order', groupLabel: 'Shopify Order', explanation: 'Read the requested Shopify order.' },
         connection: this.connection, connectionName: ConnectionName,
         mapToOperationInput: input => input,
@@ -44,11 +49,14 @@ export class GetOrderFlow implements Flow<GetOrderInput> {
 /** Validate the order ID before the provider Step. */
 // dex:group group-id:shopify-order group-label:"Shopify Order"
 // dex:explanation text:"Validate the requested order ID before reading Shopify."
-export class PrepareOrderRead implements Step<GetOrderInput> {
+export class PrepareOrderRead implements Step<OrderReadRequest> {
+  readonly inputCodec = exactIntegerJSONCodec<OrderReadRequest>();
   /** Stable Step type. */ getStepType(): string { return 'PrepareShopifyOrderRead'; }
   /** Start the provider read with nonsecret input. */
-  execute(context: Context, input: GetOrderInput): StepDecision {
-    if (!Number.isSafeInteger(input.orderId) || input.orderId <= 0) return forceFail('Shopify orderId must be positive');
+  execute(context: Context, input: OrderReadRequest): StepDecision {
+    if (!Number.isSafeInteger(input.orderId) || input.orderId <= 0) {
+      return forceFail('Shopify orderId must be positive');
+    }
     orderRequest.set(context, input);
     return goTo(new StepRef('ReadShopifyOrder'), input);
   }
@@ -58,6 +66,7 @@ export class PrepareOrderRead implements Step<GetOrderInput> {
 // dex:group group-id:shopify-order group-label:"Shopify Order"
 // dex:explanation text:"Persist the returned order summary and complete the Flow."
 export class CompleteOrderRead implements Step<QueryResult<Order>> {
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<Order>>();
   /** Stable Step type. */ getStepType(): string { return 'CompleteShopifyOrderRead'; }
   /** Complete with the provider result. */
   execute(context: Context, result: QueryResult<Order>): StepDecision {

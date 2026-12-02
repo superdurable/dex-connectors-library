@@ -2,9 +2,10 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, type Call, type CredentialProvider, type Failure } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderStalledError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import type { Config, Credentials } from './generated/models.js';
-import { GetOrderOperation, ListOrdersOperation } from './operations.js';
+import { CountOrdersOperation, GetOrderOperation, GetProductOperation, ListOrdersOperation, ListProductsOperation } from './operations.js';
+import { CreateOrderOperation, CreateProductOperation, DeleteOrderOperation, DeleteProductOperation, UpdateOrderOperation, UpdateProductOperation } from './writes.js';
 
 /** Injectable HTTP sender for provider replay. */
 export type ShopifyRequestSender = (request: ProviderRequest) => Promise<ProviderResponse>;
@@ -26,9 +27,19 @@ export interface ShopifyExchangeFailure {
 }
 
 /** Bounded successful body or classified failure. */
-export type ShopifyExchangeResult = { body: Uint8Array } | { outcome: ShopifyExchangeFailure };
+export type ShopifyExchangeResult = { body: Uint8Array; headers: ProviderResponse["headers"] } | { outcome: ShopifyExchangeFailure };
 
-/** Validated Shopify order client with call-time credential resolution. */
+/** Bounded exchange for reads, writes, and creation read-back. */
+export interface ShopifyExchange extends ProviderResponse {
+  /** Delay derived from Retry-After. */
+  retryAfterMs: number;
+  /** Why a complete response could not be read. */
+  error?: 'auth' | 'transport' | 'tooLarge';
+}
+
+const emptyExchange = { status: 0, headers: {}, body: new Uint8Array(), retryAfterMs: 0 };
+
+/** Validated Shopify order and product client with call-time credential resolution. */
 export class ShopifyClient {
   private readonly baseURL: string;
   private readonly timeoutMs: number;
@@ -54,39 +65,79 @@ export class ShopifyClient {
   /** Bind one order page lookup. */
   listOrders(): ListOrdersOperation { return new ListOrdersOperation(this); }
 
-  /** Send one order read and apply Go's status classification. */
+  /** Bind one order count operation. */
+  countOrders(): CountOrdersOperation { return new CountOrdersOperation(this); }
+  /** Bind one product lookup. */
+  getProduct(): GetProductOperation { return new GetProductOperation(this); }
+  /** Bind one product page lookup. */
+  listProducts(): ListProductsOperation { return new ListProductsOperation(this); }
+  /** Bind order creation. */
+  createOrder(): CreateOrderOperation { return new CreateOrderOperation(this); }
+  /** Bind product creation. */
+  createProduct(): CreateProductOperation { return new CreateProductOperation(this); }
+  /** Bind an order update. */
+  updateOrder(): UpdateOrderOperation { return new UpdateOrderOperation(this); }
+  /** Bind a product update. */
+  updateProduct(): UpdateProductOperation { return new UpdateProductOperation(this); }
+  /** Bind order deletion. */
+  deleteOrder(): DeleteOrderOperation { return new DeleteOrderOperation(this); }
+  /** Bind product deletion. */
+  deleteProduct(): DeleteProductOperation { return new DeleteProductOperation(this); }
+
+  /** Send one Shopify read and apply Go's status classification. */
   async read(call: Call, operation: string, path: string, query?: URLSearchParams): Promise<ShopifyExchangeResult> {
+    const response = await this.exchange(call, 'GET', path + (query?.size ? `?${query.toString()}` : ''));
+    if (response.error === 'auth') {
+      return { outcome: this.failure('defect', operation, 'AUTHENTICATION', 'Shopify credentials are unavailable') };
+    }
+    if (response.error === 'transport' && response.status === 0) {
+      return { outcome: this.failure('retry', operation, 'AVAILABILITY', 'provider read failed') };
+    }
+    const statusFailure = response.status ? this.classifyStatus(operation, response.status, response.headers) : null;
+    if (statusFailure) return { outcome: statusFailure };
+    if (response.error === 'tooLarge') {
+      return { outcome: this.failure('invalidResponse', operation, 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit') };
+    }
+    if (response.error === 'transport') {
+      return { outcome: this.failure('retry', operation, 'AVAILABILITY', 'provider response was interrupted') };
+    }
+    return { body: response.body, headers: response.headers };
+  }
+
+  /** Resolve credentials and execute one bounded provider request. */
+  async exchange(call: Call, method: string, path: string, body?: Uint8Array,
+                 signal = call.context.cancellationSignal): Promise<ShopifyExchange> {
     let token: string;
     try {
-      const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
+      const credentials = await this.credentials.resolve(call, signal);
       if (!(credentials.accessToken instanceof SecretString)) throw new TypeError('invalid token');
       token = credentials.accessToken.reveal();
       if (!token || !isHeaderSafeCredential(token)) throw new TypeError('invalid token');
     } catch {
-      return { outcome: this.failure('defect', operation, 'AUTHENTICATION', 'Shopify credentials are unavailable') };
+      return { ...emptyExchange, error: 'auth' };
     }
-    let response: ProviderResponse;
+    const headers = { Accept: 'application/json', 'X-Shopify-Access-Token': token,
+      ...(body ? { 'Content-Type': 'application/json' } : {}) };
     try {
-      response = await this.send({
-        url: this.baseURL + path + (query?.size ? `?${query.toString()}` : ''), method: 'GET',
-        headers: { Accept: 'application/json', 'X-Shopify-Access-Token': token },
-        maxResponseBytes: this.maxResponseBytes, addressPolicy: 'publicHTTPS',
-        timeoutMs: this.timeoutMs, signal: call.context.cancellationSignal,
-      });
+      const response = await this.send({ url: this.baseURL + path, method, headers,
+        ...(body ? { body } : {}), maxResponseBytes: this.maxResponseBytes,
+        addressPolicy: 'publicHTTPS', timeoutMs: this.timeoutMs, signal });
+      return { ...response, retryAfterMs: retryDelay(response.headers) };
     } catch (error) {
       if (error instanceof BodyTooLargeError) {
-        const statusFailure = error.status === undefined ? null : this.classifyStatus(operation, error.status, error.headers ?? {});
-        return { outcome: statusFailure ?? this.failure('invalidResponse', operation, 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit') };
+        return { ...emptyExchange, error: 'tooLarge', status: error.status ?? 0, headers: error.headers ?? {},
+          retryAfterMs: retryDelay(error.headers ?? {}) };
       }
-      return { outcome: this.failure('retry', operation, 'AVAILABILITY', 'provider read failed') };
+      if (error instanceof ProviderTransportError || error instanceof ProviderStalledError) {
+        return { ...emptyExchange, error: 'transport', status: error.status ?? 0, headers: error.headers ?? {},
+          retryAfterMs: retryDelay(error.headers ?? {}) };
+      }
+      return { ...emptyExchange, error: 'transport' };
     }
-    const statusFailure = this.classifyStatus(operation, response.status, response.headers);
-    return statusFailure ? { outcome: statusFailure } : { body: response.body };
   }
 
   private classifyStatus(operation: string, status: number, headers: ProviderResponse['headers']): ShopifyExchangeFailure | null {
-    const retryAfter = headers['retry-after'];
-    const delay = parseRetryAfter(Array.isArray(retryAfter) ? retryAfter[0] ?? '' : retryAfter ?? '');
+    const delay = retryDelay(headers);
     if (status === 429) return this.failure('retry', operation, 'RATE_LIMIT', 'provider rate limited the read', delay);
     if (status === 408 || status >= 500) return this.failure('retry', operation, 'AVAILABILITY', 'provider read is temporarily unavailable', delay);
     if (status === 404) return this.failure('notFound', operation, 'PROVIDER_REJECTION', 'resource was not found');
@@ -99,4 +150,10 @@ export class ShopifyClient {
   private failure(branch: ShopifyExchangeFailure['branch'], operation: string, kind: Failure['kind'], message: string, retryAfterMs = 0): ShopifyExchangeFailure {
     return { branch, failure: { kind, provider: 'shopify', operation, message }, retryAfterMs };
   }
+}
+
+
+function retryDelay(headers: ProviderResponse['headers']): number {
+  const retryAfter = headers['retry-after'];
+  return parseRetryAfter(Array.isArray(retryAfter) ? retryAfter[0] ?? '' : retryAfter ?? '');
 }

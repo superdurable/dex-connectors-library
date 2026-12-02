@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "shopify";
@@ -74,3 +74,292 @@ export const ListOrdersDefinition: QueryDefinition = {
 };
 /** Manifest metadata for listOrders. */
 export const ListOrdersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for countOrders. */
+export const CountOrdersBranch = {
+  Counted: "counted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Count matching Shopify orders. */
+export const CountOrdersBranchCounted = CountOrdersBranch.Counted;
+/** The requested resource was not found. */
+export const CountOrdersBranchNotFound = CountOrdersBranch.NotFound;
+/** The provider conclusively rejected the request. */
+export const CountOrdersBranchProviderRejected = CountOrdersBranch.ProviderRejected;
+/** The provider returned malformed or oversized JSON. */
+export const CountOrdersBranchInvalidResponse = CountOrdersBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CountOrdersBranchDefect = CountOrdersBranch.Defect;
+/** Manifest definition for countOrders. */
+export const CountOrdersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "countOrders" },
+  branches: [
+    { id: "counted", description: "Count matching Shopify orders." },
+    { id: "notFound", description: "The requested resource was not found.", optional: true },
+    { id: "providerRejected", description: "The provider conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "The provider returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for countOrders. */
+export const CountOrdersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createOrder. */
+export const CreateOrderBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Shopify created the order. */
+export const CreateOrderBranchCreated = CreateOrderBranch.Created;
+/** Shopify conclusively rejected the order. */
+export const CreateOrderBranchProviderRejected = CreateOrderBranch.ProviderRejected;
+/** An order may have been created but could not be confirmed. */
+export const CreateOrderBranchUncertain = CreateOrderBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const CreateOrderBranchDefect = CreateOrderBranch.Defect;
+/** Manifest definition for createOrder. */
+export const CreateOrderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createOrder" },
+  branches: [
+    { id: "created", description: "Shopify created the order." },
+    { id: "providerRejected", description: "Shopify conclusively rejected the order.", optional: true },
+    { id: "uncertain", description: "An order may have been created but could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createOrder. */
+export const CreateOrderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateOrder. */
+export const UpdateOrderBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Shopify updated the order. */
+export const UpdateOrderBranchUpdated = UpdateOrderBranch.Updated;
+/** The order was not found. */
+export const UpdateOrderBranchNotFound = UpdateOrderBranch.NotFound;
+/** Shopify rejected the update. */
+export const UpdateOrderBranchProviderRejected = UpdateOrderBranch.ProviderRejected;
+/** Shopify returned invalid order JSON. */
+export const UpdateOrderBranchInvalidResponse = UpdateOrderBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateOrderBranchDefect = UpdateOrderBranch.Defect;
+/** Manifest definition for updateOrder. */
+export const UpdateOrderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateOrder" },
+  branches: [
+    { id: "updated", description: "Shopify updated the order." },
+    { id: "notFound", description: "The order was not found.", optional: true },
+    { id: "providerRejected", description: "Shopify rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Shopify returned invalid order JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateOrder. */
+export const UpdateOrderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteOrder. */
+export const DeleteOrderBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Shopify deleted the order. */
+export const DeleteOrderBranchDeleted = DeleteOrderBranch.Deleted;
+/** The order was already absent. */
+export const DeleteOrderBranchNotFound = DeleteOrderBranch.NotFound;
+/** Shopify rejected deletion. */
+export const DeleteOrderBranchProviderRejected = DeleteOrderBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteOrderBranchDefect = DeleteOrderBranch.Defect;
+/** Manifest definition for deleteOrder. */
+export const DeleteOrderDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteOrder" },
+  branches: [
+    { id: "deleted", description: "Shopify deleted the order." },
+    { id: "notFound", description: "The order was already absent.", optional: true },
+    { id: "providerRejected", description: "Shopify rejected deletion.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteOrder. */
+export const DeleteOrderMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getProduct. */
+export const GetProductBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Shopify returned the product. */
+export const GetProductBranchFound = GetProductBranch.Found;
+/** The product was not found. */
+export const GetProductBranchNotFound = GetProductBranch.NotFound;
+/** Shopify rejected the read. */
+export const GetProductBranchProviderRejected = GetProductBranch.ProviderRejected;
+/** Shopify returned invalid product JSON. */
+export const GetProductBranchInvalidResponse = GetProductBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const GetProductBranchDefect = GetProductBranch.Defect;
+/** Manifest definition for getProduct. */
+export const GetProductDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getProduct" },
+  branches: [
+    { id: "found", description: "Shopify returned the product." },
+    { id: "notFound", description: "The product was not found.", optional: true },
+    { id: "providerRejected", description: "Shopify rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Shopify returned invalid product JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getProduct. */
+export const GetProductMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listProducts. */
+export const ListProductsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Shopify returned one product page. */
+export const ListProductsBranchListed = ListProductsBranch.Listed;
+/** The product collection was not found. */
+export const ListProductsBranchNotFound = ListProductsBranch.NotFound;
+/** Shopify rejected the read. */
+export const ListProductsBranchProviderRejected = ListProductsBranch.ProviderRejected;
+/** Shopify returned invalid product JSON. */
+export const ListProductsBranchInvalidResponse = ListProductsBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const ListProductsBranchDefect = ListProductsBranch.Defect;
+/** Manifest definition for listProducts. */
+export const ListProductsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProducts" },
+  branches: [
+    { id: "listed", description: "Shopify returned one product page." },
+    { id: "notFound", description: "The product collection was not found.", optional: true },
+    { id: "providerRejected", description: "Shopify rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Shopify returned invalid product JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProducts. */
+export const ListProductsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createProduct. */
+export const CreateProductBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Shopify created the product. */
+export const CreateProductBranchCreated = CreateProductBranch.Created;
+/** Shopify rejected creation. */
+export const CreateProductBranchProviderRejected = CreateProductBranch.ProviderRejected;
+/** A product may have been created but could not be confirmed. */
+export const CreateProductBranchUncertain = CreateProductBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const CreateProductBranchDefect = CreateProductBranch.Defect;
+/** Manifest definition for createProduct. */
+export const CreateProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createProduct" },
+  branches: [
+    { id: "created", description: "Shopify created the product." },
+    { id: "providerRejected", description: "Shopify rejected creation.", optional: true },
+    { id: "uncertain", description: "A product may have been created but could not be confirmed.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createProduct. */
+export const CreateProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateProduct. */
+export const UpdateProductBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Shopify updated the product. */
+export const UpdateProductBranchUpdated = UpdateProductBranch.Updated;
+/** The product was not found. */
+export const UpdateProductBranchNotFound = UpdateProductBranch.NotFound;
+/** Shopify rejected the update. */
+export const UpdateProductBranchProviderRejected = UpdateProductBranch.ProviderRejected;
+/** Shopify returned invalid product JSON. */
+export const UpdateProductBranchInvalidResponse = UpdateProductBranch.InvalidResponse;
+/** Local input or credentials are invalid. */
+export const UpdateProductBranchDefect = UpdateProductBranch.Defect;
+/** Manifest definition for updateProduct. */
+export const UpdateProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateProduct" },
+  branches: [
+    { id: "updated", description: "Shopify updated the product." },
+    { id: "notFound", description: "The product was not found.", optional: true },
+    { id: "providerRejected", description: "Shopify rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Shopify returned invalid product JSON.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateProduct. */
+export const UpdateProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteProduct. */
+export const DeleteProductBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Shopify deleted the product. */
+export const DeleteProductBranchDeleted = DeleteProductBranch.Deleted;
+/** The product was already absent. */
+export const DeleteProductBranchNotFound = DeleteProductBranch.NotFound;
+/** Shopify rejected deletion. */
+export const DeleteProductBranchProviderRejected = DeleteProductBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteProductBranchDefect = DeleteProductBranch.Defect;
+/** Manifest definition for deleteProduct. */
+export const DeleteProductDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteProduct" },
+  branches: [
+    { id: "deleted", description: "Shopify deleted the product." },
+    { id: "notFound", description: "The product was already absent.", optional: true },
+    { id: "providerRejected", description: "Shopify rejected deletion.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteProduct. */
+export const DeleteProductMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;

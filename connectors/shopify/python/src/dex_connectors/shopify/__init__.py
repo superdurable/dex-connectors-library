@@ -1,6 +1,6 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Shopify order Queries for Dex connector Steps."""
+"""Shopify order and product operations for Dex connector Steps."""
 
 from .client import (
     CONNECTOR_ID,
@@ -14,15 +14,92 @@ from .client import (
     PROVIDER_REJECTED,
     Client,
     Config,
+    CountOrdersOperation,
     Credentials,
     GetOrderOperation,
+    GetProductOperation,
     ListOrdersOperation,
+    ListProductsOperation,
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import GetOrderInput, ListOrdersInput, Order, OrderPage
-from .steps import new_get_order_step, new_list_orders_step
+from .models import (
+    CountOrdersInput,
+    CreateOrderInput,
+    CreateProductInput,
+    DeletedOrder,
+    DeletedProduct,
+    DeleteOrderInput,
+    DeleteProductInput,
+    GetOrderInput,
+    GetProductInput,
+    ListOrdersInput,
+    ListProductsInput,
+    Order,
+    OrderCount,
+    OrderLineItem,
+    OrderPage,
+    Product,
+    ProductPage,
+    UpdateOrderInput,
+    UpdateProductInput,
+)
+from .steps import (
+    new_count_orders_step,
+    new_create_order_step,
+    new_create_product_step,
+    new_delete_order_step,
+    new_delete_product_step,
+    new_get_order_step,
+    new_get_product_step,
+    new_list_orders_step,
+    new_list_products_step,
+    new_update_order_step,
+    new_update_product_step,
+)
+from .writes import (
+    CreateOrderOperation,
+    CreateProductOperation,
+    DeleteOrderOperation,
+    DeleteProductOperation,
+    UpdateOrderOperation,
+    UpdateProductOperation,
+)
 
 __all__ = [
+    "CountOrdersInput",
+    "CreateOrderInput",
+    "CreateProductInput",
+    "DeleteOrderInput",
+    "DeleteProductInput",
+    "DeletedOrder",
+    "DeletedProduct",
+    "GetProductInput",
+    "ListProductsInput",
+    "Order",
+    "OrderCount",
+    "OrderLineItem",
+    "Product",
+    "ProductPage",
+    "UpdateOrderInput",
+    "UpdateProductInput",
+    "CountOrdersOperation",
+    "GetProductOperation",
+    "ListProductsOperation",
+    "CreateOrderOperation",
+    "UpdateOrderOperation",
+    "DeleteOrderOperation",
+    "CreateProductOperation",
+    "UpdateProductOperation",
+    "DeleteProductOperation",
+    "new_count_orders_step",
+    "new_create_order_step",
+    "new_update_order_step",
+    "new_delete_order_step",
+    "new_get_product_step",
+    "new_list_products_step",
+    "new_create_product_step",
+    "new_update_product_step",
+    "new_delete_product_step",
     "Client",
     "Config",
     "Connection",

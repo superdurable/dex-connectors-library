@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetOrderInput, Order, ListOrdersInput, OrderPage } from './models.js';
+import type { GetOrderInput, Order, ListOrdersInput, OrderPage, CountOrdersInput, OrderCount, CreateOrderInput, UpdateOrderInput, DeleteOrderInput, DeletedOrder, GetProductInput, Product, ListProductsInput, ProductPage, CreateProductInput, UpdateProductInput, DeleteProductInput, DeletedProduct } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,6 +13,24 @@ export interface Operations {
   getOrder(): Query<GetOrderInput, Order>;
   /** Invoke listOrders through this connection. */
   listOrders(): Query<ListOrdersInput, OrderPage>;
+  /** Invoke countOrders through this connection. */
+  countOrders(): Query<CountOrdersInput, OrderCount>;
+  /** Invoke createOrder through this connection. */
+  createOrder(): Mutation<CreateOrderInput, Order>;
+  /** Invoke updateOrder through this connection. */
+  updateOrder(): Mutation<UpdateOrderInput, Order>;
+  /** Invoke deleteOrder through this connection. */
+  deleteOrder(): Mutation<DeleteOrderInput, DeletedOrder>;
+  /** Invoke getProduct through this connection. */
+  getProduct(): Query<GetProductInput, Product>;
+  /** Invoke listProducts through this connection. */
+  listProducts(): Query<ListProductsInput, ProductPage>;
+  /** Invoke createProduct through this connection. */
+  createProduct(): Mutation<CreateProductInput, Product>;
+  /** Invoke updateProduct through this connection. */
+  updateProduct(): Mutation<UpdateProductInput, Product>;
+  /** Invoke deleteProduct through this connection. */
+  deleteProduct(): Mutation<DeleteProductInput, DeletedProduct>;
 }
 
 /** Named connector connection kept outside Flow state. */

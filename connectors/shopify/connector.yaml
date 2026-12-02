@@ -11,13 +11,14 @@ spec:
   provider: shopify
   languages:
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-shopify"
-      operations: [listOrders, getOrder]
+      operations: [getOrder, listOrders, countOrders, createOrder, updateOrder, deleteOrder, getProduct, listProducts, createProduct, updateProduct, deleteProduct]
+      exactIntegerModels: [GetOrderInput, ListOrdersInput, Order, OrderCount, UpdateOrderInput, DeleteOrderInput, DeletedOrder, GetProductInput, Product, UpdateProductInput, DeleteProductInput, DeletedProduct]
       triggers: []
     python:
-      version: v0.1.0
-      operations: [listOrders, getOrder]
+      version: v0.2.0
+      operations: [getOrder, listOrders, countOrders, createOrder, updateOrder, deleteOrder, getProduct, listProducts, createProduct, updateProduct, deleteProduct]
       triggers: []
   codegen:
     go:
