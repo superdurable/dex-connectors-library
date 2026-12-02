@@ -7,12 +7,14 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, AccountsFlow } from './flow.js';
+import { resourceFlows } from './resource-flows.js';
 
 /** Run the Tag Manager example with its static project connection. */
 export async function runTagManagerWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new AccountsFlow(connection)]);
+  const { resources, pages } = resourceFlows(connection);
+  const registry = new Registry([new AccountsFlow(connection), ...resources, ...pages]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-google-tag-manager-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

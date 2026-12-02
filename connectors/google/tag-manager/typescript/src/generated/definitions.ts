@@ -9,6 +9,470 @@ export const ConnectorID = "google-tag-manager";
 /** Provider identity for named connections. */
 export const ProviderID = "google-tag-manager";
 
+/** Branch IDs for getTag. */
+export const GetTagBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned the resource. */
+export const GetTagBranchFound = GetTagBranch.Found;
+/** Google definitively rejected the request. */
+export const GetTagBranchProviderRejected = GetTagBranch.ProviderRejected;
+/** Google returned malformed or oversized JSON. */
+export const GetTagBranchInvalidResponse = GetTagBranch.InvalidResponse;
+/** The resource path or connection credentials are invalid. */
+export const GetTagBranchDefect = GetTagBranch.Defect;
+/** Manifest definition for getTag. */
+export const GetTagDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTag" },
+  branches: [
+    { id: "found", description: "Google returned the resource." },
+    { id: "providerRejected", description: "Google definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The resource path or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTag. */
+export const GetTagMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTriggers. */
+export const ListTriggersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned a resource page. */
+export const ListTriggersBranchListed = ListTriggersBranch.Listed;
+/** Google definitively rejected the request. */
+export const ListTriggersBranchProviderRejected = ListTriggersBranch.ProviderRejected;
+/** Google returned malformed or oversized JSON. */
+export const ListTriggersBranchInvalidResponse = ListTriggersBranch.InvalidResponse;
+/** The resource path or connection credentials are invalid. */
+export const ListTriggersBranchDefect = ListTriggersBranch.Defect;
+/** Manifest definition for listTriggers. */
+export const ListTriggersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTriggers" },
+  branches: [
+    { id: "listed", description: "Google returned a resource page." },
+    { id: "providerRejected", description: "Google definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The resource path or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTriggers. */
+export const ListTriggersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTrigger. */
+export const GetTriggerBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned the resource. */
+export const GetTriggerBranchFound = GetTriggerBranch.Found;
+/** Google definitively rejected the request. */
+export const GetTriggerBranchProviderRejected = GetTriggerBranch.ProviderRejected;
+/** Google returned malformed or oversized JSON. */
+export const GetTriggerBranchInvalidResponse = GetTriggerBranch.InvalidResponse;
+/** The resource path or connection credentials are invalid. */
+export const GetTriggerBranchDefect = GetTriggerBranch.Defect;
+/** Manifest definition for getTrigger. */
+export const GetTriggerDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTrigger" },
+  branches: [
+    { id: "found", description: "Google returned the resource." },
+    { id: "providerRejected", description: "Google definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The resource path or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTrigger. */
+export const GetTriggerMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listVariables. */
+export const ListVariablesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned a resource page. */
+export const ListVariablesBranchListed = ListVariablesBranch.Listed;
+/** Google definitively rejected the request. */
+export const ListVariablesBranchProviderRejected = ListVariablesBranch.ProviderRejected;
+/** Google returned malformed or oversized JSON. */
+export const ListVariablesBranchInvalidResponse = ListVariablesBranch.InvalidResponse;
+/** The resource path or connection credentials are invalid. */
+export const ListVariablesBranchDefect = ListVariablesBranch.Defect;
+/** Manifest definition for listVariables. */
+export const ListVariablesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listVariables" },
+  branches: [
+    { id: "listed", description: "Google returned a resource page." },
+    { id: "providerRejected", description: "Google definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The resource path or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listVariables. */
+export const ListVariablesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getVariable. */
+export const GetVariableBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned the resource. */
+export const GetVariableBranchFound = GetVariableBranch.Found;
+/** Google definitively rejected the request. */
+export const GetVariableBranchProviderRejected = GetVariableBranch.ProviderRejected;
+/** Google returned malformed or oversized JSON. */
+export const GetVariableBranchInvalidResponse = GetVariableBranch.InvalidResponse;
+/** The resource path or connection credentials are invalid. */
+export const GetVariableBranchDefect = GetVariableBranch.Defect;
+/** Manifest definition for getVariable. */
+export const GetVariableDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getVariable" },
+  branches: [
+    { id: "found", description: "Google returned the resource." },
+    { id: "providerRejected", description: "Google definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The resource path or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getVariable. */
+export const GetVariableMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listFolders. */
+export const ListFoldersBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned a resource page. */
+export const ListFoldersBranchListed = ListFoldersBranch.Listed;
+/** Google definitively rejected the request. */
+export const ListFoldersBranchProviderRejected = ListFoldersBranch.ProviderRejected;
+/** Google returned malformed or oversized JSON. */
+export const ListFoldersBranchInvalidResponse = ListFoldersBranch.InvalidResponse;
+/** The resource path or connection credentials are invalid. */
+export const ListFoldersBranchDefect = ListFoldersBranch.Defect;
+/** Manifest definition for listFolders. */
+export const ListFoldersDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listFolders" },
+  branches: [
+    { id: "listed", description: "Google returned a resource page." },
+    { id: "providerRejected", description: "Google definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The resource path or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listFolders. */
+export const ListFoldersMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getFolder. */
+export const GetFolderBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned the resource. */
+export const GetFolderBranchFound = GetFolderBranch.Found;
+/** Google definitively rejected the request. */
+export const GetFolderBranchProviderRejected = GetFolderBranch.ProviderRejected;
+/** Google returned malformed or oversized JSON. */
+export const GetFolderBranchInvalidResponse = GetFolderBranch.InvalidResponse;
+/** The resource path or connection credentials are invalid. */
+export const GetFolderBranchDefect = GetFolderBranch.Defect;
+/** Manifest definition for getFolder. */
+export const GetFolderDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getFolder" },
+  branches: [
+    { id: "found", description: "Google returned the resource." },
+    { id: "providerRejected", description: "Google definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The resource path or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getFolder. */
+export const GetFolderMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTemplates. */
+export const ListTemplatesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned a resource page. */
+export const ListTemplatesBranchListed = ListTemplatesBranch.Listed;
+/** Google definitively rejected the request. */
+export const ListTemplatesBranchProviderRejected = ListTemplatesBranch.ProviderRejected;
+/** Google returned malformed or oversized JSON. */
+export const ListTemplatesBranchInvalidResponse = ListTemplatesBranch.InvalidResponse;
+/** The resource path or connection credentials are invalid. */
+export const ListTemplatesBranchDefect = ListTemplatesBranch.Defect;
+/** Manifest definition for listTemplates. */
+export const ListTemplatesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTemplates" },
+  branches: [
+    { id: "listed", description: "Google returned a resource page." },
+    { id: "providerRejected", description: "Google definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The resource path or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTemplates. */
+export const ListTemplatesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getTemplate. */
+export const GetTemplateBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned the resource. */
+export const GetTemplateBranchFound = GetTemplateBranch.Found;
+/** Google definitively rejected the request. */
+export const GetTemplateBranchProviderRejected = GetTemplateBranch.ProviderRejected;
+/** Google returned malformed or oversized JSON. */
+export const GetTemplateBranchInvalidResponse = GetTemplateBranch.InvalidResponse;
+/** The resource path or connection credentials are invalid. */
+export const GetTemplateBranchDefect = GetTemplateBranch.Defect;
+/** Manifest definition for getTemplate. */
+export const GetTemplateDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getTemplate" },
+  branches: [
+    { id: "found", description: "Google returned the resource." },
+    { id: "providerRejected", description: "Google definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The resource path or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getTemplate. */
+export const GetTemplateMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listEnvironments. */
+export const ListEnvironmentsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned a resource page. */
+export const ListEnvironmentsBranchListed = ListEnvironmentsBranch.Listed;
+/** Google definitively rejected the request. */
+export const ListEnvironmentsBranchProviderRejected = ListEnvironmentsBranch.ProviderRejected;
+/** Google returned malformed or oversized JSON. */
+export const ListEnvironmentsBranchInvalidResponse = ListEnvironmentsBranch.InvalidResponse;
+/** The resource path or connection credentials are invalid. */
+export const ListEnvironmentsBranchDefect = ListEnvironmentsBranch.Defect;
+/** Manifest definition for listEnvironments. */
+export const ListEnvironmentsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listEnvironments" },
+  branches: [
+    { id: "listed", description: "Google returned a resource page." },
+    { id: "providerRejected", description: "Google definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The resource path or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listEnvironments. */
+export const ListEnvironmentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getEnvironment. */
+export const GetEnvironmentBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned the resource. */
+export const GetEnvironmentBranchFound = GetEnvironmentBranch.Found;
+/** Google definitively rejected the request. */
+export const GetEnvironmentBranchProviderRejected = GetEnvironmentBranch.ProviderRejected;
+/** Google returned malformed or oversized JSON. */
+export const GetEnvironmentBranchInvalidResponse = GetEnvironmentBranch.InvalidResponse;
+/** The resource path or connection credentials are invalid. */
+export const GetEnvironmentBranchDefect = GetEnvironmentBranch.Defect;
+/** Manifest definition for getEnvironment. */
+export const GetEnvironmentDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getEnvironment" },
+  branches: [
+    { id: "found", description: "Google returned the resource." },
+    { id: "providerRejected", description: "Google definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The resource path or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getEnvironment. */
+export const GetEnvironmentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getVersion. */
+export const GetVersionBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned the resource. */
+export const GetVersionBranchFound = GetVersionBranch.Found;
+/** Google definitively rejected the request. */
+export const GetVersionBranchProviderRejected = GetVersionBranch.ProviderRejected;
+/** Google returned malformed or oversized JSON. */
+export const GetVersionBranchInvalidResponse = GetVersionBranch.InvalidResponse;
+/** The resource path or connection credentials are invalid. */
+export const GetVersionBranchDefect = GetVersionBranch.Defect;
+/** Manifest definition for getVersion. */
+export const GetVersionDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getVersion" },
+  branches: [
+    { id: "found", description: "Google returned the resource." },
+    { id: "providerRejected", description: "Google definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "The resource path or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getVersion. */
+export const GetVersionMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getAccount. */
+export const GetAccountBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned the account. */
+export const GetAccountBranchFound = GetAccountBranch.Found;
+/** Google definitively rejected the account lookup. */
+export const GetAccountBranchProviderRejected = GetAccountBranch.ProviderRejected;
+/** Google returned malformed or oversized account JSON. */
+export const GetAccountBranchInvalidResponse = GetAccountBranch.InvalidResponse;
+/** The account path or connection credentials are invalid. */
+export const GetAccountBranchDefect = GetAccountBranch.Defect;
+/** Manifest definition for getAccount. */
+export const GetAccountDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getAccount" },
+  branches: [
+    { id: "found", description: "Google returned the account." },
+    { id: "providerRejected", description: "Google definitively rejected the account lookup.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized account JSON.", optional: true },
+    { id: "defect", description: "The account path or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getAccount. */
+export const GetAccountMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getContainer. */
+export const GetContainerBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned the container. */
+export const GetContainerBranchFound = GetContainerBranch.Found;
+/** Google definitively rejected the container lookup. */
+export const GetContainerBranchProviderRejected = GetContainerBranch.ProviderRejected;
+/** Google returned malformed or oversized container JSON. */
+export const GetContainerBranchInvalidResponse = GetContainerBranch.InvalidResponse;
+/** The container path or connection credentials are invalid. */
+export const GetContainerBranchDefect = GetContainerBranch.Defect;
+/** Manifest definition for getContainer. */
+export const GetContainerDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getContainer" },
+  branches: [
+    { id: "found", description: "Google returned the container." },
+    { id: "providerRejected", description: "Google definitively rejected the container lookup.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized container JSON.", optional: true },
+    { id: "defect", description: "The container path or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getContainer. */
+export const GetContainerMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listWorkspaces. */
+export const ListWorkspacesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned a workspace page. */
+export const ListWorkspacesBranchListed = ListWorkspacesBranch.Listed;
+/** Google definitively rejected the workspace list. */
+export const ListWorkspacesBranchProviderRejected = ListWorkspacesBranch.ProviderRejected;
+/** Google returned malformed or oversized workspace JSON. */
+export const ListWorkspacesBranchInvalidResponse = ListWorkspacesBranch.InvalidResponse;
+/** The container path, page token, or credentials are invalid. */
+export const ListWorkspacesBranchDefect = ListWorkspacesBranch.Defect;
+/** Manifest definition for listWorkspaces. */
+export const ListWorkspacesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listWorkspaces" },
+  branches: [
+    { id: "listed", description: "Google returned a workspace page." },
+    { id: "providerRejected", description: "Google definitively rejected the workspace list.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized workspace JSON.", optional: true },
+    { id: "defect", description: "The container path, page token, or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listWorkspaces. */
+export const ListWorkspacesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getWorkspace. */
+export const GetWorkspaceBranch = {
+  Found: "found",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Google returned the workspace. */
+export const GetWorkspaceBranchFound = GetWorkspaceBranch.Found;
+/** Google definitively rejected the workspace lookup. */
+export const GetWorkspaceBranchProviderRejected = GetWorkspaceBranch.ProviderRejected;
+/** Google returned malformed or oversized workspace JSON. */
+export const GetWorkspaceBranchInvalidResponse = GetWorkspaceBranch.InvalidResponse;
+/** The workspace path or connection credentials are invalid. */
+export const GetWorkspaceBranchDefect = GetWorkspaceBranch.Defect;
+/** Manifest definition for getWorkspace. */
+export const GetWorkspaceDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getWorkspace" },
+  branches: [
+    { id: "found", description: "Google returned the workspace." },
+    { id: "providerRejected", description: "Google definitively rejected the workspace lookup.", optional: true },
+    { id: "invalidResponse", description: "Google returned malformed or oversized workspace JSON.", optional: true },
+    { id: "defect", description: "The workspace path or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getWorkspace. */
+export const GetWorkspaceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for listAccounts. */
 export const ListAccountsBranch = {
   Listed: "listed",

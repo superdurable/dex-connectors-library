@@ -5,11 +5,43 @@
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListAccountsInput, AccountsPage, ListContainersInput, ContainersPage, ListTagsInput, TagsPage } from './models.js';
+import type { ResourcePathInput, TagManagerResource, ListChildResourcesInput, TagManagerResourcesPage, ListAccountsInput, AccountsPage, ListContainersInput, ContainersPage, ListTagsInput, TagsPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke getTag through this connection. */
+  getTag(): Query<ResourcePathInput, TagManagerResource>;
+  /** Invoke listTriggers through this connection. */
+  listTriggers(): Query<ListChildResourcesInput, TagManagerResourcesPage>;
+  /** Invoke getTrigger through this connection. */
+  getTrigger(): Query<ResourcePathInput, TagManagerResource>;
+  /** Invoke listVariables through this connection. */
+  listVariables(): Query<ListChildResourcesInput, TagManagerResourcesPage>;
+  /** Invoke getVariable through this connection. */
+  getVariable(): Query<ResourcePathInput, TagManagerResource>;
+  /** Invoke listFolders through this connection. */
+  listFolders(): Query<ListChildResourcesInput, TagManagerResourcesPage>;
+  /** Invoke getFolder through this connection. */
+  getFolder(): Query<ResourcePathInput, TagManagerResource>;
+  /** Invoke listTemplates through this connection. */
+  listTemplates(): Query<ListChildResourcesInput, TagManagerResourcesPage>;
+  /** Invoke getTemplate through this connection. */
+  getTemplate(): Query<ResourcePathInput, TagManagerResource>;
+  /** Invoke listEnvironments through this connection. */
+  listEnvironments(): Query<ListChildResourcesInput, TagManagerResourcesPage>;
+  /** Invoke getEnvironment through this connection. */
+  getEnvironment(): Query<ResourcePathInput, TagManagerResource>;
+  /** Invoke getVersion through this connection. */
+  getVersion(): Query<ResourcePathInput, TagManagerResource>;
+  /** Invoke getAccount through this connection. */
+  getAccount(): Query<ResourcePathInput, TagManagerResource>;
+  /** Invoke getContainer through this connection. */
+  getContainer(): Query<ResourcePathInput, TagManagerResource>;
+  /** Invoke listWorkspaces through this connection. */
+  listWorkspaces(): Query<ListChildResourcesInput, TagManagerResourcesPage>;
+  /** Invoke getWorkspace through this connection. */
+  getWorkspace(): Query<ResourcePathInput, TagManagerResource>;
   /** Invoke listAccounts through this connection. */
   listAccounts(): Query<ListAccountsInput, AccountsPage>;
   /** Invoke listContainers through this connection. */

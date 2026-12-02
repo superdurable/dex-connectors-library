@@ -4,9 +4,817 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-google-tag-manager",
-    "version": "0.2.0"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "new_get_tag_step",
+      "kind": "query",
+      "operationId": "getTag",
+      "inputType": "ResourcePathInput",
+      "description": "Read one Tag Manager tags identity without returning configuration or secrets.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ResourcePathInput selects a resource path returned by a Tag Manager list operation.",
+        "properties": {
+          "path": {
+            "description": "Path is an API relative path, such as accounts/123456.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_triggers_step",
+      "kind": "query",
+      "operationId": "listTriggers",
+      "inputType": "ListChildResourcesInput",
+      "description": "List one page of Tag Manager triggers identities without returning configuration or secrets.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListChildResourcesInput selects one page of resources below a container or workspace.",
+        "properties": {
+          "pageToken": {
+            "description": "PageToken is Google's opaque next-page cursor; blank selects the first page.",
+            "type": "string"
+          },
+          "parentPath": {
+            "description": "ParentPath is the API relative path returned by a parent list operation.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parentPath"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_trigger_step",
+      "kind": "query",
+      "operationId": "getTrigger",
+      "inputType": "ResourcePathInput",
+      "description": "Read one Tag Manager triggers identity without returning configuration or secrets.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ResourcePathInput selects a resource path returned by a Tag Manager list operation.",
+        "properties": {
+          "path": {
+            "description": "Path is an API relative path, such as accounts/123456.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_variables_step",
+      "kind": "query",
+      "operationId": "listVariables",
+      "inputType": "ListChildResourcesInput",
+      "description": "List one page of Tag Manager variables identities without returning configuration or secrets.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListChildResourcesInput selects one page of resources below a container or workspace.",
+        "properties": {
+          "pageToken": {
+            "description": "PageToken is Google's opaque next-page cursor; blank selects the first page.",
+            "type": "string"
+          },
+          "parentPath": {
+            "description": "ParentPath is the API relative path returned by a parent list operation.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parentPath"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_variable_step",
+      "kind": "query",
+      "operationId": "getVariable",
+      "inputType": "ResourcePathInput",
+      "description": "Read one Tag Manager variables identity without returning configuration or secrets.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ResourcePathInput selects a resource path returned by a Tag Manager list operation.",
+        "properties": {
+          "path": {
+            "description": "Path is an API relative path, such as accounts/123456.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_folders_step",
+      "kind": "query",
+      "operationId": "listFolders",
+      "inputType": "ListChildResourcesInput",
+      "description": "List one page of Tag Manager folders identities without returning configuration or secrets.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListChildResourcesInput selects one page of resources below a container or workspace.",
+        "properties": {
+          "pageToken": {
+            "description": "PageToken is Google's opaque next-page cursor; blank selects the first page.",
+            "type": "string"
+          },
+          "parentPath": {
+            "description": "ParentPath is the API relative path returned by a parent list operation.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parentPath"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_folder_step",
+      "kind": "query",
+      "operationId": "getFolder",
+      "inputType": "ResourcePathInput",
+      "description": "Read one Tag Manager folders identity without returning configuration or secrets.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ResourcePathInput selects a resource path returned by a Tag Manager list operation.",
+        "properties": {
+          "path": {
+            "description": "Path is an API relative path, such as accounts/123456.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_templates_step",
+      "kind": "query",
+      "operationId": "listTemplates",
+      "inputType": "ListChildResourcesInput",
+      "description": "List one page of Tag Manager templates identities without returning configuration or secrets.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListChildResourcesInput selects one page of resources below a container or workspace.",
+        "properties": {
+          "pageToken": {
+            "description": "PageToken is Google's opaque next-page cursor; blank selects the first page.",
+            "type": "string"
+          },
+          "parentPath": {
+            "description": "ParentPath is the API relative path returned by a parent list operation.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parentPath"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_template_step",
+      "kind": "query",
+      "operationId": "getTemplate",
+      "inputType": "ResourcePathInput",
+      "description": "Read one Tag Manager templates identity without returning configuration or secrets.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ResourcePathInput selects a resource path returned by a Tag Manager list operation.",
+        "properties": {
+          "path": {
+            "description": "Path is an API relative path, such as accounts/123456.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_environments_step",
+      "kind": "query",
+      "operationId": "listEnvironments",
+      "inputType": "ListChildResourcesInput",
+      "description": "List one page of Tag Manager environments identities without returning configuration or secrets.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListChildResourcesInput selects one page of resources below a container or workspace.",
+        "properties": {
+          "pageToken": {
+            "description": "PageToken is Google's opaque next-page cursor; blank selects the first page.",
+            "type": "string"
+          },
+          "parentPath": {
+            "description": "ParentPath is the API relative path returned by a parent list operation.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parentPath"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_environment_step",
+      "kind": "query",
+      "operationId": "getEnvironment",
+      "inputType": "ResourcePathInput",
+      "description": "Read one Tag Manager environments identity without returning configuration or secrets.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ResourcePathInput selects a resource path returned by a Tag Manager list operation.",
+        "properties": {
+          "path": {
+            "description": "Path is an API relative path, such as accounts/123456.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_version_step",
+      "kind": "query",
+      "operationId": "getVersion",
+      "inputType": "ResourcePathInput",
+      "description": "Read one Tag Manager versions identity without returning configuration or secrets.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ResourcePathInput selects a resource path returned by a Tag Manager list operation.",
+        "properties": {
+          "path": {
+            "description": "Path is an API relative path, such as accounts/123456.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_account_step",
+      "kind": "query",
+      "operationId": "getAccount",
+      "inputType": "ResourcePathInput",
+      "description": "Read the name and path of a Tag Manager account returned by listAccounts.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ResourcePathInput selects a resource path returned by a Tag Manager list operation.",
+        "properties": {
+          "path": {
+            "description": "Path is an API relative path, such as accounts/123456.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_container_step",
+      "kind": "query",
+      "operationId": "getContainer",
+      "inputType": "ResourcePathInput",
+      "description": "Read the name and path of a container returned by listContainers.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ResourcePathInput selects a resource path returned by a Tag Manager list operation.",
+        "properties": {
+          "path": {
+            "description": "Path is an API relative path, such as accounts/123456.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_workspaces_step",
+      "kind": "query",
+      "operationId": "listWorkspaces",
+      "inputType": "ListChildResourcesInput",
+      "description": "List one page of workspaces in a Tag Manager container.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListChildResourcesInput selects one page of resources below a container or workspace.",
+        "properties": {
+          "pageToken": {
+            "description": "PageToken is Google's opaque next-page cursor; blank selects the first page.",
+            "type": "string"
+          },
+          "parentPath": {
+            "description": "ParentPath is the API relative path returned by a parent list operation.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "parentPath"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_workspace_step",
+      "kind": "query",
+      "operationId": "getWorkspace",
+      "inputType": "ResourcePathInput",
+      "description": "Read the name and path of a workspace returned by listWorkspaces.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ResourcePathInput selects a resource path returned by a Tag Manager list operation.",
+        "properties": {
+          "path": {
+            "description": "Path is an API relative path, such as accounts/123456.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "path"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_accounts_step",
       "kind": "query",

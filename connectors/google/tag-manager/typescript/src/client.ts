@@ -4,9 +4,9 @@
 import { SecretString, ReauthorizationRequiredError, resolveCredential, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type CredentialRefreshDriver, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { ManifestCredentialRefreshDriver } from '@superdurable/connectors-sdk/oauthtoken';
 import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
-import { ListAccountsDefinition, ListContainersDefinition, ListTagsDefinition } from './generated/definitions.js';
+import { ListAccountsDefinition, ListContainersDefinition, ListTagsDefinition, GetAccountDefinition, GetContainerDefinition, ListWorkspacesDefinition, GetWorkspaceDefinition, GetTagDefinition, ListTriggersDefinition, GetTriggerDefinition, ListVariablesDefinition, GetVariableDefinition, ListFoldersDefinition, GetFolderDefinition, ListTemplatesDefinition, GetTemplateDefinition, ListEnvironmentsDefinition, GetEnvironmentDefinition, GetVersionDefinition } from './generated/definitions.js';
 import { Authorization, CredentialFields } from './generated/refresh.js';
-import type { AccountsPage, Config, ContainersPage, Credentials, ListAccountsInput, ListContainersInput, ListTagsInput, TagManagerAccount, TagManagerContainer, TagManagerTag, TagsPage } from './generated/models.js';
+import type { AccountsPage, Config, ContainersPage, Credentials, ListAccountsInput, ListContainersInput, ListTagsInput, TagManagerAccount, TagManagerContainer, TagManagerTag, TagsPage, ListChildResourcesInput, ResourcePathInput, TagManagerResource, TagManagerResourcesPage } from './generated/models.js';
 
 /** Injectable provider transport and OAuth refresh dependencies. */
 export interface TagManagerClientOptions {
@@ -49,6 +49,86 @@ export class TagManagerClient {
   /** Bind the account Query. */ listAccounts(): ListAccountsOperation { return new ListAccountsOperation(this); }
   /** Bind the container Query. */ listContainers(): ListContainersOperation { return new ListContainersOperation(this); }
   /** Bind the tag Query. */ listTags(): ListTagsOperation { return new ListTagsOperation(this); }
+
+  /** Read one account. */
+  getAccount(): Query<ResourcePathInput, TagManagerResource> {
+    return new GetResourceOperation(this, GetAccountDefinition, 'accounts');
+  }
+
+  /** Read one container. */
+  getContainer(): Query<ResourcePathInput, TagManagerResource> {
+    return new GetResourceOperation(this, GetContainerDefinition, 'accounts/*/containers');
+  }
+
+  /** List the workspaces under the given parent. */
+  listWorkspaces(): Query<ListChildResourcesInput, TagManagerResourcesPage> {
+    return new ListResourcesOperation(this, ListWorkspacesDefinition, 'accounts/*/containers', 'workspaces', 'workspace');
+  }
+
+  /** Read one workspace. */
+  getWorkspace(): Query<ResourcePathInput, TagManagerResource> {
+    return new GetResourceOperation(this, GetWorkspaceDefinition, 'accounts/*/containers/*/workspaces');
+  }
+
+  /** Read one tag. */
+  getTag(): Query<ResourcePathInput, TagManagerResource> {
+    return new GetResourceOperation(this, GetTagDefinition, 'accounts/*/containers/*/workspaces/*/tags');
+  }
+
+  /** List the triggers under the given parent. */
+  listTriggers(): Query<ListChildResourcesInput, TagManagerResourcesPage> {
+    return new ListResourcesOperation(this, ListTriggersDefinition, 'accounts/*/containers/*/workspaces', 'triggers', 'trigger');
+  }
+
+  /** Read one trigger. */
+  getTrigger(): Query<ResourcePathInput, TagManagerResource> {
+    return new GetResourceOperation(this, GetTriggerDefinition, 'accounts/*/containers/*/workspaces/*/triggers');
+  }
+
+  /** List the variables under the given parent. */
+  listVariables(): Query<ListChildResourcesInput, TagManagerResourcesPage> {
+    return new ListResourcesOperation(this, ListVariablesDefinition, 'accounts/*/containers/*/workspaces', 'variables', 'variable');
+  }
+
+  /** Read one variable. */
+  getVariable(): Query<ResourcePathInput, TagManagerResource> {
+    return new GetResourceOperation(this, GetVariableDefinition, 'accounts/*/containers/*/workspaces/*/variables');
+  }
+
+  /** List the folders under the given parent. */
+  listFolders(): Query<ListChildResourcesInput, TagManagerResourcesPage> {
+    return new ListResourcesOperation(this, ListFoldersDefinition, 'accounts/*/containers/*/workspaces', 'folders', 'folder');
+  }
+
+  /** Read one folder. */
+  getFolder(): Query<ResourcePathInput, TagManagerResource> {
+    return new GetResourceOperation(this, GetFolderDefinition, 'accounts/*/containers/*/workspaces/*/folders');
+  }
+
+  /** List the templates under the given parent. */
+  listTemplates(): Query<ListChildResourcesInput, TagManagerResourcesPage> {
+    return new ListResourcesOperation(this, ListTemplatesDefinition, 'accounts/*/containers/*/workspaces', 'templates', 'template');
+  }
+
+  /** Read one template. */
+  getTemplate(): Query<ResourcePathInput, TagManagerResource> {
+    return new GetResourceOperation(this, GetTemplateDefinition, 'accounts/*/containers/*/workspaces/*/templates');
+  }
+
+  /** List the environments under the given parent. */
+  listEnvironments(): Query<ListChildResourcesInput, TagManagerResourcesPage> {
+    return new ListResourcesOperation(this, ListEnvironmentsDefinition, 'accounts/*/containers', 'environments', 'environment');
+  }
+
+  /** Read one environment. */
+  getEnvironment(): Query<ResourcePathInput, TagManagerResource> {
+    return new GetResourceOperation(this, GetEnvironmentDefinition, 'accounts/*/containers/*/environments');
+  }
+
+  /** Read one version. */
+  getVersion(): Query<ResourcePathInput, TagManagerResource> {
+    return new GetResourceOperation(this, GetVersionDefinition, 'accounts/*/containers/*/versions');
+  }
 
   /** Send one bounded provider GET for a Query. */
   async request(call: Call, path: string): Promise<TagManagerExchange> {
@@ -151,8 +231,8 @@ async function readPage<Output>(client: TagManagerClient, call: Call, operation:
   const failure = classifyRead(operation, exchange, empty);
   if (failure) return { attempt: failure };
   const document = parseJSON(exchange.body);
-  const entries = isObject(document) ? document[field] ?? [] : undefined;
-  const nextPageToken = isObject(document) ? document.nextPageToken ?? '' : undefined;
+  const entries = document === null ? [] : isObject(document) ? document[field] ?? [] : undefined;
+  const nextPageToken = document === null ? '' : isObject(document) ? document.nextPageToken ?? '' : undefined;
   if (!Array.isArray(entries) || entries.length > 1000 || !validPageToken(nextPageToken))
     return { attempt: queryBranch(operation, 'invalidResponse', empty, 'PROTOCOL', `Google returned invalid ${resource} JSON`) };
   return { entries, nextPageToken };
@@ -177,3 +257,72 @@ function failedExchange(error: NonNullable<TagManagerExchange['error']>): TagMan
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
 function parseJSON(body: Uint8Array): unknown { try { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; } }
 function header(headers: ProviderResponse['headers'], name: string): string { const value = Object.entries(headers).find(([key]) => key.toLowerCase() === name.toLowerCase())?.[1]; return Array.isArray(value) ? value[0] ?? '' : value ?? ''; }
+
+class GetResourceOperation implements Query<ResourcePathInput, TagManagerResource> {
+  constructor(
+    private readonly client: TagManagerClient,
+    private readonly queryDefinition: QueryDefinition,
+    private readonly pathPattern: string,
+  ) {}
+
+  definition(): QueryDefinition { return this.queryDefinition; }
+
+  async invoke(call: Call, input: ResourcePathInput): Promise<QueryAttempt<TagManagerResource>> {
+    const { operationId } = this.queryDefinition.operation;
+    const empty = { path: '', name: '' };
+    if (!matchesResourcePath(input.path, this.pathPattern))
+      return queryBranch(operationId, 'defect', empty, 'VALIDATION', 'Tag Manager resource path is invalid');
+    const exchange = await this.client.request(call, '/tagmanager/v2/' + input.path);
+    const failure = classifyRead(operationId, exchange, empty);
+    if (failure) return failure;
+    const resource = projectResource(parseJSON(exchange.body));
+    if (!resource || resource.path !== input.path)
+      return queryBranch(operationId, 'invalidResponse', empty, 'PROTOCOL', 'Google returned invalid resource JSON');
+    return newQueryBranch('found', resource);
+  }
+}
+
+class ListResourcesOperation implements Query<ListChildResourcesInput, TagManagerResourcesPage> {
+  constructor(
+    private readonly client: TagManagerClient,
+    private readonly queryDefinition: QueryDefinition,
+    private readonly parentPattern: string,
+    private readonly childCollection: string,
+    private readonly wireField: string,
+  ) {}
+
+  definition(): QueryDefinition { return this.queryDefinition; }
+
+  async invoke(call: Call, input: ListChildResourcesInput): Promise<QueryAttempt<TagManagerResourcesPage>> {
+    const { operationId } = this.queryDefinition.operation;
+    const empty: TagManagerResourcesPage = { resources: [], nextPageToken: '' };
+    const token = input.pageToken ?? '';
+    if (!matchesResourcePath(input.parentPath, this.parentPattern) || !validPageToken(token))
+      return queryBranch(operationId, 'defect', empty, 'VALIDATION', 'Tag Manager parent path or page token is invalid');
+    const collectionPath = input.parentPath + '/' + this.childCollection;
+    const page = await readPage(this.client, call, operationId,
+      pagePath('/tagmanager/v2/' + collectionPath, token), this.wireField, 'resource page', empty);
+    if ('attempt' in page) return page.attempt;
+    const resources: TagManagerResource[] = [];
+    for (const entry of page.entries) {
+      const resource = projectResource(entry);
+      if (!resource || !validResource(resource.path, collectionPath))
+        return queryBranch(operationId, 'invalidResponse', empty, 'PROTOCOL', 'Google returned incomplete resource metadata');
+      resources.push(resource);
+    }
+    return newQueryBranch('listed', { resources, nextPageToken: page.nextPageToken });
+  }
+}
+
+function matchesResourcePath(path: string, pattern: string): boolean {
+  const segments = path.split('/');
+  const parts = pattern.split('/');
+  return segments.length === parts.length + 1 && validID(segments[parts.length]) &&
+    parts.every((part, index) => part === '*' ? validID(segments[index]) : segments[index] === part);
+}
+
+function projectResource(value: unknown): TagManagerResource | undefined {
+  if (!isObject(value) || typeof value.path !== 'string' || (value.name != null && typeof value.name !== 'string'))
+    return undefined;
+  return { path: value.path, name: value.name ?? '' };
+}

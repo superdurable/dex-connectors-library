@@ -99,6 +99,32 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** ResourcePathInput selects a resource path returned by a Tag Manager list operation. */
+export interface ResourcePathInput {
+  /** Path is an API relative path, such as accounts/123456. */
+  "path": string;
+}
+/** TagManagerResource projects only a resource's identity and display name. */
+export interface TagManagerResource {
+  /** Path is Google's stable API relative resource path. */
+  "path": string;
+  /** Name is the display name in Tag Manager. */
+  "name": string;
+}
+/** ListChildResourcesInput selects one page of resources below a container or workspace. */
+export interface ListChildResourcesInput {
+  /** ParentPath is the API relative path returned by a parent list operation. */
+  "parentPath": string;
+  /** PageToken is Google's opaque next-page cursor; blank selects the first page. */
+  "pageToken"?: string | undefined;
+}
+/** TagManagerResourcesPage is a bounded page of projected resource identities. */
+export interface TagManagerResourcesPage {
+  /** Resources are resource paths and names, without configuration or secrets. */
+  "resources": Array<TagManagerResource> | null;
+  /** NextPageToken is blank on the final page. */
+  "nextPageToken": string;
+}
 /** ListAccountsInput selects one page of accounts visible to the connected user. */
 export interface ListAccountsInput {
   /** PageToken is Google's opaque cursor; blank selects the first page. */
@@ -168,6 +194,29 @@ export interface TagsPage {
   /** NextPageToken is blank on the final page. */
   "nextPageToken": string;
 }
+
+/** Runtime validator for ResourcePathInput. */
+export const ResourcePathInputSchema = z.strictObject({
+  "path": z.string(),
+}) satisfies z.ZodType<ResourcePathInput>;
+
+/** Runtime validator for TagManagerResource. */
+export const TagManagerResourceSchema = z.strictObject({
+  "path": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<TagManagerResource>;
+
+/** Runtime validator for ListChildResourcesInput. */
+export const ListChildResourcesInputSchema = z.strictObject({
+  "parentPath": z.string(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListChildResourcesInput>;
+
+/** Runtime validator for TagManagerResourcesPage. */
+export const TagManagerResourcesPageSchema = z.strictObject({
+  "resources": z.array(TagManagerResourceSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<TagManagerResourcesPage>;
 
 /** Runtime validator for ListAccountsInput. */
 export const ListAccountsInputSchema = z.strictObject({

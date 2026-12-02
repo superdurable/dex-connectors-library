@@ -15,11 +15,7 @@ ROOT = Path(__file__).parents[5]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay, static_credentials  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in load_scenarios(ROOT / "conformance/connectors/google/tag-manager/scenarios.json")
-    if scenario["operation"] in {"listAccounts", "listContainers", "listTags"}
-]
+SCENARIOS = load_scenarios(ROOT / "conformance/connectors/google/tag-manager/scenarios.json")
 CONNECTION = sdk.ConnectionRef("google-tag-manager", "google-tag-manager")
 
 
@@ -43,7 +39,29 @@ def create_client(http_client: httpx.AsyncClient, recorder: object) -> tagmanage
 
 
 ADAPTER = PythonOperationAdapter(
-    "google-tag-manager", CONNECTION, tagmanager, create_client, with_context=True
+    "google-tag-manager",
+    CONNECTION,
+    tagmanager,
+    create_client,
+    with_context=True,
+    input_types={
+        "getAccount": tagmanager.ResourcePathInput,
+        "getContainer": tagmanager.ResourcePathInput,
+        "listWorkspaces": tagmanager.ListChildResourcesInput,
+        "getWorkspace": tagmanager.ResourcePathInput,
+        "getTag": tagmanager.ResourcePathInput,
+        "listTriggers": tagmanager.ListChildResourcesInput,
+        "getTrigger": tagmanager.ResourcePathInput,
+        "listVariables": tagmanager.ListChildResourcesInput,
+        "getVariable": tagmanager.ResourcePathInput,
+        "listFolders": tagmanager.ListChildResourcesInput,
+        "getFolder": tagmanager.ResourcePathInput,
+        "listTemplates": tagmanager.ListChildResourcesInput,
+        "getTemplate": tagmanager.ResourcePathInput,
+        "listEnvironments": tagmanager.ListChildResourcesInput,
+        "getEnvironment": tagmanager.ResourcePathInput,
+        "getVersion": tagmanager.ResourcePathInput,
+    },
 )
 
 

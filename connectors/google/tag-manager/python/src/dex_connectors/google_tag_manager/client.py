@@ -9,7 +9,7 @@ from datetime import UTC, datetime
 from typing import TYPE_CHECKING
 
 import httpx
-from dex_connectors.sdk import Call, CredentialProvider, ReauthorizationRequiredError
+from dex_connectors.sdk import Call, CredentialProvider, Query, ReauthorizationRequiredError
 from dex_connectors.sdk.providerhttp import (
     BodyTooLargeError,
     ProviderTransportError,
@@ -21,11 +21,24 @@ from dex_connectors.sdk.providerhttp import (
     validate_base_url,
 )
 
+from ._generated import definitions
 from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
+from .operations import (
+    ListAccountsOperation,
+    ListContainersOperation,
+    ListTagsOperation,
+    _GetResource,
+    _ListResources,
+)
 
 if TYPE_CHECKING:
-    from .operations import ListAccountsOperation, ListContainersOperation, ListTagsOperation
+    from .models import (
+        ListChildResourcesInput,
+        ResourcePathInput,
+        TagManagerResource,
+        TagManagerResourcesPage,
+    )
 
 
 @dataclass(frozen=True, slots=True)
@@ -59,21 +72,121 @@ class Client:
 
     def list_accounts(self) -> ListAccountsOperation:
         """Bind the accessible account Query."""
-        from .operations import ListAccountsOperation
-
         return ListAccountsOperation(self)
 
     def list_containers(self) -> ListContainersOperation:
         """Bind the account container Query."""
-        from .operations import ListContainersOperation
-
         return ListContainersOperation(self)
 
     def list_tags(self) -> ListTagsOperation:
         """Bind the workspace tag Query."""
-        from .operations import ListTagsOperation
-
         return ListTagsOperation(self)
+
+    def get_account(self) -> Query[ResourcePathInput, TagManagerResource]:
+        """Read one account."""
+        return _GetResource(self, definitions.GET_ACCOUNT_DEFINITION, "accounts")
+
+    def get_container(self) -> Query[ResourcePathInput, TagManagerResource]:
+        """Read one container."""
+        return _GetResource(self, definitions.GET_CONTAINER_DEFINITION, "accounts/*/containers")
+
+    def list_workspaces(self) -> Query[ListChildResourcesInput, TagManagerResourcesPage]:
+        """List the workspaces under the given parent."""
+        return _ListResources(
+            self, definitions.LIST_WORKSPACES_DEFINITION, "accounts/*/containers", "workspaces", "workspace"
+        )
+
+    def get_workspace(self) -> Query[ResourcePathInput, TagManagerResource]:
+        """Read one workspace."""
+        return _GetResource(self, definitions.GET_WORKSPACE_DEFINITION, "accounts/*/containers/*/workspaces")
+
+    def get_tag(self) -> Query[ResourcePathInput, TagManagerResource]:
+        """Read one tag."""
+        return _GetResource(self, definitions.GET_TAG_DEFINITION, "accounts/*/containers/*/workspaces/*/tags")
+
+    def list_triggers(self) -> Query[ListChildResourcesInput, TagManagerResourcesPage]:
+        """List the triggers under the given parent."""
+        return _ListResources(
+            self,
+            definitions.LIST_TRIGGERS_DEFINITION,
+            "accounts/*/containers/*/workspaces",
+            "triggers",
+            "trigger",
+        )
+
+    def get_trigger(self) -> Query[ResourcePathInput, TagManagerResource]:
+        """Read one trigger."""
+        return _GetResource(
+            self, definitions.GET_TRIGGER_DEFINITION, "accounts/*/containers/*/workspaces/*/triggers"
+        )
+
+    def list_variables(self) -> Query[ListChildResourcesInput, TagManagerResourcesPage]:
+        """List the variables under the given parent."""
+        return _ListResources(
+            self,
+            definitions.LIST_VARIABLES_DEFINITION,
+            "accounts/*/containers/*/workspaces",
+            "variables",
+            "variable",
+        )
+
+    def get_variable(self) -> Query[ResourcePathInput, TagManagerResource]:
+        """Read one variable."""
+        return _GetResource(
+            self, definitions.GET_VARIABLE_DEFINITION, "accounts/*/containers/*/workspaces/*/variables"
+        )
+
+    def list_folders(self) -> Query[ListChildResourcesInput, TagManagerResourcesPage]:
+        """List the folders under the given parent."""
+        return _ListResources(
+            self,
+            definitions.LIST_FOLDERS_DEFINITION,
+            "accounts/*/containers/*/workspaces",
+            "folders",
+            "folder",
+        )
+
+    def get_folder(self) -> Query[ResourcePathInput, TagManagerResource]:
+        """Read one folder."""
+        return _GetResource(
+            self, definitions.GET_FOLDER_DEFINITION, "accounts/*/containers/*/workspaces/*/folders"
+        )
+
+    def list_templates(self) -> Query[ListChildResourcesInput, TagManagerResourcesPage]:
+        """List the templates under the given parent."""
+        return _ListResources(
+            self,
+            definitions.LIST_TEMPLATES_DEFINITION,
+            "accounts/*/containers/*/workspaces",
+            "templates",
+            "template",
+        )
+
+    def get_template(self) -> Query[ResourcePathInput, TagManagerResource]:
+        """Read one template."""
+        return _GetResource(
+            self, definitions.GET_TEMPLATE_DEFINITION, "accounts/*/containers/*/workspaces/*/templates"
+        )
+
+    def list_environments(self) -> Query[ListChildResourcesInput, TagManagerResourcesPage]:
+        """List the environments under the given parent."""
+        return _ListResources(
+            self,
+            definitions.LIST_ENVIRONMENTS_DEFINITION,
+            "accounts/*/containers",
+            "environments",
+            "environment",
+        )
+
+    def get_environment(self) -> Query[ResourcePathInput, TagManagerResource]:
+        """Read one environment."""
+        return _GetResource(
+            self, definitions.GET_ENVIRONMENT_DEFINITION, "accounts/*/containers/*/environments"
+        )
+
+    def get_version(self) -> Query[ResourcePathInput, TagManagerResource]:
+        """Read one version."""
+        return _GetResource(self, definitions.GET_VERSION_DEFINITION, "accounts/*/containers/*/versions")
 
     async def aclose(self) -> None:
         """Close the transport after Worker shutdown."""

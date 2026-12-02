@@ -11,12 +11,12 @@ spec:
   provider: google-tag-manager
   languages:
     python:
-      version: v0.2.0
-      operations: [listAccounts, listContainers, listTags]
+      version: v0.3.0
+      operations: [getTag, listTriggers, getTrigger, listVariables, getVariable, listFolders, getFolder, listTemplates, getTemplate, listEnvironments, getEnvironment, getVersion, getAccount, getContainer, listWorkspaces, getWorkspace, listAccounts, listContainers, listTags]
       triggers: []
     typescript:
-      version: v0.2.0
-      operations: [listAccounts, listContainers, listTags]
+      version: v0.3.0
+      operations: [getTag, listTriggers, getTrigger, listVariables, getVariable, listFolders, getFolder, listTemplates, getTemplate, listEnvironments, getEnvironment, getVersion, getAccount, getContainer, listWorkspaces, getWorkspace, listAccounts, listContainers, listTags]
       triggers: []
   codegen:
     go:
