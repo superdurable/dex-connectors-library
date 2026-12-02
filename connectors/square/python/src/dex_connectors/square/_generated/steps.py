@@ -7,6 +7,9 @@ from typing import Any, TypeVar
 
 import dex
 from dex_connectors.sdk import (
+    MutationResult,
+    MutationStep,
+    MutationStepConfig,
     QueryResult,
     QueryStep,
     QueryStepConfig,
@@ -14,7 +17,7 @@ from dex_connectors.sdk import (
 )
 
 from ..connection import Connection
-from ..models import CatalogObject, CatalogPage, Customer, CustomerPage, GetCatalogObjectInput, GetCustomerInput, GetInvoiceInput, GetLocationInput, GetOrderInput, GetPaymentInput, GetRefundInput, InventoryCounts, Invoice, InvoicePage, ListCatalogObjectsInput, ListCustomersInput, ListInvoicesInput, ListLocationsInput, ListPaymentsInput, ListRefundsInput, Location, LocationList, Order, OrderPage, Payment, PaymentPage, Refund, RefundPage, RetrieveInventoryCountInput, SearchCatalogObjectsInput, SearchCustomersInput, SearchOrdersInput
+from ..models import CancelPaymentInput, CatalogObject, CatalogPage, CompletePaymentInput, CreatePaymentInput, Customer, CustomerPage, GetCatalogObjectInput, GetCustomerInput, GetInvoiceInput, GetLocationInput, GetOrderInput, GetPaymentInput, GetRefundInput, InventoryCounts, Invoice, InvoicePage, ListCatalogObjectsInput, ListCustomersInput, ListInvoicesInput, ListLocationsInput, ListPaymentsInput, ListRefundsInput, Location, LocationList, Order, OrderPage, Payment, PaymentPage, Refund, RefundPage, RefundPaymentInput, RetrieveInventoryCountInput, SearchCatalogObjectsInput, SearchCustomersInput, SearchOrdersInput, UpdatePaymentInput
 
 StepInput = TypeVar("StepInput")
 
@@ -124,6 +127,223 @@ def new_get_payment_step(
 
 setattr(new_get_payment_step, '__module__', 'dex_connectors.square.steps')
 
+def new_create_payment_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CreatePaymentInput],
+    created: dex.StepTarget[MutationResult[Payment]],
+    provider_rejected: dex.StepTarget[MutationResult[Payment]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[Payment]] | None = None,
+    defect: dex.StepTarget[MutationResult[Payment]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[Payment]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CreatePaymentInput, Payment]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Square Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Square Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Square Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "created": created,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "create_payment"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_create_payment_step, '__module__', 'dex_connectors.square.steps')
+
+def new_update_payment_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], UpdatePaymentInput],
+    updated: dex.StepTarget[MutationResult[Payment]],
+    not_found: dex.StepTarget[MutationResult[Payment]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[Payment]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[Payment]] | None = None,
+    defect: dex.StepTarget[MutationResult[Payment]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[Payment]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, UpdatePaymentInput, Payment]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Square Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Square Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Square Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "updated": updated,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "update_payment"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_update_payment_step, '__module__', 'dex_connectors.square.steps')
+
+def new_cancel_payment_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CancelPaymentInput],
+    canceled: dex.StepTarget[MutationResult[Payment]],
+    not_found: dex.StepTarget[MutationResult[Payment]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[Payment]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[Payment]] | None = None,
+    defect: dex.StepTarget[MutationResult[Payment]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[Payment]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CancelPaymentInput, Payment]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Square Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Square Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Square Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "canceled": canceled,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "cancel_payment"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_cancel_payment_step, '__module__', 'dex_connectors.square.steps')
+
+def new_complete_payment_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CompletePaymentInput],
+    completed: dex.StepTarget[MutationResult[Payment]],
+    not_found: dex.StepTarget[MutationResult[Payment]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[Payment]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[Payment]] | None = None,
+    defect: dex.StepTarget[MutationResult[Payment]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[Payment]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CompletePaymentInput, Payment]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Square Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Square Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Square Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "completed": completed,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "complete_payment"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_complete_payment_step, '__module__', 'dex_connectors.square.steps')
+
 def new_list_refunds_step(
     *,
     step_type: str,
@@ -229,6 +449,58 @@ def new_get_refund_step(
     )
 
 setattr(new_get_refund_step, '__module__', 'dex_connectors.square.steps')
+
+def new_refund_payment_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], RefundPaymentInput],
+    refunded: dex.StepTarget[MutationResult[Refund]],
+    provider_rejected: dex.StepTarget[MutationResult[Refund]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[Refund]] | None = None,
+    defect: dex.StepTarget[MutationResult[Refund]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[Refund]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, RefundPaymentInput, Refund]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Square Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Square Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Square Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "refunded": refunded,
+    }
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "refund_payment"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_refund_payment_step, '__module__', 'dex_connectors.square.steps')
 
 def new_list_customers_step(
     *,

@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { ListPaymentsInput, PaymentPage, GetPaymentInput, Payment, ListRefundsInput, RefundPage, GetRefundInput, Refund, ListCustomersInput, CustomerPage, SearchCustomersInput, GetCustomerInput, Customer, SearchOrdersInput, OrderPage, GetOrderInput, Order, ListCatalogObjectsInput, CatalogPage, SearchCatalogObjectsInput, GetCatalogObjectInput, CatalogObject, RetrieveInventoryCountInput, InventoryCounts, ListInvoicesInput, InvoicePage, GetInvoiceInput, Invoice, ListLocationsInput, LocationList, GetLocationInput, Location } from './models.js';
+import type { ListPaymentsInput, PaymentPage, GetPaymentInput, Payment, CreatePaymentInput, UpdatePaymentInput, CancelPaymentInput, CompletePaymentInput, ListRefundsInput, RefundPage, GetRefundInput, Refund, RefundPaymentInput, ListCustomersInput, CustomerPage, SearchCustomersInput, GetCustomerInput, Customer, SearchOrdersInput, OrderPage, GetOrderInput, Order, ListCatalogObjectsInput, CatalogPage, SearchCatalogObjectsInput, GetCatalogObjectInput, CatalogObject, RetrieveInventoryCountInput, InventoryCounts, ListInvoicesInput, InvoicePage, GetInvoiceInput, Invoice, ListLocationsInput, LocationList, GetLocationInput, Location } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,10 +13,20 @@ export interface Operations {
   listPayments(): Query<ListPaymentsInput, PaymentPage>;
   /** Invoke getPayment through this connection. */
   getPayment(): Query<GetPaymentInput, Payment>;
+  /** Invoke createPayment through this connection. */
+  createPayment(): Mutation<CreatePaymentInput, Payment>;
+  /** Invoke updatePayment through this connection. */
+  updatePayment(): Mutation<UpdatePaymentInput, Payment>;
+  /** Invoke cancelPayment through this connection. */
+  cancelPayment(): Mutation<CancelPaymentInput, Payment>;
+  /** Invoke completePayment through this connection. */
+  completePayment(): Mutation<CompletePaymentInput, Payment>;
   /** Invoke listRefunds through this connection. */
   listRefunds(): Query<ListRefundsInput, RefundPage>;
   /** Invoke getRefund through this connection. */
   getRefund(): Query<GetRefundInput, Refund>;
+  /** Invoke refundPayment through this connection. */
+  refundPayment(): Mutation<RefundPaymentInput, Refund>;
   /** Invoke listCustomers through this connection. */
   listCustomers(): Query<ListCustomersInput, CustomerPage>;
   /** Invoke searchCustomers through this connection. */

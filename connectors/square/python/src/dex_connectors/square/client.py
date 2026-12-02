@@ -9,7 +9,7 @@ from collections.abc import Callable
 from dataclasses import dataclass as dataclass
 from datetime import UTC, datetime
 from datetime import timedelta as timedelta
-from typing import TYPE_CHECKING, Any, Never, TypeVar
+from typing import TYPE_CHECKING, Any, Literal, Never, TypeVar
 from urllib.parse import quote, urlencode
 
 import httpx
@@ -83,7 +83,7 @@ from ._generated.definitions import (
 from .models import GetPaymentInput, ListPaymentsInput, Money, Payment, PaymentPage
 
 if TYPE_CHECKING:
-    from . import queries
+    from . import mutations, queries
 
 SQUARE_VERSION = "2026-09-16"
 _DEFAULT_BASE_URL = "https://connect.squareup.com/v2"
@@ -91,6 +91,17 @@ _DEFAULT_TIMEOUT_SECONDS = 15
 _DEFAULT_MAX_RESPONSE_BYTES = 2_097_152
 
 Output = TypeVar("Output")
+
+
+_REFUSAL_STATUSES = frozenset({400, 401, 403, 404, 411, 413, 414, 415, 422})
+
+
+@dataclass(frozen=True, slots=True)
+class _WriteExchange:
+    status: int = 0
+    body: bytes = b""
+    retry_after: float = 0
+    error: Literal["credential", "construction", "transport", "oversize"] | None = None
 
 
 class Client:
@@ -213,6 +224,36 @@ class Client:
 
         return GetLocationOperation(self)
 
+    def create_payment(self) -> mutations.CreatePaymentOperation:
+        """Bind the createPayment Mutation."""
+        from .mutations import CreatePaymentOperation
+
+        return CreatePaymentOperation(self)
+
+    def update_payment(self) -> mutations.UpdatePaymentOperation:
+        """Bind the updatePayment Mutation."""
+        from .mutations import UpdatePaymentOperation
+
+        return UpdatePaymentOperation(self)
+
+    def cancel_payment(self) -> mutations.CancelPaymentOperation:
+        """Bind the cancelPayment Mutation."""
+        from .mutations import CancelPaymentOperation
+
+        return CancelPaymentOperation(self)
+
+    def complete_payment(self) -> mutations.CompletePaymentOperation:
+        """Bind the completePayment Mutation."""
+        from .mutations import CompletePaymentOperation
+
+        return CompletePaymentOperation(self)
+
+    def refund_payment(self) -> mutations.RefundPaymentOperation:
+        """Bind the refundPayment Mutation."""
+        from .mutations import RefundPaymentOperation
+
+        return RefundPaymentOperation(self)
+
     async def aclose(self) -> None:
         """Close the owned provider HTTP client after application shutdown."""
         await self.http_client.aclose()
@@ -227,6 +268,44 @@ class Client:
         if not token or not is_header_safe_credential(token):
             return None
         return {"Authorization": "Bearer " + token, "Square-Version": SQUARE_VERSION}
+
+    async def _write_exchange(
+        self,
+        call: Call,
+        method: str,
+        path: str,
+        payload: dict[str, object] | None,
+    ) -> _WriteExchange:
+        headers = await self.authorize(call)
+        if headers is None:
+            return _WriteExchange(error="credential")
+        try:
+            request = self.http_client.build_request(
+                method,
+                self.base_url + path,
+                headers={"Accept": "application/json", **headers},
+                json=payload,
+            )
+        except (httpx.HTTPError, ValueError, TypeError, OverflowError):
+            return _WriteExchange(error="construction")
+        try:
+            response, _ = await send_traced(self.http_client, request)
+        except ProviderTransportError:
+            return _WriteExchange(error="transport")
+        try:
+            status = response.status_code
+            delay = parse_retry_after(response.headers.get("Retry-After", ""), datetime.now(UTC))
+            if not (200 <= status < 300 or status in _REFUSAL_STATUSES):
+                return _WriteExchange(status=status, retry_after=delay)
+            try:
+                body = await read_bounded_body(response, self.max_response_bytes)
+            except BodyTooLargeError:
+                return _WriteExchange(status=status, retry_after=delay, error="oversize")
+            except ProviderTransportError:
+                return _WriteExchange(status=status, retry_after=delay, error="transport")
+            return _WriteExchange(status, body, delay)
+        finally:
+            await response.aclose()
 
     async def execute_read(
         self,
@@ -283,7 +362,10 @@ class Client:
             successful = 200 <= status < 300 if payload is not None else status == 200
             if payload is not None and not successful:
                 return _failed(
-                    operation, PROVIDER_REJECTED, empty, FailureKind.PROVIDER_REJECTION,
+                    operation,
+                    PROVIDER_REJECTED,
+                    empty,
+                    FailureKind.PROVIDER_REJECTION,
                     f"provider rejected search with HTTP {status}",
                 )
             if status == 404:

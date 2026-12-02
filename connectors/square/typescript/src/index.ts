@@ -31,6 +31,11 @@ export {
   SearchOrdersOperation,
 } from './queries.js';
 export {
+  newCreatePaymentStep,
+  newUpdatePaymentStep,
+  newCancelPaymentStep,
+  newCompletePaymentStep,
+  newRefundPaymentStep,
   newGetPaymentStep,
   newListPaymentsStep,
   newGetCatalogObjectStep,
@@ -50,6 +55,11 @@ export {
   newSearchOrdersStep,
 } from './generated/steps.js';
 export type {
+  CreatePaymentStepConfig,
+  UpdatePaymentStepConfig,
+  CancelPaymentStepConfig,
+  CompletePaymentStepConfig,
+  RefundPaymentStepConfig,
   GetPaymentStepConfig,
   ListPaymentsStepConfig,
   GetCatalogObjectStepConfig,
@@ -68,6 +78,14 @@ export type {
   SearchCustomersStepConfig,
   SearchOrdersStepConfig,
 } from './generated/steps.js';
+
+export {
+  CreatePaymentOperation,
+  UpdatePaymentOperation,
+  CancelPaymentOperation,
+  CompletePaymentOperation,
+  RefundPaymentOperation,
+} from './mutations.js';
 
 /** Bind a Dex Web Square connection, including its request timeout. */
 export function newProjectConnection(project: LoadedProject, connectionName: string) {

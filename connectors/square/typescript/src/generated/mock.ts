@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListPaymentsInput, Money, Payment, PaymentPage, GetPaymentInput, ListRefundsInput, Refund, RefundPage, GetRefundInput, ListCustomersInput, Customer, CustomerPage, SearchCustomersInput, GetCustomerInput, SearchOrdersInput, Order, OrderPage, GetOrderInput, ListCatalogObjectsInput, CatalogPage, SearchCatalogObjectsInput, GetCatalogObjectInput, CatalogObject, RetrieveInventoryCountInput, InventoryCount, InventoryCounts, ListInvoicesInput, InvoicePage, GetInvoiceInput, Invoice, ListLocationsInput, LocationList, GetLocationInput, Location } from './models.js';
-import { ListPaymentsInputSchema, MoneySchema, PaymentSchema, PaymentPageSchema, GetPaymentInputSchema, ListRefundsInputSchema, RefundSchema, RefundPageSchema, GetRefundInputSchema, ListCustomersInputSchema, CustomerSchema, CustomerPageSchema, SearchCustomersInputSchema, GetCustomerInputSchema, SearchOrdersInputSchema, OrderSchema, OrderPageSchema, GetOrderInputSchema, ListCatalogObjectsInputSchema, CatalogPageSchema, SearchCatalogObjectsInputSchema, GetCatalogObjectInputSchema, CatalogObjectSchema, RetrieveInventoryCountInputSchema, InventoryCountSchema, InventoryCountsSchema, ListInvoicesInputSchema, InvoicePageSchema, GetInvoiceInputSchema, InvoiceSchema, ListLocationsInputSchema, LocationListSchema, GetLocationInputSchema, LocationSchema } from './models.js';
-import { ProviderID, ListPaymentsDefinition, GetPaymentDefinition, ListRefundsDefinition, GetRefundDefinition, ListCustomersDefinition, SearchCustomersDefinition, GetCustomerDefinition, SearchOrdersDefinition, GetOrderDefinition, ListCatalogObjectsDefinition, SearchCatalogObjectsDefinition, GetCatalogObjectDefinition, RetrieveInventoryCountDefinition, ListInvoicesDefinition, GetInvoiceDefinition, ListLocationsDefinition, GetLocationDefinition } from './definitions.js';
+import type { ListPaymentsInput, Money, Payment, PaymentPage, GetPaymentInput, CreatePaymentInput, UpdatePaymentInput, CancelPaymentInput, CompletePaymentInput, ListRefundsInput, Refund, RefundPage, GetRefundInput, RefundPaymentInput, ListCustomersInput, Customer, CustomerPage, SearchCustomersInput, GetCustomerInput, SearchOrdersInput, Order, OrderPage, GetOrderInput, ListCatalogObjectsInput, CatalogPage, SearchCatalogObjectsInput, GetCatalogObjectInput, CatalogObject, RetrieveInventoryCountInput, InventoryCount, InventoryCounts, ListInvoicesInput, InvoicePage, GetInvoiceInput, Invoice, ListLocationsInput, LocationList, GetLocationInput, Location } from './models.js';
+import { ListPaymentsInputSchema, MoneySchema, PaymentSchema, PaymentPageSchema, GetPaymentInputSchema, CreatePaymentInputSchema, UpdatePaymentInputSchema, CancelPaymentInputSchema, CompletePaymentInputSchema, ListRefundsInputSchema, RefundSchema, RefundPageSchema, GetRefundInputSchema, RefundPaymentInputSchema, ListCustomersInputSchema, CustomerSchema, CustomerPageSchema, SearchCustomersInputSchema, GetCustomerInputSchema, SearchOrdersInputSchema, OrderSchema, OrderPageSchema, GetOrderInputSchema, ListCatalogObjectsInputSchema, CatalogPageSchema, SearchCatalogObjectsInputSchema, GetCatalogObjectInputSchema, CatalogObjectSchema, RetrieveInventoryCountInputSchema, InventoryCountSchema, InventoryCountsSchema, ListInvoicesInputSchema, InvoicePageSchema, GetInvoiceInputSchema, InvoiceSchema, ListLocationsInputSchema, LocationListSchema, GetLocationInputSchema, LocationSchema } from './models.js';
+import { ProviderID, ListPaymentsDefinition, GetPaymentDefinition, CreatePaymentDefinition, UpdatePaymentDefinition, CancelPaymentDefinition, CompletePaymentDefinition, ListRefundsDefinition, GetRefundDefinition, RefundPaymentDefinition, ListCustomersDefinition, SearchCustomersDefinition, GetCustomerDefinition, SearchOrdersDefinition, GetOrderDefinition, ListCatalogObjectsDefinition, SearchCatalogObjectsDefinition, GetCatalogObjectDefinition, RetrieveInventoryCountDefinition, ListInvoicesDefinition, GetInvoiceDefinition, ListLocationsDefinition, GetLocationDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListPaymentsInput in scripted cases. */
@@ -32,6 +32,24 @@ export const emptyPaymentPage: PaymentPage = PaymentPageSchema.parse({
 export const emptyGetPaymentInput: GetPaymentInput = GetPaymentInputSchema.parse({
   "paymentId": '',
 });
+/** Go zero value for CreatePaymentInput in scripted cases. */
+export const emptyCreatePaymentInput: CreatePaymentInput = CreatePaymentInputSchema.parse({
+  "sourceId": '',
+  "amountMoney": emptyMoney,
+});
+/** Go zero value for UpdatePaymentInput in scripted cases. */
+export const emptyUpdatePaymentInput: UpdatePaymentInput = UpdatePaymentInputSchema.parse({
+  "paymentId": '',
+  "amountMoney": emptyMoney,
+});
+/** Go zero value for CancelPaymentInput in scripted cases. */
+export const emptyCancelPaymentInput: CancelPaymentInput = CancelPaymentInputSchema.parse({
+  "paymentId": '',
+});
+/** Go zero value for CompletePaymentInput in scripted cases. */
+export const emptyCompletePaymentInput: CompletePaymentInput = CompletePaymentInputSchema.parse({
+  "paymentId": '',
+});
 /** Go zero value for ListRefundsInput in scripted cases. */
 export const emptyListRefundsInput: ListRefundsInput = ListRefundsInputSchema.parse({
 });
@@ -50,6 +68,11 @@ export const emptyRefundPage: RefundPage = RefundPageSchema.parse({
 /** Go zero value for GetRefundInput in scripted cases. */
 export const emptyGetRefundInput: GetRefundInput = GetRefundInputSchema.parse({
   "refundId": '',
+});
+/** Go zero value for RefundPaymentInput in scripted cases. */
+export const emptyRefundPaymentInput: RefundPaymentInput = RefundPaymentInputSchema.parse({
+  "paymentId": '',
+  "amountMoney": emptyMoney,
 });
 /** Go zero value for ListCustomersInput in scripted cases. */
 export const emptyListCustomersInput: ListCustomersInput = ListCustomersInputSchema.parse({
@@ -199,6 +222,84 @@ export function getPaymentDefaultAnswer(): Case<Payment> {
 /** Default getPayment scenario. */
 export function getPaymentDefault(): Case<Payment> { return getPaymentDefaultAnswer(); }
 
+/** Script the created branch. */
+export function createPaymentCreated(value: Payment, failure?: Failure): Case<Payment> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createPaymentProviderRejected(value: Payment, failure?: Failure): Case<Payment> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function createPaymentInvalidResponse(value: Payment, failure?: Failure): Case<Payment> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function createPaymentDefect(value: Payment, failure?: Failure): Case<Payment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createPayment. */
+export function createPaymentRetry(failure: Failure, retryAfterMs = 0): Case<Payment> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for createPayment. */
+export function createPaymentDefaultAnswer(): Case<Payment> {
+  const value = PaymentSchema.parse({"amount_money":{"amount":2900,"currency":"USD"},"id":"pay_102","status":"COMPLETED"});
+  return branchCase("created", value);
+}
+/** Default createPayment scenario. */
+export function createPaymentDefault(): Case<Payment> { return createPaymentDefaultAnswer(); }
+
+/** Script the updated branch. */
+export function updatePaymentUpdated(value: Payment, failure?: Failure): Case<Payment> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updatePaymentNotFound(value: Payment, failure?: Failure): Case<Payment> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updatePaymentProviderRejected(value: Payment, failure?: Failure): Case<Payment> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updatePaymentInvalidResponse(value: Payment, failure?: Failure): Case<Payment> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updatePaymentDefect(value: Payment, failure?: Failure): Case<Payment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updatePayment. */
+export function updatePaymentRetry(failure: Failure, retryAfterMs = 0): Case<Payment> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for updatePayment. */
+export function updatePaymentDefaultAnswer(): Case<Payment> {
+  const value = PaymentSchema.parse({"amount_money":{"amount":3000,"currency":"USD"},"id":"pay_101","status":"APPROVED"});
+  return branchCase("updated", value);
+}
+/** Default updatePayment scenario. */
+export function updatePaymentDefault(): Case<Payment> { return updatePaymentDefaultAnswer(); }
+
+/** Script the canceled branch. */
+export function cancelPaymentCanceled(value: Payment, failure?: Failure): Case<Payment> { return branchCase("canceled", value, failure); }
+/** Script the notFound branch. */
+export function cancelPaymentNotFound(value: Payment, failure?: Failure): Case<Payment> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function cancelPaymentProviderRejected(value: Payment, failure?: Failure): Case<Payment> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function cancelPaymentInvalidResponse(value: Payment, failure?: Failure): Case<Payment> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function cancelPaymentDefect(value: Payment, failure?: Failure): Case<Payment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of cancelPayment. */
+export function cancelPaymentRetry(failure: Failure, retryAfterMs = 0): Case<Payment> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for cancelPayment. */
+export function cancelPaymentDefaultAnswer(): Case<Payment> {
+  const value = PaymentSchema.parse({"amount_money":{"amount":2900,"currency":"USD"},"id":"pay_101","status":"CANCELED"});
+  return branchCase("canceled", value);
+}
+/** Default cancelPayment scenario. */
+export function cancelPaymentDefault(): Case<Payment> { return cancelPaymentDefaultAnswer(); }
+
+/** Script the completed branch. */
+export function completePaymentCompleted(value: Payment, failure?: Failure): Case<Payment> { return branchCase("completed", value, failure); }
+/** Script the notFound branch. */
+export function completePaymentNotFound(value: Payment, failure?: Failure): Case<Payment> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function completePaymentProviderRejected(value: Payment, failure?: Failure): Case<Payment> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function completePaymentInvalidResponse(value: Payment, failure?: Failure): Case<Payment> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function completePaymentDefect(value: Payment, failure?: Failure): Case<Payment> { return branchCase("defect", value, failure); }
+/** Script a safe retry of completePayment. */
+export function completePaymentRetry(failure: Failure, retryAfterMs = 0): Case<Payment> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for completePayment. */
+export function completePaymentDefaultAnswer(): Case<Payment> {
+  const value = PaymentSchema.parse({"amount_money":{"amount":2900,"currency":"USD"},"id":"pay_101","status":"COMPLETED"});
+  return branchCase("completed", value);
+}
+/** Default completePayment scenario. */
+export function completePaymentDefault(): Case<Payment> { return completePaymentDefaultAnswer(); }
+
 /** Script the listed branch. */
 export function listRefundsListed(value: RefundPage, failure?: Failure): Case<RefundPage> { return branchCase("listed", value, failure); }
 /** Script the notFound branch. */
@@ -238,6 +339,24 @@ export function getRefundDefaultAnswer(): Case<Refund> {
 }
 /** Default getRefund scenario. */
 export function getRefundDefault(): Case<Refund> { return getRefundDefaultAnswer(); }
+
+/** Script the refunded branch. */
+export function refundPaymentRefunded(value: Refund, failure?: Failure): Case<Refund> { return branchCase("refunded", value, failure); }
+/** Script the providerRejected branch. */
+export function refundPaymentProviderRejected(value: Refund, failure?: Failure): Case<Refund> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function refundPaymentInvalidResponse(value: Refund, failure?: Failure): Case<Refund> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function refundPaymentDefect(value: Refund, failure?: Failure): Case<Refund> { return branchCase("defect", value, failure); }
+/** Script a safe retry of refundPayment. */
+export function refundPaymentRetry(failure: Failure, retryAfterMs = 0): Case<Refund> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario defaultAnswer for refundPayment. */
+export function refundPaymentDefaultAnswer(): Case<Refund> {
+  const value = RefundSchema.parse({"amount_money":{"amount":1000,"currency":"USD"},"id":"refund_101","payment_id":"pay_101","status":"PENDING"});
+  return branchCase("refunded", value);
+}
+/** Default refundPayment scenario. */
+export function refundPaymentDefault(): Case<Refund> { return refundPaymentDefaultAnswer(); }
 
 /** Script the listed branch. */
 export function listCustomersListed(value: CustomerPage, failure?: Failure): Case<CustomerPage> { return branchCase("listed", value, failure); }
@@ -489,8 +608,13 @@ export function getLocationDefault(): Case<Location> { return getLocationDefault
 export class GeneratedMock implements Operations {
   readonly #listPayments: MockQuery<ListPaymentsInput, PaymentPage>;
   readonly #getPayment: MockQuery<GetPaymentInput, Payment>;
+  readonly #createPayment: MockMutation<CreatePaymentInput, Payment>;
+  readonly #updatePayment: MockMutation<UpdatePaymentInput, Payment>;
+  readonly #cancelPayment: MockMutation<CancelPaymentInput, Payment>;
+  readonly #completePayment: MockMutation<CompletePaymentInput, Payment>;
   readonly #listRefunds: MockQuery<ListRefundsInput, RefundPage>;
   readonly #getRefund: MockQuery<GetRefundInput, Refund>;
+  readonly #refundPayment: MockMutation<RefundPaymentInput, Refund>;
   readonly #listCustomers: MockQuery<ListCustomersInput, CustomerPage>;
   readonly #searchCustomers: MockQuery<SearchCustomersInput, CustomerPage>;
   readonly #getCustomer: MockQuery<GetCustomerInput, Customer>;
@@ -509,8 +633,13 @@ export class GeneratedMock implements Operations {
   constructor(connectionName: string) {
     this.#listPayments = newQuery<ListPaymentsInput, PaymentPage>(ListPaymentsDefinition).default(listPaymentsDefault());
     this.#getPayment = newQuery<GetPaymentInput, Payment>(GetPaymentDefinition).default(getPaymentDefault());
+    this.#createPayment = newMutation<CreatePaymentInput, Payment>(CreatePaymentDefinition).default(createPaymentDefault());
+    this.#updatePayment = newMutation<UpdatePaymentInput, Payment>(UpdatePaymentDefinition).default(updatePaymentDefault());
+    this.#cancelPayment = newMutation<CancelPaymentInput, Payment>(CancelPaymentDefinition).default(cancelPaymentDefault());
+    this.#completePayment = newMutation<CompletePaymentInput, Payment>(CompletePaymentDefinition).default(completePaymentDefault());
     this.#listRefunds = newQuery<ListRefundsInput, RefundPage>(ListRefundsDefinition).default(listRefundsDefault());
     this.#getRefund = newQuery<GetRefundInput, Refund>(GetRefundDefinition).default(getRefundDefault());
+    this.#refundPayment = newMutation<RefundPaymentInput, Refund>(RefundPaymentDefinition).default(refundPaymentDefault());
     this.#listCustomers = newQuery<ListCustomersInput, CustomerPage>(ListCustomersDefinition).default(listCustomersDefault());
     this.#searchCustomers = newQuery<SearchCustomersInput, CustomerPage>(SearchCustomersDefinition).default(searchCustomersDefault());
     this.#getCustomer = newQuery<GetCustomerInput, Customer>(GetCustomerDefinition).default(getCustomerDefault());
@@ -530,8 +659,13 @@ export class GeneratedMock implements Operations {
   connection(): Connection { return this.#connection; }
   listPayments(): MockQuery<ListPaymentsInput, PaymentPage> { return this.#listPayments; }
   getPayment(): MockQuery<GetPaymentInput, Payment> { return this.#getPayment; }
+  createPayment(): MockMutation<CreatePaymentInput, Payment> { return this.#createPayment; }
+  updatePayment(): MockMutation<UpdatePaymentInput, Payment> { return this.#updatePayment; }
+  cancelPayment(): MockMutation<CancelPaymentInput, Payment> { return this.#cancelPayment; }
+  completePayment(): MockMutation<CompletePaymentInput, Payment> { return this.#completePayment; }
   listRefunds(): MockQuery<ListRefundsInput, RefundPage> { return this.#listRefunds; }
   getRefund(): MockQuery<GetRefundInput, Refund> { return this.#getRefund; }
+  refundPayment(): MockMutation<RefundPaymentInput, Refund> { return this.#refundPayment; }
   listCustomers(): MockQuery<ListCustomersInput, CustomerPage> { return this.#listCustomers; }
   searchCustomers(): MockQuery<SearchCustomersInput, CustomerPage> { return this.#searchCustomers; }
   getCustomer(): MockQuery<GetCustomerInput, Customer> { return this.#getCustomer; }
@@ -548,8 +682,13 @@ export class GeneratedMock implements Operations {
   assertNoFailures(): void {
     this.#listPayments.assertNoFailures();
     this.#getPayment.assertNoFailures();
+    this.#createPayment.assertNoFailures();
+    this.#updatePayment.assertNoFailures();
+    this.#cancelPayment.assertNoFailures();
+    this.#completePayment.assertNoFailures();
     this.#listRefunds.assertNoFailures();
     this.#getRefund.assertNoFailures();
+    this.#refundPayment.assertNoFailures();
     this.#listCustomers.assertNoFailures();
     this.#searchCustomers.assertNoFailures();
     this.#getCustomer.assertNoFailures();

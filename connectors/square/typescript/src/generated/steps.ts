@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListPaymentsInput, PaymentPage, GetPaymentInput, Payment, ListRefundsInput, RefundPage, GetRefundInput, Refund, ListCustomersInput, CustomerPage, SearchCustomersInput, GetCustomerInput, Customer, SearchOrdersInput, OrderPage, GetOrderInput, Order, ListCatalogObjectsInput, CatalogPage, SearchCatalogObjectsInput, GetCatalogObjectInput, CatalogObject, RetrieveInventoryCountInput, InventoryCounts, ListInvoicesInput, InvoicePage, GetInvoiceInput, Invoice, ListLocationsInput, LocationList, GetLocationInput, Location } from './models.js';
+import type { ListPaymentsInput, PaymentPage, GetPaymentInput, Payment, CreatePaymentInput, UpdatePaymentInput, CancelPaymentInput, CompletePaymentInput, ListRefundsInput, RefundPage, GetRefundInput, Refund, RefundPaymentInput, ListCustomersInput, CustomerPage, SearchCustomersInput, GetCustomerInput, Customer, SearchOrdersInput, OrderPage, GetOrderInput, Order, ListCatalogObjectsInput, CatalogPage, SearchCatalogObjectsInput, GetCatalogObjectInput, CatalogObject, RetrieveInventoryCountInput, InventoryCounts, ListInvoicesInput, InvoicePage, GetInvoiceInput, Invoice, ListLocationsInput, LocationList, GetLocationInput, Location } from './models.js';
 
 /** Configuration for the listPayments connector Step. */
 export interface ListPaymentsStepConfig<StepInput, OperationInput = ListPaymentsInput, OperationOutput = PaymentPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -69,6 +69,139 @@ export function newGetPaymentStep<StepInput, OperationInput = GetPaymentInput, O
   ] });
 }
 
+/** Configuration for the createPayment connector Step. */
+export interface CreatePaymentStepConfig<StepInput, OperationInput = CreatePaymentInput, OperationOutput = Payment> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createPayment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Square created the payment. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Square conclusively rejected the payment. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Square returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the createPayment Step from a named connection. */
+export function newCreatePaymentStep<StepInput, OperationInput = CreatePaymentInput, OperationOutput = Payment>(configuration: CreatePaymentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, created, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createPayment(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updatePayment connector Step. */
+export interface UpdatePaymentStepConfig<StepInput, OperationInput = UpdatePaymentInput, OperationOutput = Payment> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updatePayment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Square updated the payment. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The payment was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Square conclusively rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Square returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updatePayment Step from a named connection. */
+export function newUpdatePaymentStep<StepInput, OperationInput = UpdatePaymentInput, OperationOutput = Payment>(configuration: UpdatePaymentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updatePayment(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the cancelPayment connector Step. */
+export interface CancelPaymentStepConfig<StepInput, OperationInput = CancelPaymentInput, OperationOutput = Payment> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelPayment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Square canceled the payment. */
+  canceled: StepTarget<MutationResult<OperationOutput>>;
+  /** The payment was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Square conclusively rejected the cancellation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Square returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the cancelPayment Step from a named connection. */
+export function newCancelPaymentStep<StepInput, OperationInput = CancelPaymentInput, OperationOutput = Payment>(configuration: CancelPaymentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, canceled, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelPayment(), connection: connection.reference, branches: [
+    goToBranch("canceled", canceled),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the completePayment connector Step. */
+export interface CompletePaymentStepConfig<StepInput, OperationInput = CompletePaymentInput, OperationOutput = Payment> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ completePayment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Square completed the payment. */
+  completed: StepTarget<MutationResult<OperationOutput>>;
+  /** The payment was not found. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Square conclusively rejected the capture. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Square returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the completePayment Step from a named connection. */
+export function newCompletePaymentStep<StepInput, OperationInput = CompletePaymentInput, OperationOutput = Payment>(configuration: CompletePaymentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, completed, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.completePayment(), connection: connection.reference, branches: [
+    goToBranch("completed", completed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
 /** Configuration for the listRefunds connector Step. */
 export interface ListRefundsStepConfig<StepInput, OperationInput = ListRefundsInput, OperationOutput = RefundPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
   /** Named connection supplying this operation. */
@@ -125,6 +258,37 @@ export function newGetRefundStep<StepInput, OperationInput = GetRefundInput, Ope
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getRefund(), connection: connection.reference, branches: [
     goToBranch("found", found),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the refundPayment connector Step. */
+export interface RefundPaymentStepConfig<StepInput, OperationInput = RefundPaymentInput, OperationOutput = Refund> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ refundPayment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Square accepted the refund. */
+  refunded: StepTarget<MutationResult<OperationOutput>>;
+  /** Square conclusively rejected the refund. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Square returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input or connection credentials are invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the refundPayment Step from a named connection. */
+export function newRefundPaymentStep<StepInput, OperationInput = RefundPaymentInput, OperationOutput = Refund>(configuration: RefundPaymentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, refunded, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.refundPayment(), connection: connection.reference, branches: [
+    goToBranch("refunded", refunded),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),

@@ -22,7 +22,9 @@ The real Dex integration test uses a local provider stand-in on a free port:
 DEX_FLOW_SERVICE_ADDRESS=127.0.0.1:28701 npm run test:integration
 ```
 
-The same Worker registers the [resource queries](reads.ts) with the static `square` connection. A real Square connection and live provider behavior were not verified.
+The same Worker registers the [resource queries](reads.ts) with the static `square` connection. The [payment writes](payment-writes.ts) also use the static `square` connection.
+For payment examples, set up your Square Sandbox credentials before starting
+a write Flow. A real Square connection and live provider behavior were not verified.
 
 Generate and lint a strict Flow Definition Graph 2.0 with Dex CLI 1.28.0 or
 newer. Make the local package available to the analyzer, then run from this
@@ -33,4 +35,5 @@ npm run build --prefix ../..
 npm install --no-save --no-package-lock --ignore-scripts ../..
 dexcli visualize flow/workflow.ts --language typescript --schema-version 2.0 --lint app --json --out - --open=false
 dexcli visualize reads.ts --flow SquareSearchCatalogObjectsTypeScript --schema-version 2.0 --lint app --json --out - --open=false
+dexcli visualize payment-writes.ts --flow SquareCancelPaymentTypeScript --schema-version 2.0 --lint app --json --out - --open=false
 ```

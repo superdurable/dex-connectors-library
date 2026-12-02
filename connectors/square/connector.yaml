@@ -6,18 +6,18 @@ metadata:
   description: "Read and manage Square payments and commerce resources through typed Dex Steps."
   company: Square
   categories: [finance-payments, ecommerce]
-  version: v0.3.0
+  version: v0.3.1
 spec:
   provider: square
   languages:
     typescript:
       version: v0.2.0
       package: "@superdurable/connector-square"
-      operations: [listPayments, getPayment, listRefunds, getRefund, listCustomers, searchCustomers, getCustomer, searchOrders, getOrder, listCatalogObjects, searchCatalogObjects, getCatalogObject, retrieveInventoryCount, listInvoices, getInvoice, listLocations, getLocation]
+      operations: [listPayments, getPayment, createPayment, updatePayment, cancelPayment, completePayment, listRefunds, getRefund, refundPayment, listCustomers, searchCustomers, getCustomer, searchOrders, getOrder, listCatalogObjects, searchCatalogObjects, getCatalogObject, retrieveInventoryCount, listInvoices, getInvoice, listLocations, getLocation]
       triggers: []
     python:
       version: v0.2.0
-      operations: [listPayments, getPayment, listRefunds, getRefund, listCustomers, searchCustomers, getCustomer, searchOrders, getOrder, listCatalogObjects, searchCatalogObjects, getCatalogObject, retrieveInventoryCount, listInvoices, getInvoice, listLocations, getLocation]
+      operations: [listPayments, getPayment, createPayment, updatePayment, cancelPayment, completePayment, listRefunds, getRefund, refundPayment, listCustomers, searchCustomers, getCustomer, searchOrders, getOrder, listCatalogObjects, searchCatalogObjects, getCatalogObject, retrieveInventoryCount, listInvoices, getInvoice, listLocations, getLocation]
       triggers: []
   codegen:
     go:
@@ -105,7 +105,7 @@ spec:
       inputType: CreatePaymentInput
       outputType: Payment
       kind: mutation
-      description: "Charge or record a payment using a Square payment source; the call supplies a stable idempotency key."
+      description: "Record a cash or external Square payment using a stable idempotency key."
       idempotency: required
       authorization: required
       branches:
@@ -230,7 +230,7 @@ spec:
       inputType: RefundPaymentInput
       outputType: Refund
       kind: mutation
-      description: Refund part or all of a completed Square payment with a stable idempotency key.
+      description: Refund part or all of a completed Square payment.
       idempotency: required
       authorization: required
       branches:

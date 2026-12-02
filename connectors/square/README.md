@@ -1,6 +1,6 @@
 # Square connector
 
-Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/square/go@v0.3.0`.
+Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/square/go@v0.3.1`.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/square`.
 
@@ -14,7 +14,7 @@ The Python package is [`dex-connector-square`](python/README.md), imported as
 Go, Python, and TypeScript support all 17 Queries in the operation table,
 including refunds, customers, orders, catalog, inventory, invoices, and locations.
 The Python and TypeScript Workers include runnable resource queries, and their
-provider tests replay the Go recordings.
+provider tests replay the Go recordings. All three languages also provide the five payment and refund Mutations.
 
 ## Operations
 
@@ -56,7 +56,7 @@ provider tests replay the Go recordings.
 | `ListLocations` | `ListLocationsInput` | `LocationList` | `listed` |
 | `GetLocation` | `GetLocationInput` | `Location` | `found` |
 
-Each operation has optional `providerRejected`, `invalidResponse`, and `defect` branches; reads and payment actions also have optional `notFound` where applicable. Unwired optional branches fail the Flow. Reads and writes use async Execute durability and the default one-hour retry budget. All writes use the `safe` repeat tier. `CreatePayment`, `UpdatePayment`, and `RefundPayment` pass a stable Square idempotency key in the request body. `CancelPayment` and `CompletePayment` read the payment status after an unknown response before repeating the action.
+Each operation has optional `providerRejected`, `invalidResponse`, and `defect` branches; reads and payment actions also have optional `notFound` where applicable. Unwired optional branches fail the Flow. Reads and writes use async Execute durability and the default one-hour retry budget. All writes use the `safe` repeat tier. `CreatePayment`, `UpdatePayment`, and `RefundPayment` pass a stable Square idempotency key in the request body. `CancelPayment` and `CompletePayment` read the payment after an unavailable write response. Both require the requested payment ID and target status to confirm success.
 
 `CreatePaymentInput.SourceID` accepts `CASH` or `EXTERNAL` only. This records a payment received outside Square without persisting a payment token in Dex Flow input. Amounts are positive integers in the currency's minor unit, with an uppercase ISO currency code.
 

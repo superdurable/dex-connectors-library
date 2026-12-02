@@ -19230,6 +19230,435 @@
       },
       "name": "getLocation-rejectsNonJSONNumber",
       "operation": "getLocation"
+    },
+    {
+      "callId": "12130385-1796-519e-b276-81aabcfb0558",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"payment\":{\"id\":\"pay_101\",\"status\":\"CANCELED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "canceled",
+        "failureKind": "",
+        "output": {
+          "amount_money": {
+            "amount": 2900,
+            "currency": "USD"
+          },
+          "id": "pay_101",
+          "status": "CANCELED"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-a868b8e78a9cd518049172dd40ca8546e3ba353f",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "cancelPayment-lostReplyThenConfirmed",
+      "operation": "cancelPayment"
+    },
+    {
+      "callId": "12130385-1796-519e-b276-81aabcfb0558",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"payment\":{\"id\":\"pay_unrelated\",\"status\":\"CANCELED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-a868b8e78a9cd518049172dd40ca8546e3ba353f",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "cancelPayment-readBackOfOtherPayment",
+      "operation": "cancelPayment"
+    },
+    {
+      "callId": "12130385-1796-519e-b276-81aabcfb0558",
+      "exchanges": [
+        {
+          "body": "{\"payment\":{\"id\":\"pay_101\",\"status\":\"APPROVED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-a868b8e78a9cd518049172dd40ca8546e3ba353f",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "cancelPayment-unconfirmedStatus",
+      "operation": "cancelPayment"
+    },
+    {
+      "callId": "653936e4-490f-5a1e-8668-9c33c27419e3",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "transportFailure": "after-send"
+        },
+        {
+          "body": "{\"payment\":{\"id\":\"pay_101\",\"status\":\"COMPLETED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "completed",
+        "failureKind": "",
+        "output": {
+          "amount_money": {
+            "amount": 2900,
+            "currency": "USD"
+          },
+          "id": "pay_101",
+          "status": "COMPLETED"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-b6ab832d149167cb9a6b8b7e0afc3a2876d8a1ce",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "completePayment-lostReplyThenConfirmed",
+      "operation": "completePayment"
+    },
+    {
+      "callId": "653936e4-490f-5a1e-8668-9c33c27419e3",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"payment\":{\"id\":\"pay_unrelated\",\"status\":\"COMPLETED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/payments/pay_101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-b6ab832d149167cb9a6b8b7e0afc3a2876d8a1ce",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "completePayment-readBackOfOtherPayment",
+      "operation": "completePayment"
+    },
+    {
+      "callId": "653936e4-490f-5a1e-8668-9c33c27419e3",
+      "exchanges": [
+        {
+          "body": "{\"payment\":{\"id\":\"pay_101\",\"status\":\"APPROVED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments/pay_101/complete",
+          "requestBody": {},
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-b6ab832d149167cb9a6b8b7e0afc3a2876d8a1ce",
+      "input": {
+        "paymentId": "pay_101"
+      },
+      "name": "completePayment-unconfirmedStatus",
+      "operation": "completePayment"
+    },
+    {
+      "attempts": 2,
+      "callId": "9cb7dbd6-6b07-53aa-b040-8cf1c0e3a053",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {
+            "Retry-After": "1"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments",
+          "requestBody": {
+            "amount_money": {
+              "amount": 2900,
+              "currency": "USD"
+            },
+            "idempotency_key": "dex-fe7f33cbbf305e1945a27521e0f2fbb3c15a0435",
+            "source_id": "CASH"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"payment\":{\"id\":\"pay_102\",\"status\":\"COMPLETED\",\"amount_money\":{\"amount\":2900,\"currency\":\"USD\"}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/payments",
+          "requestBody": {
+            "amount_money": {
+              "amount": 2900,
+              "currency": "USD"
+            },
+            "idempotency_key": "dex-fe7f33cbbf305e1945a27521e0f2fbb3c15a0435",
+            "source_id": "CASH"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "Square-Version": [
+              "2026-09-16"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "output": {
+          "amount_money": {
+            "amount": 2900,
+            "currency": "USD"
+          },
+          "id": "pay_102",
+          "status": "COMPLETED"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dex-fe7f33cbbf305e1945a27521e0f2fbb3c15a0435",
+      "input": {
+        "amountMoney": {
+          "amount": 2900,
+          "currency": "USD"
+        },
+        "sourceId": "CASH"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 1000
+        }
+      ],
+      "name": "createPayment-unavailableThenCreated",
+      "operation": "createPayment"
     }
   ],
   "schemaVersion": 1

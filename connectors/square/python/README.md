@@ -1,14 +1,16 @@
 # Square connector for Python
 
 Install with `pip install dex-connector-square==0.2.0`. The package requires
-`dex-connectors-sdk==0.13.0` and `dex-python-sdk>=1.28.0`, and provides all 17 Square Queries. See [connector contract](../README.md#operations).
+`dex-connectors-sdk==0.13.0` and `dex-python-sdk>=1.28.0`, and provides all 17 Square Queries and five payment and refund Mutations. See the
+[connector contract](../README.md#operations) for branches and retries.
 
 ## Run
 
 Create the [Dex Web connection](../README.md#authentication-and-configuration)
 named `square`. Start the Worker with `uv run python -m examples.resource_read.worker`
 after `dexcli dev` loads the project. The [payment page Flow](examples/resource_read/flow.py)
-and the [resource queries](examples/resource_read/reads.py) use that connection.
+the [resource queries](examples/resource_read/reads.py), and the
+[payment writes](examples/resource_read/payment_writes.py) use that connection.
 From the package directory, validate a resource Flow with strict FDG 2.0:
 
 ```sh
@@ -20,7 +22,7 @@ the bearer header with `Square-Version: 2026-09-16`.
 
 ## Tests
 
-`squaremock.Mock` supplies manifest defaults and scripts individual Queries.
+`squaremock.Mock` supplies manifest defaults and scripts individual operations.
 Use `uv run pytest tests` to replay the provider scenarios. With a local Dex dev
 service, set `DEX_FLOW_SERVICE_ADDRESS` and run
 `uv run pytest examples/resource_read/reads_integration_test.py`.

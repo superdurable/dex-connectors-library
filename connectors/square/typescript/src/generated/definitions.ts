@@ -2,7 +2,7 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "square";
@@ -75,6 +75,138 @@ export const GetPaymentDefinition: QueryDefinition = {
 /** Manifest metadata for getPayment. */
 export const GetPaymentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for createPayment. */
+export const CreatePaymentBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square created the payment. */
+export const CreatePaymentBranchCreated = CreatePaymentBranch.Created;
+/** Square conclusively rejected the payment. */
+export const CreatePaymentBranchProviderRejected = CreatePaymentBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const CreatePaymentBranchInvalidResponse = CreatePaymentBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CreatePaymentBranchDefect = CreatePaymentBranch.Defect;
+/** Manifest definition for createPayment. */
+export const CreatePaymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createPayment" },
+  branches: [
+    { id: "created", description: "Square created the payment." },
+    { id: "providerRejected", description: "Square conclusively rejected the payment.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createPayment. */
+export const CreatePaymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updatePayment. */
+export const UpdatePaymentBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square updated the payment. */
+export const UpdatePaymentBranchUpdated = UpdatePaymentBranch.Updated;
+/** The payment was not found. */
+export const UpdatePaymentBranchNotFound = UpdatePaymentBranch.NotFound;
+/** Square conclusively rejected the update. */
+export const UpdatePaymentBranchProviderRejected = UpdatePaymentBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const UpdatePaymentBranchInvalidResponse = UpdatePaymentBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const UpdatePaymentBranchDefect = UpdatePaymentBranch.Defect;
+/** Manifest definition for updatePayment. */
+export const UpdatePaymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updatePayment" },
+  branches: [
+    { id: "updated", description: "Square updated the payment." },
+    { id: "notFound", description: "The payment was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the update.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updatePayment. */
+export const UpdatePaymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for cancelPayment. */
+export const CancelPaymentBranch = {
+  Canceled: "canceled",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square canceled the payment. */
+export const CancelPaymentBranchCanceled = CancelPaymentBranch.Canceled;
+/** The payment was not found. */
+export const CancelPaymentBranchNotFound = CancelPaymentBranch.NotFound;
+/** Square conclusively rejected the cancellation. */
+export const CancelPaymentBranchProviderRejected = CancelPaymentBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const CancelPaymentBranchInvalidResponse = CancelPaymentBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CancelPaymentBranchDefect = CancelPaymentBranch.Defect;
+/** Manifest definition for cancelPayment. */
+export const CancelPaymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelPayment" },
+  branches: [
+    { id: "canceled", description: "Square canceled the payment." },
+    { id: "notFound", description: "The payment was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the cancellation.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelPayment. */
+export const CancelPaymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for completePayment. */
+export const CompletePaymentBranch = {
+  Completed: "completed",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square completed the payment. */
+export const CompletePaymentBranchCompleted = CompletePaymentBranch.Completed;
+/** The payment was not found. */
+export const CompletePaymentBranchNotFound = CompletePaymentBranch.NotFound;
+/** Square conclusively rejected the capture. */
+export const CompletePaymentBranchProviderRejected = CompletePaymentBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const CompletePaymentBranchInvalidResponse = CompletePaymentBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CompletePaymentBranchDefect = CompletePaymentBranch.Defect;
+/** Manifest definition for completePayment. */
+export const CompletePaymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "completePayment" },
+  branches: [
+    { id: "completed", description: "Square completed the payment." },
+    { id: "notFound", description: "The payment was not found.", optional: true },
+    { id: "providerRejected", description: "Square conclusively rejected the capture.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for completePayment. */
+export const CompletePaymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for listRefunds. */
 export const ListRefundsBranch = {
   Listed: "listed",
@@ -140,6 +272,36 @@ export const GetRefundDefinition: QueryDefinition = {
 };
 /** Manifest metadata for getRefund. */
 export const GetRefundMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for refundPayment. */
+export const RefundPaymentBranch = {
+  Refunded: "refunded",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Square accepted the refund. */
+export const RefundPaymentBranchRefunded = RefundPaymentBranch.Refunded;
+/** Square conclusively rejected the refund. */
+export const RefundPaymentBranchProviderRejected = RefundPaymentBranch.ProviderRejected;
+/** Square returned malformed or oversized JSON. */
+export const RefundPaymentBranchInvalidResponse = RefundPaymentBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const RefundPaymentBranchDefect = RefundPaymentBranch.Defect;
+/** Manifest definition for refundPayment. */
+export const RefundPaymentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "refundPayment" },
+  branches: [
+    { id: "refunded", description: "Square accepted the refund." },
+    { id: "providerRejected", description: "Square conclusively rejected the refund.", optional: true },
+    { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for refundPayment. */
+export const RefundPaymentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for listCustomers. */
 export const ListCustomersBranch = {

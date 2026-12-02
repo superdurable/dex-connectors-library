@@ -50,7 +50,8 @@ function identified(value: unknown, name: string): Record<string, unknown> {
   return resource;
 }
 
-function typedResource<T>(value: unknown, name: string, decode: (value: unknown) => T): T {
+/** Require an identified provider resource before decoding its typed fields. */
+export function typedResource<T>(value: unknown, name: string, decode: (value: unknown) => T): T {
   const resource = object(object(value)[name]);
   if (!string(resource.id)) throw new TypeError('Square resource ID is missing');
   return decode(resource);
@@ -61,7 +62,8 @@ function money(value: unknown): models.Money {
   return { amount: integer(row.amount), currency: string(row.currency) };
 }
 
-function refund(value: unknown): models.Refund {
+/** Decode Square refund fields from a validated envelope. */
+export function refund(value: unknown): models.Refund {
   const row = record(value);
   return { id: string(row.id), payment_id: string(row.payment_id), status: string(row.status), amount_money: money(row.amount_money) };
 }

@@ -9,14 +9,14 @@ import type { GetPaymentInput } from '@superdurable/connector-square';
 
 /** Run the Square Flow Worker until the host aborts. */
 export async function runResourceReadWorker(flow: Flow<GetPaymentInput>, signal: AbortSignal,
-  reads: ConstructorParameters<typeof Registry>[0] = [],
+  additionalFlows: ConstructorParameters<typeof Registry>[0] = [],
 ): Promise<void> {
   const directory = await mkdtemp(join(tmpdir(), 'dex-square-read-worker-'));
   let cache: BlobCache | undefined;
   let worker: Worker | undefined;
   try {
     cache = openBlobCache({ directory, maxBytes: 64 * 1024 * 1024 });
-    worker = new Worker(new Registry([flow, ...reads]), cache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
+    worker = new Worker(new Registry([flow, ...additionalFlows]), cache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
     await worker.start();
     await worker.waitPullRegistered({ timeoutMs: 30_000, signal });
     await new Promise<void>(resolve => {

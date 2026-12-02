@@ -2,10 +2,11 @@
 // SPDX-License-Identifier: MIT
 
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt } from '@superdurable/connectors-sdk';
-import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
+import { BodyTooLargeError, ProviderStalledError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import type { Config, Credentials, GetPaymentInput, ListPaymentsInput, Payment, PaymentPage } from './generated/models.js';
 import { GetPaymentDefinition, ListPaymentsDefinition } from './generated/definitions.js';
 
+import * as mutations from './mutations.js';
 import * as queries from './queries.js';
 
 const defaultBaseUrl = 'https://connect.squareup.com/v2';
@@ -18,6 +19,13 @@ export type SquareRequestSender = (request: ProviderRequest) => Promise<Provider
 export interface SquareClientOptions {
   /** Provider transport; defaults to the SDK sender. */ send?: SquareRequestSender;
   /** Clock used for Retry-After dates. */ now?: () => Date;
+}
+
+interface WriteExchange {
+  status: number;
+  body: Uint8Array;
+  retryAfterMs: number;
+  error?: 'credential' | 'construction' | 'transport' | 'oversize';
 }
 
 /** Square HTTP client with immutable request configuration. */
@@ -58,6 +66,47 @@ export class Client {
   /** Bind the listLocations Query. */ listLocations(): queries.ListLocationsOperation { return new queries.ListLocationsOperation(this); }
   /** Bind the getLocation Query. */ getLocation(): queries.GetLocationOperation { return new queries.GetLocationOperation(this); }
 
+  /** Bind the createPayment Mutation. */ createPayment(): mutations.CreatePaymentOperation { return new mutations.CreatePaymentOperation(this); }
+  /** Bind the updatePayment Mutation. */ updatePayment(): mutations.UpdatePaymentOperation { return new mutations.UpdatePaymentOperation(this); }
+  /** Bind the cancelPayment Mutation. */ cancelPayment(): mutations.CancelPaymentOperation { return new mutations.CancelPaymentOperation(this); }
+  /** Bind the completePayment Mutation. */ completePayment(): mutations.CompletePaymentOperation { return new mutations.CompletePaymentOperation(this); }
+  /** Bind the refundPayment Mutation. */ refundPayment(): mutations.RefundPaymentOperation { return new mutations.RefundPaymentOperation(this); }
+
+
+  /** Send one bounded, authenticated Square mutation request. */
+  async writeExchange(call: Call, method: string, path: string, payload?: Record<string, unknown>): Promise<WriteExchange> {
+    const empty = new Uint8Array();
+    const token = await this.authorize(call);
+    if (!token) return { status: 0, body: empty, retryAfterMs: 0, error: 'credential' };
+
+    let body: Buffer | undefined;
+    try { body = payload === undefined ? undefined : Buffer.from(JSON.stringify(payload)); }
+    catch { return { status: 0, body: empty, retryAfterMs: 0, error: 'construction' }; }
+
+    let response: ProviderResponse;
+    try {
+      response = await this.send({
+        url: this.baseUrl + path, method,
+        headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, 'Square-Version': '2026-09-16',
+          ...(body ? { 'Content-Type': 'application/json' } : {}) },
+        ...(body ? { body } : {}),
+        maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
+        addressPolicy: this.baseUrl === defaultBaseUrl ? 'publicHTTPS' : 'privateNetworkHTTP',
+        signal: call.context.cancellationSignal,
+      });
+    } catch (error) {
+      if (error instanceof BodyTooLargeError || error instanceof ProviderTransportError || error instanceof ProviderStalledError) {
+        return { status: error.status ?? 0, body: empty, retryAfterMs: retryDelay(error.headers?.['retry-after'], this.now()),
+          error: error instanceof BodyTooLargeError ? 'oversize' : 'transport' };
+      }
+      return { status: 0, body: empty, retryAfterMs: 0, error: 'transport' };
+    }
+    const retryAfterMs = retryDelay(response.headers['retry-after'], this.now());
+    if (response.body.length > this.maxResponseBytes)
+      return { status: response.status, body: empty, retryAfterMs, error: 'oversize' };
+    return { status: response.status, body: response.body, retryAfterMs };
+  }
+
   /** Send one provider read and classify its outcome. */
   async read<T>(call: Call, operation: string, path: string, successBranch: string, zero: T, decode: (body: Uint8Array) => T,
     options: { payload?: Record<string, unknown>; notFound?: string } = {},
@@ -65,12 +114,8 @@ export class Client {
     const { payload, notFound = 'notFound' } = options;
     const isSearch = payload !== undefined;
     const isSuccess = (status: number) => isSearch ? status >= 200 && status < 300 : status === 200;
-    let token: string;
-    try {
-      const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
-      if (!(credentials.accessToken instanceof SecretString) || !isHeaderSafeCredential(credentials.accessToken.reveal())) throw new TypeError('invalid Square token');
-      token = credentials.accessToken.reveal();
-    } catch { return branch(operation, 'defect', zero, 'AUTHENTICATION', 'Square credentials are unavailable'); }
+    const token = await this.authorize(call);
+    if (!token) return branch(operation, 'defect', zero, 'AUTHENTICATION', 'Square credentials are unavailable');
     let response: ProviderResponse;
     try {
       response = await this.send({
@@ -93,6 +138,15 @@ export class Client {
     if (response.body.length > this.maxResponseBytes) return branch(operation, 'invalidResponse', zero, 'RESPONSE_TOO_LARGE', 'provider response exceeded the configured limit');
     try { return newQueryBranch(successBranch, decode(response.body)); }
     catch { return branch(operation, 'invalidResponse', zero, 'PROTOCOL', 'provider returned invalid JSON'); }
+  }
+
+  private async authorize(call: Call): Promise<string | undefined> {
+    try {
+      const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
+      if (!(credentials.accessToken instanceof SecretString)) return undefined;
+      const token = credentials.accessToken.reveal();
+      return isHeaderSafeCredential(token) ? token : undefined;
+    } catch { return undefined; }
   }
 }
 
@@ -123,9 +177,13 @@ function failure(operation: string, kind: Failure['kind'], message: string): Fai
 export function branch<T>(operation: string, name: string, zero: T, kind: Failure['kind'], message: string): QueryAttempt<T> {
   return newQueryBranch(name, zero, {}, failure(operation, kind, message));
 }
+function retryDelay(header: string | string[] | undefined, now: Date): number {
+  return parseRetryAfter(Array.isArray(header) ? header[0] ?? '' : header ?? '', now);
+}
+
 function classifyStatus<T>(operation: string, status: number, retryAfter: string | string[] | undefined, zero: T, now: Date, notFound: string, search: boolean): QueryAttempt<T> {
-  if (status === 429) return newQueryRetry(failure(operation, 'RATE_LIMIT', 'provider rate limited the read'), parseRetryAfter(Array.isArray(retryAfter) ? retryAfter[0] ?? '' : retryAfter ?? '', now));
-  if (status === 408 || status >= 500) return newQueryRetry(failure(operation, 'AVAILABILITY', 'provider read is temporarily unavailable'), parseRetryAfter(Array.isArray(retryAfter) ? retryAfter[0] ?? '' : retryAfter ?? '', now));
+  if (status === 429) return newQueryRetry(failure(operation, 'RATE_LIMIT', 'provider rate limited the read'), retryDelay(retryAfter, now));
+  if (status === 408 || status >= 500) return newQueryRetry(failure(operation, 'AVAILABILITY', 'provider read is temporarily unavailable'), retryDelay(retryAfter, now));
   if (search) return branch(operation, 'providerRejected', zero, 'PROVIDER_REJECTION', `provider rejected search with HTTP ${status}`);
   if (status === 404) return branch(operation, notFound, zero, 'PROVIDER_REJECTION', 'resource was not found');
   if (status === 401) return branch(operation, 'providerRejected', zero, 'AUTHENTICATION', 'provider rejected credentials');
@@ -174,7 +232,8 @@ function decodePage(body: Uint8Array): PaymentPage {
   if (fields.payments !== undefined && fields.payments !== null && !Array.isArray(fields.payments)) throw new TypeError('payments must be an array');
   return { payments: fields.payments === undefined || fields.payments === null ? [] : (fields.payments as unknown[]).map(decodePayment), cursor: string(fields.cursor) };
 }
-function decodePaymentResponse(body: Uint8Array): Payment {
+/** Decode the payment envelope in a Square provider response. */
+export function decodePaymentResponse(body: Uint8Array): Payment {
   const fields = object(JSON.parse(Buffer.from(body).toString('utf8')) as unknown);
   const payment = fields.payment === undefined || fields.payment === null ? zeroPayment : decodePayment(fields.payment);
   if (!payment.id) throw new TypeError('missing payment');

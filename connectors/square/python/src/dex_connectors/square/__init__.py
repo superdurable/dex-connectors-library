@@ -21,8 +21,11 @@ from .client import (
 )
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
 from .models import (
+    CancelPaymentInput,
     CatalogObject,
     CatalogPage,
+    CompletePaymentInput,
+    CreatePaymentInput,
     Customer,
     CustomerPage,
     GetCatalogObjectInput,
@@ -51,10 +54,19 @@ from .models import (
     PaymentPage,
     Refund,
     RefundPage,
+    RefundPaymentInput,
     RetrieveInventoryCountInput,
     SearchCatalogObjectsInput,
     SearchCustomersInput,
     SearchOrdersInput,
+    UpdatePaymentInput,
+)
+from .mutations import (
+    CancelPaymentOperation,
+    CompletePaymentOperation,
+    CreatePaymentOperation,
+    RefundPaymentOperation,
+    UpdatePaymentOperation,
 )
 from .queries import (
     GetCatalogObjectOperation,
@@ -74,6 +86,9 @@ from .queries import (
     SearchOrdersOperation,
 )
 from .steps import (
+    new_cancel_payment_step,
+    new_complete_payment_step,
+    new_create_payment_step,
     new_get_catalog_object_step,
     new_get_customer_step,
     new_get_invoice_step,
@@ -87,13 +102,30 @@ from .steps import (
     new_list_locations_step,
     new_list_payments_step,
     new_list_refunds_step,
+    new_refund_payment_step,
     new_retrieve_inventory_count_step,
     new_search_catalog_objects_step,
     new_search_customers_step,
     new_search_orders_step,
+    new_update_payment_step,
 )
 
 __all__ = [
+    "CancelPaymentOperation",
+    "CompletePaymentOperation",
+    "CreatePaymentOperation",
+    "RefundPaymentOperation",
+    "UpdatePaymentOperation",
+    "new_cancel_payment_step",
+    "new_complete_payment_step",
+    "new_create_payment_step",
+    "new_refund_payment_step",
+    "new_update_payment_step",
+    "CancelPaymentInput",
+    "CompletePaymentInput",
+    "CreatePaymentInput",
+    "RefundPaymentInput",
+    "UpdatePaymentInput",
     "GetCatalogObjectOperation",
     "GetCustomerOperation",
     "GetInvoiceOperation",

@@ -9,6 +9,7 @@ from dex_connectors.sdk import (
     MutationDefinition,
     OperationRef,
     QueryDefinition,
+    RepeatOnUnknown,
     RetryPolicy,
     StepDefaults,
     default_connector_step_execute_retry_policy,
@@ -18,8 +19,13 @@ CONNECTOR_ID = "square"
 PROVIDER = "square"
 LIST_PAYMENTS_OPERATION_ID = "listPayments"
 GET_PAYMENT_OPERATION_ID = "getPayment"
+CREATE_PAYMENT_OPERATION_ID = "createPayment"
+UPDATE_PAYMENT_OPERATION_ID = "updatePayment"
+CANCEL_PAYMENT_OPERATION_ID = "cancelPayment"
+COMPLETE_PAYMENT_OPERATION_ID = "completePayment"
 LIST_REFUNDS_OPERATION_ID = "listRefunds"
 GET_REFUND_OPERATION_ID = "getRefund"
+REFUND_PAYMENT_OPERATION_ID = "refundPayment"
 LIST_CUSTOMERS_OPERATION_ID = "listCustomers"
 SEARCH_CUSTOMERS_OPERATION_ID = "searchCustomers"
 GET_CUSTOMER_OPERATION_ID = "getCustomer"
@@ -33,12 +39,17 @@ LIST_INVOICES_OPERATION_ID = "listInvoices"
 GET_INVOICE_OPERATION_ID = "getInvoice"
 LIST_LOCATIONS_OPERATION_ID = "listLocations"
 GET_LOCATION_OPERATION_ID = "getLocation"
+CANCELED = "canceled"
+COMPLETED = "completed"
+CREATED = "created"
 DEFECT = "defect"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
 LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+REFUNDED = "refunded"
+UPDATED = "updated"
 
 LIST_PAYMENTS_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_PAYMENTS_OPERATION_ID),
@@ -72,6 +83,73 @@ GET_PAYMENT_DEFINITION = QueryDefinition(
     ),
 )
 
+CREATE_PAYMENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CREATE_PAYMENT_OPERATION_ID),
+    (
+        BranchDefinition(CREATED, "Square created the payment.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Square conclusively rejected the payment.", True),
+        BranchDefinition(INVALID_RESPONSE, "Square returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+UPDATE_PAYMENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, UPDATE_PAYMENT_OPERATION_ID),
+    (
+        BranchDefinition(UPDATED, "Square updated the payment.", False),
+        BranchDefinition(NOT_FOUND, "The payment was not found.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Square conclusively rejected the update.", True),
+        BranchDefinition(INVALID_RESPONSE, "Square returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+CANCEL_PAYMENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, CANCEL_PAYMENT_OPERATION_ID),
+    (
+        BranchDefinition(CANCELED, "Square canceled the payment.", False),
+        BranchDefinition(NOT_FOUND, "The payment was not found.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Square conclusively rejected the cancellation.", True),
+        BranchDefinition(INVALID_RESPONSE, "Square returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
+COMPLETE_PAYMENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, COMPLETE_PAYMENT_OPERATION_ID),
+    (
+        BranchDefinition(COMPLETED, "Square completed the payment.", False),
+        BranchDefinition(NOT_FOUND, "The payment was not found.", True),
+        BranchDefinition(PROVIDER_REJECTED, "Square conclusively rejected the capture.", True),
+        BranchDefinition(INVALID_RESPONSE, "Square returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
+)
+
 LIST_REFUNDS_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, LIST_REFUNDS_OPERATION_ID),
     (
@@ -102,6 +180,22 @@ GET_REFUND_DEFINITION = QueryDefinition(
         2,
         execute_retry=default_connector_step_execute_retry_policy(),
     ),
+)
+
+REFUND_PAYMENT_DEFINITION = MutationDefinition(
+    OperationRef(CONNECTOR_ID, REFUND_PAYMENT_OPERATION_ID),
+    (
+        BranchDefinition(REFUNDED, "Square accepted the refund.", False),
+        BranchDefinition(PROVIDER_REJECTED, "Square conclusively rejected the refund.", True),
+        BranchDefinition(INVALID_RESPONSE, "Square returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+    repeat_on_unknown=RepeatOnUnknown.SAFE,
 )
 
 LIST_CUSTOMERS_DEFINITION = QueryDefinition(

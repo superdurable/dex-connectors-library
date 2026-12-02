@@ -2,13 +2,18 @@
 // SPDX-License-Identifier: MIT
 
 import { it } from 'vitest';
-import { SecretString, type Call } from '@superdurable/connectors-sdk';
+import { RetryError, SecretString, runMutation, type Call, type Mutation } from '@superdurable/connectors-sdk';
 import { ProviderTransportError, type ProviderRequest } from '@superdurable/connectors-sdk/providerhttp';
-import { answerRecordedRequest, ExchangeRecorder, loadScenarios, replay, scenarioCall, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
+import { answerRecordedRequest, ExchangeRecorder, invokeProductionMutation, loadScenarios, replay, scenarioCall, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 import { Client } from '../src/client.js';
 import * as models from '../src/generated/models.js';
 
-const queryOperations = new Set(['getPayment', 'listPayments',
+const supportedOperations = new Set(['getPayment', 'listPayments',
+  'createPayment',
+  'updatePayment',
+  'cancelPayment',
+  'completePayment',
+  'refundPayment',
   'listRefunds',
   'getRefund',
   'listCustomers',
@@ -33,10 +38,15 @@ const missingCredentialCases = new Set([
   'listLocations-defect',
 ]);
 const scenarios = loadScenarios(new URL('../../../../conformance/connectors/square/scenarios.json', import.meta.url))
-  .filter(scenario => queryOperations.has(scenario.operation));
+  .filter(scenario => supportedOperations.has(scenario.operation));
 const connection = { provider: 'square', name: 'square' };
 
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeSquare));
+
+function productionMutation<Input, Output>(operation: Mutation<Input, Output>, call: Call, input: Input, key: string) {
+  return invokeProductionMutation(operation, key,
+    recording => runMutation(recording as Mutation<Input, Output>, call, input), error => error instanceof RetryError);
+}
 
 async function invokeSquare(scenario: Scenario, recorder: ExchangeRecorder) {
   const send = (request: ProviderRequest) => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before));
@@ -63,5 +73,10 @@ async function invokeSquare(scenario: Scenario, recorder: ExchangeRecorder) {
   if (scenario.operation === 'getInvoice') return client.getInvoice().invoke(call, models.GetInvoiceInputSchema.parse(scenario.input));
   if (scenario.operation === 'listLocations') return client.listLocations().invoke(call, models.ListLocationsInputSchema.parse(scenario.input));
   if (scenario.operation === 'getLocation') return client.getLocation().invoke(call, models.GetLocationInputSchema.parse(scenario.input));
+  if (scenario.operation === 'createPayment') return productionMutation(client.createPayment(), call, models.CreatePaymentInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'updatePayment') return productionMutation(client.updatePayment(), call, models.UpdatePaymentInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'cancelPayment') return productionMutation(client.cancelPayment(), call, models.CancelPaymentInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'completePayment') return productionMutation(client.completePayment(), call, models.CompletePaymentInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+  if (scenario.operation === 'refundPayment') return productionMutation(client.refundPayment(), call, models.RefundPaymentInputSchema.parse(scenario.input), scenario.idempotencyKey!);
   throw new Error(`unknown Square operation ${scenario.operation}`);
 }

@@ -1,6 +1,6 @@
 {
   "connectorId": "square",
-  "releaseTag": "connectors/square/go/v0.3.0",
+  "releaseTag": "connectors/square/go/v0.3.1",
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-square",
@@ -113,6 +113,269 @@
       }
     },
     {
+      "name": "newCreatePaymentStep",
+      "kind": "mutation",
+      "operationId": "createPayment",
+      "inputType": "CreatePaymentInput",
+      "description": "Record a cash or external Square payment using a stable idempotency key.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "Money": {
+            "additionalProperties": false,
+            "description": "Money is a Square integer amount in the currency's smallest denomination.",
+            "properties": {
+              "amount": {
+                "description": "Amount is an integer count of the currency's smallest unit.",
+                "type": "integer"
+              },
+              "currency": {
+                "description": "Currency is the ISO currency code.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "amount",
+              "currency"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "CreatePaymentInput records a cash or external payment without persisting payment tokens in a Dex Flow.",
+        "properties": {
+          "amountMoney": {
+            "$ref": "#/$defs/Money",
+            "description": "AmountMoney is the positive payment amount in minor currency units."
+          },
+          "sourceId": {
+            "description": "SourceID is CASH or EXTERNAL; payment tokens must not be persisted in Flow input.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amountMoney",
+          "sourceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdatePaymentStep",
+      "kind": "mutation",
+      "operationId": "updatePayment",
+      "inputType": "UpdatePaymentInput",
+      "description": "Update an approved Square payment amount with a stable idempotency key.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "Money": {
+            "additionalProperties": false,
+            "description": "Money is a Square integer amount in the currency's smallest denomination.",
+            "properties": {
+              "amount": {
+                "description": "Amount is an integer count of the currency's smallest unit.",
+                "type": "integer"
+              },
+              "currency": {
+                "description": "Currency is the ISO currency code.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "amount",
+              "currency"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UpdatePaymentInput changes the amount of an approved payment.",
+        "properties": {
+          "amountMoney": {
+            "$ref": "#/$defs/Money",
+            "description": "AmountMoney is the replacement amount in minor currency units."
+          },
+          "paymentId": {
+            "description": "PaymentID identifies an approved Square payment.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amountMoney",
+          "paymentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCancelPaymentStep",
+      "kind": "mutation",
+      "operationId": "cancelPayment",
+      "inputType": "CancelPaymentInput",
+      "description": "Void an approved Square payment.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "canceled",
+          "field": "canceled",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CancelPaymentInput identifies an approved payment to void.",
+        "properties": {
+          "paymentId": {
+            "description": "PaymentID identifies the approved Square payment.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCompletePaymentStep",
+      "kind": "mutation",
+      "operationId": "completePayment",
+      "inputType": "CompletePaymentInput",
+      "description": "Capture an approved Square payment.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "completed",
+          "field": "completed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CompletePaymentInput identifies an approved payment to capture.",
+        "properties": {
+          "paymentId": {
+            "description": "PaymentID identifies the approved Square payment.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newListRefundsStep",
       "kind": "query",
       "operationId": "listRefunds",
@@ -213,6 +476,81 @@
         },
         "required": [
           "refundId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newRefundPaymentStep",
+      "kind": "mutation",
+      "operationId": "refundPayment",
+      "inputType": "RefundPaymentInput",
+      "description": "Refund part or all of a completed Square payment.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "refunded",
+          "field": "refunded",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "Money": {
+            "additionalProperties": false,
+            "description": "Money is a Square integer amount in the currency's smallest denomination.",
+            "properties": {
+              "amount": {
+                "description": "Amount is an integer count of the currency's smallest unit.",
+                "type": "integer"
+              },
+              "currency": {
+                "description": "Currency is the ISO currency code.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "amount",
+              "currency"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "RefundPaymentInput requests a positive refund amount for a completed payment.",
+        "properties": {
+          "amountMoney": {
+            "$ref": "#/$defs/Money",
+            "description": "AmountMoney is the positive amount to refund in minor currency units."
+          },
+          "paymentId": {
+            "description": "PaymentID is the completed Square payment to refund.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amountMoney",
+          "paymentId"
         ],
         "type": "object"
       }

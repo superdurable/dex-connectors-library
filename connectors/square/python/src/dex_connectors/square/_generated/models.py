@@ -76,6 +76,50 @@ class GetPaymentInput:
 setattr(GetPaymentInput, '__module__', 'dex_connectors.square.models')
 
 
+# CreatePaymentInput records a cash or external payment without persisting payment tokens in a Dex Flow.
+@dataclass(frozen=True, slots=True)
+class CreatePaymentInput:
+    # SourceID is CASH or EXTERNAL; payment tokens must not be persisted in Flow input.
+    source_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'sourceId'})
+    # AmountMoney is the positive payment amount in minor currency units.
+    amount_money: Money = _dataclass_field(default_factory=Money, metadata={'dex_json_name': 'amountMoney'})
+
+
+setattr(CreatePaymentInput, '__module__', 'dex_connectors.square.models')
+
+
+# UpdatePaymentInput changes the amount of an approved payment.
+@dataclass(frozen=True, slots=True)
+class UpdatePaymentInput:
+    # PaymentID identifies an approved Square payment.
+    payment_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'paymentId'})
+    # AmountMoney is the replacement amount in minor currency units.
+    amount_money: Money = _dataclass_field(default_factory=Money, metadata={'dex_json_name': 'amountMoney'})
+
+
+setattr(UpdatePaymentInput, '__module__', 'dex_connectors.square.models')
+
+
+# CancelPaymentInput identifies an approved payment to void.
+@dataclass(frozen=True, slots=True)
+class CancelPaymentInput:
+    # PaymentID identifies the approved Square payment.
+    payment_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'paymentId'})
+
+
+setattr(CancelPaymentInput, '__module__', 'dex_connectors.square.models')
+
+
+# CompletePaymentInput identifies an approved payment to capture.
+@dataclass(frozen=True, slots=True)
+class CompletePaymentInput:
+    # PaymentID identifies the approved Square payment.
+    payment_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'paymentId'})
+
+
+setattr(CompletePaymentInput, '__module__', 'dex_connectors.square.models')
+
+
 # ListRefundsInput selects one refund page.
 @dataclass(frozen=True, slots=True)
 class ListRefundsInput:
@@ -127,6 +171,18 @@ class GetRefundInput:
 
 
 setattr(GetRefundInput, '__module__', 'dex_connectors.square.models')
+
+
+# RefundPaymentInput requests a positive refund amount for a completed payment.
+@dataclass(frozen=True, slots=True)
+class RefundPaymentInput:
+    # PaymentID is the completed Square payment to refund.
+    payment_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'paymentId'})
+    # AmountMoney is the positive amount to refund in minor currency units.
+    amount_money: Money = _dataclass_field(default_factory=Money, metadata={'dex_json_name': 'amountMoney'})
+
+
+setattr(RefundPaymentInput, '__module__', 'dex_connectors.square.models')
 
 
 # ListCustomersInput selects one Square customer page.

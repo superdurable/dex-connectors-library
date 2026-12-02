@@ -5,23 +5,28 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_CATALOG_OBJECT_DEFINITION, GET_CUSTOMER_DEFINITION, GET_INVOICE_DEFINITION, GET_LOCATION_DEFINITION, GET_ORDER_DEFINITION, GET_PAYMENT_DEFINITION, GET_REFUND_DEFINITION, LIST_CATALOG_OBJECTS_DEFINITION, LIST_CUSTOMERS_DEFINITION, LIST_INVOICES_DEFINITION, LIST_LOCATIONS_DEFINITION, LIST_PAYMENTS_DEFINITION, LIST_REFUNDS_DEFINITION, RETRIEVE_INVENTORY_COUNT_DEFINITION, SEARCH_CATALOG_OBJECTS_DEFINITION, SEARCH_CUSTOMERS_DEFINITION, SEARCH_ORDERS_DEFINITION
-from ..models import CatalogObject, CatalogPage, Customer, CustomerPage, GetCatalogObjectInput, GetCustomerInput, GetInvoiceInput, GetLocationInput, GetOrderInput, GetPaymentInput, GetRefundInput, InventoryCounts, Invoice, InvoicePage, ListCatalogObjectsInput, ListCustomersInput, ListInvoicesInput, ListLocationsInput, ListPaymentsInput, ListRefundsInput, Location, LocationList, Order, OrderPage, Payment, PaymentPage, Refund, RefundPage, RetrieveInventoryCountInput, SearchCatalogObjectsInput, SearchCustomersInput, SearchOrdersInput
+from .definitions import CONNECTOR_ID, CANCEL_PAYMENT_DEFINITION, COMPLETE_PAYMENT_DEFINITION, CREATE_PAYMENT_DEFINITION, GET_CATALOG_OBJECT_DEFINITION, GET_CUSTOMER_DEFINITION, GET_INVOICE_DEFINITION, GET_LOCATION_DEFINITION, GET_ORDER_DEFINITION, GET_PAYMENT_DEFINITION, GET_REFUND_DEFINITION, LIST_CATALOG_OBJECTS_DEFINITION, LIST_CUSTOMERS_DEFINITION, LIST_INVOICES_DEFINITION, LIST_LOCATIONS_DEFINITION, LIST_PAYMENTS_DEFINITION, LIST_REFUNDS_DEFINITION, REFUND_PAYMENT_DEFINITION, RETRIEVE_INVENTORY_COUNT_DEFINITION, SEARCH_CATALOG_OBJECTS_DEFINITION, SEARCH_CUSTOMERS_DEFINITION, SEARCH_ORDERS_DEFINITION, UPDATE_PAYMENT_DEFINITION
+from ..models import CancelPaymentInput, CatalogObject, CatalogPage, CompletePaymentInput, CreatePaymentInput, Customer, CustomerPage, GetCatalogObjectInput, GetCustomerInput, GetInvoiceInput, GetLocationInput, GetOrderInput, GetPaymentInput, GetRefundInput, InventoryCounts, Invoice, InvoicePage, ListCatalogObjectsInput, ListCustomersInput, ListInvoicesInput, ListLocationsInput, ListPaymentsInput, ListRefundsInput, Location, LocationList, Order, OrderPage, Payment, PaymentPage, Refund, RefundPage, RefundPaymentInput, RetrieveInventoryCountInput, SearchCatalogObjectsInput, SearchCustomersInput, SearchOrdersInput, UpdatePaymentInput
 
 class Connection:
 
-    __slots__ = ('_list_payments', '_get_payment', '_list_refunds', '_get_refund', '_list_customers', '_search_customers', '_get_customer', '_search_orders', '_get_order', '_list_catalog_objects', '_search_catalog_objects', '_get_catalog_object', '_retrieve_inventory_count', '_list_invoices', '_get_invoice', '_list_locations', '_get_location', '_client', 'reference')
+    __slots__ = ('_list_payments', '_get_payment', '_create_payment', '_update_payment', '_cancel_payment', '_complete_payment', '_list_refunds', '_get_refund', '_refund_payment', '_list_customers', '_search_customers', '_get_customer', '_search_orders', '_get_order', '_list_catalog_objects', '_search_catalog_objects', '_get_catalog_object', '_retrieve_inventory_count', '_list_invoices', '_get_invoice', '_list_locations', '_get_location', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_payments: Query[ListPaymentsInput, PaymentPage],
         get_payment: Query[GetPaymentInput, Payment],
+        create_payment: Mutation[CreatePaymentInput, Payment],
+        update_payment: Mutation[UpdatePaymentInput, Payment],
+        cancel_payment: Mutation[CancelPaymentInput, Payment],
+        complete_payment: Mutation[CompletePaymentInput, Payment],
         list_refunds: Query[ListRefundsInput, RefundPage],
         get_refund: Query[GetRefundInput, Refund],
+        refund_payment: Mutation[RefundPaymentInput, Refund],
         list_customers: Query[ListCustomersInput, CustomerPage],
         search_customers: Query[SearchCustomersInput, CustomerPage],
         get_customer: Query[GetCustomerInput, Customer],
@@ -38,15 +43,25 @@ class Connection:
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_payments is None or get_payment is None or list_refunds is None or get_refund is None or list_customers is None or search_customers is None or get_customer is None or search_orders is None or get_order is None or list_catalog_objects is None or search_catalog_objects is None or get_catalog_object is None or retrieve_inventory_count is None or list_invoices is None or get_invoice is None or list_locations is None or get_location is None:
+        if reference.provider != CONNECTOR_ID or list_payments is None or get_payment is None or create_payment is None or update_payment is None or cancel_payment is None or complete_payment is None or list_refunds is None or get_refund is None or refund_payment is None or list_customers is None or search_customers is None or get_customer is None or search_orders is None or get_order is None or list_catalog_objects is None or search_catalog_objects is None or get_catalog_object is None or retrieve_inventory_count is None or list_invoices is None or get_invoice is None or list_locations is None or get_location is None:
             raise ValueError("Square connection provider and operations are required")
         if list_payments.definition().operation != LIST_PAYMENTS_DEFINITION.operation:
             raise ValueError("Square connection operation identity differs")
         if get_payment.definition().operation != GET_PAYMENT_DEFINITION.operation:
             raise ValueError("Square connection operation identity differs")
+        if create_payment.definition().operation != CREATE_PAYMENT_DEFINITION.operation:
+            raise ValueError("Square connection operation identity differs")
+        if update_payment.definition().operation != UPDATE_PAYMENT_DEFINITION.operation:
+            raise ValueError("Square connection operation identity differs")
+        if cancel_payment.definition().operation != CANCEL_PAYMENT_DEFINITION.operation:
+            raise ValueError("Square connection operation identity differs")
+        if complete_payment.definition().operation != COMPLETE_PAYMENT_DEFINITION.operation:
+            raise ValueError("Square connection operation identity differs")
         if list_refunds.definition().operation != LIST_REFUNDS_DEFINITION.operation:
             raise ValueError("Square connection operation identity differs")
         if get_refund.definition().operation != GET_REFUND_DEFINITION.operation:
+            raise ValueError("Square connection operation identity differs")
+        if refund_payment.definition().operation != REFUND_PAYMENT_DEFINITION.operation:
             raise ValueError("Square connection operation identity differs")
         if list_customers.definition().operation != LIST_CUSTOMERS_DEFINITION.operation:
             raise ValueError("Square connection operation identity differs")
@@ -77,8 +92,13 @@ class Connection:
         self.reference = reference
         self._list_payments = list_payments
         self._get_payment = get_payment
+        self._create_payment = create_payment
+        self._update_payment = update_payment
+        self._cancel_payment = cancel_payment
+        self._complete_payment = complete_payment
         self._list_refunds = list_refunds
         self._get_refund = get_refund
+        self._refund_payment = refund_payment
         self._list_customers = list_customers
         self._search_customers = search_customers
         self._get_customer = get_customer
@@ -100,11 +120,26 @@ class Connection:
     def get_payment(self) -> Query[GetPaymentInput, Payment]:
         return self._get_payment
 
+    def create_payment(self) -> Mutation[CreatePaymentInput, Payment]:
+        return self._create_payment
+
+    def update_payment(self) -> Mutation[UpdatePaymentInput, Payment]:
+        return self._update_payment
+
+    def cancel_payment(self) -> Mutation[CancelPaymentInput, Payment]:
+        return self._cancel_payment
+
+    def complete_payment(self) -> Mutation[CompletePaymentInput, Payment]:
+        return self._complete_payment
+
     def list_refunds(self) -> Query[ListRefundsInput, RefundPage]:
         return self._list_refunds
 
     def get_refund(self) -> Query[GetRefundInput, Refund]:
         return self._get_refund
+
+    def refund_payment(self) -> Mutation[RefundPaymentInput, Refund]:
+        return self._refund_payment
 
     def list_customers(self) -> Query[ListCustomersInput, CustomerPage]:
         return self._list_customers
@@ -161,7 +196,7 @@ setattr(Connection, '__module__', 'dex_connectors.square.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Square client is required")
-    return Connection(reference, client.list_payments(), client.get_payment(), client.list_refunds(), client.get_refund(), client.list_customers(), client.search_customers(), client.get_customer(), client.search_orders(), client.get_order(), client.list_catalog_objects(), client.search_catalog_objects(), client.get_catalog_object(), client.retrieve_inventory_count(), client.list_invoices(), client.get_invoice(), client.list_locations(), client.get_location(), client)
+    return Connection(reference, client.list_payments(), client.get_payment(), client.create_payment(), client.update_payment(), client.cancel_payment(), client.complete_payment(), client.list_refunds(), client.get_refund(), client.refund_payment(), client.list_customers(), client.search_customers(), client.get_customer(), client.search_orders(), client.get_order(), client.list_catalog_objects(), client.search_catalog_objects(), client.get_catalog_object(), client.retrieve_inventory_count(), client.list_invoices(), client.get_invoice(), client.list_locations(), client.get_location(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.square.connection')
 
@@ -169,8 +204,13 @@ setattr(new_connection, '__module__', 'dex_connectors.square.connection')
 def new_connection_with_operations(
     list_payments: Query[ListPaymentsInput, PaymentPage],
     get_payment: Query[GetPaymentInput, Payment],
+    create_payment: Mutation[CreatePaymentInput, Payment],
+    update_payment: Mutation[UpdatePaymentInput, Payment],
+    cancel_payment: Mutation[CancelPaymentInput, Payment],
+    complete_payment: Mutation[CompletePaymentInput, Payment],
     list_refunds: Query[ListRefundsInput, RefundPage],
     get_refund: Query[GetRefundInput, Refund],
+    refund_payment: Mutation[RefundPaymentInput, Refund],
     list_customers: Query[ListCustomersInput, CustomerPage],
     search_customers: Query[SearchCustomersInput, CustomerPage],
     get_customer: Query[GetCustomerInput, Customer],
@@ -186,7 +226,7 @@ def new_connection_with_operations(
     get_location: Query[GetLocationInput, Location],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_payments, get_payment, list_refunds, get_refund, list_customers, search_customers, get_customer, search_orders, get_order, list_catalog_objects, search_catalog_objects, get_catalog_object, retrieve_inventory_count, list_invoices, get_invoice, list_locations, get_location)
+    return Connection(reference, list_payments, get_payment, create_payment, update_payment, cancel_payment, complete_payment, list_refunds, get_refund, refund_payment, list_customers, search_customers, get_customer, search_orders, get_order, list_catalog_objects, search_catalog_objects, get_catalog_object, retrieve_inventory_count, list_invoices, get_invoice, list_locations, get_location)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.square.connection')
 

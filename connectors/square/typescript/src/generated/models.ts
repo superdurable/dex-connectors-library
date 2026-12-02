@@ -97,6 +97,30 @@ export interface GetPaymentInput {
   /** PaymentID is the Square payment ID. */
   "paymentId": string;
 }
+/** CreatePaymentInput records a cash or external payment without persisting payment tokens in a Dex Flow. */
+export interface CreatePaymentInput {
+  /** SourceID is CASH or EXTERNAL; payment tokens must not be persisted in Flow input. */
+  "sourceId": string;
+  /** AmountMoney is the positive payment amount in minor currency units. */
+  "amountMoney": Money;
+}
+/** UpdatePaymentInput changes the amount of an approved payment. */
+export interface UpdatePaymentInput {
+  /** PaymentID identifies an approved Square payment. */
+  "paymentId": string;
+  /** AmountMoney is the replacement amount in minor currency units. */
+  "amountMoney": Money;
+}
+/** CancelPaymentInput identifies an approved payment to void. */
+export interface CancelPaymentInput {
+  /** PaymentID identifies the approved Square payment. */
+  "paymentId": string;
+}
+/** CompletePaymentInput identifies an approved payment to capture. */
+export interface CompletePaymentInput {
+  /** PaymentID identifies the approved Square payment. */
+  "paymentId": string;
+}
 /** ListRefundsInput selects one refund page. */
 export interface ListRefundsInput {
   /** Cursor continues a previous page; blank starts at the first page. */
@@ -124,6 +148,13 @@ export interface RefundPage {
 export interface GetRefundInput {
   /** RefundID is the Square refund ID. */
   "refundId": string;
+}
+/** RefundPaymentInput requests a positive refund amount for a completed payment. */
+export interface RefundPaymentInput {
+  /** PaymentID is the completed Square payment to refund. */
+  "paymentId": string;
+  /** AmountMoney is the positive amount to refund in minor currency units. */
+  "amountMoney": Money;
 }
 /** ListCustomersInput selects one Square customer page. */
 export interface ListCustomersInput {
@@ -324,6 +355,28 @@ export const GetPaymentInputSchema = z.strictObject({
   "paymentId": z.string(),
 }) satisfies z.ZodType<GetPaymentInput>;
 
+/** Runtime validator for CreatePaymentInput. */
+export const CreatePaymentInputSchema = z.strictObject({
+  "sourceId": z.string(),
+  "amountMoney": MoneySchema,
+}) satisfies z.ZodType<CreatePaymentInput>;
+
+/** Runtime validator for UpdatePaymentInput. */
+export const UpdatePaymentInputSchema = z.strictObject({
+  "paymentId": z.string(),
+  "amountMoney": MoneySchema,
+}) satisfies z.ZodType<UpdatePaymentInput>;
+
+/** Runtime validator for CancelPaymentInput. */
+export const CancelPaymentInputSchema = z.strictObject({
+  "paymentId": z.string(),
+}) satisfies z.ZodType<CancelPaymentInput>;
+
+/** Runtime validator for CompletePaymentInput. */
+export const CompletePaymentInputSchema = z.strictObject({
+  "paymentId": z.string(),
+}) satisfies z.ZodType<CompletePaymentInput>;
+
 /** Runtime validator for ListRefundsInput. */
 export const ListRefundsInputSchema = z.strictObject({
   "cursor": z.string().optional(),
@@ -347,6 +400,12 @@ export const RefundPageSchema = z.strictObject({
 export const GetRefundInputSchema = z.strictObject({
   "refundId": z.string(),
 }) satisfies z.ZodType<GetRefundInput>;
+
+/** Runtime validator for RefundPaymentInput. */
+export const RefundPaymentInputSchema = z.strictObject({
+  "paymentId": z.string(),
+  "amountMoney": MoneySchema,
+}) satisfies z.ZodType<RefundPaymentInput>;
 
 /** Runtime validator for ListCustomersInput. */
 export const ListCustomersInputSchema = z.strictObject({

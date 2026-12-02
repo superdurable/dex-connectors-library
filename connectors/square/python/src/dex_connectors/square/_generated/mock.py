@@ -5,11 +5,11 @@
 from datetime import datetime
 
 from dex_connectors.sdk import ConnectionRef, Failure, FailureKind
-from dex_connectors.sdk.connectormock import Case, Query
+from dex_connectors.sdk.connectormock import Case, Mutation, Query
 
 from ..connection import Connection, new_connection_with_operations
-from ..models import CatalogObject, CatalogPage, Customer, CustomerPage, GetCatalogObjectInput, GetCustomerInput, GetInvoiceInput, GetLocationInput, GetOrderInput, GetPaymentInput, GetRefundInput, InventoryCount, InventoryCounts, Invoice, InvoicePage, ListCatalogObjectsInput, ListCustomersInput, ListInvoicesInput, ListLocationsInput, ListPaymentsInput, ListRefundsInput, Location, LocationList, Money, Order, OrderPage, Payment, PaymentPage, Refund, RefundPage, RetrieveInventoryCountInput, SearchCatalogObjectsInput, SearchCustomersInput, SearchOrdersInput
-from .definitions import CONNECTOR_ID, DEFECT, FOUND, GET_CATALOG_OBJECT_DEFINITION, GET_CUSTOMER_DEFINITION, GET_INVOICE_DEFINITION, GET_LOCATION_DEFINITION, GET_ORDER_DEFINITION, GET_PAYMENT_DEFINITION, GET_REFUND_DEFINITION, INVALID_RESPONSE, LISTED, LIST_CATALOG_OBJECTS_DEFINITION, LIST_CUSTOMERS_DEFINITION, LIST_INVOICES_DEFINITION, LIST_LOCATIONS_DEFINITION, LIST_PAYMENTS_DEFINITION, LIST_REFUNDS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, RETRIEVE_INVENTORY_COUNT_DEFINITION, SEARCH_CATALOG_OBJECTS_DEFINITION, SEARCH_CUSTOMERS_DEFINITION, SEARCH_ORDERS_DEFINITION
+from ..models import CancelPaymentInput, CatalogObject, CatalogPage, CompletePaymentInput, CreatePaymentInput, Customer, CustomerPage, GetCatalogObjectInput, GetCustomerInput, GetInvoiceInput, GetLocationInput, GetOrderInput, GetPaymentInput, GetRefundInput, InventoryCount, InventoryCounts, Invoice, InvoicePage, ListCatalogObjectsInput, ListCustomersInput, ListInvoicesInput, ListLocationsInput, ListPaymentsInput, ListRefundsInput, Location, LocationList, Money, Order, OrderPage, Payment, PaymentPage, Refund, RefundPage, RefundPaymentInput, RetrieveInventoryCountInput, SearchCatalogObjectsInput, SearchCustomersInput, SearchOrdersInput, UpdatePaymentInput
+from .definitions import CONNECTOR_ID, CANCELED, CANCEL_PAYMENT_DEFINITION, COMPLETED, COMPLETE_PAYMENT_DEFINITION, CREATED, CREATE_PAYMENT_DEFINITION, DEFECT, FOUND, GET_CATALOG_OBJECT_DEFINITION, GET_CUSTOMER_DEFINITION, GET_INVOICE_DEFINITION, GET_LOCATION_DEFINITION, GET_ORDER_DEFINITION, GET_PAYMENT_DEFINITION, GET_REFUND_DEFINITION, INVALID_RESPONSE, LISTED, LIST_CATALOG_OBJECTS_DEFINITION, LIST_CUSTOMERS_DEFINITION, LIST_INVOICES_DEFINITION, LIST_LOCATIONS_DEFINITION, LIST_PAYMENTS_DEFINITION, LIST_REFUNDS_DEFINITION, NOT_FOUND, PROVIDER_REJECTED, REFUNDED, REFUND_PAYMENT_DEFINITION, RETRIEVE_INVENTORY_COUNT_DEFINITION, SEARCH_CATALOG_OBJECTS_DEFINITION, SEARCH_CUSTOMERS_DEFINITION, SEARCH_ORDERS_DEFINITION, UPDATED, UPDATE_PAYMENT_DEFINITION
 
 def list_payments_listed(value: PaymentPage, failure: Failure | None = None) -> Case[PaymentPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -81,6 +81,141 @@ def get_payment_default_answer() -> Case[Payment]:
 
 setattr(get_payment_default_answer, '__module__', "dex_connectors.square.squaremock")
 
+def create_payment_created(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(CREATED, value, failure)
+
+setattr(create_payment_created, '__module__', "dex_connectors.square.squaremock")
+
+def create_payment_provider_rejected(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(create_payment_provider_rejected, '__module__', "dex_connectors.square.squaremock")
+
+def create_payment_invalid_response(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(create_payment_invalid_response, '__module__', "dex_connectors.square.squaremock")
+
+def create_payment_defect(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(create_payment_defect, '__module__', "dex_connectors.square.squaremock")
+
+def create_payment_retry(failure: Failure, after_seconds: float = 0) -> Case[Payment]:
+    return Case.retry(failure, after_seconds)
+
+setattr(create_payment_retry, '__module__', "dex_connectors.square.squaremock")
+
+def create_payment_default_answer() -> Case[Payment]:
+    return Case.branch_result(CREATED, Payment(id='pay_102', status='COMPLETED', amount_money=Money(amount=2900, currency='USD')))
+
+setattr(create_payment_default_answer, '__module__', "dex_connectors.square.squaremock")
+
+def update_payment_updated(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(UPDATED, value, failure)
+
+setattr(update_payment_updated, '__module__', "dex_connectors.square.squaremock")
+
+def update_payment_not_found(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(update_payment_not_found, '__module__', "dex_connectors.square.squaremock")
+
+def update_payment_provider_rejected(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(update_payment_provider_rejected, '__module__', "dex_connectors.square.squaremock")
+
+def update_payment_invalid_response(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(update_payment_invalid_response, '__module__', "dex_connectors.square.squaremock")
+
+def update_payment_defect(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(update_payment_defect, '__module__', "dex_connectors.square.squaremock")
+
+def update_payment_retry(failure: Failure, after_seconds: float = 0) -> Case[Payment]:
+    return Case.retry(failure, after_seconds)
+
+setattr(update_payment_retry, '__module__', "dex_connectors.square.squaremock")
+
+def update_payment_default_answer() -> Case[Payment]:
+    return Case.branch_result(UPDATED, Payment(id='pay_101', status='APPROVED', amount_money=Money(amount=3000, currency='USD')))
+
+setattr(update_payment_default_answer, '__module__', "dex_connectors.square.squaremock")
+
+def cancel_payment_canceled(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(CANCELED, value, failure)
+
+setattr(cancel_payment_canceled, '__module__', "dex_connectors.square.squaremock")
+
+def cancel_payment_not_found(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(cancel_payment_not_found, '__module__', "dex_connectors.square.squaremock")
+
+def cancel_payment_provider_rejected(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(cancel_payment_provider_rejected, '__module__', "dex_connectors.square.squaremock")
+
+def cancel_payment_invalid_response(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(cancel_payment_invalid_response, '__module__', "dex_connectors.square.squaremock")
+
+def cancel_payment_defect(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(cancel_payment_defect, '__module__', "dex_connectors.square.squaremock")
+
+def cancel_payment_retry(failure: Failure, after_seconds: float = 0) -> Case[Payment]:
+    return Case.retry(failure, after_seconds)
+
+setattr(cancel_payment_retry, '__module__', "dex_connectors.square.squaremock")
+
+def cancel_payment_default_answer() -> Case[Payment]:
+    return Case.branch_result(CANCELED, Payment(id='pay_101', status='CANCELED', amount_money=Money(amount=2900, currency='USD')))
+
+setattr(cancel_payment_default_answer, '__module__', "dex_connectors.square.squaremock")
+
+def complete_payment_completed(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(COMPLETED, value, failure)
+
+setattr(complete_payment_completed, '__module__', "dex_connectors.square.squaremock")
+
+def complete_payment_not_found(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(NOT_FOUND, value, failure)
+
+setattr(complete_payment_not_found, '__module__', "dex_connectors.square.squaremock")
+
+def complete_payment_provider_rejected(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(complete_payment_provider_rejected, '__module__', "dex_connectors.square.squaremock")
+
+def complete_payment_invalid_response(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(complete_payment_invalid_response, '__module__', "dex_connectors.square.squaremock")
+
+def complete_payment_defect(value: Payment, failure: Failure | None = None) -> Case[Payment]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(complete_payment_defect, '__module__', "dex_connectors.square.squaremock")
+
+def complete_payment_retry(failure: Failure, after_seconds: float = 0) -> Case[Payment]:
+    return Case.retry(failure, after_seconds)
+
+setattr(complete_payment_retry, '__module__', "dex_connectors.square.squaremock")
+
+def complete_payment_default_answer() -> Case[Payment]:
+    return Case.branch_result(COMPLETED, Payment(id='pay_101', status='COMPLETED', amount_money=Money(amount=2900, currency='USD')))
+
+setattr(complete_payment_default_answer, '__module__', "dex_connectors.square.squaremock")
+
 def list_refunds_listed(value: RefundPage, failure: Failure | None = None) -> Case[RefundPage]:
     return Case.branch_result(LISTED, value, failure)
 
@@ -150,6 +285,36 @@ def get_refund_default_answer() -> Case[Refund]:
     return Case.branch_result(FOUND, Refund(id='refund_101', payment_id='pay_101', status='COMPLETED', amount_money=Money(amount=1000, currency='USD')))
 
 setattr(get_refund_default_answer, '__module__', "dex_connectors.square.squaremock")
+
+def refund_payment_refunded(value: Refund, failure: Failure | None = None) -> Case[Refund]:
+    return Case.branch_result(REFUNDED, value, failure)
+
+setattr(refund_payment_refunded, '__module__', "dex_connectors.square.squaremock")
+
+def refund_payment_provider_rejected(value: Refund, failure: Failure | None = None) -> Case[Refund]:
+    return Case.branch_result(PROVIDER_REJECTED, value, failure)
+
+setattr(refund_payment_provider_rejected, '__module__', "dex_connectors.square.squaremock")
+
+def refund_payment_invalid_response(value: Refund, failure: Failure | None = None) -> Case[Refund]:
+    return Case.branch_result(INVALID_RESPONSE, value, failure)
+
+setattr(refund_payment_invalid_response, '__module__', "dex_connectors.square.squaremock")
+
+def refund_payment_defect(value: Refund, failure: Failure | None = None) -> Case[Refund]:
+    return Case.branch_result(DEFECT, value, failure)
+
+setattr(refund_payment_defect, '__module__', "dex_connectors.square.squaremock")
+
+def refund_payment_retry(failure: Failure, after_seconds: float = 0) -> Case[Refund]:
+    return Case.retry(failure, after_seconds)
+
+setattr(refund_payment_retry, '__module__', "dex_connectors.square.squaremock")
+
+def refund_payment_default_answer() -> Case[Refund]:
+    return Case.branch_result(REFUNDED, Refund(id='refund_101', payment_id='pay_101', status='PENDING', amount_money=Money(amount=1000, currency='USD')))
+
+setattr(refund_payment_default_answer, '__module__', "dex_connectors.square.squaremock")
 
 def list_customers_listed(value: CustomerPage, failure: Failure | None = None) -> Case[CustomerPage]:
     return Case.branch_result(LISTED, value, failure)
@@ -579,10 +744,20 @@ class Mock:
         self.list_payments_script.default(list_payments_default_answer())
         self.get_payment_script: Query[GetPaymentInput, Payment] = Query(GET_PAYMENT_DEFINITION)
         self.get_payment_script.default(get_payment_default_answer())
+        self.create_payment_script: Mutation[CreatePaymentInput, Payment] = Mutation(CREATE_PAYMENT_DEFINITION)
+        self.create_payment_script.default(create_payment_default_answer())
+        self.update_payment_script: Mutation[UpdatePaymentInput, Payment] = Mutation(UPDATE_PAYMENT_DEFINITION)
+        self.update_payment_script.default(update_payment_default_answer())
+        self.cancel_payment_script: Mutation[CancelPaymentInput, Payment] = Mutation(CANCEL_PAYMENT_DEFINITION)
+        self.cancel_payment_script.default(cancel_payment_default_answer())
+        self.complete_payment_script: Mutation[CompletePaymentInput, Payment] = Mutation(COMPLETE_PAYMENT_DEFINITION)
+        self.complete_payment_script.default(complete_payment_default_answer())
         self.list_refunds_script: Query[ListRefundsInput, RefundPage] = Query(LIST_REFUNDS_DEFINITION)
         self.list_refunds_script.default(list_refunds_default_answer())
         self.get_refund_script: Query[GetRefundInput, Refund] = Query(GET_REFUND_DEFINITION)
         self.get_refund_script.default(get_refund_default_answer())
+        self.refund_payment_script: Mutation[RefundPaymentInput, Refund] = Mutation(REFUND_PAYMENT_DEFINITION)
+        self.refund_payment_script.default(refund_payment_default_answer())
         self.list_customers_script: Query[ListCustomersInput, CustomerPage] = Query(LIST_CUSTOMERS_DEFINITION)
         self.list_customers_script.default(list_customers_default_answer())
         self.search_customers_script: Query[SearchCustomersInput, CustomerPage] = Query(SEARCH_CUSTOMERS_DEFINITION)
@@ -612,8 +787,13 @@ class Mock:
         self._connection = new_connection_with_operations(
             list_payments=self.list_payments_script,
             get_payment=self.get_payment_script,
+            create_payment=self.create_payment_script,
+            update_payment=self.update_payment_script,
+            cancel_payment=self.cancel_payment_script,
+            complete_payment=self.complete_payment_script,
             list_refunds=self.list_refunds_script,
             get_refund=self.get_refund_script,
+            refund_payment=self.refund_payment_script,
             list_customers=self.list_customers_script,
             search_customers=self.search_customers_script,
             get_customer=self.get_customer_script,
@@ -651,6 +831,33 @@ __all__ = [
     "get_payment_defect",
     "get_payment_retry",
     "get_payment_default_answer",
+    "create_payment_created",
+    "create_payment_provider_rejected",
+    "create_payment_invalid_response",
+    "create_payment_defect",
+    "create_payment_retry",
+    "create_payment_default_answer",
+    "update_payment_updated",
+    "update_payment_not_found",
+    "update_payment_provider_rejected",
+    "update_payment_invalid_response",
+    "update_payment_defect",
+    "update_payment_retry",
+    "update_payment_default_answer",
+    "cancel_payment_canceled",
+    "cancel_payment_not_found",
+    "cancel_payment_provider_rejected",
+    "cancel_payment_invalid_response",
+    "cancel_payment_defect",
+    "cancel_payment_retry",
+    "cancel_payment_default_answer",
+    "complete_payment_completed",
+    "complete_payment_not_found",
+    "complete_payment_provider_rejected",
+    "complete_payment_invalid_response",
+    "complete_payment_defect",
+    "complete_payment_retry",
+    "complete_payment_default_answer",
     "list_refunds_listed",
     "list_refunds_not_found",
     "list_refunds_provider_rejected",
@@ -665,6 +872,12 @@ __all__ = [
     "get_refund_defect",
     "get_refund_retry",
     "get_refund_default_answer",
+    "refund_payment_refunded",
+    "refund_payment_provider_rejected",
+    "refund_payment_invalid_response",
+    "refund_payment_defect",
+    "refund_payment_retry",
+    "refund_payment_default_answer",
     "list_customers_listed",
     "list_customers_provider_rejected",
     "list_customers_invalid_response",

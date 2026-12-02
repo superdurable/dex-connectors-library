@@ -2,8 +2,11 @@
 # SPDX-License-Identifier: MIT
 """Public model names backed by Go-derived generated dataclasses."""
 
+from ._generated.models import CancelPaymentInput as CancelPaymentInput
 from ._generated.models import CatalogObject as CatalogObject
 from ._generated.models import CatalogPage as CatalogPage
+from ._generated.models import CompletePaymentInput as CompletePaymentInput
+from ._generated.models import CreatePaymentInput as CreatePaymentInput
 from ._generated.models import Customer as Customer
 from ._generated.models import CustomerPage as CustomerPage
 from ._generated.models import GetCatalogObjectInput as GetCatalogObjectInput
@@ -40,10 +43,12 @@ from ._generated.models import (
 from ._generated.models import PaymentPage as PaymentPage
 from ._generated.models import Refund as Refund
 from ._generated.models import RefundPage as RefundPage
+from ._generated.models import RefundPaymentInput as RefundPaymentInput
 from ._generated.models import RetrieveInventoryCountInput as RetrieveInventoryCountInput
 from ._generated.models import SearchCatalogObjectsInput as SearchCatalogObjectsInput
 from ._generated.models import SearchCustomersInput as SearchCustomersInput
 from ._generated.models import SearchOrdersInput as SearchOrdersInput
+from ._generated.models import UpdatePaymentInput as UpdatePaymentInput
 
 PaymentPage.__doc__ = "One page of payments; cursor is blank on the last page."
 

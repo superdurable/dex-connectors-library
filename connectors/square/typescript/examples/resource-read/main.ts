@@ -4,6 +4,7 @@
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '@superdurable/connector-square';
 import { ConnectionName, ResourceReadFlow } from './flow/workflow.js';
+import * as paymentWrites from './payment-writes.js';
 import * as reads from './reads.js';
 import { runResourceReadWorker } from './worker-runtime.js';
 
@@ -31,6 +32,11 @@ try {
     new reads.GetInvoiceFlow(connection),
     new reads.ListLocationsFlow(connection),
     new reads.GetLocationFlow(connection),
+    new paymentWrites.CreatePaymentFlow(connection),
+    new paymentWrites.UpdatePaymentFlow(connection),
+    new paymentWrites.CancelPaymentFlow(connection),
+    new paymentWrites.CompletePaymentFlow(connection),
+    new paymentWrites.RefundPaymentFlow(connection),
   ]);
 } catch {
   console.error('Square read Worker could not start or stopped with an error.');
