@@ -8,12 +8,39 @@ from pathlib import Path
 
 import dex
 
+from dex_connectors.front import Connection
+
 from .flow import ContactLookupFlow
+from .operations import (
+    GetContactFlow,
+    GetMessageFlow,
+    ListContactsFlow,
+    ListConversationCommentsFlow,
+    ListConversationMessagesFlow,
+    ListInboxesFlow,
+    ListTagsFlow,
+    ListTeammatesFlow,
+    SendNewMessageFlow,
+)
 
 
-async def run_worker(flow: ContactLookupFlow) -> None:
-    """Run the Flow until the Worker is stopped."""
-    registry = dex.Registry([flow], allow_async_handlers=True)
+async def run_worker(connection: Connection) -> None:
+    """Run the Front Flows until the Worker is stopped."""
+    registry = dex.Registry(
+        [
+            ContactLookupFlow(connection),
+            GetContactFlow(connection),
+            ListContactsFlow(connection),
+            ListInboxesFlow(connection),
+            ListTagsFlow(connection),
+            ListTeammatesFlow(connection),
+            GetMessageFlow(connection),
+            ListConversationMessagesFlow(connection),
+            ListConversationCommentsFlow(connection),
+            SendNewMessageFlow(connection),
+        ],
+        allow_async_handlers=True,
+    )
     directory = Path(
         os.environ.get("DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-front-python-blobs"))
     )

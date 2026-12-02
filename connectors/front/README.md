@@ -1,17 +1,12 @@
 # Front Connector
 
-Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/front/go@v0.24.0` after that release is published.
+Install the Go module with `go get github.com/superdurable/dex-connectors-library/connectors/front/go@v0.24.1` after that release is published.
 
-The Python package `dex-connector-front==0.1.1` implements all five operations.
-See the [Python package guide](python/README.md) and its runnable
-[contact lookup Flow](python/examples/contact_lookup/README.md). The Python
-package has no Trigger. Its provider behavior has been replayed against the
-Go conformance recording; live Front authorization remains unverified.
-
-The [TypeScript package](typescript/README.md) implements all five operations
-at v0.1.1. Its [find-contact example](typescript/examples/find-contact/) runs
-through a real Dex Worker and Client against a local provider fixture; live
-Front behavior remains unverified.
+The [Python package](python/README.md) and [TypeScript package](typescript/README.md)
+implement all 14 Front operations at v0.2.0. Their runnable Workers cover contact
+lookup, directory queries, message history, and new-message delivery. The tests
+replay the Go provider scenarios and run the example Flows against a local Front
+stand-in through a Dex Worker and Client.
 
 Moved from `github.com/superdurable/dex-connectors-library/connectors/front`.
 

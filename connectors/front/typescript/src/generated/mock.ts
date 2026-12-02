@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SearchConversationsInput, Teammate, Recipient, Tag, Conversation, SearchConversationsOutput, GetConversationInput, Message, Comment, ConversationDetails, ReplyToConversationInput, ConversationReply, UpdateConversationInput, UpdateConversationOutput, FindContactByEmailInput, ContactHandle, Contact, FindContactByEmailOutput } from './models.js';
-import { SearchConversationsInputSchema, TeammateSchema, RecipientSchema, TagSchema, ConversationSchema, SearchConversationsOutputSchema, GetConversationInputSchema, MessageSchema, CommentSchema, ConversationDetailsSchema, ReplyToConversationInputSchema, ConversationReplySchema, UpdateConversationInputSchema, UpdateConversationOutputSchema, FindContactByEmailInputSchema, ContactHandleSchema, ContactSchema, FindContactByEmailOutputSchema } from './models.js';
-import { ProviderID, ConnectorID, SearchConversationsDefinition, GetConversationDefinition, ReplyToConversationDefinition, UpdateConversationDefinition, FindContactByEmailDefinition } from './definitions.js';
+import type { SearchConversationsInput, Teammate, Recipient, Tag, Conversation, SearchConversationsOutput, GetConversationInput, Message, Comment, ConversationDetails, ReplyToConversationInput, ConversationReply, UpdateConversationInput, UpdateConversationOutput, FindContactByEmailInput, ContactHandle, Contact, FindContactByEmailOutput, GetContactInput, ListContactsInput, ContactsPage, ListInboxesInput, DirectoryRecord, DirectoryPage, ListTagsInput, ListTeammatesInput, GetMessageInput, ListConversationMessagesInput, MessagesPage, ListConversationCommentsInput, CommentsPage, SendNewMessageInput, SentMessage } from './models.js';
+import { SearchConversationsInputSchema, TeammateSchema, RecipientSchema, TagSchema, ConversationSchema, SearchConversationsOutputSchema, GetConversationInputSchema, MessageSchema, CommentSchema, ConversationDetailsSchema, ReplyToConversationInputSchema, ConversationReplySchema, UpdateConversationInputSchema, UpdateConversationOutputSchema, FindContactByEmailInputSchema, ContactHandleSchema, ContactSchema, FindContactByEmailOutputSchema, GetContactInputSchema, ListContactsInputSchema, ContactsPageSchema, ListInboxesInputSchema, DirectoryRecordSchema, DirectoryPageSchema, ListTagsInputSchema, ListTeammatesInputSchema, GetMessageInputSchema, ListConversationMessagesInputSchema, MessagesPageSchema, ListConversationCommentsInputSchema, CommentsPageSchema, SendNewMessageInputSchema, SentMessageSchema } from './models.js';
+import { ProviderID, ConnectorID, SearchConversationsDefinition, GetConversationDefinition, ReplyToConversationDefinition, UpdateConversationDefinition, FindContactByEmailDefinition, GetContactDefinition, ListContactsDefinition, ListInboxesDefinition, ListTagsDefinition, ListTeammatesDefinition, GetMessageDefinition, ListConversationMessagesDefinition, ListConversationCommentsDefinition, SendNewMessageDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for SearchConversationsInput in scripted cases. */
@@ -90,6 +90,65 @@ export const emptyContact: Contact = ContactSchema.parse({
 /** Go zero value for FindContactByEmailOutput in scripted cases. */
 export const emptyFindContactByEmailOutput: FindContactByEmailOutput = FindContactByEmailOutputSchema.parse({
   "contacts": [],
+});
+/** Go zero value for GetContactInput in scripted cases. */
+export const emptyGetContactInput: GetContactInput = GetContactInputSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for ListContactsInput in scripted cases. */
+export const emptyListContactsInput: ListContactsInput = ListContactsInputSchema.parse({
+});
+/** Go zero value for ContactsPage in scripted cases. */
+export const emptyContactsPage: ContactsPage = ContactsPageSchema.parse({
+  "contacts": [],
+});
+/** Go zero value for ListInboxesInput in scripted cases. */
+export const emptyListInboxesInput: ListInboxesInput = ListInboxesInputSchema.parse({
+});
+/** Go zero value for DirectoryRecord in scripted cases. */
+export const emptyDirectoryRecord: DirectoryRecord = DirectoryRecordSchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for DirectoryPage in scripted cases. */
+export const emptyDirectoryPage: DirectoryPage = DirectoryPageSchema.parse({
+  "records": [],
+});
+/** Go zero value for ListTagsInput in scripted cases. */
+export const emptyListTagsInput: ListTagsInput = ListTagsInputSchema.parse({
+});
+/** Go zero value for ListTeammatesInput in scripted cases. */
+export const emptyListTeammatesInput: ListTeammatesInput = ListTeammatesInputSchema.parse({
+});
+/** Go zero value for GetMessageInput in scripted cases. */
+export const emptyGetMessageInput: GetMessageInput = GetMessageInputSchema.parse({
+  "messageId": '',
+});
+/** Go zero value for ListConversationMessagesInput in scripted cases. */
+export const emptyListConversationMessagesInput: ListConversationMessagesInput = ListConversationMessagesInputSchema.parse({
+  "conversationId": '',
+});
+/** Go zero value for MessagesPage in scripted cases. */
+export const emptyMessagesPage: MessagesPage = MessagesPageSchema.parse({
+  "messages": [],
+});
+/** Go zero value for ListConversationCommentsInput in scripted cases. */
+export const emptyListConversationCommentsInput: ListConversationCommentsInput = ListConversationCommentsInputSchema.parse({
+  "conversationId": '',
+});
+/** Go zero value for CommentsPage in scripted cases. */
+export const emptyCommentsPage: CommentsPage = CommentsPageSchema.parse({
+  "comments": [],
+});
+/** Go zero value for SendNewMessageInput in scripted cases. */
+export const emptySendNewMessageInput: SendNewMessageInput = SendNewMessageInputSchema.parse({
+  "channelAddress": '',
+  "to": [],
+  "text": '',
+});
+/** Go zero value for SentMessage in scripted cases. */
+export const emptySentMessage: SentMessage = SentMessageSchema.parse({
+  "messageUid": '',
 });
 
 /** Script the searched branch. */
@@ -262,6 +321,176 @@ export function findContactByEmailOversizedContact(): Case<FindContactByEmailOut
   return branchCase("invalidResponse", value, { kind: "RESPONSE_TOO_LARGE", provider: ConnectorID, operation: "findContactByEmail", message: "The Front response exceeds maxResponseBytes." });
 }
 
+/** Script the found branch. */
+export function getContactFound(value: Contact, failure?: Failure): Case<Contact> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getContactNotFound(value: Contact, failure?: Failure): Case<Contact> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getContactProviderRejected(value: Contact, failure?: Failure): Case<Contact> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getContactInvalidResponse(value: Contact, failure?: Failure): Case<Contact> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getContactDefect(value: Contact, failure?: Failure): Case<Contact> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getContact. */
+export function getContactRetry(failure: Failure, retryAfterMs = 0): Case<Contact> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getContact. */
+export function getContactFoundDefault(): Case<Contact> {
+  const value = ContactSchema.parse({"handles":[{"handle":"jane@acme.example.com","source":"email"}],"id":"crd_100","name":"Jane Smith"});
+  return branchCase("found", value);
+}
+/** Default getContact scenario. */
+export function getContactDefault(): Case<Contact> { return getContactFoundDefault(); }
+
+/** Script the listed branch. */
+export function listContactsListed(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listContactsProviderRejected(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContactsInvalidResponse(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContactsDefect(value: ContactsPage, failure?: Failure): Case<ContactsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContacts. */
+export function listContactsRetry(failure: Failure, retryAfterMs = 0): Case<ContactsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listContacts. */
+export function listContactsListedDefault(): Case<ContactsPage> {
+  const value = ContactsPageSchema.parse({"contacts":[{"handles":[{"handle":"jane@acme.example.com","source":"email"}],"id":"crd_100","name":"Jane Smith"}]});
+  return branchCase("listed", value);
+}
+/** Default listContacts scenario. */
+export function listContactsDefault(): Case<ContactsPage> { return listContactsListedDefault(); }
+
+/** Script the listed branch. */
+export function listInboxesListed(value: DirectoryPage, failure?: Failure): Case<DirectoryPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listInboxesProviderRejected(value: DirectoryPage, failure?: Failure): Case<DirectoryPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listInboxesInvalidResponse(value: DirectoryPage, failure?: Failure): Case<DirectoryPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listInboxesDefect(value: DirectoryPage, failure?: Failure): Case<DirectoryPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listInboxes. */
+export function listInboxesRetry(failure: Failure, retryAfterMs = 0): Case<DirectoryPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listInboxes. */
+export function listInboxesListedDefault(): Case<DirectoryPage> {
+  const value = DirectoryPageSchema.parse({"records":[{"id":"inb_100","name":"Support"}]});
+  return branchCase("listed", value);
+}
+/** Default listInboxes scenario. */
+export function listInboxesDefault(): Case<DirectoryPage> { return listInboxesListedDefault(); }
+
+/** Script the listed branch. */
+export function listTagsListed(value: DirectoryPage, failure?: Failure): Case<DirectoryPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTagsProviderRejected(value: DirectoryPage, failure?: Failure): Case<DirectoryPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTagsInvalidResponse(value: DirectoryPage, failure?: Failure): Case<DirectoryPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTagsDefect(value: DirectoryPage, failure?: Failure): Case<DirectoryPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTags. */
+export function listTagsRetry(failure: Failure, retryAfterMs = 0): Case<DirectoryPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTags. */
+export function listTagsListedDefault(): Case<DirectoryPage> {
+  const value = DirectoryPageSchema.parse({"records":[{"id":"tag_100","name":"triaged"}]});
+  return branchCase("listed", value);
+}
+/** Default listTags scenario. */
+export function listTagsDefault(): Case<DirectoryPage> { return listTagsListedDefault(); }
+
+/** Script the listed branch. */
+export function listTeammatesListed(value: DirectoryPage, failure?: Failure): Case<DirectoryPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTeammatesProviderRejected(value: DirectoryPage, failure?: Failure): Case<DirectoryPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTeammatesInvalidResponse(value: DirectoryPage, failure?: Failure): Case<DirectoryPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTeammatesDefect(value: DirectoryPage, failure?: Failure): Case<DirectoryPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTeammates. */
+export function listTeammatesRetry(failure: Failure, retryAfterMs = 0): Case<DirectoryPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTeammates. */
+export function listTeammatesListedDefault(): Case<DirectoryPage> {
+  const value = DirectoryPageSchema.parse({"records":[{"id":"tea_100","name":"Leela"}]});
+  return branchCase("listed", value);
+}
+/** Default listTeammates scenario. */
+export function listTeammatesDefault(): Case<DirectoryPage> { return listTeammatesListedDefault(); }
+
+/** Script the found branch. */
+export function getMessageFound(value: Message, failure?: Failure): Case<Message> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getMessageNotFound(value: Message, failure?: Failure): Case<Message> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getMessageProviderRejected(value: Message, failure?: Failure): Case<Message> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getMessageInvalidResponse(value: Message, failure?: Failure): Case<Message> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getMessageDefect(value: Message, failure?: Failure): Case<Message> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getMessage. */
+export function getMessageRetry(failure: Failure, retryAfterMs = 0): Case<Message> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getMessage. */
+export function getMessageFoundDefault(): Case<Message> {
+  const value = MessageSchema.parse({"body":"Any update on my refund?","createdAt":"2026-01-02T03:04:05Z","id":"msg_100","isInbound":true,"type":"email"});
+  return branchCase("found", value);
+}
+/** Default getMessage scenario. */
+export function getMessageDefault(): Case<Message> { return getMessageFoundDefault(); }
+
+/** Script the listed branch. */
+export function listConversationMessagesListed(value: MessagesPage, failure?: Failure): Case<MessagesPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listConversationMessagesNotFound(value: MessagesPage, failure?: Failure): Case<MessagesPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listConversationMessagesProviderRejected(value: MessagesPage, failure?: Failure): Case<MessagesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listConversationMessagesInvalidResponse(value: MessagesPage, failure?: Failure): Case<MessagesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listConversationMessagesDefect(value: MessagesPage, failure?: Failure): Case<MessagesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listConversationMessages. */
+export function listConversationMessagesRetry(failure: Failure, retryAfterMs = 0): Case<MessagesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listConversationMessages. */
+export function listConversationMessagesListedDefault(): Case<MessagesPage> {
+  const value = MessagesPageSchema.parse({"messages":[{"body":"Any update on my refund?","createdAt":"2026-01-02T03:04:05Z","id":"msg_100","isInbound":true,"type":"email"}]});
+  return branchCase("listed", value);
+}
+/** Default listConversationMessages scenario. */
+export function listConversationMessagesDefault(): Case<MessagesPage> { return listConversationMessagesListedDefault(); }
+
+/** Script the listed branch. */
+export function listConversationCommentsListed(value: CommentsPage, failure?: Failure): Case<CommentsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listConversationCommentsNotFound(value: CommentsPage, failure?: Failure): Case<CommentsPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listConversationCommentsProviderRejected(value: CommentsPage, failure?: Failure): Case<CommentsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listConversationCommentsInvalidResponse(value: CommentsPage, failure?: Failure): Case<CommentsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listConversationCommentsDefect(value: CommentsPage, failure?: Failure): Case<CommentsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listConversationComments. */
+export function listConversationCommentsRetry(failure: Failure, retryAfterMs = 0): Case<CommentsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listConversationComments. */
+export function listConversationCommentsListedDefault(): Case<CommentsPage> {
+  const value = CommentsPageSchema.parse({"comments":[{"body":"Checking refund status","id":"com_100","postedAt":"2026-01-02T03:04:05Z"}]});
+  return branchCase("listed", value);
+}
+/** Default listConversationComments scenario. */
+export function listConversationCommentsDefault(): Case<CommentsPage> { return listConversationCommentsListedDefault(); }
+
+/** Script the sent branch. */
+export function sendNewMessageSent(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("sent", value, failure); }
+/** Script the providerRejected branch. */
+export function sendNewMessageProviderRejected(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function sendNewMessageDefect(value: SentMessage, failure?: Failure): Case<SentMessage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of sendNewMessage. */
+export function sendNewMessageRetry(failure: Failure, retryAfterMs = 0): Case<SentMessage> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain sendNewMessage attempt. */
+export function sendNewMessageUncertain(value: SentMessage, failure: Failure): Case<SentMessage> { return uncertainCase(value, failure); }
+/** Manifest scenario sentDefault for sendNewMessage. */
+export function sendNewMessageSentDefault(): Case<SentMessage> {
+  const value = SentMessageSchema.parse({"messageUid":"abc123"});
+  return branchCase("sent", value);
+}
+/** Default sendNewMessage scenario. */
+export function sendNewMessageDefault(): Case<SentMessage> { return sendNewMessageSentDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #searchConversations: MockQuery<SearchConversationsInput, SearchConversationsOutput>;
@@ -269,6 +498,15 @@ export class GeneratedMock implements Operations {
   readonly #replyToConversation: MockMutation<ReplyToConversationInput, ConversationReply>;
   readonly #updateConversation: MockMutation<UpdateConversationInput, UpdateConversationOutput>;
   readonly #findContactByEmail: MockQuery<FindContactByEmailInput, FindContactByEmailOutput>;
+  readonly #getContact: MockQuery<GetContactInput, Contact>;
+  readonly #listContacts: MockQuery<ListContactsInput, ContactsPage>;
+  readonly #listInboxes: MockQuery<ListInboxesInput, DirectoryPage>;
+  readonly #listTags: MockQuery<ListTagsInput, DirectoryPage>;
+  readonly #listTeammates: MockQuery<ListTeammatesInput, DirectoryPage>;
+  readonly #getMessage: MockQuery<GetMessageInput, Message>;
+  readonly #listConversationMessages: MockQuery<ListConversationMessagesInput, MessagesPage>;
+  readonly #listConversationComments: MockQuery<ListConversationCommentsInput, CommentsPage>;
+  readonly #sendNewMessage: MockMutation<SendNewMessageInput, SentMessage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
@@ -277,6 +515,15 @@ export class GeneratedMock implements Operations {
     this.#replyToConversation = newMutation<ReplyToConversationInput, ConversationReply>(ReplyToConversationDefinition).default(replyToConversationDefault());
     this.#updateConversation = newMutation<UpdateConversationInput, UpdateConversationOutput>(UpdateConversationDefinition).default(updateConversationDefault());
     this.#findContactByEmail = newQuery<FindContactByEmailInput, FindContactByEmailOutput>(FindContactByEmailDefinition).default(findContactByEmailDefault());
+    this.#getContact = newQuery<GetContactInput, Contact>(GetContactDefinition).default(getContactDefault());
+    this.#listContacts = newQuery<ListContactsInput, ContactsPage>(ListContactsDefinition).default(listContactsDefault());
+    this.#listInboxes = newQuery<ListInboxesInput, DirectoryPage>(ListInboxesDefinition).default(listInboxesDefault());
+    this.#listTags = newQuery<ListTagsInput, DirectoryPage>(ListTagsDefinition).default(listTagsDefault());
+    this.#listTeammates = newQuery<ListTeammatesInput, DirectoryPage>(ListTeammatesDefinition).default(listTeammatesDefault());
+    this.#getMessage = newQuery<GetMessageInput, Message>(GetMessageDefinition).default(getMessageDefault());
+    this.#listConversationMessages = newQuery<ListConversationMessagesInput, MessagesPage>(ListConversationMessagesDefinition).default(listConversationMessagesDefault());
+    this.#listConversationComments = newQuery<ListConversationCommentsInput, CommentsPage>(ListConversationCommentsDefinition).default(listConversationCommentsDefault());
+    this.#sendNewMessage = newMutation<SendNewMessageInput, SentMessage>(SendNewMessageDefinition).default(sendNewMessageDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
@@ -286,11 +533,29 @@ export class GeneratedMock implements Operations {
   replyToConversation(): MockMutation<ReplyToConversationInput, ConversationReply> { return this.#replyToConversation; }
   updateConversation(): MockMutation<UpdateConversationInput, UpdateConversationOutput> { return this.#updateConversation; }
   findContactByEmail(): MockQuery<FindContactByEmailInput, FindContactByEmailOutput> { return this.#findContactByEmail; }
+  getContact(): MockQuery<GetContactInput, Contact> { return this.#getContact; }
+  listContacts(): MockQuery<ListContactsInput, ContactsPage> { return this.#listContacts; }
+  listInboxes(): MockQuery<ListInboxesInput, DirectoryPage> { return this.#listInboxes; }
+  listTags(): MockQuery<ListTagsInput, DirectoryPage> { return this.#listTags; }
+  listTeammates(): MockQuery<ListTeammatesInput, DirectoryPage> { return this.#listTeammates; }
+  getMessage(): MockQuery<GetMessageInput, Message> { return this.#getMessage; }
+  listConversationMessages(): MockQuery<ListConversationMessagesInput, MessagesPage> { return this.#listConversationMessages; }
+  listConversationComments(): MockQuery<ListConversationCommentsInput, CommentsPage> { return this.#listConversationComments; }
+  sendNewMessage(): MockMutation<SendNewMessageInput, SentMessage> { return this.#sendNewMessage; }
   assertNoFailures(): void {
     this.#searchConversations.assertNoFailures();
     this.#getConversation.assertNoFailures();
     this.#replyToConversation.assertNoFailures();
     this.#updateConversation.assertNoFailures();
     this.#findContactByEmail.assertNoFailures();
+    this.#getContact.assertNoFailures();
+    this.#listContacts.assertNoFailures();
+    this.#listInboxes.assertNoFailures();
+    this.#listTags.assertNoFailures();
+    this.#listTeammates.assertNoFailures();
+    this.#getMessage.assertNoFailures();
+    this.#listConversationMessages.assertNoFailures();
+    this.#listConversationComments.assertNoFailures();
+    this.#sendNewMessage.assertNoFailures();
   }
 }

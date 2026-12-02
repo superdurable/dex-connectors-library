@@ -38,6 +38,17 @@ if TYPE_CHECKING:
         SearchConversationsOperation,
         UpdateConversationOperation,
     )
+    from .resources import (
+        GetContactOperation,
+        GetMessageOperation,
+        ListContactsOperation,
+        ListConversationCommentsOperation,
+        ListConversationMessagesOperation,
+        ListInboxesOperation,
+        ListTagsOperation,
+        ListTeammatesOperation,
+        SendNewMessageOperation,
+    )
 
 _ID = {
     "conversation": re.compile(r"cnv_[A-Za-z0-9]{1,40}\Z"),
@@ -137,6 +148,60 @@ class Client:
     async def aclose(self) -> None:
         """Close the HTTP transport after Steps stop."""
         await self.http_client.aclose()
+
+    def get_contact(self) -> "GetContactOperation":
+        """Read one Front contact by its contact ID."""
+        from .resources import GetContactOperation
+
+        return GetContactOperation(self)
+
+    def list_contacts(self) -> "ListContactsOperation":
+        """List one bounded page of Front contacts."""
+        from .resources import ListContactsOperation
+
+        return ListContactsOperation(self)
+
+    def list_inboxes(self) -> "ListInboxesOperation":
+        """List the Front inboxes visible to the connection."""
+        from .resources import ListInboxesOperation
+
+        return ListInboxesOperation(self)
+
+    def list_tags(self) -> "ListTagsOperation":
+        """List one bounded page of Front tags."""
+        from .resources import ListTagsOperation
+
+        return ListTagsOperation(self)
+
+    def list_teammates(self) -> "ListTeammatesOperation":
+        """List the Front teammates visible to the connection."""
+        from .resources import ListTeammatesOperation
+
+        return ListTeammatesOperation(self)
+
+    def get_message(self) -> "GetMessageOperation":
+        """Read one Front message by its message ID."""
+        from .resources import GetMessageOperation
+
+        return GetMessageOperation(self)
+
+    def list_conversation_messages(self) -> "ListConversationMessagesOperation":
+        """List one bounded page of messages in a Front conversation."""
+        from .resources import ListConversationMessagesOperation
+
+        return ListConversationMessagesOperation(self)
+
+    def list_conversation_comments(self) -> "ListConversationCommentsOperation":
+        """List internal comments in a Front conversation."""
+        from .resources import ListConversationCommentsOperation
+
+        return ListConversationCommentsOperation(self)
+
+    def send_new_message(self) -> "SendNewMessageOperation":
+        """Send a message that starts a Front conversation."""
+        from .resources import SendNewMessageOperation
+
+        return SendNewMessageOperation(self)
 
     async def resolve_credentials(
         self, call: Call, operation: str
@@ -286,6 +351,7 @@ class Client:
             is_error_body_unreadable = True
         return replace(
             self._classify_failure_status(operation, status, response_headers),
+            body=b"" if is_error_body_unreadable else body,
             is_error_body_unreadable=is_error_body_unreadable,
         )
 

@@ -8,3 +8,14 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { FrontClient, type FrontClientOptions, type FrontRequestSender } from './client.js';
 export { SearchConversationsOperation, GetConversationOperation, ReplyToConversationOperation, UpdateConversationOperation, FindContactByEmailOperation, buildConversationSearchQuery, buildReplyHTML } from './operations.js';
+export {
+  GetContactOperation,
+  ListContactsOperation,
+  ListInboxesOperation,
+  ListTagsOperation,
+  ListTeammatesOperation,
+  GetMessageOperation,
+  ListConversationMessagesOperation,
+  ListConversationCommentsOperation,
+  SendNewMessageOperation,
+} from './resources.js';

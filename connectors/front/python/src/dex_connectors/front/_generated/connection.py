@@ -9,12 +9,12 @@ from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretStrin
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, FIND_CONTACT_BY_EMAIL_DEFINITION, GET_CONVERSATION_DEFINITION, REPLY_TO_CONVERSATION_DEFINITION, SEARCH_CONVERSATIONS_DEFINITION, UPDATE_CONVERSATION_DEFINITION
-from ..models import ConversationDetails, ConversationReply, FindContactByEmailInput, FindContactByEmailOutput, GetConversationInput, ReplyToConversationInput, SearchConversationsInput, SearchConversationsOutput, UpdateConversationInput, UpdateConversationOutput
+from .definitions import CONNECTOR_ID, FIND_CONTACT_BY_EMAIL_DEFINITION, GET_CONTACT_DEFINITION, GET_CONVERSATION_DEFINITION, GET_MESSAGE_DEFINITION, LIST_CONTACTS_DEFINITION, LIST_CONVERSATION_COMMENTS_DEFINITION, LIST_CONVERSATION_MESSAGES_DEFINITION, LIST_INBOXES_DEFINITION, LIST_TAGS_DEFINITION, LIST_TEAMMATES_DEFINITION, REPLY_TO_CONVERSATION_DEFINITION, SEARCH_CONVERSATIONS_DEFINITION, SEND_NEW_MESSAGE_DEFINITION, UPDATE_CONVERSATION_DEFINITION
+from ..models import CommentsPage, Contact, ContactsPage, ConversationDetails, ConversationReply, DirectoryPage, FindContactByEmailInput, FindContactByEmailOutput, GetContactInput, GetConversationInput, GetMessageInput, ListContactsInput, ListConversationCommentsInput, ListConversationMessagesInput, ListInboxesInput, ListTagsInput, ListTeammatesInput, Message, MessagesPage, ReplyToConversationInput, SearchConversationsInput, SearchConversationsOutput, SendNewMessageInput, SentMessage, UpdateConversationInput, UpdateConversationOutput
 
 class Connection:
 
-    __slots__ = ('_search_conversations', '_get_conversation', '_reply_to_conversation', '_update_conversation', '_find_contact_by_email', '_client', 'reference')
+    __slots__ = ('_search_conversations', '_get_conversation', '_reply_to_conversation', '_update_conversation', '_find_contact_by_email', '_get_contact', '_list_contacts', '_list_inboxes', '_list_tags', '_list_teammates', '_get_message', '_list_conversation_messages', '_list_conversation_comments', '_send_new_message', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
@@ -23,10 +23,19 @@ class Connection:
         reply_to_conversation: Mutation[ReplyToConversationInput, ConversationReply],
         update_conversation: Mutation[UpdateConversationInput, UpdateConversationOutput],
         find_contact_by_email: Query[FindContactByEmailInput, FindContactByEmailOutput],
+        get_contact: Query[GetContactInput, Contact],
+        list_contacts: Query[ListContactsInput, ContactsPage],
+        list_inboxes: Query[ListInboxesInput, DirectoryPage],
+        list_tags: Query[ListTagsInput, DirectoryPage],
+        list_teammates: Query[ListTeammatesInput, DirectoryPage],
+        get_message: Query[GetMessageInput, Message],
+        list_conversation_messages: Query[ListConversationMessagesInput, MessagesPage],
+        list_conversation_comments: Query[ListConversationCommentsInput, CommentsPage],
+        send_new_message: Mutation[SendNewMessageInput, SentMessage],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or search_conversations is None or get_conversation is None or reply_to_conversation is None or update_conversation is None or find_contact_by_email is None:
+        if reference.provider != CONNECTOR_ID or search_conversations is None or get_conversation is None or reply_to_conversation is None or update_conversation is None or find_contact_by_email is None or get_contact is None or list_contacts is None or list_inboxes is None or list_tags is None or list_teammates is None or get_message is None or list_conversation_messages is None or list_conversation_comments is None or send_new_message is None:
             raise ValueError("Front connection provider and operations are required")
         if search_conversations.definition().operation != SEARCH_CONVERSATIONS_DEFINITION.operation:
             raise ValueError("Front connection operation identity differs")
@@ -38,12 +47,39 @@ class Connection:
             raise ValueError("Front connection operation identity differs")
         if find_contact_by_email.definition().operation != FIND_CONTACT_BY_EMAIL_DEFINITION.operation:
             raise ValueError("Front connection operation identity differs")
+        if get_contact.definition().operation != GET_CONTACT_DEFINITION.operation:
+            raise ValueError("Front connection operation identity differs")
+        if list_contacts.definition().operation != LIST_CONTACTS_DEFINITION.operation:
+            raise ValueError("Front connection operation identity differs")
+        if list_inboxes.definition().operation != LIST_INBOXES_DEFINITION.operation:
+            raise ValueError("Front connection operation identity differs")
+        if list_tags.definition().operation != LIST_TAGS_DEFINITION.operation:
+            raise ValueError("Front connection operation identity differs")
+        if list_teammates.definition().operation != LIST_TEAMMATES_DEFINITION.operation:
+            raise ValueError("Front connection operation identity differs")
+        if get_message.definition().operation != GET_MESSAGE_DEFINITION.operation:
+            raise ValueError("Front connection operation identity differs")
+        if list_conversation_messages.definition().operation != LIST_CONVERSATION_MESSAGES_DEFINITION.operation:
+            raise ValueError("Front connection operation identity differs")
+        if list_conversation_comments.definition().operation != LIST_CONVERSATION_COMMENTS_DEFINITION.operation:
+            raise ValueError("Front connection operation identity differs")
+        if send_new_message.definition().operation != SEND_NEW_MESSAGE_DEFINITION.operation:
+            raise ValueError("Front connection operation identity differs")
         self.reference = reference
         self._search_conversations = search_conversations
         self._get_conversation = get_conversation
         self._reply_to_conversation = reply_to_conversation
         self._update_conversation = update_conversation
         self._find_contact_by_email = find_contact_by_email
+        self._get_contact = get_contact
+        self._list_contacts = list_contacts
+        self._list_inboxes = list_inboxes
+        self._list_tags = list_tags
+        self._list_teammates = list_teammates
+        self._get_message = get_message
+        self._list_conversation_messages = list_conversation_messages
+        self._list_conversation_comments = list_conversation_comments
+        self._send_new_message = send_new_message
         self._client = client
 
     def search_conversations(self) -> Query[SearchConversationsInput, SearchConversationsOutput]:
@@ -61,6 +97,33 @@ class Connection:
     def find_contact_by_email(self) -> Query[FindContactByEmailInput, FindContactByEmailOutput]:
         return self._find_contact_by_email
 
+    def get_contact(self) -> Query[GetContactInput, Contact]:
+        return self._get_contact
+
+    def list_contacts(self) -> Query[ListContactsInput, ContactsPage]:
+        return self._list_contacts
+
+    def list_inboxes(self) -> Query[ListInboxesInput, DirectoryPage]:
+        return self._list_inboxes
+
+    def list_tags(self) -> Query[ListTagsInput, DirectoryPage]:
+        return self._list_tags
+
+    def list_teammates(self) -> Query[ListTeammatesInput, DirectoryPage]:
+        return self._list_teammates
+
+    def get_message(self) -> Query[GetMessageInput, Message]:
+        return self._get_message
+
+    def list_conversation_messages(self) -> Query[ListConversationMessagesInput, MessagesPage]:
+        return self._list_conversation_messages
+
+    def list_conversation_comments(self) -> Query[ListConversationCommentsInput, CommentsPage]:
+        return self._list_conversation_comments
+
+    def send_new_message(self) -> Mutation[SendNewMessageInput, SentMessage]:
+        return self._send_new_message
+
     async def aclose(self) -> None:
         if self._client is not None:
             await self._client.aclose()
@@ -77,7 +140,7 @@ setattr(Connection, '__module__', 'dex_connectors.front.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Front client is required")
-    return Connection(reference, client.search_conversations(), client.get_conversation(), client.reply_to_conversation(), client.update_conversation(), client.find_contact_by_email(), client)
+    return Connection(reference, client.search_conversations(), client.get_conversation(), client.reply_to_conversation(), client.update_conversation(), client.find_contact_by_email(), client.get_contact(), client.list_contacts(), client.list_inboxes(), client.list_tags(), client.list_teammates(), client.get_message(), client.list_conversation_messages(), client.list_conversation_comments(), client.send_new_message(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.front.connection')
 
@@ -88,9 +151,18 @@ def new_connection_with_operations(
     reply_to_conversation: Mutation[ReplyToConversationInput, ConversationReply],
     update_conversation: Mutation[UpdateConversationInput, UpdateConversationOutput],
     find_contact_by_email: Query[FindContactByEmailInput, FindContactByEmailOutput],
+    get_contact: Query[GetContactInput, Contact],
+    list_contacts: Query[ListContactsInput, ContactsPage],
+    list_inboxes: Query[ListInboxesInput, DirectoryPage],
+    list_tags: Query[ListTagsInput, DirectoryPage],
+    list_teammates: Query[ListTeammatesInput, DirectoryPage],
+    get_message: Query[GetMessageInput, Message],
+    list_conversation_messages: Query[ListConversationMessagesInput, MessagesPage],
+    list_conversation_comments: Query[ListConversationCommentsInput, CommentsPage],
+    send_new_message: Mutation[SendNewMessageInput, SentMessage],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, search_conversations, get_conversation, reply_to_conversation, update_conversation, find_contact_by_email)
+    return Connection(reference, search_conversations, get_conversation, reply_to_conversation, update_conversation, find_contact_by_email, get_contact, list_contacts, list_inboxes, list_tags, list_teammates, get_message, list_conversation_messages, list_conversation_comments, send_new_message)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.front.connection')
 

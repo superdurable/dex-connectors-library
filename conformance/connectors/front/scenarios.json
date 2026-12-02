@@ -3645,7 +3645,7 @@
       "callId": "4654dcf5-d08e-5637-ab27-76dd2c85d38e",
       "exchanges": [
         {
-          "body": "{\"_results\":[{\"id\":\"crd_100\",\"name\":\"Jane\",\"handles\":[{\"handle\":\"jane@acme.example.com\",\"source\":\"email\"}]}]}",
+          "body": "{\"_results\":[{\"id\":\"crd_100\",\"name\":\"Jane\",\"handles\":[{\"handle\":\"jane@acme.example.com\",\"source\":\"email\"}]},{\"id\":\"crd_102\",\"name\":\"Sam\",\"handles\":[{\"handle\":\"sam@example.com\",\"source\":\"email\"}]}]}",
           "headers": {},
           "keyMode": "absent",
           "method": "GET",
@@ -3683,6 +3683,16 @@
               ],
               "id": "crd_100",
               "name": "Jane"
+            },
+            {
+              "handles": [
+                {
+                  "handle": "sam@example.com",
+                  "source": "email"
+                }
+              ],
+              "id": "crd_102",
+              "name": "Sam"
             }
           ]
         },
@@ -3736,6 +3746,46 @@
       },
       "input": {},
       "name": "listInboxes-empty",
+      "operation": "listInboxes"
+    },
+    {
+      "callId": "4654dcf5-d08e-5637-ab27-76dd2c85d38e",
+      "exchanges": [
+        {
+          "body": "{\"_results\":[{\"id\":\"inb_100\",\"name\":\"Support\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/inboxes",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer front-unit-test-token-0123456789"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "records": [
+            {
+              "id": "inb_100",
+              "name": "Support"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listInboxes-listed",
       "operation": "listInboxes"
     },
     {
@@ -4346,6 +4396,46 @@
       },
       "input": {},
       "name": "listTeammates-empty",
+      "operation": "listTeammates"
+    },
+    {
+      "callId": "4654dcf5-d08e-5637-ab27-76dd2c85d38e",
+      "exchanges": [
+        {
+          "body": "{\"_results\":[{\"id\":\"tea_123\",\"first_name\":\"Jane\",\"last_name\":\"Smith\"}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/teammates",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer front-unit-test-token-0123456789"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "records": [
+            {
+              "id": "tea_123",
+              "name": "Jane Smith"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {},
+      "name": "listTeammates-listed",
       "operation": "listTeammates"
     },
     {
@@ -5293,6 +5383,50 @@
       "callId": "4654dcf5-d08e-5637-ab27-76dd2c85d38e",
       "exchanges": [
         {
+          "body": "{\"_results\":[{\"id\":\"com_100\",\"body\":\"Review this request\",\"is_pinned\":true,\"posted_at\":1767225600}]}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/conversations/cnv_100/comments",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer front-unit-test-token-0123456789"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "comments": [
+            {
+              "body": "Review this request",
+              "id": "com_100",
+              "isPinned": true,
+              "postedAt": "2026-01-01T00:00:00Z"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "conversationId": "cnv_100"
+      },
+      "name": "listConversationComments-listed",
+      "operation": "listConversationComments"
+    },
+    {
+      "callId": "4654dcf5-d08e-5637-ab27-76dd2c85d38e",
+      "exchanges": [
+        {
           "body": "{\"_error\":\"denied\"}",
           "headers": {},
           "keyMode": "absent",
@@ -5693,6 +5827,67 @@
         }
       ],
       "expected": {
+        "branch": "providerRejected",
+        "failureKind": "AUTHORIZATION",
+        "heartbeat": {
+          "attempt": 1,
+          "callId": "bccc64c9-7eb6-5ba2-a2fd-5494f4e25cbd",
+          "state": "canResend"
+        },
+        "output": {
+          "messageUid": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "bccc64c9-7eb6-5ba2-a2fd-5494f4e25cbd",
+      "input": {
+        "authorId": "tea_123",
+        "channelAddress": "support@example.com",
+        "subject": "Order",
+        "text": "Hello Jane",
+        "to": [
+          "jane@example.com"
+        ]
+      },
+      "name": "sendNewMessage-providerRejected",
+      "operation": "sendNewMessage"
+    },
+    {
+      "callId": "bccc64c9-7eb6-5ba2-a2fd-5494f4e25cbd",
+      "exchanges": [
+        {
+          "body": "{\"_error\":{\"status\":403,\"title\":\"Forbidden\",\"message\":\"front-unit-test-token-0123456789\"}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/channels/alt:address:support@example.com/messages",
+          "requestBody": {
+            "author_id": "tea_123",
+            "body": "\u003cp\u003eHello Jane\u003c/p\u003e",
+            "subject": "Order",
+            "text": "Hello Jane",
+            "to": [
+              "jane@example.com"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer front-unit-test-token-0123456789"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 403
+        }
+      ],
+      "expected": {
         "branch": "",
         "failureKind": "AUTHORIZATION",
         "heartbeat": {
@@ -5716,7 +5911,7 @@
           "jane@example.com"
         ]
       },
-      "name": "sendNewMessage-providerRejected",
+      "name": "sendNewMessage-reflectedCredential",
       "operation": "sendNewMessage"
     },
     {

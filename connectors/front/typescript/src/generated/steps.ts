@@ -5,7 +5,7 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { SearchConversationsInput, SearchConversationsOutput, GetConversationInput, ConversationDetails, ReplyToConversationInput, ConversationReply, UpdateConversationInput, UpdateConversationOutput, FindContactByEmailInput, FindContactByEmailOutput } from './models.js';
+import type { SearchConversationsInput, SearchConversationsOutput, GetConversationInput, ConversationDetails, ReplyToConversationInput, ConversationReply, UpdateConversationInput, UpdateConversationOutput, FindContactByEmailInput, FindContactByEmailOutput, GetContactInput, Contact, ListContactsInput, ContactsPage, ListInboxesInput, DirectoryPage, ListTagsInput, ListTeammatesInput, GetMessageInput, Message, ListConversationMessagesInput, MessagesPage, ListConversationCommentsInput, CommentsPage, SendNewMessageInput, SentMessage } from './models.js';
 
 /** Configuration for the searchConversations connector Step. */
 export interface SearchConversationsStepConfig<StepInput, OperationInput = SearchConversationsInput, OperationOutput = SearchConversationsOutput> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -161,6 +161,270 @@ export function newFindContactByEmailStep<StepInput, OperationInput = FindContac
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getContact connector Step. */
+export interface GetContactStepConfig<StepInput, OperationInput = GetContactInput, OperationOutput = Contact> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getContact(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Front returned the requested contact. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Front could not find the contact. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Front denied contact read access. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Front returned an invalid contact. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Contact ID or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getContact Step from a named connection. */
+export function newGetContactStep<StepInput, OperationInput = GetContactInput, OperationOutput = Contact>(configuration: GetContactStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getContact(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listContacts connector Step. */
+export interface ListContactsStepConfig<StepInput, OperationInput = ListContactsInput, OperationOutput = ContactsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listContacts(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Front returned one contact page, possibly empty. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Front denied contact listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Front returned an invalid contact page. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Page input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listContacts Step from a named connection. */
+export function newListContactsStep<StepInput, OperationInput = ListContactsInput, OperationOutput = ContactsPage>(configuration: ListContactsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listContacts(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listInboxes connector Step. */
+export interface ListInboxesStepConfig<StepInput, OperationInput = ListInboxesInput, OperationOutput = DirectoryPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listInboxes(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Front returned the accessible resource list. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Front denied the resource read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Front returned an invalid resource list. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listInboxes Step from a named connection. */
+export function newListInboxesStep<StepInput, OperationInput = ListInboxesInput, OperationOutput = DirectoryPage>(configuration: ListInboxesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listInboxes(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listTags connector Step. */
+export interface ListTagsStepConfig<StepInput, OperationInput = ListTagsInput, OperationOutput = DirectoryPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTags(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Front returned the accessible resource list. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Front denied the resource read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Front returned an invalid resource list. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTags Step from a named connection. */
+export function newListTagsStep<StepInput, OperationInput = ListTagsInput, OperationOutput = DirectoryPage>(configuration: ListTagsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTags(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listTeammates connector Step. */
+export interface ListTeammatesStepConfig<StepInput, OperationInput = ListTeammatesInput, OperationOutput = DirectoryPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listTeammates(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Front returned the accessible resource list. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Front denied the resource read. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Front returned an invalid resource list. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listTeammates Step from a named connection. */
+export function newListTeammatesStep<StepInput, OperationInput = ListTeammatesInput, OperationOutput = DirectoryPage>(configuration: ListTeammatesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listTeammates(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getMessage connector Step. */
+export interface GetMessageStepConfig<StepInput, OperationInput = GetMessageInput, OperationOutput = Message> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getMessage(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Front returned the requested message. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** Front could not find the message. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Front denied message read access. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Front returned an invalid message. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Message ID or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getMessage Step from a named connection. */
+export function newGetMessageStep<StepInput, OperationInput = GetMessageInput, OperationOutput = Message>(configuration: GetMessageStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getMessage(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listConversationMessages connector Step. */
+export interface ListConversationMessagesStepConfig<StepInput, OperationInput = ListConversationMessagesInput, OperationOutput = MessagesPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listConversationMessages(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Front returned one message page, possibly empty. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Front could not find the conversation. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Front denied message listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Front returned an invalid message page. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Conversation ID, page input, or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listConversationMessages Step from a named connection. */
+export function newListConversationMessagesStep<StepInput, OperationInput = ListConversationMessagesInput, OperationOutput = MessagesPage>(configuration: ListConversationMessagesStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listConversationMessages(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listConversationComments connector Step. */
+export interface ListConversationCommentsStepConfig<StepInput, OperationInput = ListConversationCommentsInput, OperationOutput = CommentsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listConversationComments(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Front returned the internal comments, possibly empty. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Front could not find the conversation. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Front denied comment listing. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Front returned an invalid comment list. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Conversation ID or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listConversationComments Step from a named connection. */
+export function newListConversationCommentsStep<StepInput, OperationInput = ListConversationCommentsInput, OperationOutput = CommentsPage>(configuration: ListConversationCommentsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listConversationComments(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the sendNewMessage connector Step. */
+export interface SendNewMessageStepConfig<StepInput, OperationInput = SendNewMessageInput, OperationOutput = SentMessage> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ sendNewMessage(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Front accepted the message and returned its message UID. */
+  sent: StepTarget<MutationResult<OperationOutput>>;
+  /** Front conclusively rejected the first send. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The message may exist, but read-back cannot confirm it after the send cap or a lost provider ID. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The channel address, recipient, text, or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the sendNewMessage Step from a named connection. */
+export function newSendNewMessageStep<StepInput, OperationInput = SendNewMessageInput, OperationOutput = SentMessage>(configuration: SendNewMessageStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, sent, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.sendNewMessage(), connection: connection.reference, branches: [
+    goToBranch("sent", sent),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }
