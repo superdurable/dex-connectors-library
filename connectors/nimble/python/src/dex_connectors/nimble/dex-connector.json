@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-nimble",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -111,6 +111,566 @@
         },
         "required": [
           "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_search_contact_ids_step",
+      "kind": "query",
+      "operationId": "searchContactIDs",
+      "inputType": "SearchContactIDsInput",
+      "description": "Search Nimble contact IDs by keyword.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SearchContactIDsInput searches contact IDs by a provider keyword.",
+        "properties": {
+          "keyword": {
+            "description": "Keyword is the text Nimble searches across contact fields.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page is the one-based page number.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is the page size from 1 through 100.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "keyword",
+          "page",
+          "perPage"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_contact_step",
+      "kind": "mutation",
+      "operationId": "createContact",
+      "inputType": "CreateContactInput",
+      "description": "Create a person contact in Nimble CRM.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateContactInput creates one person with a name and optional email.",
+        "properties": {
+          "emailAddress": {
+            "description": "EmailAddress is the contact email; blank omits it.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName is the person's given name; either name field must be set.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName is the person's family name; either name field must be set.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_contact_step",
+      "kind": "mutation",
+      "operationId": "updateContact",
+      "inputType": "UpdateContactInput",
+      "description": "Replace the supplied identity fields on a Nimble contact.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "$defs": {
+          "ContactFieldValue": {
+            "additionalProperties": false,
+            "description": "ContactFieldValue is one value in Nimble's contact field collection.",
+            "properties": {
+              "modifier": {
+                "description": "Modifier is the provider's field modifier; blank uses no modifier.",
+                "type": "string"
+              },
+              "value": {
+                "description": "Value is the field text, such as a name or email address.",
+                "type": "string"
+              }
+            },
+            "required": [
+              "value"
+            ],
+            "type": "object"
+          }
+        },
+        "additionalProperties": false,
+        "description": "UpdateContactInput replaces all Nimble contact fields with the supplied field collection.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the 24-character Nimble contact identifier.",
+            "type": "string"
+          },
+          "fields": {
+            "additionalProperties": {
+              "items": {
+                "$ref": "#/$defs/ContactFieldValue"
+              },
+              "type": [
+                "array",
+                "null"
+              ]
+            },
+            "description": "Fields is the complete replacement field collection; omitted fields are removed.",
+            "type": [
+              "object",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "contactId",
+          "fields"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_contact_step",
+      "kind": "mutation",
+      "operationId": "deleteContact",
+      "inputType": "DeleteContactInput",
+      "description": "Delete a Nimble contact by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteContactInput identifies one Nimble contact for regular deletion.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the 24-character Nimble contact identifier.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_contact_notes_step",
+      "kind": "query",
+      "operationId": "listContactNotes",
+      "inputType": "ListContactNotesInput",
+      "description": "List notes attached to one Nimble contact.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListContactNotesInput selects a note page for one contact.",
+        "properties": {
+          "contactId": {
+            "description": "ContactID is the 24-character Nimble contact ID.",
+            "type": "string"
+          },
+          "page": {
+            "description": "Page is the one-based page number.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage is the page size from 1 through 100.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "contactId",
+          "page",
+          "perPage"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_contact_note_step",
+      "kind": "query",
+      "operationId": "getContactNote",
+      "inputType": "GetContactNoteInput",
+      "description": "Read one Nimble contact note.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetContactNoteInput identifies one provider note.",
+        "properties": {
+          "noteId": {
+            "description": "NoteID is the 24-character Nimble note ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "noteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_contact_note_step",
+      "kind": "mutation",
+      "operationId": "createContactNote",
+      "inputType": "CreateContactNoteInput",
+      "description": "Create a note attached to Nimble contacts.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateContactNoteInput supplies one new contact note.",
+        "properties": {
+          "contactIds": {
+            "description": "ContactIDs lists one to ten 24-character contact IDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "note": {
+            "description": "Note is the complete non-empty note text.",
+            "type": "string"
+          },
+          "notePreview": {
+            "description": "NotePreview is the non-empty short preview.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactIds",
+          "note",
+          "notePreview"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_contact_note_step",
+      "kind": "mutation",
+      "operationId": "updateContactNote",
+      "inputType": "UpdateContactNoteInput",
+      "description": "Replace the text and contact associations of a Nimble note.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateContactNoteInput identifies and replaces a note.",
+        "properties": {
+          "contactIds": {
+            "description": "ContactIDs lists one to ten 24-character contact IDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "note": {
+            "description": "Note is the complete non-empty note text.",
+            "type": "string"
+          },
+          "noteId": {
+            "description": "NoteID is the 24-character note ID.",
+            "type": "string"
+          },
+          "notePreview": {
+            "description": "NotePreview is the non-empty short preview.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "contactIds",
+          "note",
+          "noteId",
+          "notePreview"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_contact_note_step",
+      "kind": "mutation",
+      "operationId": "deleteContactNote",
+      "inputType": "DeleteContactNoteInput",
+      "description": "Delete one Nimble contact note.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteContactNoteInput identifies one note for deletion.",
+        "properties": {
+          "noteId": {
+            "description": "NoteID is the 24-character Nimble note ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "noteId"
         ],
         "type": "object"
       }

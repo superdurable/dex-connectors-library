@@ -1,15 +1,89 @@
 # Copyright (c) 2026 Super Durable
 # SPDX-License-Identifier: MIT
-"""Nimble Queries for Dex Flows."""
+"""Nimble operations for Dex Flows."""
 
 from .client import Client, Config, Credentials, GetContactOperation, ListContactIDsOperation
 from .connection import Connection, new_connection, new_connection_with_operations, new_project_connection
-from .models import ContactIDsPage, ContactMetadata, GetContactInput, ListContactIDsInput
-from .steps import new_get_contact_step, new_list_contact_ids_step
+from .models import (
+    ContactFieldValue,
+    ContactIDsPage,
+    ContactMetadata,
+    ContactNote,
+    ContactNotesPage,
+    CreateContactInput,
+    CreateContactNoteInput,
+    DeleteContactInput,
+    DeleteContactNoteInput,
+    DeletedContact,
+    DeletedContactNote,
+    GetContactInput,
+    GetContactNoteInput,
+    ListContactIDsInput,
+    ListContactNotesInput,
+    SearchContactIDsInput,
+    UpdateContactInput,
+    UpdateContactNoteInput,
+)
+from .resources import (
+    CreateContactNoteOperation,
+    CreateContactOperation,
+    DeleteContactNoteOperation,
+    DeleteContactOperation,
+    GetContactNoteOperation,
+    ListContactNotesOperation,
+    SearchContactIDsOperation,
+    UpdateContactNoteOperation,
+    UpdateContactOperation,
+)
+from .steps import (
+    new_create_contact_note_step,
+    new_create_contact_step,
+    new_delete_contact_note_step,
+    new_delete_contact_step,
+    new_get_contact_note_step,
+    new_get_contact_step,
+    new_list_contact_ids_step,
+    new_list_contact_notes_step,
+    new_search_contact_ids_step,
+    new_update_contact_note_step,
+    new_update_contact_step,
+)
 
 __all__ = [
     "Client", "Config", "Connection", "Credentials", "ContactMetadata", "ContactIDsPage",
     "GetContactInput", "GetContactOperation", "ListContactIDsInput", "ListContactIDsOperation",
     "new_connection", "new_connection_with_operations",
     "new_get_contact_step", "new_list_contact_ids_step", "new_project_connection",
+    "ContactFieldValue",
+    "ContactNote",
+    "ContactNotesPage",
+    "CreateContactInput",
+    "CreateContactNoteInput",
+    "CreateContactNoteOperation",
+    "CreateContactOperation",
+    "DeleteContactInput",
+    "DeleteContactNoteInput",
+    "DeleteContactNoteOperation",
+    "DeleteContactOperation",
+    "DeletedContact",
+    "DeletedContactNote",
+    "GetContactNoteInput",
+    "GetContactNoteOperation",
+    "ListContactNotesInput",
+    "ListContactNotesOperation",
+    "SearchContactIDsInput",
+    "SearchContactIDsOperation",
+    "UpdateContactInput",
+    "UpdateContactNoteInput",
+    "UpdateContactNoteOperation",
+    "UpdateContactOperation",
+    "new_create_contact_note_step",
+    "new_create_contact_step",
+    "new_delete_contact_note_step",
+    "new_delete_contact_step",
+    "new_get_contact_note_step",
+    "new_list_contact_notes_step",
+    "new_search_contact_ids_step",
+    "new_update_contact_note_step",
+    "new_update_contact_step",
 ]

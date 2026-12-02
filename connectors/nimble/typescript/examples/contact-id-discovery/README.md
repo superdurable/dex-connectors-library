@@ -29,3 +29,30 @@ dexcli visualize flow.ts --language typescript --schema-version 2.0 --lint app -
 ```
 
 The generated FDG must report `valid: true` with no diagnostics.
+
+
+## Search, manage contacts, and work with notes
+
+The same Worker registers the Flows in [`operations.ts`](operations.ts). Start them by Flow type using a Dex Client with the corresponding operation input. Substitute contact and note IDs from your Nimble account for the fixture IDs.
+
+| Flow type | Example input |
+| --- | --- |
+| `NimbleSearchContactIDsTypeScript` | `{"keyword":"Ada","page":1,"perPage":20}` |
+| `NimbleCreateContactTypeScript` | `{"emailAddress":"ada@example.com","firstName":"Ada","lastName":"Lovelace"}` |
+| `NimbleUpdateContactTypeScript` | `{"contactId":"5049fb849b85f669e40000dc","fields":{"email":[{"value":"ada@example.com"}],"first name":[{"value":"Ada"}],"last name":[{"value":"Lovelace"}]}}` |
+| `NimbleDeleteContactTypeScript` | `{"contactId":"5049fb849b85f669e40000dc"}` |
+| `NimbleListContactNotesTypeScript` | `{"contactId":"5049fb849b85f669e40000dc","page":1,"perPage":20}` |
+| `NimbleGetContactNoteTypeScript` | `{"noteId":"5049fb849b85f669e40000dd"}` |
+| `NimbleCreateContactNoteTypeScript` | `{"contactIds":["5049fb849b85f669e40000dc"],"note":"Call next week","notePreview":"Call next week"}` |
+| `NimbleUpdateContactNoteTypeScript` | `{"contactIds":["5049fb849b85f669e40000dc"],"note":"Call next week","noteId":"5049fb849b85f669e40000dd","notePreview":"Call next week"}` |
+| `NimbleDeleteContactNoteTypeScript` | `{"noteId":"5049fb849b85f669e40000dd"}` |
+
+Contact updates replace the full field collection, and note updates replace the contact associations. Create operations return the new ID when Nimble confirms creation. Reconcile an `uncertain` result in Nimble before starting a new create.
+
+Select an individual Flow type to validate its strict 2.0 graph.
+Run this command from the example directory after the package setup above.
+
+```sh
+dexcli visualize operations.ts --flow NimbleGetContactNoteTypeScript --language typescript \
+  --schema-version 2.0 --lint app --json --out - --open=false
+```

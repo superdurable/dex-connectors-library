@@ -14,11 +14,7 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
-SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/nimble/scenarios.json")
-    if scenario["operation"] in {"listContactIDs", "getContact"}
-]
+SCENARIOS = conformance.load_scenarios(ROOT / "conformance/connectors/nimble/scenarios.json")
 CONNECTION = sdk.ConnectionRef("nimble", "nimble")
 TEST_CREDENTIALS = nimble.Credentials(sdk.SecretString("test-token"))
 ADAPTER = conformance.PythonOperationAdapter(
@@ -32,7 +28,12 @@ ADAPTER = conformance.PythonOperationAdapter(
         else conformance.static_credentials(sdk.ConnectionRef("nimble", "missing"), TEST_CREDENTIALS),
         http_client,
     ),
-    operation_types={"listContactIDs": nimble.ListContactIDsOperation},
+    operation_types={
+        "listContactIDs": nimble.ListContactIDsOperation,
+        "searchContactIDs": nimble.SearchContactIDsOperation,
+    },
+    with_context=True,
+    decode_input_with_dex=True,
 )
 
 

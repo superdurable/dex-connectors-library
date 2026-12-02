@@ -5,33 +5,69 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, GET_CONTACT_DEFINITION, LIST_CONTACT_IDS_DEFINITION
-from ..models import ContactIDsPage, ContactMetadata, GetContactInput, ListContactIDsInput
+from .definitions import CONNECTOR_ID, CREATE_CONTACT_DEFINITION, CREATE_CONTACT_NOTE_DEFINITION, DELETE_CONTACT_DEFINITION, DELETE_CONTACT_NOTE_DEFINITION, GET_CONTACT_DEFINITION, GET_CONTACT_NOTE_DEFINITION, LIST_CONTACT_IDS_DEFINITION, LIST_CONTACT_NOTES_DEFINITION, SEARCH_CONTACT_IDS_DEFINITION, UPDATE_CONTACT_DEFINITION, UPDATE_CONTACT_NOTE_DEFINITION
+from ..models import ContactIDsPage, ContactMetadata, ContactNote, ContactNotesPage, CreateContactInput, CreateContactNoteInput, DeleteContactInput, DeleteContactNoteInput, DeletedContact, DeletedContactNote, GetContactInput, GetContactNoteInput, ListContactIDsInput, ListContactNotesInput, SearchContactIDsInput, UpdateContactInput, UpdateContactNoteInput
 
 class Connection:
 
-    __slots__ = ('_list_contact_ids', '_get_contact', '_client', 'reference')
+    __slots__ = ('_list_contact_ids', '_get_contact', '_search_contact_ids', '_create_contact', '_update_contact', '_delete_contact', '_list_contact_notes', '_get_contact_note', '_create_contact_note', '_update_contact_note', '_delete_contact_note', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
         list_contact_ids: Query[ListContactIDsInput, ContactIDsPage],
         get_contact: Query[GetContactInput, ContactMetadata],
+        search_contact_ids: Query[SearchContactIDsInput, ContactIDsPage],
+        create_contact: Mutation[CreateContactInput, ContactMetadata],
+        update_contact: Mutation[UpdateContactInput, ContactMetadata],
+        delete_contact: Mutation[DeleteContactInput, DeletedContact],
+        list_contact_notes: Query[ListContactNotesInput, ContactNotesPage],
+        get_contact_note: Query[GetContactNoteInput, ContactNote],
+        create_contact_note: Mutation[CreateContactNoteInput, ContactNote],
+        update_contact_note: Mutation[UpdateContactNoteInput, ContactNote],
+        delete_contact_note: Mutation[DeleteContactNoteInput, DeletedContactNote],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_contact_ids is None or get_contact is None:
+        if reference.provider != CONNECTOR_ID or list_contact_ids is None or get_contact is None or search_contact_ids is None or create_contact is None or update_contact is None or delete_contact is None or list_contact_notes is None or get_contact_note is None or create_contact_note is None or update_contact_note is None or delete_contact_note is None:
             raise ValueError("Nimble CRM connection provider and operations are required")
         if list_contact_ids.definition().operation != LIST_CONTACT_IDS_DEFINITION.operation:
             raise ValueError("Nimble CRM connection operation identity differs")
         if get_contact.definition().operation != GET_CONTACT_DEFINITION.operation:
             raise ValueError("Nimble CRM connection operation identity differs")
+        if search_contact_ids.definition().operation != SEARCH_CONTACT_IDS_DEFINITION.operation:
+            raise ValueError("Nimble CRM connection operation identity differs")
+        if create_contact.definition().operation != CREATE_CONTACT_DEFINITION.operation:
+            raise ValueError("Nimble CRM connection operation identity differs")
+        if update_contact.definition().operation != UPDATE_CONTACT_DEFINITION.operation:
+            raise ValueError("Nimble CRM connection operation identity differs")
+        if delete_contact.definition().operation != DELETE_CONTACT_DEFINITION.operation:
+            raise ValueError("Nimble CRM connection operation identity differs")
+        if list_contact_notes.definition().operation != LIST_CONTACT_NOTES_DEFINITION.operation:
+            raise ValueError("Nimble CRM connection operation identity differs")
+        if get_contact_note.definition().operation != GET_CONTACT_NOTE_DEFINITION.operation:
+            raise ValueError("Nimble CRM connection operation identity differs")
+        if create_contact_note.definition().operation != CREATE_CONTACT_NOTE_DEFINITION.operation:
+            raise ValueError("Nimble CRM connection operation identity differs")
+        if update_contact_note.definition().operation != UPDATE_CONTACT_NOTE_DEFINITION.operation:
+            raise ValueError("Nimble CRM connection operation identity differs")
+        if delete_contact_note.definition().operation != DELETE_CONTACT_NOTE_DEFINITION.operation:
+            raise ValueError("Nimble CRM connection operation identity differs")
         self.reference = reference
         self._list_contact_ids = list_contact_ids
         self._get_contact = get_contact
+        self._search_contact_ids = search_contact_ids
+        self._create_contact = create_contact
+        self._update_contact = update_contact
+        self._delete_contact = delete_contact
+        self._list_contact_notes = list_contact_notes
+        self._get_contact_note = get_contact_note
+        self._create_contact_note = create_contact_note
+        self._update_contact_note = update_contact_note
+        self._delete_contact_note = delete_contact_note
         self._client = client
 
     def list_contact_ids(self) -> Query[ListContactIDsInput, ContactIDsPage]:
@@ -39,6 +75,33 @@ class Connection:
 
     def get_contact(self) -> Query[GetContactInput, ContactMetadata]:
         return self._get_contact
+
+    def search_contact_ids(self) -> Query[SearchContactIDsInput, ContactIDsPage]:
+        return self._search_contact_ids
+
+    def create_contact(self) -> Mutation[CreateContactInput, ContactMetadata]:
+        return self._create_contact
+
+    def update_contact(self) -> Mutation[UpdateContactInput, ContactMetadata]:
+        return self._update_contact
+
+    def delete_contact(self) -> Mutation[DeleteContactInput, DeletedContact]:
+        return self._delete_contact
+
+    def list_contact_notes(self) -> Query[ListContactNotesInput, ContactNotesPage]:
+        return self._list_contact_notes
+
+    def get_contact_note(self) -> Query[GetContactNoteInput, ContactNote]:
+        return self._get_contact_note
+
+    def create_contact_note(self) -> Mutation[CreateContactNoteInput, ContactNote]:
+        return self._create_contact_note
+
+    def update_contact_note(self) -> Mutation[UpdateContactNoteInput, ContactNote]:
+        return self._update_contact_note
+
+    def delete_contact_note(self) -> Mutation[DeleteContactNoteInput, DeletedContactNote]:
+        return self._delete_contact_note
 
     async def aclose(self) -> None:
         if self._client is not None:
@@ -56,7 +119,7 @@ setattr(Connection, '__module__', 'dex_connectors.nimble.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Nimble CRM client is required")
-    return Connection(reference, client.list_contact_ids(), client.get_contact(), client)
+    return Connection(reference, client.list_contact_ids(), client.get_contact(), client.search_contact_ids(), client.create_contact(), client.update_contact(), client.delete_contact(), client.list_contact_notes(), client.get_contact_note(), client.create_contact_note(), client.update_contact_note(), client.delete_contact_note(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.nimble.connection')
 
@@ -64,9 +127,18 @@ setattr(new_connection, '__module__', 'dex_connectors.nimble.connection')
 def new_connection_with_operations(
     list_contact_ids: Query[ListContactIDsInput, ContactIDsPage],
     get_contact: Query[GetContactInput, ContactMetadata],
+    search_contact_ids: Query[SearchContactIDsInput, ContactIDsPage],
+    create_contact: Mutation[CreateContactInput, ContactMetadata],
+    update_contact: Mutation[UpdateContactInput, ContactMetadata],
+    delete_contact: Mutation[DeleteContactInput, DeletedContact],
+    list_contact_notes: Query[ListContactNotesInput, ContactNotesPage],
+    get_contact_note: Query[GetContactNoteInput, ContactNote],
+    create_contact_note: Mutation[CreateContactNoteInput, ContactNote],
+    update_contact_note: Mutation[UpdateContactNoteInput, ContactNote],
+    delete_contact_note: Mutation[DeleteContactNoteInput, DeletedContactNote],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_contact_ids, get_contact)
+    return Connection(reference, list_contact_ids, get_contact, search_contact_ids, create_contact, update_contact, delete_contact, list_contact_notes, get_contact_note, create_contact_note, update_contact_note, delete_contact_note)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.nimble.connection')
 

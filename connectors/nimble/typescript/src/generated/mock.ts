@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListContactIDsInput, ContactIDsPage, GetContactInput, ContactMetadata } from './models.js';
-import { ListContactIDsInputSchema, ContactIDsPageSchema, GetContactInputSchema, ContactMetadataSchema } from './models.js';
-import { ProviderID, ListContactIDsDefinition, GetContactDefinition } from './definitions.js';
+import type { ListContactIDsInput, ContactIDsPage, GetContactInput, ContactMetadata, SearchContactIDsInput, CreateContactInput, ContactFieldValue, UpdateContactInput, DeleteContactInput, DeletedContact, ListContactNotesInput, ContactNote, ContactNotesPage, GetContactNoteInput, CreateContactNoteInput, UpdateContactNoteInput, DeleteContactNoteInput, DeletedContactNote } from './models.js';
+import { ListContactIDsInputSchema, ContactIDsPageSchema, GetContactInputSchema, ContactMetadataSchema, SearchContactIDsInputSchema, CreateContactInputSchema, ContactFieldValueSchema, UpdateContactInputSchema, DeleteContactInputSchema, DeletedContactSchema, ListContactNotesInputSchema, ContactNoteSchema, ContactNotesPageSchema, GetContactNoteInputSchema, CreateContactNoteInputSchema, UpdateContactNoteInputSchema, DeleteContactNoteInputSchema, DeletedContactNoteSchema } from './models.js';
+import { ProviderID, ListContactIDsDefinition, GetContactDefinition, SearchContactIDsDefinition, CreateContactDefinition, UpdateContactDefinition, DeleteContactDefinition, ListContactNotesDefinition, GetContactNoteDefinition, CreateContactNoteDefinition, UpdateContactNoteDefinition, DeleteContactNoteDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListContactIDsInput in scripted cases. */
@@ -32,6 +32,77 @@ export const emptyContactMetadata: ContactMetadata = ContactMetadataSchema.parse
   "firstName": '',
   "lastName": '',
   "emailAddress": '',
+});
+/** Go zero value for SearchContactIDsInput in scripted cases. */
+export const emptySearchContactIDsInput: SearchContactIDsInput = SearchContactIDsInputSchema.parse({
+  "keyword": '',
+  "page": 0,
+  "perPage": 0,
+});
+/** Go zero value for CreateContactInput in scripted cases. */
+export const emptyCreateContactInput: CreateContactInput = CreateContactInputSchema.parse({
+});
+/** Go zero value for ContactFieldValue in scripted cases. */
+export const emptyContactFieldValue: ContactFieldValue = ContactFieldValueSchema.parse({
+  "value": '',
+});
+/** Go zero value for UpdateContactInput in scripted cases. */
+export const emptyUpdateContactInput: UpdateContactInput = UpdateContactInputSchema.parse({
+  "contactId": '',
+  "fields": {},
+});
+/** Go zero value for DeleteContactInput in scripted cases. */
+export const emptyDeleteContactInput: DeleteContactInput = DeleteContactInputSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for DeletedContact in scripted cases. */
+export const emptyDeletedContact: DeletedContact = DeletedContactSchema.parse({
+  "contactId": '',
+});
+/** Go zero value for ListContactNotesInput in scripted cases. */
+export const emptyListContactNotesInput: ListContactNotesInput = ListContactNotesInputSchema.parse({
+  "contactId": '',
+  "page": 0,
+  "perPage": 0,
+});
+/** Go zero value for ContactNote in scripted cases. */
+export const emptyContactNote: ContactNote = ContactNoteSchema.parse({
+  "id": '',
+  "note": '',
+  "notePreview": '',
+});
+/** Go zero value for ContactNotesPage in scripted cases. */
+export const emptyContactNotesPage: ContactNotesPage = ContactNotesPageSchema.parse({
+  "notes": [],
+  "page": 0,
+  "pages": 0,
+  "perPage": 0,
+  "total": 0,
+});
+/** Go zero value for GetContactNoteInput in scripted cases. */
+export const emptyGetContactNoteInput: GetContactNoteInput = GetContactNoteInputSchema.parse({
+  "noteId": '',
+});
+/** Go zero value for CreateContactNoteInput in scripted cases. */
+export const emptyCreateContactNoteInput: CreateContactNoteInput = CreateContactNoteInputSchema.parse({
+  "contactIds": [],
+  "note": '',
+  "notePreview": '',
+});
+/** Go zero value for UpdateContactNoteInput in scripted cases. */
+export const emptyUpdateContactNoteInput: UpdateContactNoteInput = UpdateContactNoteInputSchema.parse({
+  "noteId": '',
+  "contactIds": [],
+  "note": '',
+  "notePreview": '',
+});
+/** Go zero value for DeleteContactNoteInput in scripted cases. */
+export const emptyDeleteContactNoteInput: DeleteContactNoteInput = DeleteContactNoteInputSchema.parse({
+  "noteId": '',
+});
+/** Go zero value for DeletedContactNote in scripted cases. */
+export const emptyDeletedContactNote: DeletedContactNote = DeletedContactNoteSchema.parse({
+  "noteId": '',
 });
 
 /** Script the listed branch. */
@@ -72,23 +143,229 @@ export function getContactFoundDefault(): Case<ContactMetadata> {
 /** Default getContact scenario. */
 export function getContactDefault(): Case<ContactMetadata> { return getContactFoundDefault(); }
 
+/** Script the listed branch. */
+export function searchContactIDsListed(value: ContactIDsPage, failure?: Failure): Case<ContactIDsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function searchContactIDsProviderRejected(value: ContactIDsPage, failure?: Failure): Case<ContactIDsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function searchContactIDsInvalidResponse(value: ContactIDsPage, failure?: Failure): Case<ContactIDsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function searchContactIDsDefect(value: ContactIDsPage, failure?: Failure): Case<ContactIDsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of searchContactIDs. */
+export function searchContactIDsRetry(failure: Failure, retryAfterMs = 0): Case<ContactIDsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for searchContactIDs. */
+export function searchContactIDsListedDefault(): Case<ContactIDsPage> {
+  const value = ContactIDsPageSchema.parse({"ids":["5049fb849b85f669e40000dc"],"page":1,"pages":1,"perPage":20,"total":1});
+  return branchCase("listed", value);
+}
+/** Default searchContactIDs scenario. */
+export function searchContactIDsDefault(): Case<ContactIDsPage> { return searchContactIDsListedDefault(); }
+
+/** Script the created branch. */
+export function createContactCreated(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createContactProviderRejected(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createContactDefect(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createContact. */
+export function createContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactMetadata> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createContact attempt. */
+export function createContactUncertain(value: ContactMetadata, failure: Failure): Case<ContactMetadata> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createContact. */
+export function createContactCreatedDefault(): Case<ContactMetadata> {
+  const value = ContactMetadataSchema.parse({"emailAddress":"ada@example.com","firstName":"Ada","id":"5049fb849b85f669e40000dc","lastName":"Lovelace"});
+  return branchCase("created", value);
+}
+/** Default createContact scenario. */
+export function createContactDefault(): Case<ContactMetadata> { return createContactCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateContactUpdated(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateContactNotFound(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateContactProviderRejected(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateContactInvalidResponse(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateContactDefect(value: ContactMetadata, failure?: Failure): Case<ContactMetadata> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateContact. */
+export function updateContactRetry(failure: Failure, retryAfterMs = 0): Case<ContactMetadata> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateContact. */
+export function updateContactUpdatedDefault(): Case<ContactMetadata> {
+  const value = ContactMetadataSchema.parse({"emailAddress":"ada@example.com","firstName":"Ada","id":"5049fb849b85f669e40000dc","lastName":"Lovelace"});
+  return branchCase("updated", value);
+}
+/** Default updateContact scenario. */
+export function updateContactDefault(): Case<ContactMetadata> { return updateContactUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteContactDeleted(value: DeletedContact, failure?: Failure): Case<DeletedContact> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteContactNotFound(value: DeletedContact, failure?: Failure): Case<DeletedContact> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteContactProviderRejected(value: DeletedContact, failure?: Failure): Case<DeletedContact> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteContactDefect(value: DeletedContact, failure?: Failure): Case<DeletedContact> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteContact. */
+export function deleteContactRetry(failure: Failure, retryAfterMs = 0): Case<DeletedContact> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteContact. */
+export function deleteContactDeletedDefault(): Case<DeletedContact> {
+  const value = DeletedContactSchema.parse({"contactId":"5049fb849b85f669e40000dc"});
+  return branchCase("deleted", value);
+}
+/** Default deleteContact scenario. */
+export function deleteContactDefault(): Case<DeletedContact> { return deleteContactDeletedDefault(); }
+
+/** Script the listed branch. */
+export function listContactNotesListed(value: ContactNotesPage, failure?: Failure): Case<ContactNotesPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listContactNotesNotFound(value: ContactNotesPage, failure?: Failure): Case<ContactNotesPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listContactNotesProviderRejected(value: ContactNotesPage, failure?: Failure): Case<ContactNotesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listContactNotesInvalidResponse(value: ContactNotesPage, failure?: Failure): Case<ContactNotesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listContactNotesDefect(value: ContactNotesPage, failure?: Failure): Case<ContactNotesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listContactNotes. */
+export function listContactNotesRetry(failure: Failure, retryAfterMs = 0): Case<ContactNotesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listContactNotes. */
+export function listContactNotesListedDefault(): Case<ContactNotesPage> {
+  const value = ContactNotesPageSchema.parse({"notes":[{"id":"5049fb849b85f669e40000dd","note":"Call next week","notePreview":"Call next week"}],"page":1,"pages":1,"perPage":20,"total":1});
+  return branchCase("listed", value);
+}
+/** Default listContactNotes scenario. */
+export function listContactNotesDefault(): Case<ContactNotesPage> { return listContactNotesListedDefault(); }
+
+/** Script the found branch. */
+export function getContactNoteFound(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getContactNoteNotFound(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getContactNoteProviderRejected(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getContactNoteInvalidResponse(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getContactNoteDefect(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getContactNote. */
+export function getContactNoteRetry(failure: Failure, retryAfterMs = 0): Case<ContactNote> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getContactNote. */
+export function getContactNoteFoundDefault(): Case<ContactNote> {
+  const value = ContactNoteSchema.parse({"id":"5049fb849b85f669e40000dd","note":"Call next week","notePreview":"Call next week"});
+  return branchCase("found", value);
+}
+/** Default getContactNote scenario. */
+export function getContactNoteDefault(): Case<ContactNote> { return getContactNoteFoundDefault(); }
+
+/** Script the created branch. */
+export function createContactNoteCreated(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createContactNoteProviderRejected(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createContactNoteDefect(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createContactNote. */
+export function createContactNoteRetry(failure: Failure, retryAfterMs = 0): Case<ContactNote> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createContactNote attempt. */
+export function createContactNoteUncertain(value: ContactNote, failure: Failure): Case<ContactNote> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createContactNote. */
+export function createContactNoteCreatedDefault(): Case<ContactNote> {
+  const value = ContactNoteSchema.parse({"id":"5049fb849b85f669e40000dd","note":"Call next week","notePreview":"Call next week"});
+  return branchCase("created", value);
+}
+/** Default createContactNote scenario. */
+export function createContactNoteDefault(): Case<ContactNote> { return createContactNoteCreatedDefault(); }
+
+/** Script the updated branch. */
+export function updateContactNoteUpdated(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateContactNoteNotFound(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateContactNoteProviderRejected(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateContactNoteInvalidResponse(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateContactNoteDefect(value: ContactNote, failure?: Failure): Case<ContactNote> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateContactNote. */
+export function updateContactNoteRetry(failure: Failure, retryAfterMs = 0): Case<ContactNote> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateContactNote. */
+export function updateContactNoteUpdatedDefault(): Case<ContactNote> {
+  const value = ContactNoteSchema.parse({"id":"5049fb849b85f669e40000dd","note":"Call next week","notePreview":"Call next week"});
+  return branchCase("updated", value);
+}
+/** Default updateContactNote scenario. */
+export function updateContactNoteDefault(): Case<ContactNote> { return updateContactNoteUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteContactNoteDeleted(value: DeletedContactNote, failure?: Failure): Case<DeletedContactNote> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteContactNoteNotFound(value: DeletedContactNote, failure?: Failure): Case<DeletedContactNote> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteContactNoteProviderRejected(value: DeletedContactNote, failure?: Failure): Case<DeletedContactNote> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteContactNoteDefect(value: DeletedContactNote, failure?: Failure): Case<DeletedContactNote> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteContactNote. */
+export function deleteContactNoteRetry(failure: Failure, retryAfterMs = 0): Case<DeletedContactNote> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteContactNote. */
+export function deleteContactNoteDeletedDefault(): Case<DeletedContactNote> {
+  const value = DeletedContactNoteSchema.parse({"noteId":"5049fb849b85f669e40000dd"});
+  return branchCase("deleted", value);
+}
+/** Default deleteContactNote scenario. */
+export function deleteContactNoteDefault(): Case<DeletedContactNote> { return deleteContactNoteDeletedDefault(); }
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #listContactIDs: MockQuery<ListContactIDsInput, ContactIDsPage>;
   readonly #getContact: MockQuery<GetContactInput, ContactMetadata>;
+  readonly #searchContactIDs: MockQuery<SearchContactIDsInput, ContactIDsPage>;
+  readonly #createContact: MockMutation<CreateContactInput, ContactMetadata>;
+  readonly #updateContact: MockMutation<UpdateContactInput, ContactMetadata>;
+  readonly #deleteContact: MockMutation<DeleteContactInput, DeletedContact>;
+  readonly #listContactNotes: MockQuery<ListContactNotesInput, ContactNotesPage>;
+  readonly #getContactNote: MockQuery<GetContactNoteInput, ContactNote>;
+  readonly #createContactNote: MockMutation<CreateContactNoteInput, ContactNote>;
+  readonly #updateContactNote: MockMutation<UpdateContactNoteInput, ContactNote>;
+  readonly #deleteContactNote: MockMutation<DeleteContactNoteInput, DeletedContactNote>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
     this.#listContactIDs = newQuery<ListContactIDsInput, ContactIDsPage>(ListContactIDsDefinition).default(listContactIDsDefault());
     this.#getContact = newQuery<GetContactInput, ContactMetadata>(GetContactDefinition).default(getContactDefault());
+    this.#searchContactIDs = newQuery<SearchContactIDsInput, ContactIDsPage>(SearchContactIDsDefinition).default(searchContactIDsDefault());
+    this.#createContact = newMutation<CreateContactInput, ContactMetadata>(CreateContactDefinition).default(createContactDefault());
+    this.#updateContact = newMutation<UpdateContactInput, ContactMetadata>(UpdateContactDefinition).default(updateContactDefault());
+    this.#deleteContact = newMutation<DeleteContactInput, DeletedContact>(DeleteContactDefinition).default(deleteContactDefault());
+    this.#listContactNotes = newQuery<ListContactNotesInput, ContactNotesPage>(ListContactNotesDefinition).default(listContactNotesDefault());
+    this.#getContactNote = newQuery<GetContactNoteInput, ContactNote>(GetContactNoteDefinition).default(getContactNoteDefault());
+    this.#createContactNote = newMutation<CreateContactNoteInput, ContactNote>(CreateContactNoteDefinition).default(createContactNoteDefault());
+    this.#updateContactNote = newMutation<UpdateContactNoteInput, ContactNote>(UpdateContactNoteDefinition).default(updateContactNoteDefault());
+    this.#deleteContactNote = newMutation<DeleteContactNoteInput, DeletedContactNote>(DeleteContactNoteDefinition).default(deleteContactNoteDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
   listContactIDs(): MockQuery<ListContactIDsInput, ContactIDsPage> { return this.#listContactIDs; }
   getContact(): MockQuery<GetContactInput, ContactMetadata> { return this.#getContact; }
+  searchContactIDs(): MockQuery<SearchContactIDsInput, ContactIDsPage> { return this.#searchContactIDs; }
+  createContact(): MockMutation<CreateContactInput, ContactMetadata> { return this.#createContact; }
+  updateContact(): MockMutation<UpdateContactInput, ContactMetadata> { return this.#updateContact; }
+  deleteContact(): MockMutation<DeleteContactInput, DeletedContact> { return this.#deleteContact; }
+  listContactNotes(): MockQuery<ListContactNotesInput, ContactNotesPage> { return this.#listContactNotes; }
+  getContactNote(): MockQuery<GetContactNoteInput, ContactNote> { return this.#getContactNote; }
+  createContactNote(): MockMutation<CreateContactNoteInput, ContactNote> { return this.#createContactNote; }
+  updateContactNote(): MockMutation<UpdateContactNoteInput, ContactNote> { return this.#updateContactNote; }
+  deleteContactNote(): MockMutation<DeleteContactNoteInput, DeletedContactNote> { return this.#deleteContactNote; }
   assertNoFailures(): void {
     this.#listContactIDs.assertNoFailures();
     this.#getContact.assertNoFailures();
+    this.#searchContactIDs.assertNoFailures();
+    this.#createContact.assertNoFailures();
+    this.#updateContact.assertNoFailures();
+    this.#deleteContact.assertNoFailures();
+    this.#listContactNotes.assertNoFailures();
+    this.#getContactNote.assertNoFailures();
+    this.#createContactNote.assertNoFailures();
+    this.#updateContactNote.assertNoFailures();
+    this.#deleteContactNote.assertNoFailures();
   }
 }
