@@ -14,10 +14,26 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
+OPERATIONS = {
+    "getChecklist",
+    "getChecklistItem",
+    "getComment",
+    "getProject",
+    "getSection",
+    "getTask",
+    "listChecklistItems",
+    "listComments",
+    "listProjectLabels",
+    "listProjects",
+    "listSections",
+    "listTaskChecklists",
+    "listTaskLabels",
+    "listTasks",
+}
 SCENARIOS = [
     scenario
     for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/meistertask/scenarios.json")
-    if scenario["operation"] == "getTask"
+    if scenario["operation"] in OPERATIONS
 ]
 CONNECTION = sdk.ConnectionRef("meistertask", "meistertask")
 TEST_CREDENTIALS = meistertask.Credentials(sdk.SecretString("sample-meistertask-api-token"))

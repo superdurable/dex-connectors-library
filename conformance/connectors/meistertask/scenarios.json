@@ -59,6 +59,114 @@
       "operation": "listTasks"
     },
     {
+      "callId": "11111111-1111-4111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "null",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tasks",
+          "query": {
+            "items": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ],
+            "status": [
+              "open"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "page": 2,
+          "tasks": []
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "items": 10,
+        "page": 2,
+        "status": "open"
+      },
+      "name": "listTasks-nullPage",
+      "operation": "listTasks"
+    },
+    {
+      "callId": "11111111-1111-4111-8111-111111111111",
+      "exchanges": [
+        {
+          "body": "[{\"id\":9223372036854775807,\"name\":\"Task\",\"status\":9223372036854775807}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/tasks",
+          "query": {
+            "items": [
+              "10"
+            ],
+            "page": [
+              "2"
+            ],
+            "status": [
+              "open"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "page": 2,
+          "tasks": [
+            {
+              "id": "9223372036854775807",
+              "name": "Task",
+              "status": "9223372036854775807"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "items": 10,
+        "page": 2,
+        "status": "open"
+      },
+      "name": "listTasks-preservesInt64Metadata",
+      "operation": "listTasks"
+    },
+    {
       "callId": "11111111-1111-4111-8111-111111111112",
       "exchanges": [
         {
@@ -1471,6 +1579,29 @@
     },
     {
       "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "page": 0,
+          "projects": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "items": 10,
+        "page": -1,
+        "status": "all"
+      },
+      "name": "listProjects-defect",
+      "operation": "listProjects"
+    },
+    {
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
       "exchanges": [
         {
           "body": "{}",
@@ -1747,6 +1878,28 @@
         "projectId": "123"
       },
       "name": "getProject-success",
+      "operation": "getProject"
+    },
+    {
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectId": "0"
+      },
+      "name": "getProject-defect",
       "operation": "getProject"
     },
     {
@@ -2736,6 +2889,29 @@
     },
     {
       "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "page": 0,
+          "sections": []
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "items": 10,
+        "page": -1,
+        "status": "all"
+      },
+      "name": "listSections-defect",
+      "operation": "listSections"
+    },
+    {
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
       "exchanges": [
         {
           "body": "{}",
@@ -3013,6 +3189,29 @@
         "sectionId": "72"
       },
       "name": "getSection-success",
+      "operation": "getSection"
+    },
+    {
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "projectId": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "sectionId": "0"
+      },
+      "name": "getSection-defect",
       "operation": "getSection"
     },
     {
@@ -3985,6 +4184,29 @@
     },
     {
       "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "comments": [],
+          "page": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "items": 10,
+        "page": -1,
+        "taskId": "15"
+      },
+      "name": "listComments-defect",
+      "operation": "listComments"
+    },
+    {
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
       "exchanges": [
         {
           "body": "{}",
@@ -4246,6 +4468,28 @@
         "commentId": "2"
       },
       "name": "getComment-success",
+      "operation": "getComment"
+    },
+    {
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "personId": "",
+          "taskId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "commentId": "0"
+      },
+      "name": "getComment-defect",
       "operation": "getComment"
     },
     {
@@ -5089,6 +5333,27 @@
     },
     {
       "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "labels": [],
+          "projectId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectId": "0"
+      },
+      "name": "listProjectLabels-defect",
+      "operation": "listProjectLabels"
+    },
+    {
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
       "exchanges": [
         {
           "body": "{}",
@@ -5305,6 +5570,27 @@
         "taskId": "15"
       },
       "name": "listTaskLabels-success",
+      "operation": "listTaskLabels"
+    },
+    {
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "labels": [],
+          "taskId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "taskId": "0"
+      },
+      "name": "listTaskLabels-defect",
       "operation": "listTaskLabels"
     },
     {
@@ -6117,6 +6403,29 @@
     },
     {
       "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "checklists": [],
+          "page": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "items": 10,
+        "page": -1,
+        "taskId": "15"
+      },
+      "name": "listTaskChecklists-defect",
+      "operation": "listTaskChecklists"
+    },
+    {
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
       "exchanges": [
         {
           "body": "{}",
@@ -6378,6 +6687,28 @@
         "checklistId": "20"
       },
       "name": "getChecklist-success",
+      "operation": "getChecklist"
+    },
+    {
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": "",
+          "name": "",
+          "taskId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "checklistId": "0"
+      },
+      "name": "getChecklist-defect",
       "operation": "getChecklist"
     },
     {
@@ -7541,6 +7872,122 @@
       "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
       "exchanges": [
         {
+          "body": "[{\"id\":27,\"checklist_id\":21,\"name\":\"Step One\",\"status\":1}]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/checklists/20/checklist_items",
+          "query": {
+            "items": [
+              "10"
+            ],
+            "page": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "page": 0
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "checklistId": "20",
+        "items": 10,
+        "page": 1
+      },
+      "name": "listChecklistItems-mismatchedParent",
+      "operation": "listChecklistItems"
+    },
+    {
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [
+        {
+          "body": "[]",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/checklists/20/checklist_items",
+          "query": {
+            "page": [
+              "1"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-meistertask-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [],
+          "page": 1
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "checklistId": "20",
+        "items": 0,
+        "page": 0
+      },
+      "name": "listChecklistItems-defaultPage",
+      "operation": "listChecklistItems"
+    },
+    {
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "items": [],
+          "page": 0
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "checklistId": "20",
+        "items": 10,
+        "page": -1
+      },
+      "name": "listChecklistItems-defect",
+      "operation": "listChecklistItems"
+    },
+    {
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [
+        {
           "body": "{}",
           "headers": {},
           "keyMode": "absent",
@@ -7801,6 +8248,29 @@
         "checklistItemId": "27"
       },
       "name": "getChecklistItem-success",
+      "operation": "getChecklistItem"
+    },
+    {
+      "callId": "ea9b3b96-4f72-5973-94c6-0a46705a691d",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "checklistId": "",
+          "id": "",
+          "name": "",
+          "status": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "checklistItemId": "0"
+      },
+      "name": "getChecklistItem-defect",
       "operation": "getChecklistItem"
     },
     {

@@ -4,11 +4,37 @@
 
 import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetTaskInput, TaskSummary } from './models.js';
+import type { ListChecklistItemsInput, ChecklistItemsPage, GetChecklistItemInput, ChecklistItemSummary, ListTaskChecklistsInput, TaskChecklistsPage, GetChecklistInput, ChecklistSummary, ListProjectLabelsInput, ProjectLabels, ListTaskLabelsInput, TaskLabels, ListCommentsInput, CommentsPage, GetCommentInput, CommentSummary, ListSectionsInput, SectionsPage, GetSectionInput, SectionSummary, ListProjectsInput, ProjectsPage, GetProjectInput, ProjectSummary, ListTasksInput, TasksPage, GetTaskInput, TaskSummary } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listChecklistItems through this connection. */
+  listChecklistItems(): Query<ListChecklistItemsInput, ChecklistItemsPage>;
+  /** Invoke getChecklistItem through this connection. */
+  getChecklistItem(): Query<GetChecklistItemInput, ChecklistItemSummary>;
+  /** Invoke listTaskChecklists through this connection. */
+  listTaskChecklists(): Query<ListTaskChecklistsInput, TaskChecklistsPage>;
+  /** Invoke getChecklist through this connection. */
+  getChecklist(): Query<GetChecklistInput, ChecklistSummary>;
+  /** Invoke listProjectLabels through this connection. */
+  listProjectLabels(): Query<ListProjectLabelsInput, ProjectLabels>;
+  /** Invoke listTaskLabels through this connection. */
+  listTaskLabels(): Query<ListTaskLabelsInput, TaskLabels>;
+  /** Invoke listComments through this connection. */
+  listComments(): Query<ListCommentsInput, CommentsPage>;
+  /** Invoke getComment through this connection. */
+  getComment(): Query<GetCommentInput, CommentSummary>;
+  /** Invoke listSections through this connection. */
+  listSections(): Query<ListSectionsInput, SectionsPage>;
+  /** Invoke getSection through this connection. */
+  getSection(): Query<GetSectionInput, SectionSummary>;
+  /** Invoke listProjects through this connection. */
+  listProjects(): Query<ListProjectsInput, ProjectsPage>;
+  /** Invoke getProject through this connection. */
+  getProject(): Query<GetProjectInput, ProjectSummary>;
+  /** Invoke listTasks through this connection. */
+  listTasks(): Query<ListTasksInput, TasksPage>;
   /** Invoke getTask through this connection. */
   getTask(): Query<GetTaskInput, TaskSummary>;
 }

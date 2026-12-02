@@ -16,12 +16,226 @@ from dex_connectors.sdk import (
 
 CONNECTOR_ID = "meistertask"
 PROVIDER = "meistertask"
+LIST_CHECKLIST_ITEMS_OPERATION_ID = "listChecklistItems"
+GET_CHECKLIST_ITEM_OPERATION_ID = "getChecklistItem"
+LIST_TASK_CHECKLISTS_OPERATION_ID = "listTaskChecklists"
+GET_CHECKLIST_OPERATION_ID = "getChecklist"
+LIST_PROJECT_LABELS_OPERATION_ID = "listProjectLabels"
+LIST_TASK_LABELS_OPERATION_ID = "listTaskLabels"
+LIST_COMMENTS_OPERATION_ID = "listComments"
+GET_COMMENT_OPERATION_ID = "getComment"
+LIST_SECTIONS_OPERATION_ID = "listSections"
+GET_SECTION_OPERATION_ID = "getSection"
+LIST_PROJECTS_OPERATION_ID = "listProjects"
+GET_PROJECT_OPERATION_ID = "getProject"
+LIST_TASKS_OPERATION_ID = "listTasks"
 GET_TASK_OPERATION_ID = "getTask"
 DEFECT = "defect"
 FOUND = "found"
 INVALID_RESPONSE = "invalidResponse"
+LISTED = "listed"
 NOT_FOUND = "notFound"
 PROVIDER_REJECTED = "providerRejected"
+
+LIST_CHECKLIST_ITEMS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_CHECKLIST_ITEMS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "MeisterTask returned the checklist item outcome.", False),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_CHECKLIST_ITEM_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_CHECKLIST_ITEM_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "MeisterTask returned the checklist item outcome.", False),
+        BranchDefinition(NOT_FOUND, "MeisterTask did not expose the item.", True),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_TASK_CHECKLISTS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_TASK_CHECKLISTS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "MeisterTask returned the checklist outcome.", False),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_CHECKLIST_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_CHECKLIST_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "MeisterTask returned the checklist outcome.", False),
+        BranchDefinition(NOT_FOUND, "MeisterTask did not expose the checklist.", True),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_PROJECT_LABELS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_PROJECT_LABELS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "MeisterTask returned the label outcome.", False),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_TASK_LABELS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_TASK_LABELS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "MeisterTask returned the label outcome.", False),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_COMMENTS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_COMMENTS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "MeisterTask returned the comment outcome.", False),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_COMMENT_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_COMMENT_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "MeisterTask returned the comment outcome.", False),
+        BranchDefinition(NOT_FOUND, "MeisterTask did not expose the comment.", True),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_SECTIONS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_SECTIONS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "MeisterTask returned the section.", False),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_SECTION_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_SECTION_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "MeisterTask returned the section.", False),
+        BranchDefinition(NOT_FOUND, "MeisterTask did not expose the section.", True),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_PROJECTS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_PROJECTS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "MeisterTask returned the projects.", False),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+GET_PROJECT_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, GET_PROJECT_OPERATION_ID),
+    (
+        BranchDefinition(FOUND, "MeisterTask returned the project.", False),
+        BranchDefinition(NOT_FOUND, "MeisterTask did not expose the project.", True),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the request.", True),
+        BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
+
+LIST_TASKS_DEFINITION = QueryDefinition(
+    OperationRef(CONNECTOR_ID, LIST_TASKS_OPERATION_ID),
+    (
+        BranchDefinition(LISTED, "MeisterTask returned a page of tasks.", False),
+        BranchDefinition(PROVIDER_REJECTED, "MeisterTask conclusively rejected the list request.", True),
+        BranchDefinition(INVALID_RESPONSE, "MeisterTask returned malformed or oversized JSON.", True),
+        BranchDefinition(DEFECT, "Local input or connection credentials are invalid.", True),
+    ),
+    StepDefaults(
+        timedelta(seconds=30),
+        2,
+        execute_retry=default_connector_step_execute_retry_policy(),
+    ),
+)
 
 GET_TASK_DEFINITION = QueryDefinition(
     OperationRef(CONNECTOR_ID, GET_TASK_OPERATION_ID),

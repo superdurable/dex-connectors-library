@@ -4,14 +4,153 @@
 
 import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetTaskInput, TaskSummary } from './models.js';
-import { GetTaskInputSchema, TaskSummarySchema } from './models.js';
-import { ProviderID, GetTaskDefinition } from './definitions.js';
+import type { ListChecklistItemsInput, ChecklistItemSummary, ChecklistItemsPage, GetChecklistItemInput, ListTaskChecklistsInput, ChecklistSummary, TaskChecklistsPage, GetChecklistInput, ListProjectLabelsInput, ProjectLabelSummary, ProjectLabels, ListTaskLabelsInput, TaskLabelSummary, TaskLabels, ListCommentsInput, CommentSummary, CommentsPage, GetCommentInput, ListSectionsInput, SectionSummary, SectionsPage, GetSectionInput, ListProjectsInput, ProjectSummary, ProjectsPage, GetProjectInput, ListTasksInput, TaskSummary, TasksPage, GetTaskInput } from './models.js';
+import { ListChecklistItemsInputSchema, ChecklistItemSummarySchema, ChecklistItemsPageSchema, GetChecklistItemInputSchema, ListTaskChecklistsInputSchema, ChecklistSummarySchema, TaskChecklistsPageSchema, GetChecklistInputSchema, ListProjectLabelsInputSchema, ProjectLabelSummarySchema, ProjectLabelsSchema, ListTaskLabelsInputSchema, TaskLabelSummarySchema, TaskLabelsSchema, ListCommentsInputSchema, CommentSummarySchema, CommentsPageSchema, GetCommentInputSchema, ListSectionsInputSchema, SectionSummarySchema, SectionsPageSchema, GetSectionInputSchema, ListProjectsInputSchema, ProjectSummarySchema, ProjectsPageSchema, GetProjectInputSchema, ListTasksInputSchema, TaskSummarySchema, TasksPageSchema, GetTaskInputSchema } from './models.js';
+import { ProviderID, ListChecklistItemsDefinition, GetChecklistItemDefinition, ListTaskChecklistsDefinition, GetChecklistDefinition, ListProjectLabelsDefinition, ListTaskLabelsDefinition, ListCommentsDefinition, GetCommentDefinition, ListSectionsDefinition, GetSectionDefinition, ListProjectsDefinition, GetProjectDefinition, ListTasksDefinition, GetTaskDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetTaskInput in scripted cases. */
-export const emptyGetTaskInput: GetTaskInput = GetTaskInputSchema.parse({
+/** Go zero value for ListChecklistItemsInput in scripted cases. */
+export const emptyListChecklistItemsInput: ListChecklistItemsInput = ListChecklistItemsInputSchema.parse({
+  "checklistId": '',
+  "page": 0,
+  "items": 0,
+});
+/** Go zero value for ChecklistItemSummary in scripted cases. */
+export const emptyChecklistItemSummary: ChecklistItemSummary = ChecklistItemSummarySchema.parse({
+  "id": '',
+  "checklistId": '',
+  "name": '',
+  "status": '',
+});
+/** Go zero value for ChecklistItemsPage in scripted cases. */
+export const emptyChecklistItemsPage: ChecklistItemsPage = ChecklistItemsPageSchema.parse({
+  "items": [],
+  "page": 0,
+});
+/** Go zero value for GetChecklistItemInput in scripted cases. */
+export const emptyGetChecklistItemInput: GetChecklistItemInput = GetChecklistItemInputSchema.parse({
+  "checklistItemId": '',
+});
+/** Go zero value for ListTaskChecklistsInput in scripted cases. */
+export const emptyListTaskChecklistsInput: ListTaskChecklistsInput = ListTaskChecklistsInputSchema.parse({
   "taskId": '',
+  "page": 0,
+  "items": 0,
+});
+/** Go zero value for ChecklistSummary in scripted cases. */
+export const emptyChecklistSummary: ChecklistSummary = ChecklistSummarySchema.parse({
+  "id": '',
+  "taskId": '',
+  "name": '',
+});
+/** Go zero value for TaskChecklistsPage in scripted cases. */
+export const emptyTaskChecklistsPage: TaskChecklistsPage = TaskChecklistsPageSchema.parse({
+  "checklists": [],
+  "page": 0,
+});
+/** Go zero value for GetChecklistInput in scripted cases. */
+export const emptyGetChecklistInput: GetChecklistInput = GetChecklistInputSchema.parse({
+  "checklistId": '',
+});
+/** Go zero value for ListProjectLabelsInput in scripted cases. */
+export const emptyListProjectLabelsInput: ListProjectLabelsInput = ListProjectLabelsInputSchema.parse({
+  "projectId": '',
+});
+/** Go zero value for ProjectLabelSummary in scripted cases. */
+export const emptyProjectLabelSummary: ProjectLabelSummary = ProjectLabelSummarySchema.parse({
+  "id": '',
+  "projectId": '',
+  "name": '',
+});
+/** Go zero value for ProjectLabels in scripted cases. */
+export const emptyProjectLabels: ProjectLabels = ProjectLabelsSchema.parse({
+  "labels": [],
+  "projectId": '',
+});
+/** Go zero value for ListTaskLabelsInput in scripted cases. */
+export const emptyListTaskLabelsInput: ListTaskLabelsInput = ListTaskLabelsInputSchema.parse({
+  "taskId": '',
+});
+/** Go zero value for TaskLabelSummary in scripted cases. */
+export const emptyTaskLabelSummary: TaskLabelSummary = TaskLabelSummarySchema.parse({
+  "id": '',
+  "taskId": '',
+  "labelId": '',
+});
+/** Go zero value for TaskLabels in scripted cases. */
+export const emptyTaskLabels: TaskLabels = TaskLabelsSchema.parse({
+  "labels": [],
+  "taskId": '',
+});
+/** Go zero value for ListCommentsInput in scripted cases. */
+export const emptyListCommentsInput: ListCommentsInput = ListCommentsInputSchema.parse({
+  "taskId": '',
+  "page": 0,
+  "items": 0,
+});
+/** Go zero value for CommentSummary in scripted cases. */
+export const emptyCommentSummary: CommentSummary = CommentSummarySchema.parse({
+  "id": '',
+  "taskId": '',
+  "personId": '',
+});
+/** Go zero value for CommentsPage in scripted cases. */
+export const emptyCommentsPage: CommentsPage = CommentsPageSchema.parse({
+  "comments": [],
+  "page": 0,
+});
+/** Go zero value for GetCommentInput in scripted cases. */
+export const emptyGetCommentInput: GetCommentInput = GetCommentInputSchema.parse({
+  "commentId": '',
+});
+/** Go zero value for ListSectionsInput in scripted cases. */
+export const emptyListSectionsInput: ListSectionsInput = ListSectionsInputSchema.parse({
+  "page": 0,
+  "items": 0,
+  "status": '',
+});
+/** Go zero value for SectionSummary in scripted cases. */
+export const emptySectionSummary: SectionSummary = SectionSummarySchema.parse({
+  "id": '',
+  "name": '',
+  "status": '',
+  "projectId": '',
+});
+/** Go zero value for SectionsPage in scripted cases. */
+export const emptySectionsPage: SectionsPage = SectionsPageSchema.parse({
+  "sections": [],
+  "page": 0,
+});
+/** Go zero value for GetSectionInput in scripted cases. */
+export const emptyGetSectionInput: GetSectionInput = GetSectionInputSchema.parse({
+  "sectionId": '',
+});
+/** Go zero value for ListProjectsInput in scripted cases. */
+export const emptyListProjectsInput: ListProjectsInput = ListProjectsInputSchema.parse({
+  "page": 0,
+  "items": 0,
+  "status": '',
+});
+/** Go zero value for ProjectSummary in scripted cases. */
+export const emptyProjectSummary: ProjectSummary = ProjectSummarySchema.parse({
+  "id": '',
+  "name": '',
+  "status": '',
+});
+/** Go zero value for ProjectsPage in scripted cases. */
+export const emptyProjectsPage: ProjectsPage = ProjectsPageSchema.parse({
+  "projects": [],
+  "page": 0,
+});
+/** Go zero value for GetProjectInput in scripted cases. */
+export const emptyGetProjectInput: GetProjectInput = GetProjectInputSchema.parse({
+  "projectId": '',
+});
+/** Go zero value for ListTasksInput in scripted cases. */
+export const emptyListTasksInput: ListTasksInput = ListTasksInputSchema.parse({
+  "page": 0,
+  "items": 0,
+  "status": '',
 });
 /** Go zero value for TaskSummary in scripted cases. */
 export const emptyTaskSummary: TaskSummary = TaskSummarySchema.parse({
@@ -19,6 +158,259 @@ export const emptyTaskSummary: TaskSummary = TaskSummarySchema.parse({
   "name": '',
   "status": '',
 });
+/** Go zero value for TasksPage in scripted cases. */
+export const emptyTasksPage: TasksPage = TasksPageSchema.parse({
+  "tasks": [],
+  "page": 0,
+});
+/** Go zero value for GetTaskInput in scripted cases. */
+export const emptyGetTaskInput: GetTaskInput = GetTaskInputSchema.parse({
+  "taskId": '',
+});
+
+/** Script the listed branch. */
+export function listChecklistItemsListed(value: ChecklistItemsPage, failure?: Failure): Case<ChecklistItemsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listChecklistItemsProviderRejected(value: ChecklistItemsPage, failure?: Failure): Case<ChecklistItemsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listChecklistItemsInvalidResponse(value: ChecklistItemsPage, failure?: Failure): Case<ChecklistItemsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listChecklistItemsDefect(value: ChecklistItemsPage, failure?: Failure): Case<ChecklistItemsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listChecklistItems. */
+export function listChecklistItemsRetry(failure: Failure, retryAfterMs = 0): Case<ChecklistItemsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listChecklistItems. */
+export function listChecklistItemsListedDefault(): Case<ChecklistItemsPage> {
+  const value = ChecklistItemsPageSchema.parse({"items":[{"checklistId":"20","id":"27","name":"Step One","status":"1"}],"page":1});
+  return branchCase("listed", value);
+}
+/** Default listChecklistItems scenario. */
+export function listChecklistItemsDefault(): Case<ChecklistItemsPage> { return listChecklistItemsListedDefault(); }
+
+/** Script the found branch. */
+export function getChecklistItemFound(value: ChecklistItemSummary, failure?: Failure): Case<ChecklistItemSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getChecklistItemNotFound(value: ChecklistItemSummary, failure?: Failure): Case<ChecklistItemSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getChecklistItemProviderRejected(value: ChecklistItemSummary, failure?: Failure): Case<ChecklistItemSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getChecklistItemInvalidResponse(value: ChecklistItemSummary, failure?: Failure): Case<ChecklistItemSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getChecklistItemDefect(value: ChecklistItemSummary, failure?: Failure): Case<ChecklistItemSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getChecklistItem. */
+export function getChecklistItemRetry(failure: Failure, retryAfterMs = 0): Case<ChecklistItemSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getChecklistItem. */
+export function getChecklistItemFoundDefault(): Case<ChecklistItemSummary> {
+  const value = ChecklistItemSummarySchema.parse({"checklistId":"20","id":"27","name":"Step One","status":"1"});
+  return branchCase("found", value);
+}
+/** Default getChecklistItem scenario. */
+export function getChecklistItemDefault(): Case<ChecklistItemSummary> { return getChecklistItemFoundDefault(); }
+
+/** Script the listed branch. */
+export function listTaskChecklistsListed(value: TaskChecklistsPage, failure?: Failure): Case<TaskChecklistsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTaskChecklistsProviderRejected(value: TaskChecklistsPage, failure?: Failure): Case<TaskChecklistsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTaskChecklistsInvalidResponse(value: TaskChecklistsPage, failure?: Failure): Case<TaskChecklistsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTaskChecklistsDefect(value: TaskChecklistsPage, failure?: Failure): Case<TaskChecklistsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTaskChecklists. */
+export function listTaskChecklistsRetry(failure: Failure, retryAfterMs = 0): Case<TaskChecklistsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTaskChecklists. */
+export function listTaskChecklistsListedDefault(): Case<TaskChecklistsPage> {
+  const value = TaskChecklistsPageSchema.parse({"checklists":[{"id":"20","name":"Steps","taskId":"15"}],"page":1});
+  return branchCase("listed", value);
+}
+/** Default listTaskChecklists scenario. */
+export function listTaskChecklistsDefault(): Case<TaskChecklistsPage> { return listTaskChecklistsListedDefault(); }
+
+/** Script the found branch. */
+export function getChecklistFound(value: ChecklistSummary, failure?: Failure): Case<ChecklistSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getChecklistNotFound(value: ChecklistSummary, failure?: Failure): Case<ChecklistSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getChecklistProviderRejected(value: ChecklistSummary, failure?: Failure): Case<ChecklistSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getChecklistInvalidResponse(value: ChecklistSummary, failure?: Failure): Case<ChecklistSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getChecklistDefect(value: ChecklistSummary, failure?: Failure): Case<ChecklistSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getChecklist. */
+export function getChecklistRetry(failure: Failure, retryAfterMs = 0): Case<ChecklistSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getChecklist. */
+export function getChecklistFoundDefault(): Case<ChecklistSummary> {
+  const value = ChecklistSummarySchema.parse({"id":"20","name":"Steps","taskId":"15"});
+  return branchCase("found", value);
+}
+/** Default getChecklist scenario. */
+export function getChecklistDefault(): Case<ChecklistSummary> { return getChecklistFoundDefault(); }
+
+/** Script the listed branch. */
+export function listProjectLabelsListed(value: ProjectLabels, failure?: Failure): Case<ProjectLabels> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listProjectLabelsProviderRejected(value: ProjectLabels, failure?: Failure): Case<ProjectLabels> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProjectLabelsInvalidResponse(value: ProjectLabels, failure?: Failure): Case<ProjectLabels> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProjectLabelsDefect(value: ProjectLabels, failure?: Failure): Case<ProjectLabels> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProjectLabels. */
+export function listProjectLabelsRetry(failure: Failure, retryAfterMs = 0): Case<ProjectLabels> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listProjectLabels. */
+export function listProjectLabelsListedDefault(): Case<ProjectLabels> {
+  const value = ProjectLabelsSchema.parse({"labels":[{"id":"25","name":"Priority","projectId":"123"}],"projectId":"123"});
+  return branchCase("listed", value);
+}
+/** Default listProjectLabels scenario. */
+export function listProjectLabelsDefault(): Case<ProjectLabels> { return listProjectLabelsListedDefault(); }
+
+/** Script the listed branch. */
+export function listTaskLabelsListed(value: TaskLabels, failure?: Failure): Case<TaskLabels> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTaskLabelsProviderRejected(value: TaskLabels, failure?: Failure): Case<TaskLabels> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTaskLabelsInvalidResponse(value: TaskLabels, failure?: Failure): Case<TaskLabels> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTaskLabelsDefect(value: TaskLabels, failure?: Failure): Case<TaskLabels> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTaskLabels. */
+export function listTaskLabelsRetry(failure: Failure, retryAfterMs = 0): Case<TaskLabels> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTaskLabels. */
+export function listTaskLabelsListedDefault(): Case<TaskLabels> {
+  const value = TaskLabelsSchema.parse({"labels":[{"id":"364","labelId":"25","taskId":"15"}],"taskId":"15"});
+  return branchCase("listed", value);
+}
+/** Default listTaskLabels scenario. */
+export function listTaskLabelsDefault(): Case<TaskLabels> { return listTaskLabelsListedDefault(); }
+
+/** Script the listed branch. */
+export function listCommentsListed(value: CommentsPage, failure?: Failure): Case<CommentsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listCommentsProviderRejected(value: CommentsPage, failure?: Failure): Case<CommentsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listCommentsInvalidResponse(value: CommentsPage, failure?: Failure): Case<CommentsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listCommentsDefect(value: CommentsPage, failure?: Failure): Case<CommentsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listComments. */
+export function listCommentsRetry(failure: Failure, retryAfterMs = 0): Case<CommentsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listComments. */
+export function listCommentsListedDefault(): Case<CommentsPage> {
+  const value = CommentsPageSchema.parse({"comments":[{"id":"2","personId":"7","taskId":"15"}],"page":1});
+  return branchCase("listed", value);
+}
+/** Default listComments scenario. */
+export function listCommentsDefault(): Case<CommentsPage> { return listCommentsListedDefault(); }
+
+/** Script the found branch. */
+export function getCommentFound(value: CommentSummary, failure?: Failure): Case<CommentSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getCommentNotFound(value: CommentSummary, failure?: Failure): Case<CommentSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getCommentProviderRejected(value: CommentSummary, failure?: Failure): Case<CommentSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getCommentInvalidResponse(value: CommentSummary, failure?: Failure): Case<CommentSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getCommentDefect(value: CommentSummary, failure?: Failure): Case<CommentSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getComment. */
+export function getCommentRetry(failure: Failure, retryAfterMs = 0): Case<CommentSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getComment. */
+export function getCommentFoundDefault(): Case<CommentSummary> {
+  const value = CommentSummarySchema.parse({"id":"2","personId":"7","taskId":"15"});
+  return branchCase("found", value);
+}
+/** Default getComment scenario. */
+export function getCommentDefault(): Case<CommentSummary> { return getCommentFoundDefault(); }
+
+/** Script the listed branch. */
+export function listSectionsListed(value: SectionsPage, failure?: Failure): Case<SectionsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listSectionsProviderRejected(value: SectionsPage, failure?: Failure): Case<SectionsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listSectionsInvalidResponse(value: SectionsPage, failure?: Failure): Case<SectionsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listSectionsDefect(value: SectionsPage, failure?: Failure): Case<SectionsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listSections. */
+export function listSectionsRetry(failure: Failure, retryAfterMs = 0): Case<SectionsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listSections. */
+export function listSectionsListedDefault(): Case<SectionsPage> {
+  const value = SectionsPageSchema.parse({"page":1,"sections":[{"id":"72","name":"Example Section","projectId":"123","status":"1"}]});
+  return branchCase("listed", value);
+}
+/** Default listSections scenario. */
+export function listSectionsDefault(): Case<SectionsPage> { return listSectionsListedDefault(); }
+
+/** Script the found branch. */
+export function getSectionFound(value: SectionSummary, failure?: Failure): Case<SectionSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getSectionNotFound(value: SectionSummary, failure?: Failure): Case<SectionSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getSectionProviderRejected(value: SectionSummary, failure?: Failure): Case<SectionSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getSectionInvalidResponse(value: SectionSummary, failure?: Failure): Case<SectionSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getSectionDefect(value: SectionSummary, failure?: Failure): Case<SectionSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getSection. */
+export function getSectionRetry(failure: Failure, retryAfterMs = 0): Case<SectionSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getSection. */
+export function getSectionFoundDefault(): Case<SectionSummary> {
+  const value = SectionSummarySchema.parse({"id":"72","name":"Example Section","projectId":"123","status":"1"});
+  return branchCase("found", value);
+}
+/** Default getSection scenario. */
+export function getSectionDefault(): Case<SectionSummary> { return getSectionFoundDefault(); }
+
+/** Script the listed branch. */
+export function listProjectsListed(value: ProjectsPage, failure?: Failure): Case<ProjectsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listProjectsProviderRejected(value: ProjectsPage, failure?: Failure): Case<ProjectsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProjectsInvalidResponse(value: ProjectsPage, failure?: Failure): Case<ProjectsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProjectsDefect(value: ProjectsPage, failure?: Failure): Case<ProjectsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProjects. */
+export function listProjectsRetry(failure: Failure, retryAfterMs = 0): Case<ProjectsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listProjects. */
+export function listProjectsListedDefault(): Case<ProjectsPage> {
+  const value = ProjectsPageSchema.parse({"page":1,"projects":[{"id":"123","name":"Example Project","status":"1"}]});
+  return branchCase("listed", value);
+}
+/** Default listProjects scenario. */
+export function listProjectsDefault(): Case<ProjectsPage> { return listProjectsListedDefault(); }
+
+/** Script the found branch. */
+export function getProjectFound(value: ProjectSummary, failure?: Failure): Case<ProjectSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getProjectNotFound(value: ProjectSummary, failure?: Failure): Case<ProjectSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getProjectProviderRejected(value: ProjectSummary, failure?: Failure): Case<ProjectSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getProjectInvalidResponse(value: ProjectSummary, failure?: Failure): Case<ProjectSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getProjectDefect(value: ProjectSummary, failure?: Failure): Case<ProjectSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getProject. */
+export function getProjectRetry(failure: Failure, retryAfterMs = 0): Case<ProjectSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getProject. */
+export function getProjectFoundDefault(): Case<ProjectSummary> {
+  const value = ProjectSummarySchema.parse({"id":"123","name":"Example Project","status":"1"});
+  return branchCase("found", value);
+}
+/** Default getProject scenario. */
+export function getProjectDefault(): Case<ProjectSummary> { return getProjectFoundDefault(); }
+
+/** Script the listed branch. */
+export function listTasksListed(value: TasksPage, failure?: Failure): Case<TasksPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listTasksProviderRejected(value: TasksPage, failure?: Failure): Case<TasksPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listTasksInvalidResponse(value: TasksPage, failure?: Failure): Case<TasksPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listTasksDefect(value: TasksPage, failure?: Failure): Case<TasksPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listTasks. */
+export function listTasksRetry(failure: Failure, retryAfterMs = 0): Case<TasksPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listTasks. */
+export function listTasksListedDefault(): Case<TasksPage> {
+  const value = TasksPageSchema.parse({"page":1,"tasks":[{"id":"15","name":"Task Name","status":"1"}]});
+  return branchCase("listed", value);
+}
+/** Default listTasks scenario. */
+export function listTasksDefault(): Case<TasksPage> { return listTasksListedDefault(); }
 
 /** Script the found branch. */
 export function getTaskFound(value: TaskSummary, failure?: Failure): Case<TaskSummary> { return branchCase("found", value, failure); }
@@ -42,17 +434,69 @@ export function getTaskDefault(): Case<TaskSummary> { return getTaskFoundDefault
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listChecklistItems: MockQuery<ListChecklistItemsInput, ChecklistItemsPage>;
+  readonly #getChecklistItem: MockQuery<GetChecklistItemInput, ChecklistItemSummary>;
+  readonly #listTaskChecklists: MockQuery<ListTaskChecklistsInput, TaskChecklistsPage>;
+  readonly #getChecklist: MockQuery<GetChecklistInput, ChecklistSummary>;
+  readonly #listProjectLabels: MockQuery<ListProjectLabelsInput, ProjectLabels>;
+  readonly #listTaskLabels: MockQuery<ListTaskLabelsInput, TaskLabels>;
+  readonly #listComments: MockQuery<ListCommentsInput, CommentsPage>;
+  readonly #getComment: MockQuery<GetCommentInput, CommentSummary>;
+  readonly #listSections: MockQuery<ListSectionsInput, SectionsPage>;
+  readonly #getSection: MockQuery<GetSectionInput, SectionSummary>;
+  readonly #listProjects: MockQuery<ListProjectsInput, ProjectsPage>;
+  readonly #getProject: MockQuery<GetProjectInput, ProjectSummary>;
+  readonly #listTasks: MockQuery<ListTasksInput, TasksPage>;
   readonly #getTask: MockQuery<GetTaskInput, TaskSummary>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listChecklistItems = newQuery<ListChecklistItemsInput, ChecklistItemsPage>(ListChecklistItemsDefinition).default(listChecklistItemsDefault());
+    this.#getChecklistItem = newQuery<GetChecklistItemInput, ChecklistItemSummary>(GetChecklistItemDefinition).default(getChecklistItemDefault());
+    this.#listTaskChecklists = newQuery<ListTaskChecklistsInput, TaskChecklistsPage>(ListTaskChecklistsDefinition).default(listTaskChecklistsDefault());
+    this.#getChecklist = newQuery<GetChecklistInput, ChecklistSummary>(GetChecklistDefinition).default(getChecklistDefault());
+    this.#listProjectLabels = newQuery<ListProjectLabelsInput, ProjectLabels>(ListProjectLabelsDefinition).default(listProjectLabelsDefault());
+    this.#listTaskLabels = newQuery<ListTaskLabelsInput, TaskLabels>(ListTaskLabelsDefinition).default(listTaskLabelsDefault());
+    this.#listComments = newQuery<ListCommentsInput, CommentsPage>(ListCommentsDefinition).default(listCommentsDefault());
+    this.#getComment = newQuery<GetCommentInput, CommentSummary>(GetCommentDefinition).default(getCommentDefault());
+    this.#listSections = newQuery<ListSectionsInput, SectionsPage>(ListSectionsDefinition).default(listSectionsDefault());
+    this.#getSection = newQuery<GetSectionInput, SectionSummary>(GetSectionDefinition).default(getSectionDefault());
+    this.#listProjects = newQuery<ListProjectsInput, ProjectsPage>(ListProjectsDefinition).default(listProjectsDefault());
+    this.#getProject = newQuery<GetProjectInput, ProjectSummary>(GetProjectDefinition).default(getProjectDefault());
+    this.#listTasks = newQuery<ListTasksInput, TasksPage>(ListTasksDefinition).default(listTasksDefault());
     this.#getTask = newQuery<GetTaskInput, TaskSummary>(GetTaskDefinition).default(getTaskDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listChecklistItems(): MockQuery<ListChecklistItemsInput, ChecklistItemsPage> { return this.#listChecklistItems; }
+  getChecklistItem(): MockQuery<GetChecklistItemInput, ChecklistItemSummary> { return this.#getChecklistItem; }
+  listTaskChecklists(): MockQuery<ListTaskChecklistsInput, TaskChecklistsPage> { return this.#listTaskChecklists; }
+  getChecklist(): MockQuery<GetChecklistInput, ChecklistSummary> { return this.#getChecklist; }
+  listProjectLabels(): MockQuery<ListProjectLabelsInput, ProjectLabels> { return this.#listProjectLabels; }
+  listTaskLabels(): MockQuery<ListTaskLabelsInput, TaskLabels> { return this.#listTaskLabels; }
+  listComments(): MockQuery<ListCommentsInput, CommentsPage> { return this.#listComments; }
+  getComment(): MockQuery<GetCommentInput, CommentSummary> { return this.#getComment; }
+  listSections(): MockQuery<ListSectionsInput, SectionsPage> { return this.#listSections; }
+  getSection(): MockQuery<GetSectionInput, SectionSummary> { return this.#getSection; }
+  listProjects(): MockQuery<ListProjectsInput, ProjectsPage> { return this.#listProjects; }
+  getProject(): MockQuery<GetProjectInput, ProjectSummary> { return this.#getProject; }
+  listTasks(): MockQuery<ListTasksInput, TasksPage> { return this.#listTasks; }
   getTask(): MockQuery<GetTaskInput, TaskSummary> { return this.#getTask; }
   assertNoFailures(): void {
+    this.#listChecklistItems.assertNoFailures();
+    this.#getChecklistItem.assertNoFailures();
+    this.#listTaskChecklists.assertNoFailures();
+    this.#getChecklist.assertNoFailures();
+    this.#listProjectLabels.assertNoFailures();
+    this.#listTaskLabels.assertNoFailures();
+    this.#listComments.assertNoFailures();
+    this.#getComment.assertNoFailures();
+    this.#listSections.assertNoFailures();
+    this.#getSection.assertNoFailures();
+    this.#listProjects.assertNoFailures();
+    this.#getProject.assertNoFailures();
+    this.#listTasks.assertNoFailures();
     this.#getTask.assertNoFailures();
   }
 }

@@ -9,6 +9,403 @@ export const ConnectorID = "meistertask";
 /** Provider identity for named connections. */
 export const ProviderID = "meistertask";
 
+/** Branch IDs for listChecklistItems. */
+export const ListChecklistItemsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the checklist item outcome. */
+export const ListChecklistItemsBranchListed = ListChecklistItemsBranch.Listed;
+/** MeisterTask conclusively rejected the request. */
+export const ListChecklistItemsBranchProviderRejected = ListChecklistItemsBranch.ProviderRejected;
+/** MeisterTask returned malformed or oversized JSON. */
+export const ListChecklistItemsBranchInvalidResponse = ListChecklistItemsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListChecklistItemsBranchDefect = ListChecklistItemsBranch.Defect;
+/** Manifest definition for listChecklistItems. */
+export const ListChecklistItemsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listChecklistItems" },
+  branches: [
+    { id: "listed", description: "MeisterTask returned the checklist item outcome." },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "MeisterTask returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listChecklistItems. */
+export const ListChecklistItemsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getChecklistItem. */
+export const GetChecklistItemBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the checklist item outcome. */
+export const GetChecklistItemBranchFound = GetChecklistItemBranch.Found;
+/** MeisterTask did not expose the item. */
+export const GetChecklistItemBranchNotFound = GetChecklistItemBranch.NotFound;
+/** MeisterTask conclusively rejected the request. */
+export const GetChecklistItemBranchProviderRejected = GetChecklistItemBranch.ProviderRejected;
+/** MeisterTask returned malformed or oversized JSON. */
+export const GetChecklistItemBranchInvalidResponse = GetChecklistItemBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetChecklistItemBranchDefect = GetChecklistItemBranch.Defect;
+/** Manifest definition for getChecklistItem. */
+export const GetChecklistItemDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getChecklistItem" },
+  branches: [
+    { id: "found", description: "MeisterTask returned the checklist item outcome." },
+    { id: "notFound", description: "MeisterTask did not expose the item.", optional: true },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "MeisterTask returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getChecklistItem. */
+export const GetChecklistItemMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTaskChecklists. */
+export const ListTaskChecklistsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the checklist outcome. */
+export const ListTaskChecklistsBranchListed = ListTaskChecklistsBranch.Listed;
+/** MeisterTask conclusively rejected the request. */
+export const ListTaskChecklistsBranchProviderRejected = ListTaskChecklistsBranch.ProviderRejected;
+/** MeisterTask returned malformed or oversized JSON. */
+export const ListTaskChecklistsBranchInvalidResponse = ListTaskChecklistsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListTaskChecklistsBranchDefect = ListTaskChecklistsBranch.Defect;
+/** Manifest definition for listTaskChecklists. */
+export const ListTaskChecklistsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTaskChecklists" },
+  branches: [
+    { id: "listed", description: "MeisterTask returned the checklist outcome." },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "MeisterTask returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTaskChecklists. */
+export const ListTaskChecklistsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getChecklist. */
+export const GetChecklistBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the checklist outcome. */
+export const GetChecklistBranchFound = GetChecklistBranch.Found;
+/** MeisterTask did not expose the checklist. */
+export const GetChecklistBranchNotFound = GetChecklistBranch.NotFound;
+/** MeisterTask conclusively rejected the request. */
+export const GetChecklistBranchProviderRejected = GetChecklistBranch.ProviderRejected;
+/** MeisterTask returned malformed or oversized JSON. */
+export const GetChecklistBranchInvalidResponse = GetChecklistBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetChecklistBranchDefect = GetChecklistBranch.Defect;
+/** Manifest definition for getChecklist. */
+export const GetChecklistDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getChecklist" },
+  branches: [
+    { id: "found", description: "MeisterTask returned the checklist outcome." },
+    { id: "notFound", description: "MeisterTask did not expose the checklist.", optional: true },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "MeisterTask returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getChecklist. */
+export const GetChecklistMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listProjectLabels. */
+export const ListProjectLabelsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the label outcome. */
+export const ListProjectLabelsBranchListed = ListProjectLabelsBranch.Listed;
+/** MeisterTask conclusively rejected the request. */
+export const ListProjectLabelsBranchProviderRejected = ListProjectLabelsBranch.ProviderRejected;
+/** MeisterTask returned malformed or oversized JSON. */
+export const ListProjectLabelsBranchInvalidResponse = ListProjectLabelsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListProjectLabelsBranchDefect = ListProjectLabelsBranch.Defect;
+/** Manifest definition for listProjectLabels. */
+export const ListProjectLabelsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProjectLabels" },
+  branches: [
+    { id: "listed", description: "MeisterTask returned the label outcome." },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "MeisterTask returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProjectLabels. */
+export const ListProjectLabelsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTaskLabels. */
+export const ListTaskLabelsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the label outcome. */
+export const ListTaskLabelsBranchListed = ListTaskLabelsBranch.Listed;
+/** MeisterTask conclusively rejected the request. */
+export const ListTaskLabelsBranchProviderRejected = ListTaskLabelsBranch.ProviderRejected;
+/** MeisterTask returned malformed or oversized JSON. */
+export const ListTaskLabelsBranchInvalidResponse = ListTaskLabelsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListTaskLabelsBranchDefect = ListTaskLabelsBranch.Defect;
+/** Manifest definition for listTaskLabels. */
+export const ListTaskLabelsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTaskLabels" },
+  branches: [
+    { id: "listed", description: "MeisterTask returned the label outcome." },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "MeisterTask returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTaskLabels. */
+export const ListTaskLabelsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listComments. */
+export const ListCommentsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the comment outcome. */
+export const ListCommentsBranchListed = ListCommentsBranch.Listed;
+/** MeisterTask conclusively rejected the request. */
+export const ListCommentsBranchProviderRejected = ListCommentsBranch.ProviderRejected;
+/** MeisterTask returned malformed or oversized JSON. */
+export const ListCommentsBranchInvalidResponse = ListCommentsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListCommentsBranchDefect = ListCommentsBranch.Defect;
+/** Manifest definition for listComments. */
+export const ListCommentsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listComments" },
+  branches: [
+    { id: "listed", description: "MeisterTask returned the comment outcome." },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "MeisterTask returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listComments. */
+export const ListCommentsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getComment. */
+export const GetCommentBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the comment outcome. */
+export const GetCommentBranchFound = GetCommentBranch.Found;
+/** MeisterTask did not expose the comment. */
+export const GetCommentBranchNotFound = GetCommentBranch.NotFound;
+/** MeisterTask conclusively rejected the request. */
+export const GetCommentBranchProviderRejected = GetCommentBranch.ProviderRejected;
+/** MeisterTask returned malformed or oversized JSON. */
+export const GetCommentBranchInvalidResponse = GetCommentBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetCommentBranchDefect = GetCommentBranch.Defect;
+/** Manifest definition for getComment. */
+export const GetCommentDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getComment" },
+  branches: [
+    { id: "found", description: "MeisterTask returned the comment outcome." },
+    { id: "notFound", description: "MeisterTask did not expose the comment.", optional: true },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "MeisterTask returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getComment. */
+export const GetCommentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listSections. */
+export const ListSectionsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the section. */
+export const ListSectionsBranchListed = ListSectionsBranch.Listed;
+/** MeisterTask conclusively rejected the request. */
+export const ListSectionsBranchProviderRejected = ListSectionsBranch.ProviderRejected;
+/** MeisterTask returned malformed or oversized JSON. */
+export const ListSectionsBranchInvalidResponse = ListSectionsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListSectionsBranchDefect = ListSectionsBranch.Defect;
+/** Manifest definition for listSections. */
+export const ListSectionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listSections" },
+  branches: [
+    { id: "listed", description: "MeisterTask returned the section." },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "MeisterTask returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listSections. */
+export const ListSectionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getSection. */
+export const GetSectionBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the section. */
+export const GetSectionBranchFound = GetSectionBranch.Found;
+/** MeisterTask did not expose the section. */
+export const GetSectionBranchNotFound = GetSectionBranch.NotFound;
+/** MeisterTask conclusively rejected the request. */
+export const GetSectionBranchProviderRejected = GetSectionBranch.ProviderRejected;
+/** MeisterTask returned malformed or oversized JSON. */
+export const GetSectionBranchInvalidResponse = GetSectionBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetSectionBranchDefect = GetSectionBranch.Defect;
+/** Manifest definition for getSection. */
+export const GetSectionDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getSection" },
+  branches: [
+    { id: "found", description: "MeisterTask returned the section." },
+    { id: "notFound", description: "MeisterTask did not expose the section.", optional: true },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "MeisterTask returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getSection. */
+export const GetSectionMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listProjects. */
+export const ListProjectsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the projects. */
+export const ListProjectsBranchListed = ListProjectsBranch.Listed;
+/** MeisterTask conclusively rejected the request. */
+export const ListProjectsBranchProviderRejected = ListProjectsBranch.ProviderRejected;
+/** MeisterTask returned malformed or oversized JSON. */
+export const ListProjectsBranchInvalidResponse = ListProjectsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListProjectsBranchDefect = ListProjectsBranch.Defect;
+/** Manifest definition for listProjects. */
+export const ListProjectsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProjects" },
+  branches: [
+    { id: "listed", description: "MeisterTask returned the projects." },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "MeisterTask returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProjects. */
+export const ListProjectsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getProject. */
+export const GetProjectBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned the project. */
+export const GetProjectBranchFound = GetProjectBranch.Found;
+/** MeisterTask did not expose the project. */
+export const GetProjectBranchNotFound = GetProjectBranch.NotFound;
+/** MeisterTask conclusively rejected the request. */
+export const GetProjectBranchProviderRejected = GetProjectBranch.ProviderRejected;
+/** MeisterTask returned malformed or oversized JSON. */
+export const GetProjectBranchInvalidResponse = GetProjectBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetProjectBranchDefect = GetProjectBranch.Defect;
+/** Manifest definition for getProject. */
+export const GetProjectDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getProject" },
+  branches: [
+    { id: "found", description: "MeisterTask returned the project." },
+    { id: "notFound", description: "MeisterTask did not expose the project.", optional: true },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "MeisterTask returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getProject. */
+export const GetProjectMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listTasks. */
+export const ListTasksBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** MeisterTask returned a page of tasks. */
+export const ListTasksBranchListed = ListTasksBranch.Listed;
+/** MeisterTask conclusively rejected the list request. */
+export const ListTasksBranchProviderRejected = ListTasksBranch.ProviderRejected;
+/** MeisterTask returned malformed or oversized JSON. */
+export const ListTasksBranchInvalidResponse = ListTasksBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListTasksBranchDefect = ListTasksBranch.Defect;
+/** Manifest definition for listTasks. */
+export const ListTasksDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listTasks" },
+  branches: [
+    { id: "listed", description: "MeisterTask returned a page of tasks." },
+    { id: "providerRejected", description: "MeisterTask conclusively rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "MeisterTask returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listTasks. */
+export const ListTasksMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
 /** Branch IDs for getTask. */
 export const GetTaskBranch = {
   Found: "found",

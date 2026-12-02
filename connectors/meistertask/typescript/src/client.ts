@@ -6,6 +6,8 @@ import { BodyTooLargeError, isHeaderSafeCredential, parseRetryAfter, sendProvide
 import { GetTaskDefinition } from './generated/definitions.js';
 import type { Config, Credentials, TaskSummary, GetTaskInput } from './generated/models.js';
 
+import * as queries from './queries.js';
+
 const defaultBaseURL = 'https://www.meistertask.com/api';
 const emptyTask = (): TaskSummary => ({ id: '', status: '', name: '' });
 
@@ -42,8 +44,28 @@ export class MeisterTaskClient {
 
   /** Bind the getTask Query. */ getTask(): GetTaskOperation { return new GetTaskOperation(this); }
 
+  /** Bind the listChecklistItems Query. */ listChecklistItems(): queries.ListChecklistItemsOperation { return new queries.ListChecklistItemsOperation(this); }
+  /** Bind the getChecklistItem Query. */ getChecklistItem(): queries.GetChecklistItemOperation { return new queries.GetChecklistItemOperation(this); }
+  /** Bind the listTaskChecklists Query. */ listTaskChecklists(): queries.ListTaskChecklistsOperation { return new queries.ListTaskChecklistsOperation(this); }
+  /** Bind the getChecklist Query. */ getChecklist(): queries.GetChecklistOperation { return new queries.GetChecklistOperation(this); }
+  /** Bind the listProjectLabels Query. */ listProjectLabels(): queries.ListProjectLabelsOperation { return new queries.ListProjectLabelsOperation(this); }
+  /** Bind the listTaskLabels Query. */ listTaskLabels(): queries.ListTaskLabelsOperation { return new queries.ListTaskLabelsOperation(this); }
+  /** Bind the listComments Query. */ listComments(): queries.ListCommentsOperation { return new queries.ListCommentsOperation(this); }
+  /** Bind the getComment Query. */ getComment(): queries.GetCommentOperation { return new queries.GetCommentOperation(this); }
+  /** Bind the listSections Query. */ listSections(): queries.ListSectionsOperation { return new queries.ListSectionsOperation(this); }
+  /** Bind the getSection Query. */ getSection(): queries.GetSectionOperation { return new queries.GetSectionOperation(this); }
+  /** Bind the listProjects Query. */ listProjects(): queries.ListProjectsOperation { return new queries.ListProjectsOperation(this); }
+  /** Bind the getProject Query. */ getProject(): queries.GetProjectOperation { return new queries.GetProjectOperation(this); }
+  /** Bind the listTasks Query. */ listTasks(): queries.ListTasksOperation { return new queries.ListTasksOperation(this); }
+
   /** Resolve the API token and send one bounded task lookup. */
   async get(call: Call, taskID: string): Promise<Exchange> {
+    return this.getPath(call, `/tasks/${encodeURIComponent(taskID)}`);
+  }
+
+  /** Send a bounded request to a connector-owned read endpoint. */
+  async getPath(call: Call, path: string): Promise<Exchange> {
+    if (!path.startsWith('/')) return emptyExchange('request');
     let apiToken: string;
     try {
       const credentials = await this.credentials.resolve(call, call.context.cancellationSignal);
@@ -51,7 +73,7 @@ export class MeisterTaskClient {
     } catch { return emptyExchange('credential'); }
     if (!apiToken || !isHeaderSafeCredential(apiToken)) return emptyExchange('credential');
     const request: ProviderRequest = {
-      url: `${this.baseURL}/tasks/${encodeURIComponent(taskID)}`, method: 'GET',
+      url: `${this.baseURL}${path}`, method: 'GET',
       headers: { Accept: 'application/json', Authorization: `Bearer ${apiToken}` },
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',

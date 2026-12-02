@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 import httpx
@@ -35,6 +35,9 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_TASK_DEFINITION
 from .models import GetTaskInput, TaskSummary
+
+if TYPE_CHECKING:
+    from . import queries
 
 
 @dataclass(frozen=True, slots=True)
@@ -112,12 +115,93 @@ class Client:
         """Bind the getTask Query to this client."""
         return GetTaskOperation(self)
 
+    def list_checklist_items(self) -> queries.ListChecklistItemsOperation:
+        """Bind the listChecklistItems Query to this client."""
+        from .queries import ListChecklistItemsOperation
+
+        return ListChecklistItemsOperation(self)
+
+    def get_checklist_item(self) -> queries.GetChecklistItemOperation:
+        """Bind the getChecklistItem Query to this client."""
+        from .queries import GetChecklistItemOperation
+
+        return GetChecklistItemOperation(self)
+
+    def list_task_checklists(self) -> queries.ListTaskChecklistsOperation:
+        """Bind the listTaskChecklists Query to this client."""
+        from .queries import ListTaskChecklistsOperation
+
+        return ListTaskChecklistsOperation(self)
+
+    def get_checklist(self) -> queries.GetChecklistOperation:
+        """Bind the getChecklist Query to this client."""
+        from .queries import GetChecklistOperation
+
+        return GetChecklistOperation(self)
+
+    def list_project_labels(self) -> queries.ListProjectLabelsOperation:
+        """Bind the listProjectLabels Query to this client."""
+        from .queries import ListProjectLabelsOperation
+
+        return ListProjectLabelsOperation(self)
+
+    def list_task_labels(self) -> queries.ListTaskLabelsOperation:
+        """Bind the listTaskLabels Query to this client."""
+        from .queries import ListTaskLabelsOperation
+
+        return ListTaskLabelsOperation(self)
+
+    def list_comments(self) -> queries.ListCommentsOperation:
+        """Bind the listComments Query to this client."""
+        from .queries import ListCommentsOperation
+
+        return ListCommentsOperation(self)
+
+    def get_comment(self) -> queries.GetCommentOperation:
+        """Bind the getComment Query to this client."""
+        from .queries import GetCommentOperation
+
+        return GetCommentOperation(self)
+
+    def list_sections(self) -> queries.ListSectionsOperation:
+        """Bind the listSections Query to this client."""
+        from .queries import ListSectionsOperation
+
+        return ListSectionsOperation(self)
+
+    def get_section(self) -> queries.GetSectionOperation:
+        """Bind the getSection Query to this client."""
+        from .queries import GetSectionOperation
+
+        return GetSectionOperation(self)
+
+    def list_projects(self) -> queries.ListProjectsOperation:
+        """Bind the listProjects Query to this client."""
+        from .queries import ListProjectsOperation
+
+        return ListProjectsOperation(self)
+
+    def get_project(self) -> queries.GetProjectOperation:
+        """Bind the getProject Query to this client."""
+        from .queries import GetProjectOperation
+
+        return GetProjectOperation(self)
+
+    def list_tasks(self) -> queries.ListTasksOperation:
+        """Bind the listTasks Query to this client."""
+        from .queries import ListTasksOperation
+
+        return ListTasksOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get(self, call: Call, task_id: str) -> _Exchange:
+        return await self._get_path(call, "/tasks/" + quote(task_id, safe=""))
+
+    async def _get_path(self, call: Call, path: str) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             api_token = credential.api_token.reveal()
@@ -128,7 +212,7 @@ class Client:
         try:
             request = self.http_client.build_request(
                 "GET",
-                self.base_url + "/tasks/" + quote(task_id, safe=""),
+                self.base_url + path,
                 headers={"Accept": "application/json", "Authorization": "Bearer " + api_token},
             )
             response, _ = await send_traced(self.http_client, request)

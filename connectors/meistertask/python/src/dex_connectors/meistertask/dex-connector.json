@@ -1,12 +1,734 @@
 {
   "connectorId": "meistertask",
-  "releaseTag": "connectors/meistertask/go/v0.2.0",
+  "releaseTag": "connectors/meistertask/go/v0.2.1",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-meistertask",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_list_checklist_items_step",
+      "kind": "query",
+      "operationId": "listChecklistItems",
+      "inputType": "ListChecklistItemsInput",
+      "description": "Read one page of a checklist's items.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListChecklistItemsInput selects a checklist and one page of items.",
+        "properties": {
+          "checklistId": {
+            "description": "ChecklistID is the positive parent checklist ID.",
+            "type": "string"
+          },
+          "items": {
+            "description": "Items is the positive page size; zero uses the provider default.",
+            "type": "integer"
+          },
+          "page": {
+            "description": "Page is one-based; zero selects the first page.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "checklistId",
+          "items",
+          "page"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_checklist_item_step",
+      "kind": "query",
+      "operationId": "getChecklistItem",
+      "inputType": "GetChecklistItemInput",
+      "description": "Read one checklist item's identity and status.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetChecklistItemInput selects one checklist item.",
+        "properties": {
+          "checklistItemId": {
+            "description": "ChecklistItemID is a positive decimal item ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "checklistItemId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_task_checklists_step",
+      "kind": "query",
+      "operationId": "listTaskChecklists",
+      "inputType": "ListTaskChecklistsInput",
+      "description": "Read one page of checklists attached to a task.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTaskChecklistsInput selects a task and one page of checklists.",
+        "properties": {
+          "items": {
+            "description": "Items is the positive page size; zero uses the provider default.",
+            "type": "integer"
+          },
+          "page": {
+            "description": "Page is one-based; zero selects the first page.",
+            "type": "integer"
+          },
+          "taskId": {
+            "description": "TaskID is the positive parent task ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_checklist_step",
+      "kind": "query",
+      "operationId": "getChecklist",
+      "inputType": "GetChecklistInput",
+      "description": "Read one task checklist's identity and name.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetChecklistInput selects one checklist.",
+        "properties": {
+          "checklistId": {
+            "description": "ChecklistID is a positive decimal checklist ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "checklistId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_project_labels_step",
+      "kind": "query",
+      "operationId": "listProjectLabels",
+      "inputType": "ListProjectLabelsInput",
+      "description": "Read labels defined in one project.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProjectLabelsInput identifies a project.",
+        "properties": {
+          "projectId": {
+            "description": "ProjectID is the positive parent project ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_task_labels_step",
+      "kind": "query",
+      "operationId": "listTaskLabels",
+      "inputType": "ListTaskLabelsInput",
+      "description": "Read label attachments on one task.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTaskLabelsInput identifies a task.",
+        "properties": {
+          "taskId": {
+            "description": "TaskID is the positive parent task ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_comments_step",
+      "kind": "query",
+      "operationId": "listComments",
+      "inputType": "ListCommentsInput",
+      "description": "Read one page of comments on a task.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCommentsInput selects a task and one page of comments.",
+        "properties": {
+          "items": {
+            "description": "Items is the positive page size; zero uses the provider default.",
+            "type": "integer"
+          },
+          "page": {
+            "description": "Page is one-based; zero selects the first page.",
+            "type": "integer"
+          },
+          "taskId": {
+            "description": "TaskID is the positive parent task ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "taskId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_comment_step",
+      "kind": "query",
+      "operationId": "getComment",
+      "inputType": "GetCommentInput",
+      "description": "Read one comment's identity and parent task.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetCommentInput selects one comment.",
+        "properties": {
+          "commentId": {
+            "description": "CommentID is a positive decimal comment ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "commentId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_sections_step",
+      "kind": "query",
+      "operationId": "listSections",
+      "inputType": "ListSectionsInput",
+      "description": "Read one page of sections visible to the token owner.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSectionsInput selects one page of sections.",
+        "properties": {
+          "items": {
+            "description": "Items is the positive page size; zero uses the provider default.",
+            "type": "integer"
+          },
+          "page": {
+            "description": "Page is one-based; zero selects the first page.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status is active, trashed, or all; blank uses active.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_section_step",
+      "kind": "query",
+      "operationId": "getSection",
+      "inputType": "GetSectionInput",
+      "description": "Read one section's identity, parent project, and status.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetSectionInput identifies one section.",
+        "properties": {
+          "sectionId": {
+            "description": "SectionID is a positive decimal ID from MeisterTask Sections.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "sectionId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_projects_step",
+      "kind": "query",
+      "operationId": "listProjects",
+      "inputType": "ListProjectsInput",
+      "description": "Read one page of projects visible to the token owner.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProjectsInput selects one page of projects.",
+        "properties": {
+          "items": {
+            "description": "Items is the positive page size; zero uses the provider default.",
+            "type": "integer"
+          },
+          "page": {
+            "description": "Page is one-based; zero selects the first page.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status is active, archived, or all; blank uses active.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_project_step",
+      "kind": "query",
+      "operationId": "getProject",
+      "inputType": "GetProjectInput",
+      "description": "Read one project's identity and status.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetProjectInput identifies one project.",
+        "properties": {
+          "projectId": {
+            "description": "ProjectID is a positive decimal ID from MeisterTask Projects.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_tasks_step",
+      "kind": "query",
+      "operationId": "listTasks",
+      "inputType": "ListTasksInput",
+      "description": "List available tasks with optional status and page filters.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTasksInput selects one page from the MeisterTask tasks collection.",
+        "properties": {
+          "items": {
+            "description": "Items is the positive maximum number of tasks in a page; zero uses the provider default.",
+            "type": "integer"
+          },
+          "page": {
+            "description": "Page is the positive one-based page number; zero selects the first page.",
+            "type": "integer"
+          },
+          "status": {
+            "description": "Status filters by open, completed, completed_archived, or trashed; blank includes all statuses.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "items",
+          "page",
+          "status"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_get_task_step",
       "kind": "query",

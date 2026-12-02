@@ -12,17 +12,36 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.meistertask import new_project_connection
 
+from . import operations
 from .flow import CONNECTION_NAME, TaskInspectionFlow
 
 
 async def run_task() -> None:
-    """Load the named Dex Web connection and serve MeisterTask reads."""
+    """Load the named Dex Web connection and serve MeisterTask Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([TaskInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                TaskInspectionFlow(connection),
+                operations.ListChecklistItemsFlow(connection),
+                operations.GetChecklistItemFlow(connection),
+                operations.ListTaskChecklistsFlow(connection),
+                operations.GetChecklistFlow(connection),
+                operations.ListProjectLabelsFlow(connection),
+                operations.ListTaskLabelsFlow(connection),
+                operations.ListCommentsFlow(connection),
+                operations.GetCommentFlow(connection),
+                operations.ListSectionsFlow(connection),
+                operations.GetSectionFlow(connection),
+                operations.ListProjectsFlow(connection),
+                operations.GetProjectFlow(connection),
+                operations.ListTasksFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-meistertask-worker-inspection-blobs"),

@@ -2,4 +2,17 @@
 # SPDX-License-Identifier: MIT
 """Operation-specific MeisterTask Step factory."""
 
+from ._generated.steps import new_get_checklist_item_step as new_get_checklist_item_step
+from ._generated.steps import new_get_checklist_step as new_get_checklist_step
+from ._generated.steps import new_get_comment_step as new_get_comment_step
+from ._generated.steps import new_get_project_step as new_get_project_step
+from ._generated.steps import new_get_section_step as new_get_section_step
 from ._generated.steps import new_get_task_step as new_get_task_step
+from ._generated.steps import new_list_checklist_items_step as new_list_checklist_items_step
+from ._generated.steps import new_list_comments_step as new_list_comments_step
+from ._generated.steps import new_list_project_labels_step as new_list_project_labels_step
+from ._generated.steps import new_list_projects_step as new_list_projects_step
+from ._generated.steps import new_list_sections_step as new_list_sections_step
+from ._generated.steps import new_list_task_checklists_step as new_list_task_checklists_step
+from ._generated.steps import new_list_task_labels_step as new_list_task_labels_step
+from ._generated.steps import new_list_tasks_step as new_list_tasks_step

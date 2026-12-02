@@ -6,13 +6,29 @@ import { join } from 'node:path';
 import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
+import * as operations from './operations.js';
 import { ConnectionName, TaskInspectionFlow } from './flow.js';
 
 /** Serve the worker inspection Flow with its static project connection. */
 export async function runMeisterTaskTask(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new TaskInspectionFlow(connection)]);
+  const registry = new Registry([
+    new TaskInspectionFlow(connection),
+    new operations.ListChecklistItemsFlow(connection),
+    new operations.GetChecklistItemFlow(connection),
+    new operations.ListTaskChecklistsFlow(connection),
+    new operations.GetChecklistFlow(connection),
+    new operations.ListProjectLabelsFlow(connection),
+    new operations.ListTaskLabelsFlow(connection),
+    new operations.ListCommentsFlow(connection),
+    new operations.GetCommentFlow(connection),
+    new operations.ListSectionsFlow(connection),
+    new operations.GetSectionFlow(connection),
+    new operations.ListProjectsFlow(connection),
+    new operations.GetProjectFlow(connection),
+    new operations.ListTasksFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-meistertask-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {
