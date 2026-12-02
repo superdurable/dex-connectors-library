@@ -5367,6 +5367,196 @@
       },
       "name": "createTransfer-empty-400-retry",
       "operation": "createTransfer"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000000208",
+      "exchanges": [
+        {
+          "body": "{\"id\":9223372036854775807,\"type\":\"business\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/profiles/101",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-wise-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "id": "9223372036854775807",
+          "type": "business"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "profileId": "101"
+      },
+      "name": "getProfile-exact-provider-id",
+      "operation": "getProfile"
+    },
+    {
+      "attempts": 2,
+      "callId": "7ff78a93-ef05-5e2e-b755-bced109d962a",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/profiles/101/quotes",
+          "requestBody": {
+            "sourceAmount": 9007199254740993,
+            "sourceCurrency": "GBP",
+            "targetCurrency": "USD"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-wise-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 500
+        },
+        {
+          "body": "{\"id\":\"11144c35-9fe8-4c32-b7fd-d05c2a7734bf\",\"sourceCurrency\":\"GBP\",\"targetCurrency\":\"USD\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/profiles/101/quotes",
+          "requestBody": {
+            "sourceAmount": 9007199254740993,
+            "sourceCurrency": "GBP",
+            "targetCurrency": "USD"
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-wise-api-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 201
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "7ff78a93-ef05-5e2e-b755-bced109d962a",
+          "sendCount": 2,
+          "state": "claimed"
+        },
+        "output": {
+          "id": "11144c35-9fe8-4c32-b7fd-d05c2a7734bf",
+          "sourceCurrency": "GBP",
+          "targetCurrency": "USD"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "7ff78a93-ef05-5e2e-b755-bced109d962a",
+      "input": {
+        "amount": "9007199254740993",
+        "amountSide": "source",
+        "profileId": "101",
+        "sourceCurrency": "GBP",
+        "targetCurrency": "USD"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "7ff78a93-ef05-5e2e-b755-bced109d962a",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createQuote-exact-amount-resend",
+      "operation": "createQuote"
+    },
+    {
+      "callId": "40b9de39-73e4-5d85-8133-9e68ec3f3269",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PUT",
+          "path": "/transfers/16521632/cancel",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-wise-api-token"
+            ]
+          },
+          "status": 409
+        },
+        {
+          "body": "{\"id\":16521632,\"status\":\"cancelled\",\"sourceCurrency\":\"EUR\"}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/transfers/16521632",
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer sample-wise-api-token"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "cancelled",
+        "failureKind": "",
+        "output": {
+          "id": "16521632",
+          "sourceCurrency": "EUR",
+          "status": "cancelled"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "40b9de39-73e4-5d85-8133-9e68ec3f3269",
+      "input": {
+        "transferId": "16521632"
+      },
+      "name": "cancelTransfer-conflict-confirmed",
+      "operation": "cancelTransfer"
     }
   ],
   "schemaVersion": 1

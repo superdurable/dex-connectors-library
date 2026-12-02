@@ -36,7 +36,7 @@
     "build": "tsup src/index.ts src/mock.ts --format esm --dts --clean",
     "typecheck": "tsc --noEmit",
     "lint": "eslint src test examples",
-    "test": "vitest run --exclude test/integration/**",
+    "test": "vitest run --exclude \"test/integration/**\"",
     "test:integration": "vitest run test/integration/*.integration.test.ts",
     "example:worker": "tsx examples/customer-read/worker.ts",
     "example:start": "tsx examples/customer-read/start.ts",

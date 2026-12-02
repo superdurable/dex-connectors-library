@@ -11,14 +11,14 @@ spec:
   provider: wise
   languages:
     python:
-      version: v0.1.0
+      version: v0.2.0
       package: dex-connector-wise
-      operations: [getTransfer]
+      operations: [listProfiles, getProfile, getBalance, createBalance, listBalances, listAvailableBalanceCurrencies, listPayinCurrencies, listRecipients, getExchangeRates, createQuote, getQuote, createTransfer, cancelTransfer, getTransfer]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: "@superdurable/connector-wise"
-      operations: [getTransfer]
+      operations: [listProfiles, getProfile, getBalance, createBalance, listBalances, listAvailableBalanceCurrencies, listPayinCurrencies, listRecipients, getExchangeRates, createQuote, getQuote, createTransfer, cancelTransfer, getTransfer]
       triggers: []
   codegen:
     go:

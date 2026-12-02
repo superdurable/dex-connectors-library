@@ -7,7 +7,7 @@ from __future__ import annotations
 import json
 from dataclasses import dataclass
 from datetime import UTC, datetime
-from typing import Any
+from typing import TYPE_CHECKING, Any
 from urllib.parse import quote
 
 import httpx
@@ -35,6 +35,9 @@ from ._generated.config import Config as Config
 from ._generated.config import Credentials as Credentials
 from ._generated.definitions import GET_TRANSFER_DEFINITION
 from .models import GetTransferInput, TransferStatus
+
+if TYPE_CHECKING:
+    from . import management
 
 
 @dataclass(frozen=True, slots=True)
@@ -87,7 +90,7 @@ def _decode_transfer(body: bytes, requested_transfer_id: str) -> TransferStatus:
 
 
 class Client:
-    """Resolve an API token per call and read selected transfer metadata."""
+    """Resolve an API token per call and manage Wise profiles, balances, quotes, and transfers."""
 
     def __init__(
         self,
@@ -113,12 +116,100 @@ class Client:
         """Bind the getTransfer Query to this client."""
         return GetTransferOperation(self)
 
+    def list_profiles(self) -> management.ListProfilesOperation:
+        """List accessible profile IDs and types without personal details."""
+        from .management import ListProfilesOperation
+
+        return ListProfilesOperation(self)
+
+    def get_profile(self) -> management.GetProfileOperation:
+        """Get a profile ID and type without personal details."""
+        from .management import GetProfileOperation
+
+        return GetProfileOperation(self)
+
+    def get_balance(self) -> management.GetBalanceOperation:
+        """Get one balance without bank account details."""
+        from .management import GetBalanceOperation
+
+        return GetBalanceOperation(self)
+
+    def create_balance(self) -> management.CreateBalanceOperation:
+        """Open a standard or savings balance with Wise idempotency."""
+        from .management import CreateBalanceOperation
+
+        return CreateBalanceOperation(self)
+
+    def list_balances(self) -> management.ListBalancesOperation:
+        """List balance IDs, currencies, types, and available amounts."""
+        from .management import ListBalancesOperation
+
+        return ListBalancesOperation(self)
+
+    def list_available_balance_currencies(self) -> management.ListAvailableBalanceCurrenciesOperation:
+        """List currencies available for Wise balance accounts."""
+        from .management import ListAvailableBalanceCurrenciesOperation
+
+        return ListAvailableBalanceCurrenciesOperation(self)
+
+    def list_payin_currencies(self) -> management.ListPayinCurrenciesOperation:
+        """List balance currencies with bank account details support."""
+        from .management import ListPayinCurrenciesOperation
+
+        return ListPayinCurrenciesOperation(self)
+
+    def list_recipients(self) -> management.ListRecipientsOperation:
+        """List recipient IDs and currencies without bank details."""
+        from .management import ListRecipientsOperation
+
+        return ListRecipientsOperation(self)
+
+    def get_exchange_rates(self) -> management.GetExchangeRatesOperation:
+        """Get the current rates for a currency pair."""
+        from .management import GetExchangeRatesOperation
+
+        return GetExchangeRatesOperation(self)
+
+    def create_quote(self) -> management.CreateQuoteOperation:
+        """Create a profile quote for one currency pair and amount."""
+        from .management import CreateQuoteOperation
+
+        return CreateQuoteOperation(self)
+
+    def get_quote(self) -> management.GetQuoteOperation:
+        """Get an authenticated quote without account details."""
+        from .management import GetQuoteOperation
+
+        return GetQuoteOperation(self)
+
+    def create_transfer(self) -> management.CreateTransferOperation:
+        """Create an unfunded transfer using a stable customer transaction ID."""
+        from .management import CreateTransferOperation
+
+        return CreateTransferOperation(self)
+
+    def cancel_transfer(self) -> management.CancelTransferOperation:
+        """Cancel an unfunded transfer when Wise permits cancellation."""
+        from .management import CancelTransferOperation
+
+        return CancelTransferOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
             await self.http_client.aclose()
 
     async def _get(self, call: Call, transfer_id: str) -> _Exchange:
+        return await self._request(call, "GET", "/transfers/" + quote(transfer_id, safe=""))
+
+    async def _request(
+        self,
+        call: Call,
+        method: str,
+        path: str,
+        payload: bytes | None = None,
+        headers: dict[str, str] | None = None,
+    ) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             api_token = credential.api_token.reveal()
@@ -126,11 +217,19 @@ class Client:
             return _Exchange(error="credential")
         if not is_header_safe_credential(api_token):
             return _Exchange(error="credential")
+        request_headers = {
+            "Accept": "application/json",
+            "Authorization": "Bearer " + api_token,
+            **(headers or {}),
+        }
+        if payload is not None:
+            request_headers["Content-Type"] = "application/json"
         try:
             request = self.http_client.build_request(
-                "GET",
-                self.base_url + "/transfers/" + quote(transfer_id, safe=""),
-                headers={"Accept": "application/json", "Authorization": "Bearer " + api_token},
+                method,
+                self.base_url + path,
+                headers=request_headers,
+                content=payload,
             )
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):

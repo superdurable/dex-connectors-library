@@ -1,6 +1,6 @@
 # Wise Platform connector
 
-The Go, Python, and TypeScript `getTransfer` Query reads a Wise transfer's numeric ID, status, and source currency. Go also provides `listProfiles`, `getProfile`, `getBalance`, `listBalances`, `createBalance`, `listAvailableBalanceCurrencies`, `listPayinCurrencies`, `listRecipients`, `getExchangeRates`, `createQuote`, `getQuote`, `createTransfer`, and `cancelTransfer`. Profile and recipient Results contain only IDs and selected metadata; transfer Results omit recipient, customer, and payment details.
+Go, Python, and TypeScript expose all 14 Wise operations for profiles, balances, recipients, exchange rates, quotes, and unfunded transfers. Profile and recipient Results contain only IDs and selected metadata. Transfer Results omit recipient, customer, and payment details.
 
 ## Connect
 
@@ -8,7 +8,7 @@ For a Wise business account, follow the [personal API token guide](https://docs.
 
 Leave `baseUrl` blank for Production at `https://api.wise.com/2026Q4`; use `https://api.wise-sandbox.com/2026Q4` for Sandbox. Match the token to the environment. `timeout` is a per-request Go duration and `maxResponseBytes` is a byte limit; blank uses the displayed defaults. Find a positive numeric transfer ID in Wise transfer details or an API response and pass it as the `transferId` string. The three implementations currently accept IDs through 9007199254740991 to preserve exact JavaScript integer decoding. See [Get a transfer by ID](https://docs.wise.com/api-reference/transfer/transferget).
 
-## Go operations
+## Operations
 
 `listProfiles` and `getProfile` return profile IDs and types. `getBalance` and `listBalances` return IDs, currencies, types, and available amounts without bank account details. `listAvailableBalanceCurrencies` returns currencies a profile may hold; `listPayinCurrencies` returns the subset that supports bank account details. `listRecipients` returns recipient IDs, currencies, and active flags without bank details. `getExchangeRates` reads a current ISO 4217 pair, and `getQuote` reads an authenticated quote by profile ID and UUID. All reads are safe to retry.
 
@@ -26,4 +26,4 @@ See [Wise profiles](https://docs.wise.com/guides/developer/auth-and-security/per
 
 ## Examples and verification
 
-Run the [Go](go/examples/transfer-inspection/README.md), [Python](python/examples/transfer_inspection/README.md), or [TypeScript](typescript/examples/transfer-inspection/README.md) transfer inspection Flow with the static `wise` connection. The Go example also registers `WiseProfileInspection`. Go-recorded conformance checks requests, branches, retries, and outputs; Python and TypeScript replay the `getTransfer` scenarios they implement. Local integration tests exercise real Dex with fixture providers. Real Wise authorization and provider responses remain unverified.
+Run the [Go](go/examples/transfer-inspection/README.md), [Python](python/examples/transfer_inspection/README.md), or [TypeScript](typescript/examples/transfer-inspection/README.md) transfer inspection Flow with the static `wise` connection. The Python and TypeScript workers register a runnable Flow for each operation. The Go example also registers `WiseProfileInspection`. Python and TypeScript replay the Go-recorded requests, idempotency, branches, retries, and outputs for all operations. Local integration tests exercise real Dex with fixture providers. Real Wise authorization and provider responses remain unverified.

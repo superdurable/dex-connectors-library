@@ -52,7 +52,7 @@ import {
 const ConnectionName = 'wave';
 
 
-/** Replace the editorial fields of a Wave post. */
+/** List one page of customers for a business. */
 export class ListCustomersFlow implements Flow<ListCustomersInput> {
   private readonly completed = new ListCustomersCompleted();
   /** Bind the named provider connection. */
@@ -65,7 +65,7 @@ export class ListCustomersFlow implements Flow<ListCustomersInput> {
       stepType: 'WaveListCustomers',
       inputCodec: exactIntegerJSONCodec<ListCustomersInput>(),
       annotations: { groupId: 'wave', groupLabel: 'Wave',
-        explanation: 'Replace the editorial fields of a Wave post.' },
+        explanation: "List one page of customers for a business." },
       connection: this.connection,
       connectionName: ConnectionName,
       mapToOperationInput: input => input,
@@ -86,7 +86,7 @@ class ListCustomersCompleted implements Step<QueryResult<CustomerPage>> {
 }
 
 
-/** Replace the editorial fields of a Wave post. */
+/** Create a named customer in a business. */
 export class CreateCustomerFlow implements Flow<CreateCustomerInput> {
   private readonly completed = new CreateCustomerCompleted();
   /** Bind the named provider connection. */
@@ -98,7 +98,7 @@ export class CreateCustomerFlow implements Flow<CreateCustomerInput> {
     const operation = newCreateCustomerStep<CreateCustomerInput>({
       stepType: 'WaveCreateCustomer',
       annotations: { groupId: 'wave', groupLabel: 'Wave',
-        explanation: 'Replace the editorial fields of a Wave post.' },
+        explanation: "Create a named customer in a business." },
       connection: this.connection,
       connectionName: ConnectionName,
       mapToOperationInput: input => input,
@@ -119,7 +119,7 @@ class CreateCustomerCompleted implements Step<MutationResult<CustomerProfile>> {
 }
 
 
-/** Replace the editorial fields of a Wave post. */
+/** Replace a customer's name by ID. */
 export class UpdateCustomerFlow implements Flow<UpdateCustomerInput> {
   private readonly completed = new UpdateCustomerCompleted();
   /** Bind the named provider connection. */
@@ -131,7 +131,7 @@ export class UpdateCustomerFlow implements Flow<UpdateCustomerInput> {
     const operation = newUpdateCustomerStep<UpdateCustomerInput>({
       stepType: 'WaveUpdateCustomer',
       annotations: { groupId: 'wave', groupLabel: 'Wave',
-        explanation: 'Replace the editorial fields of a Wave post.' },
+        explanation: "Replace a customer's name by ID." },
       connection: this.connection,
       connectionName: ConnectionName,
       mapToOperationInput: input => input,
@@ -142,7 +142,7 @@ export class UpdateCustomerFlow implements Flow<UpdateCustomerInput> {
 }
 
 // dex:group group-id:wave group-label:"Wave"
-// dex:explanation text:"Return the updated result."
+// dex:explanation text:"Return the provider result."
 class UpdateCustomerCompleted implements Step<MutationResult<CustomerProfile>> {
   readonly inputCodec = exactIntegerJSONCodec<MutationResult<CustomerProfile>>();
   getStepType(): string { return 'WaveUpdateCustomerCompleted'; }
@@ -152,7 +152,7 @@ class UpdateCustomerCompleted implements Step<MutationResult<CustomerProfile>> {
 }
 
 
-/** Replace the editorial fields of a Wave post. */
+/** Delete a customer by ID. */
 export class DeleteCustomerFlow implements Flow<DeleteCustomerInput> {
   private readonly completed = new DeleteCustomerCompleted();
   /** Bind the named provider connection. */
@@ -164,7 +164,7 @@ export class DeleteCustomerFlow implements Flow<DeleteCustomerInput> {
     const operation = newDeleteCustomerStep<DeleteCustomerInput>({
       stepType: 'WaveDeleteCustomer',
       annotations: { groupId: 'wave', groupLabel: 'Wave',
-        explanation: 'Replace the editorial fields of a Wave post.' },
+        explanation: "Delete a customer by ID." },
       connection: this.connection,
       connectionName: ConnectionName,
       mapToOperationInput: input => input,
@@ -185,7 +185,7 @@ class DeleteCustomerCompleted implements Step<MutationResult<DeletedCustomer>> {
 }
 
 
-/** Replace the editorial fields of a Wave post. */
+/** List one page of products and services for a business. */
 export class ListProductsFlow implements Flow<ListProductsInput> {
   private readonly completed = new ListProductsCompleted();
   /** Bind the named provider connection. */
@@ -198,7 +198,7 @@ export class ListProductsFlow implements Flow<ListProductsInput> {
       stepType: 'WaveListProducts',
       inputCodec: exactIntegerJSONCodec<ListProductsInput>(),
       annotations: { groupId: 'wave', groupLabel: 'Wave',
-        explanation: 'Replace the editorial fields of a Wave post.' },
+        explanation: "List one page of products and services for a business." },
       connection: this.connection,
       connectionName: ConnectionName,
       mapToOperationInput: input => input,
@@ -219,7 +219,7 @@ class ListProductsCompleted implements Step<QueryResult<ProductPage>> {
 }
 
 
-/** Replace the editorial fields of a Wave post. */
+/** Read a product by business and product IDs. */
 export class GetProductFlow implements Flow<GetProductInput> {
   private readonly completed = new GetProductCompleted();
   /** Bind the named provider connection. */
@@ -231,7 +231,7 @@ export class GetProductFlow implements Flow<GetProductInput> {
     const operation = newGetProductStep<GetProductInput>({
       stepType: 'WaveGetProduct',
       annotations: { groupId: 'wave', groupLabel: 'Wave',
-        explanation: 'Replace the editorial fields of a Wave post.' },
+        explanation: "Read a product by business and product IDs." },
       connection: this.connection,
       connectionName: ConnectionName,
       mapToOperationInput: input => input,
@@ -252,7 +252,7 @@ class GetProductCompleted implements Step<QueryResult<ProductProfile>> {
 }
 
 
-/** Replace the editorial fields of a Wave post. */
+/** Create a priced product in a business. */
 export class CreateProductFlow implements Flow<CreateProductInput> {
   private readonly completed = new CreateProductCompleted();
   /** Bind the named provider connection. */
@@ -264,7 +264,7 @@ export class CreateProductFlow implements Flow<CreateProductInput> {
     const operation = newCreateProductStep<CreateProductInput>({
       stepType: 'WaveCreateProduct',
       annotations: { groupId: 'wave', groupLabel: 'Wave',
-        explanation: 'Replace the editorial fields of a Wave post.' },
+        explanation: "Create a priced product in a business." },
       connection: this.connection,
       connectionName: ConnectionName,
       mapToOperationInput: input => input,
@@ -285,7 +285,7 @@ class CreateProductCompleted implements Step<MutationResult<ProductProfile>> {
 }
 
 
-/** Replace the editorial fields of a Wave post. */
+/** Replace a product's name and unit price. */
 export class UpdateProductFlow implements Flow<UpdateProductInput> {
   private readonly completed = new UpdateProductCompleted();
   /** Bind the named provider connection. */
@@ -297,7 +297,7 @@ export class UpdateProductFlow implements Flow<UpdateProductInput> {
     const operation = newUpdateProductStep<UpdateProductInput>({
       stepType: 'WaveUpdateProduct',
       annotations: { groupId: 'wave', groupLabel: 'Wave',
-        explanation: 'Replace the editorial fields of a Wave post.' },
+        explanation: "Replace a product's name and unit price." },
       connection: this.connection,
       connectionName: ConnectionName,
       mapToOperationInput: input => input,
@@ -308,7 +308,7 @@ export class UpdateProductFlow implements Flow<UpdateProductInput> {
 }
 
 // dex:group group-id:wave group-label:"Wave"
-// dex:explanation text:"Return the updated result."
+// dex:explanation text:"Return the provider result."
 class UpdateProductCompleted implements Step<MutationResult<ProductProfile>> {
   readonly inputCodec = exactIntegerJSONCodec<MutationResult<ProductProfile>>();
   getStepType(): string { return 'WaveUpdateProductCompleted'; }
@@ -318,7 +318,7 @@ class UpdateProductCompleted implements Step<MutationResult<ProductProfile>> {
 }
 
 
-/** Replace the editorial fields of a Wave post. */
+/** Archive a product by ID. */
 export class ArchiveProductFlow implements Flow<ArchiveProductInput> {
   private readonly completed = new ArchiveProductCompleted();
   /** Bind the named provider connection. */
@@ -330,7 +330,7 @@ export class ArchiveProductFlow implements Flow<ArchiveProductInput> {
     const operation = newArchiveProductStep<ArchiveProductInput>({
       stepType: 'WaveArchiveProduct',
       annotations: { groupId: 'wave', groupLabel: 'Wave',
-        explanation: 'Replace the editorial fields of a Wave post.' },
+        explanation: "Archive a product by ID." },
       connection: this.connection,
       connectionName: ConnectionName,
       mapToOperationInput: input => input,
@@ -351,7 +351,7 @@ class ArchiveProductCompleted implements Step<MutationResult<ProductProfile>> {
 }
 
 
-/** Replace the editorial fields of a Wave post. */
+/** List one page of invoices for a business. */
 export class ListInvoicesFlow implements Flow<ListInvoicesInput> {
   private readonly completed = new ListInvoicesCompleted();
   /** Bind the named provider connection. */
@@ -364,7 +364,7 @@ export class ListInvoicesFlow implements Flow<ListInvoicesInput> {
       stepType: 'WaveListInvoices',
       inputCodec: exactIntegerJSONCodec<ListInvoicesInput>(),
       annotations: { groupId: 'wave', groupLabel: 'Wave',
-        explanation: 'Replace the editorial fields of a Wave post.' },
+        explanation: "List one page of invoices for a business." },
       connection: this.connection,
       connectionName: ConnectionName,
       mapToOperationInput: input => input,
@@ -385,7 +385,7 @@ class ListInvoicesCompleted implements Step<QueryResult<InvoicePage>> {
 }
 
 
-/** Replace the editorial fields of a Wave post. */
+/** Read an invoice by business and invoice IDs. */
 export class GetInvoiceFlow implements Flow<GetInvoiceInput> {
   private readonly completed = new GetInvoiceCompleted();
   /** Bind the named provider connection. */
@@ -397,7 +397,7 @@ export class GetInvoiceFlow implements Flow<GetInvoiceInput> {
     const operation = newGetInvoiceStep<GetInvoiceInput>({
       stepType: 'WaveGetInvoice',
       annotations: { groupId: 'wave', groupLabel: 'Wave',
-        explanation: 'Replace the editorial fields of a Wave post.' },
+        explanation: "Read an invoice by business and invoice IDs." },
       connection: this.connection,
       connectionName: ConnectionName,
       mapToOperationInput: input => input,
@@ -418,7 +418,7 @@ class GetInvoiceCompleted implements Step<QueryResult<InvoiceProfile>> {
 }
 
 
-/** Replace the editorial fields of a Wave post. */
+/** Create an invoice for one customer and one product. */
 export class CreateInvoiceFlow implements Flow<CreateInvoiceInput> {
   private readonly completed = new CreateInvoiceCompleted();
   /** Bind the named provider connection. */
@@ -430,7 +430,7 @@ export class CreateInvoiceFlow implements Flow<CreateInvoiceInput> {
     const operation = newCreateInvoiceStep<CreateInvoiceInput>({
       stepType: 'WaveCreateInvoice',
       annotations: { groupId: 'wave', groupLabel: 'Wave',
-        explanation: 'Replace the editorial fields of a Wave post.' },
+        explanation: "Create an invoice for one customer and one product." },
       connection: this.connection,
       connectionName: ConnectionName,
       mapToOperationInput: input => input,
@@ -451,7 +451,7 @@ class CreateInvoiceCompleted implements Step<MutationResult<InvoiceProfile>> {
 }
 
 
-/** Replace the editorial fields of a Wave post. */
+/** Replace an invoice title by ID. */
 export class UpdateInvoiceFlow implements Flow<UpdateInvoiceInput> {
   private readonly completed = new UpdateInvoiceCompleted();
   /** Bind the named provider connection. */
@@ -463,7 +463,7 @@ export class UpdateInvoiceFlow implements Flow<UpdateInvoiceInput> {
     const operation = newUpdateInvoiceStep<UpdateInvoiceInput>({
       stepType: 'WaveUpdateInvoice',
       annotations: { groupId: 'wave', groupLabel: 'Wave',
-        explanation: 'Replace the editorial fields of a Wave post.' },
+        explanation: "Replace an invoice title by ID." },
       connection: this.connection,
       connectionName: ConnectionName,
       mapToOperationInput: input => input,
@@ -474,7 +474,7 @@ export class UpdateInvoiceFlow implements Flow<UpdateInvoiceInput> {
 }
 
 // dex:group group-id:wave group-label:"Wave"
-// dex:explanation text:"Return the updated result."
+// dex:explanation text:"Return the provider result."
 class UpdateInvoiceCompleted implements Step<MutationResult<InvoiceProfile>> {
   readonly inputCodec = exactIntegerJSONCodec<MutationResult<InvoiceProfile>>();
   getStepType(): string { return 'WaveUpdateInvoiceCompleted'; }
@@ -484,7 +484,7 @@ class UpdateInvoiceCompleted implements Step<MutationResult<InvoiceProfile>> {
 }
 
 
-/** Replace the editorial fields of a Wave post. */
+/** Approve an invoice by ID. */
 export class ApproveInvoiceFlow implements Flow<ApproveInvoiceInput> {
   private readonly completed = new ApproveInvoiceCompleted();
   /** Bind the named provider connection. */
@@ -496,7 +496,7 @@ export class ApproveInvoiceFlow implements Flow<ApproveInvoiceInput> {
     const operation = newApproveInvoiceStep<ApproveInvoiceInput>({
       stepType: 'WaveApproveInvoice',
       annotations: { groupId: 'wave', groupLabel: 'Wave',
-        explanation: 'Replace the editorial fields of a Wave post.' },
+        explanation: "Approve an invoice by ID." },
       connection: this.connection,
       connectionName: ConnectionName,
       mapToOperationInput: input => input,
@@ -517,7 +517,7 @@ class ApproveInvoiceCompleted implements Step<MutationResult<InvoiceProfile>> {
 }
 
 
-/** Replace the editorial fields of a Wave post. */
+/** Delete an invoice by ID. */
 export class DeleteInvoiceFlow implements Flow<DeleteInvoiceInput> {
   private readonly completed = new DeleteInvoiceCompleted();
   /** Bind the named provider connection. */
@@ -529,7 +529,7 @@ export class DeleteInvoiceFlow implements Flow<DeleteInvoiceInput> {
     const operation = newDeleteInvoiceStep<DeleteInvoiceInput>({
       stepType: 'WaveDeleteInvoice',
       annotations: { groupId: 'wave', groupLabel: 'Wave',
-        explanation: 'Replace the editorial fields of a Wave post.' },
+        explanation: "Delete an invoice by ID." },
       connection: this.connection,
       connectionName: ConnectionName,
       mapToOperationInput: input => input,
@@ -550,7 +550,7 @@ class DeleteInvoiceCompleted implements Step<MutationResult<DeletedInvoice>> {
 }
 
 
-/** Replace the editorial fields of a Wave post. */
+/** Email an approved invoice to a recipient. */
 export class SendInvoiceFlow implements Flow<SendInvoiceInput> {
   private readonly completed = new SendInvoiceCompleted();
   /** Bind the named provider connection. */
@@ -562,7 +562,7 @@ export class SendInvoiceFlow implements Flow<SendInvoiceInput> {
     const operation = newSendInvoiceStep<SendInvoiceInput>({
       stepType: 'WaveSendInvoice',
       annotations: { groupId: 'wave', groupLabel: 'Wave',
-        explanation: 'Replace the editorial fields of a Wave post.' },
+        explanation: "Email an approved invoice to a recipient." },
       connection: this.connection,
       connectionName: ConnectionName,
       mapToOperationInput: input => input,

@@ -4,9 +4,738 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-wise",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "newListProfilesStep",
+      "kind": "query",
+      "operationId": "listProfiles",
+      "inputType": "ListProfilesInput",
+      "description": "List accessible profile IDs and types without personal details.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProfilesInput bounds the number of profiles returned to the Flow.",
+        "properties": {
+          "maxProfiles": {
+            "description": "MaxProfiles is a local result cap from 1 to 100; Wise still returns the full list.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "maxProfiles"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetProfileStep",
+      "kind": "query",
+      "operationId": "getProfile",
+      "inputType": "GetProfileInput",
+      "description": "Get a profile ID and type without personal details.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetProfileInput selects one accessible Wise profile.",
+        "properties": {
+          "profileId": {
+            "description": "ProfileID is a positive decimal Wise profile ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profileId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetBalanceStep",
+      "kind": "query",
+      "operationId": "getBalance",
+      "inputType": "GetBalanceInput",
+      "description": "Get one balance without bank account details.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetBalanceInput selects one Wise balance account.",
+        "properties": {
+          "balanceId": {
+            "description": "BalanceID is a positive decimal Wise balance ID.",
+            "type": "string"
+          },
+          "profileId": {
+            "description": "ProfileID is a positive decimal Wise profile ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "balanceId",
+          "profileId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateBalanceStep",
+      "kind": "mutation",
+      "operationId": "createBalance",
+      "inputType": "CreateBalanceInput",
+      "description": "Open a standard or savings balance with Wise idempotency.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateBalanceInput opens a standard or savings balance.",
+        "properties": {
+          "currency": {
+            "description": "Currency is the ISO 4217 currency to hold.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is required for SAVINGS and omitted for STANDARD.",
+            "type": "string"
+          },
+          "profileId": {
+            "description": "ProfileID is a positive decimal Wise profile ID.",
+            "type": "string"
+          },
+          "type": {
+            "description": "Type is STANDARD or SAVINGS.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "currency",
+          "profileId",
+          "type"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListBalancesStep",
+      "kind": "query",
+      "operationId": "listBalances",
+      "inputType": "ListBalancesInput",
+      "description": "List balance IDs, currencies, types, and available amounts.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListBalancesInput selects balance types within a Wise profile.",
+        "properties": {
+          "profileId": {
+            "description": "ProfileID is a positive decimal Wise profile ID.",
+            "type": "string"
+          },
+          "types": {
+            "description": "Types is STANDARD, SAVINGS, or STANDARD,SAVINGS.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profileId",
+          "types"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListAvailableBalanceCurrenciesStep",
+      "kind": "query",
+      "operationId": "listAvailableBalanceCurrencies",
+      "inputType": "ListPayinCurrenciesInput",
+      "description": "List currencies available for Wise balance accounts.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPayinCurrenciesInput selects a Wise profile.",
+        "properties": {
+          "profileId": {
+            "description": "ProfileID is a positive decimal Wise profile ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profileId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListPayinCurrenciesStep",
+      "kind": "query",
+      "operationId": "listPayinCurrencies",
+      "inputType": "ListPayinCurrenciesInput",
+      "description": "List balance currencies with bank account details support.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPayinCurrenciesInput selects a Wise profile.",
+        "properties": {
+          "profileId": {
+            "description": "ProfileID is a positive decimal Wise profile ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profileId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListRecipientsStep",
+      "kind": "query",
+      "operationId": "listRecipients",
+      "inputType": "ListRecipientsInput",
+      "description": "List recipient IDs and currencies without bank details.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListRecipientsInput selects a profile and a bounded result size.",
+        "properties": {
+          "profileId": {
+            "description": "ProfileID is the positive decimal Wise profile ID.",
+            "type": "string"
+          },
+          "size": {
+            "description": "Size is the maximum recipient count, from 1 to 100.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "profileId",
+          "size"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetExchangeRatesStep",
+      "kind": "query",
+      "operationId": "getExchangeRates",
+      "inputType": "GetExchangeRatesInput",
+      "description": "Get the current rates for a currency pair.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetExchangeRatesInput selects one ISO 4217 currency pair.",
+        "properties": {
+          "source": {
+            "description": "Source is the three-letter source currency code.",
+            "type": "string"
+          },
+          "target": {
+            "description": "Target is the three-letter target currency code.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "source",
+          "target"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateQuoteStep",
+      "kind": "mutation",
+      "operationId": "createQuote",
+      "inputType": "CreateQuoteInput",
+      "description": "Create a profile quote for one currency pair and amount.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateQuoteInput prices one source or target amount for a profile.",
+        "properties": {
+          "amount": {
+            "description": "Amount is a positive decimal with up to eight fractional digits.",
+            "type": "string"
+          },
+          "amountSide": {
+            "description": "AmountSide is source or target and selects which amount is fixed.",
+            "type": "string"
+          },
+          "profileId": {
+            "description": "ProfileID is the positive decimal Wise profile ID.",
+            "type": "string"
+          },
+          "sourceCurrency": {
+            "description": "SourceCurrency is the source ISO 4217 currency.",
+            "type": "string"
+          },
+          "targetCurrency": {
+            "description": "TargetCurrency is the target ISO 4217 currency.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "amount",
+          "amountSide",
+          "profileId",
+          "sourceCurrency",
+          "targetCurrency"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newGetQuoteStep",
+      "kind": "query",
+      "operationId": "getQuote",
+      "inputType": "GetQuoteInput",
+      "description": "Get an authenticated quote without account details.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetQuoteInput selects an authenticated profile quote.",
+        "properties": {
+          "profileId": {
+            "description": "ProfileID is the positive decimal Wise profile ID.",
+            "type": "string"
+          },
+          "quoteId": {
+            "description": "QuoteID is the Wise quote UUID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "profileId",
+          "quoteId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateTransferStep",
+      "kind": "mutation",
+      "operationId": "createTransfer",
+      "inputType": "CreateTransferInput",
+      "description": "Create an unfunded transfer using a stable customer transaction ID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTransferInput creates an unfunded transfer using an authenticated quote.",
+        "properties": {
+          "quoteId": {
+            "description": "QuoteID is the authenticated Wise quote UUID.",
+            "type": "string"
+          },
+          "recipientId": {
+            "description": "RecipientID is the positive decimal recipient account ID.",
+            "type": "string"
+          },
+          "reference": {
+            "description": "Reference is optional recipient-visible text, subject to corridor rules.",
+            "type": "string"
+          },
+          "transferPurpose": {
+            "description": "TransferPurpose is an optional purpose code from Wise transfer requirements.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "quoteId",
+          "recipientId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCancelTransferStep",
+      "kind": "mutation",
+      "operationId": "cancelTransfer",
+      "inputType": "CancelTransferInput",
+      "description": "Cancel an unfunded transfer when Wise permits cancellation.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "cancelled",
+          "field": "cancelled",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CancelTransferInput selects an unfunded transfer for cancellation.",
+        "properties": {
+          "transferId": {
+            "description": "TransferID is the positive decimal transfer ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "transferId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "newGetTransferStep",
       "kind": "query",

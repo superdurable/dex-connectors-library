@@ -64,7 +64,7 @@ class _ListCustomersCompleted(dex.Step[QueryResult[CustomerPage]]):
 
 
 class ListCustomersFlow(dex.Flow[ListCustomersInput]):
-    """Replace the editorial fields of a Wave post."""
+    """List one page of customers for a business."""
 
     def __init__(self, connection: Connection) -> None:
         """Bind the named provider connection."""
@@ -75,7 +75,7 @@ class ListCustomersFlow(dex.Flow[ListCustomersInput]):
             annotations={
                 "groupId": "wave",
                 "groupLabel": "Wave",
-                "explanation": "Replace the editorial fields of a Wave post.",
+                "explanation": "List one page of customers for a business.",
             },
             connection=connection,
             connection_name=CONNECTION_NAME,
@@ -103,7 +103,7 @@ class _CreateCustomerCompleted(dex.Step[MutationResult[CustomerProfile]]):
 
 
 class CreateCustomerFlow(dex.Flow[CreateCustomerInput]):
-    """Replace the editorial fields of a Wave post."""
+    """Create a named customer in a business."""
 
     def __init__(self, connection: Connection) -> None:
         """Bind the named provider connection."""
@@ -114,7 +114,7 @@ class CreateCustomerFlow(dex.Flow[CreateCustomerInput]):
             annotations={
                 "groupId": "wave",
                 "groupLabel": "Wave",
-                "explanation": "Replace the editorial fields of a Wave post.",
+                "explanation": "Create a named customer in a business.",
             },
             connection=connection,
             connection_name=CONNECTION_NAME,
@@ -132,7 +132,7 @@ class CreateCustomerFlow(dex.Flow[CreateCustomerInput]):
 
 
 # dex:group group-id:wave group-label:"Wave"
-# dex:explanation text:"Return the updated result."
+# dex:explanation text:"Return the provider result."
 class _UpdateCustomerCompleted(dex.Step[MutationResult[CustomerProfile]]):
     def get_step_type(self) -> str:
         return "WaveUpdateCustomerCompleted"
@@ -142,7 +142,7 @@ class _UpdateCustomerCompleted(dex.Step[MutationResult[CustomerProfile]]):
 
 
 class UpdateCustomerFlow(dex.Flow[UpdateCustomerInput]):
-    """Replace the editorial fields of a Wave post."""
+    """Replace a customer's name by ID."""
 
     def __init__(self, connection: Connection) -> None:
         """Bind the named provider connection."""
@@ -153,7 +153,7 @@ class UpdateCustomerFlow(dex.Flow[UpdateCustomerInput]):
             annotations={
                 "groupId": "wave",
                 "groupLabel": "Wave",
-                "explanation": "Replace the editorial fields of a Wave post.",
+                "explanation": "Replace a customer's name by ID.",
             },
             connection=connection,
             connection_name=CONNECTION_NAME,
@@ -181,7 +181,7 @@ class _DeleteCustomerCompleted(dex.Step[MutationResult[DeletedCustomer]]):
 
 
 class DeleteCustomerFlow(dex.Flow[DeleteCustomerInput]):
-    """Replace the editorial fields of a Wave post."""
+    """Delete a customer by ID."""
 
     def __init__(self, connection: Connection) -> None:
         """Bind the named provider connection."""
@@ -192,7 +192,7 @@ class DeleteCustomerFlow(dex.Flow[DeleteCustomerInput]):
             annotations={
                 "groupId": "wave",
                 "groupLabel": "Wave",
-                "explanation": "Replace the editorial fields of a Wave post.",
+                "explanation": "Delete a customer by ID.",
             },
             connection=connection,
             connection_name=CONNECTION_NAME,
@@ -220,7 +220,7 @@ class _ListProductsCompleted(dex.Step[QueryResult[ProductPage]]):
 
 
 class ListProductsFlow(dex.Flow[ListProductsInput]):
-    """Replace the editorial fields of a Wave post."""
+    """List one page of products and services for a business."""
 
     def __init__(self, connection: Connection) -> None:
         """Bind the named provider connection."""
@@ -231,7 +231,7 @@ class ListProductsFlow(dex.Flow[ListProductsInput]):
             annotations={
                 "groupId": "wave",
                 "groupLabel": "Wave",
-                "explanation": "Replace the editorial fields of a Wave post.",
+                "explanation": "List one page of products and services for a business.",
             },
             connection=connection,
             connection_name=CONNECTION_NAME,
@@ -259,7 +259,7 @@ class _GetProductCompleted(dex.Step[QueryResult[ProductProfile]]):
 
 
 class GetProductFlow(dex.Flow[GetProductInput]):
-    """Replace the editorial fields of a Wave post."""
+    """Read a product by business and product IDs."""
 
     def __init__(self, connection: Connection) -> None:
         """Bind the named provider connection."""
@@ -270,7 +270,7 @@ class GetProductFlow(dex.Flow[GetProductInput]):
             annotations={
                 "groupId": "wave",
                 "groupLabel": "Wave",
-                "explanation": "Replace the editorial fields of a Wave post.",
+                "explanation": "Read a product by business and product IDs.",
             },
             connection=connection,
             connection_name=CONNECTION_NAME,
@@ -298,7 +298,7 @@ class _CreateProductCompleted(dex.Step[MutationResult[ProductProfile]]):
 
 
 class CreateProductFlow(dex.Flow[CreateProductInput]):
-    """Replace the editorial fields of a Wave post."""
+    """Create a priced product in a business."""
 
     def __init__(self, connection: Connection) -> None:
         """Bind the named provider connection."""
@@ -309,7 +309,7 @@ class CreateProductFlow(dex.Flow[CreateProductInput]):
             annotations={
                 "groupId": "wave",
                 "groupLabel": "Wave",
-                "explanation": "Replace the editorial fields of a Wave post.",
+                "explanation": "Create a priced product in a business.",
             },
             connection=connection,
             connection_name=CONNECTION_NAME,
@@ -327,7 +327,7 @@ class CreateProductFlow(dex.Flow[CreateProductInput]):
 
 
 # dex:group group-id:wave group-label:"Wave"
-# dex:explanation text:"Return the updated result."
+# dex:explanation text:"Return the provider result."
 class _UpdateProductCompleted(dex.Step[MutationResult[ProductProfile]]):
     def get_step_type(self) -> str:
         return "WaveUpdateProductCompleted"
@@ -337,7 +337,7 @@ class _UpdateProductCompleted(dex.Step[MutationResult[ProductProfile]]):
 
 
 class UpdateProductFlow(dex.Flow[UpdateProductInput]):
-    """Replace the editorial fields of a Wave post."""
+    """Replace a product's name and unit price."""
 
     def __init__(self, connection: Connection) -> None:
         """Bind the named provider connection."""
@@ -348,7 +348,7 @@ class UpdateProductFlow(dex.Flow[UpdateProductInput]):
             annotations={
                 "groupId": "wave",
                 "groupLabel": "Wave",
-                "explanation": "Replace the editorial fields of a Wave post.",
+                "explanation": "Replace a product's name and unit price.",
             },
             connection=connection,
             connection_name=CONNECTION_NAME,
@@ -376,7 +376,7 @@ class _ArchiveProductCompleted(dex.Step[MutationResult[ProductProfile]]):
 
 
 class ArchiveProductFlow(dex.Flow[ArchiveProductInput]):
-    """Replace the editorial fields of a Wave post."""
+    """Archive a product by ID."""
 
     def __init__(self, connection: Connection) -> None:
         """Bind the named provider connection."""
@@ -387,7 +387,7 @@ class ArchiveProductFlow(dex.Flow[ArchiveProductInput]):
             annotations={
                 "groupId": "wave",
                 "groupLabel": "Wave",
-                "explanation": "Replace the editorial fields of a Wave post.",
+                "explanation": "Archive a product by ID.",
             },
             connection=connection,
             connection_name=CONNECTION_NAME,
@@ -415,7 +415,7 @@ class _ListInvoicesCompleted(dex.Step[QueryResult[InvoicePage]]):
 
 
 class ListInvoicesFlow(dex.Flow[ListInvoicesInput]):
-    """Replace the editorial fields of a Wave post."""
+    """List one page of invoices for a business."""
 
     def __init__(self, connection: Connection) -> None:
         """Bind the named provider connection."""
@@ -426,7 +426,7 @@ class ListInvoicesFlow(dex.Flow[ListInvoicesInput]):
             annotations={
                 "groupId": "wave",
                 "groupLabel": "Wave",
-                "explanation": "Replace the editorial fields of a Wave post.",
+                "explanation": "List one page of invoices for a business.",
             },
             connection=connection,
             connection_name=CONNECTION_NAME,
@@ -454,7 +454,7 @@ class _GetInvoiceCompleted(dex.Step[QueryResult[InvoiceProfile]]):
 
 
 class GetInvoiceFlow(dex.Flow[GetInvoiceInput]):
-    """Replace the editorial fields of a Wave post."""
+    """Read an invoice by business and invoice IDs."""
 
     def __init__(self, connection: Connection) -> None:
         """Bind the named provider connection."""
@@ -465,7 +465,7 @@ class GetInvoiceFlow(dex.Flow[GetInvoiceInput]):
             annotations={
                 "groupId": "wave",
                 "groupLabel": "Wave",
-                "explanation": "Replace the editorial fields of a Wave post.",
+                "explanation": "Read an invoice by business and invoice IDs.",
             },
             connection=connection,
             connection_name=CONNECTION_NAME,
@@ -493,7 +493,7 @@ class _CreateInvoiceCompleted(dex.Step[MutationResult[InvoiceProfile]]):
 
 
 class CreateInvoiceFlow(dex.Flow[CreateInvoiceInput]):
-    """Replace the editorial fields of a Wave post."""
+    """Create an invoice for one customer and one product."""
 
     def __init__(self, connection: Connection) -> None:
         """Bind the named provider connection."""
@@ -504,7 +504,7 @@ class CreateInvoiceFlow(dex.Flow[CreateInvoiceInput]):
             annotations={
                 "groupId": "wave",
                 "groupLabel": "Wave",
-                "explanation": "Replace the editorial fields of a Wave post.",
+                "explanation": "Create an invoice for one customer and one product.",
             },
             connection=connection,
             connection_name=CONNECTION_NAME,
@@ -522,7 +522,7 @@ class CreateInvoiceFlow(dex.Flow[CreateInvoiceInput]):
 
 
 # dex:group group-id:wave group-label:"Wave"
-# dex:explanation text:"Return the updated result."
+# dex:explanation text:"Return the provider result."
 class _UpdateInvoiceCompleted(dex.Step[MutationResult[InvoiceProfile]]):
     def get_step_type(self) -> str:
         return "WaveUpdateInvoiceCompleted"
@@ -532,7 +532,7 @@ class _UpdateInvoiceCompleted(dex.Step[MutationResult[InvoiceProfile]]):
 
 
 class UpdateInvoiceFlow(dex.Flow[UpdateInvoiceInput]):
-    """Replace the editorial fields of a Wave post."""
+    """Replace an invoice title by ID."""
 
     def __init__(self, connection: Connection) -> None:
         """Bind the named provider connection."""
@@ -543,7 +543,7 @@ class UpdateInvoiceFlow(dex.Flow[UpdateInvoiceInput]):
             annotations={
                 "groupId": "wave",
                 "groupLabel": "Wave",
-                "explanation": "Replace the editorial fields of a Wave post.",
+                "explanation": "Replace an invoice title by ID.",
             },
             connection=connection,
             connection_name=CONNECTION_NAME,
@@ -571,7 +571,7 @@ class _ApproveInvoiceCompleted(dex.Step[MutationResult[InvoiceProfile]]):
 
 
 class ApproveInvoiceFlow(dex.Flow[ApproveInvoiceInput]):
-    """Replace the editorial fields of a Wave post."""
+    """Approve an invoice by ID."""
 
     def __init__(self, connection: Connection) -> None:
         """Bind the named provider connection."""
@@ -582,7 +582,7 @@ class ApproveInvoiceFlow(dex.Flow[ApproveInvoiceInput]):
             annotations={
                 "groupId": "wave",
                 "groupLabel": "Wave",
-                "explanation": "Replace the editorial fields of a Wave post.",
+                "explanation": "Approve an invoice by ID.",
             },
             connection=connection,
             connection_name=CONNECTION_NAME,
@@ -610,7 +610,7 @@ class _DeleteInvoiceCompleted(dex.Step[MutationResult[DeletedInvoice]]):
 
 
 class DeleteInvoiceFlow(dex.Flow[DeleteInvoiceInput]):
-    """Replace the editorial fields of a Wave post."""
+    """Delete an invoice by ID."""
 
     def __init__(self, connection: Connection) -> None:
         """Bind the named provider connection."""
@@ -621,7 +621,7 @@ class DeleteInvoiceFlow(dex.Flow[DeleteInvoiceInput]):
             annotations={
                 "groupId": "wave",
                 "groupLabel": "Wave",
-                "explanation": "Replace the editorial fields of a Wave post.",
+                "explanation": "Delete an invoice by ID.",
             },
             connection=connection,
             connection_name=CONNECTION_NAME,
@@ -649,7 +649,7 @@ class _SendInvoiceCompleted(dex.Step[MutationResult[SentInvoice]]):
 
 
 class SendInvoiceFlow(dex.Flow[SendInvoiceInput]):
-    """Replace the editorial fields of a Wave post."""
+    """Email an approved invoice to a recipient."""
 
     def __init__(self, connection: Connection) -> None:
         """Bind the named provider connection."""
@@ -660,7 +660,7 @@ class SendInvoiceFlow(dex.Flow[SendInvoiceInput]):
             annotations={
                 "groupId": "wave",
                 "groupLabel": "Wave",
-                "explanation": "Replace the editorial fields of a Wave post.",
+                "explanation": "Email an approved invoice to a recipient.",
             },
             connection=connection,
             connection_name=CONNECTION_NAME,

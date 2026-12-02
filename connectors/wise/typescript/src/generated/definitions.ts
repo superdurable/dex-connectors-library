@@ -2,12 +2,410 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "wise";
 /** Provider identity for named connections. */
 export const ProviderID = "wise";
+
+/** Branch IDs for listProfiles. */
+export const ListProfilesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wise listed accessible profiles. */
+export const ListProfilesBranchListed = ListProfilesBranch.Listed;
+/** Wise rejected the request. */
+export const ListProfilesBranchProviderRejected = ListProfilesBranch.ProviderRejected;
+/** Wise returned malformed or oversized JSON. */
+export const ListProfilesBranchInvalidResponse = ListProfilesBranch.InvalidResponse;
+/** Connection credentials are invalid. */
+export const ListProfilesBranchDefect = ListProfilesBranch.Defect;
+/** Manifest definition for listProfiles. */
+export const ListProfilesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listProfiles" },
+  branches: [
+    { id: "listed", description: "Wise listed accessible profiles." },
+    { id: "providerRejected", description: "Wise rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Wise returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listProfiles. */
+export const ListProfilesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getProfile. */
+export const GetProfileBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wise returned the profile. */
+export const GetProfileBranchFound = GetProfileBranch.Found;
+/** Wise did not expose the profile. */
+export const GetProfileBranchNotFound = GetProfileBranch.NotFound;
+/** Wise rejected the request. */
+export const GetProfileBranchProviderRejected = GetProfileBranch.ProviderRejected;
+/** Wise returned malformed or oversized JSON. */
+export const GetProfileBranchInvalidResponse = GetProfileBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetProfileBranchDefect = GetProfileBranch.Defect;
+/** Manifest definition for getProfile. */
+export const GetProfileDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getProfile" },
+  branches: [
+    { id: "found", description: "Wise returned the profile." },
+    { id: "notFound", description: "Wise did not expose the profile.", optional: true },
+    { id: "providerRejected", description: "Wise rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Wise returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getProfile. */
+export const GetProfileMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getBalance. */
+export const GetBalanceBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wise returned the balance account. */
+export const GetBalanceBranchFound = GetBalanceBranch.Found;
+/** Wise did not expose the balance. */
+export const GetBalanceBranchNotFound = GetBalanceBranch.NotFound;
+/** Wise rejected the request. */
+export const GetBalanceBranchProviderRejected = GetBalanceBranch.ProviderRejected;
+/** Wise returned malformed or oversized JSON. */
+export const GetBalanceBranchInvalidResponse = GetBalanceBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetBalanceBranchDefect = GetBalanceBranch.Defect;
+/** Manifest definition for getBalance. */
+export const GetBalanceDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getBalance" },
+  branches: [
+    { id: "found", description: "Wise returned the balance account." },
+    { id: "notFound", description: "Wise did not expose the balance.", optional: true },
+    { id: "providerRejected", description: "Wise rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Wise returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getBalance. */
+export const GetBalanceMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createBalance. */
+export const CreateBalanceBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wise opened the balance account. */
+export const CreateBalanceBranchCreated = CreateBalanceBranch.Created;
+/** Wise rejected balance creation. */
+export const CreateBalanceBranchProviderRejected = CreateBalanceBranch.ProviderRejected;
+/** Wise returned malformed or oversized JSON. */
+export const CreateBalanceBranchInvalidResponse = CreateBalanceBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CreateBalanceBranchDefect = CreateBalanceBranch.Defect;
+/** Manifest definition for createBalance. */
+export const CreateBalanceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createBalance" },
+  branches: [
+    { id: "created", description: "Wise opened the balance account." },
+    { id: "providerRejected", description: "Wise rejected balance creation.", optional: true },
+    { id: "invalidResponse", description: "Wise returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createBalance. */
+export const CreateBalanceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listBalances. */
+export const ListBalancesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wise listed balance accounts. */
+export const ListBalancesBranchListed = ListBalancesBranch.Listed;
+/** Wise rejected the request. */
+export const ListBalancesBranchProviderRejected = ListBalancesBranch.ProviderRejected;
+/** Wise returned malformed or oversized JSON. */
+export const ListBalancesBranchInvalidResponse = ListBalancesBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListBalancesBranchDefect = ListBalancesBranch.Defect;
+/** Manifest definition for listBalances. */
+export const ListBalancesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listBalances" },
+  branches: [
+    { id: "listed", description: "Wise listed balance accounts." },
+    { id: "providerRejected", description: "Wise rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Wise returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listBalances. */
+export const ListBalancesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listAvailableBalanceCurrencies. */
+export const ListAvailableBalanceCurrenciesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wise listed available balance currencies. */
+export const ListAvailableBalanceCurrenciesBranchListed = ListAvailableBalanceCurrenciesBranch.Listed;
+/** Wise rejected the request. */
+export const ListAvailableBalanceCurrenciesBranchProviderRejected = ListAvailableBalanceCurrenciesBranch.ProviderRejected;
+/** Wise returned malformed or oversized JSON. */
+export const ListAvailableBalanceCurrenciesBranchInvalidResponse = ListAvailableBalanceCurrenciesBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListAvailableBalanceCurrenciesBranchDefect = ListAvailableBalanceCurrenciesBranch.Defect;
+/** Manifest definition for listAvailableBalanceCurrencies. */
+export const ListAvailableBalanceCurrenciesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listAvailableBalanceCurrencies" },
+  branches: [
+    { id: "listed", description: "Wise listed available balance currencies." },
+    { id: "providerRejected", description: "Wise rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Wise returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listAvailableBalanceCurrencies. */
+export const ListAvailableBalanceCurrenciesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listPayinCurrencies. */
+export const ListPayinCurrenciesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wise listed payin currencies. */
+export const ListPayinCurrenciesBranchListed = ListPayinCurrenciesBranch.Listed;
+/** Wise rejected the request. */
+export const ListPayinCurrenciesBranchProviderRejected = ListPayinCurrenciesBranch.ProviderRejected;
+/** Wise returned malformed or oversized JSON. */
+export const ListPayinCurrenciesBranchInvalidResponse = ListPayinCurrenciesBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListPayinCurrenciesBranchDefect = ListPayinCurrenciesBranch.Defect;
+/** Manifest definition for listPayinCurrencies. */
+export const ListPayinCurrenciesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPayinCurrencies" },
+  branches: [
+    { id: "listed", description: "Wise listed payin currencies." },
+    { id: "providerRejected", description: "Wise rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Wise returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPayinCurrencies. */
+export const ListPayinCurrenciesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listRecipients. */
+export const ListRecipientsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wise listed recipients. */
+export const ListRecipientsBranchListed = ListRecipientsBranch.Listed;
+/** Wise rejected the request. */
+export const ListRecipientsBranchProviderRejected = ListRecipientsBranch.ProviderRejected;
+/** Wise returned malformed or oversized JSON. */
+export const ListRecipientsBranchInvalidResponse = ListRecipientsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListRecipientsBranchDefect = ListRecipientsBranch.Defect;
+/** Manifest definition for listRecipients. */
+export const ListRecipientsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listRecipients" },
+  branches: [
+    { id: "listed", description: "Wise listed recipients." },
+    { id: "providerRejected", description: "Wise rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Wise returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listRecipients. */
+export const ListRecipientsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getExchangeRates. */
+export const GetExchangeRatesBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wise returned exchange rates. */
+export const GetExchangeRatesBranchListed = GetExchangeRatesBranch.Listed;
+/** Wise rejected the request. */
+export const GetExchangeRatesBranchProviderRejected = GetExchangeRatesBranch.ProviderRejected;
+/** Wise returned malformed or oversized JSON. */
+export const GetExchangeRatesBranchInvalidResponse = GetExchangeRatesBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetExchangeRatesBranchDefect = GetExchangeRatesBranch.Defect;
+/** Manifest definition for getExchangeRates. */
+export const GetExchangeRatesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getExchangeRates" },
+  branches: [
+    { id: "listed", description: "Wise returned exchange rates." },
+    { id: "providerRejected", description: "Wise rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Wise returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getExchangeRates. */
+export const GetExchangeRatesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createQuote. */
+export const CreateQuoteBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Wise created the quote. */
+export const CreateQuoteBranchCreated = CreateQuoteBranch.Created;
+/** Wise rejected the quote request. */
+export const CreateQuoteBranchProviderRejected = CreateQuoteBranch.ProviderRejected;
+/** A quote may have been created but cannot be identified. */
+export const CreateQuoteBranchUncertain = CreateQuoteBranch.Uncertain;
+/** Local input or connection credentials are invalid. */
+export const CreateQuoteBranchDefect = CreateQuoteBranch.Defect;
+/** Manifest definition for createQuote. */
+export const CreateQuoteDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createQuote" },
+  branches: [
+    { id: "created", description: "Wise created the quote." },
+    { id: "providerRejected", description: "Wise rejected the quote request.", optional: true },
+    { id: "uncertain", description: "A quote may have been created but cannot be identified.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createQuote. */
+export const CreateQuoteMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getQuote. */
+export const GetQuoteBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wise returned the quote. */
+export const GetQuoteBranchFound = GetQuoteBranch.Found;
+/** Wise did not expose the quote. */
+export const GetQuoteBranchNotFound = GetQuoteBranch.NotFound;
+/** Wise rejected the request. */
+export const GetQuoteBranchProviderRejected = GetQuoteBranch.ProviderRejected;
+/** Wise returned malformed or oversized JSON. */
+export const GetQuoteBranchInvalidResponse = GetQuoteBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetQuoteBranchDefect = GetQuoteBranch.Defect;
+/** Manifest definition for getQuote. */
+export const GetQuoteDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getQuote" },
+  branches: [
+    { id: "found", description: "Wise returned the quote." },
+    { id: "notFound", description: "Wise did not expose the quote.", optional: true },
+    { id: "providerRejected", description: "Wise rejected the request.", optional: true },
+    { id: "invalidResponse", description: "Wise returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getQuote. */
+export const GetQuoteMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createTransfer. */
+export const CreateTransferBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wise created the unfunded transfer. */
+export const CreateTransferBranchCreated = CreateTransferBranch.Created;
+/** Wise rejected the transfer. */
+export const CreateTransferBranchProviderRejected = CreateTransferBranch.ProviderRejected;
+/** Wise returned malformed or oversized JSON. */
+export const CreateTransferBranchInvalidResponse = CreateTransferBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CreateTransferBranchDefect = CreateTransferBranch.Defect;
+/** Manifest definition for createTransfer. */
+export const CreateTransferDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createTransfer" },
+  branches: [
+    { id: "created", description: "Wise created the unfunded transfer." },
+    { id: "providerRejected", description: "Wise rejected the transfer.", optional: true },
+    { id: "invalidResponse", description: "Wise returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for createTransfer. */
+export const CreateTransferMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for cancelTransfer. */
+export const CancelTransferBranch = {
+  Cancelled: "cancelled",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Wise cancelled the transfer. */
+export const CancelTransferBranchCancelled = CancelTransferBranch.Cancelled;
+/** Wise did not expose the transfer. */
+export const CancelTransferBranchNotFound = CancelTransferBranch.NotFound;
+/** Wise refused cancellation. */
+export const CancelTransferBranchProviderRejected = CancelTransferBranch.ProviderRejected;
+/** Wise returned malformed or oversized JSON. */
+export const CancelTransferBranchInvalidResponse = CancelTransferBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const CancelTransferBranchDefect = CancelTransferBranch.Defect;
+/** Manifest definition for cancelTransfer. */
+export const CancelTransferDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelTransfer" },
+  branches: [
+    { id: "cancelled", description: "Wise cancelled the transfer." },
+    { id: "notFound", description: "Wise did not expose the transfer.", optional: true },
+    { id: "providerRejected", description: "Wise refused cancellation.", optional: true },
+    { id: "invalidResponse", description: "Wise returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelTransfer. */
+export const CancelTransferMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getTransfer. */
 export const GetTransferBranch = {

@@ -13,16 +13,49 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.wise import new_project_connection
 
 from .flow import CONNECTION_NAME, TransferInspectionFlow
+from .operations import (
+    CancelTransferFlow,
+    CreateBalanceFlow,
+    CreateQuoteFlow,
+    CreateTransferFlow,
+    GetBalanceFlow,
+    GetExchangeRatesFlow,
+    GetProfileFlow,
+    GetQuoteFlow,
+    ListAvailableBalanceCurrenciesFlow,
+    ListBalancesFlow,
+    ListPayinCurrenciesFlow,
+    ListProfilesFlow,
+    ListRecipientsFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Wise reads."""
+    """Load the named Dex Web connection and serve Wise Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([TransferInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                TransferInspectionFlow(connection),
+                ListProfilesFlow(connection),
+                GetProfileFlow(connection),
+                GetBalanceFlow(connection),
+                CreateBalanceFlow(connection),
+                ListBalancesFlow(connection),
+                ListAvailableBalanceCurrenciesFlow(connection),
+                ListPayinCurrenciesFlow(connection),
+                ListRecipientsFlow(connection),
+                GetExchangeRatesFlow(connection),
+                CreateQuoteFlow(connection),
+                GetQuoteFlow(connection),
+                CreateTransferFlow(connection),
+                CancelTransferFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-wise-transfer-inspection-blobs"),

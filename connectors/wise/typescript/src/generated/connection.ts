@@ -2,13 +2,39 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetTransferInput, TransferStatus } from './models.js';
+import type { ListProfilesInput, ProfilesOutput, GetProfileInput, ProfileSummary, GetBalanceInput, BalanceSummary, CreateBalanceInput, ListBalancesInput, BalancesOutput, ListPayinCurrenciesInput, PayinCurrenciesOutput, ListRecipientsInput, RecipientsOutput, GetExchangeRatesInput, ExchangeRatesOutput, CreateQuoteInput, QuoteSummary, GetQuoteInput, CreateTransferInput, TransferStatus, CancelTransferInput, GetTransferInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listProfiles through this connection. */
+  listProfiles(): Query<ListProfilesInput, ProfilesOutput>;
+  /** Invoke getProfile through this connection. */
+  getProfile(): Query<GetProfileInput, ProfileSummary>;
+  /** Invoke getBalance through this connection. */
+  getBalance(): Query<GetBalanceInput, BalanceSummary>;
+  /** Invoke createBalance through this connection. */
+  createBalance(): Mutation<CreateBalanceInput, BalanceSummary>;
+  /** Invoke listBalances through this connection. */
+  listBalances(): Query<ListBalancesInput, BalancesOutput>;
+  /** Invoke listAvailableBalanceCurrencies through this connection. */
+  listAvailableBalanceCurrencies(): Query<ListPayinCurrenciesInput, PayinCurrenciesOutput>;
+  /** Invoke listPayinCurrencies through this connection. */
+  listPayinCurrencies(): Query<ListPayinCurrenciesInput, PayinCurrenciesOutput>;
+  /** Invoke listRecipients through this connection. */
+  listRecipients(): Query<ListRecipientsInput, RecipientsOutput>;
+  /** Invoke getExchangeRates through this connection. */
+  getExchangeRates(): Query<GetExchangeRatesInput, ExchangeRatesOutput>;
+  /** Invoke createQuote through this connection. */
+  createQuote(): Mutation<CreateQuoteInput, QuoteSummary>;
+  /** Invoke getQuote through this connection. */
+  getQuote(): Query<GetQuoteInput, QuoteSummary>;
+  /** Invoke createTransfer through this connection. */
+  createTransfer(): Mutation<CreateTransferInput, TransferStatus>;
+  /** Invoke cancelTransfer through this connection. */
+  cancelTransfer(): Mutation<CancelTransferInput, TransferStatus>;
   /** Invoke getTransfer through this connection. */
   getTransfer(): Query<GetTransferInput, TransferStatus>;
 }
