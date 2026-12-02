@@ -9,6 +9,8 @@ import type { Config, Credentials, TransactionProfile, GetTransactionInput } fro
 
 import { GetDisputeOperation, SearchDisputesOperation, SearchTransactionsOperation, GetCustomerOperation, GetPaymentMethodOperation, GetRefundOperation } from './queries.js';
 
+import { DeleteDisputeEvidenceOperation, ChargePaymentMethodOperation, CaptureTransactionOperation, VoidTransactionOperation, RefundTransactionOperation, DeletePaymentMethodFromVaultOperation, UpdateCustomerOperation, DeleteCustomerOperation } from './mutations.js';
+
 const emptyTransaction = (): TransactionProfile => ({ id: '', status: '' });
 const getTransactionGraphQL = 'query GetTransaction($id: ID!) { node(id: $id) { __typename ... on Transaction { id status } } }';
 /** Injectable provider sender for tests and local applications. */
@@ -54,6 +56,15 @@ export class BraintreeClient {
   /** Bind the getCustomer Query. */ getCustomer(): GetCustomerOperation { return new GetCustomerOperation(this); }
   /** Bind the getPaymentMethod Query. */ getPaymentMethod(): GetPaymentMethodOperation { return new GetPaymentMethodOperation(this); }
   /** Bind the getRefund Query. */ getRefund(): GetRefundOperation { return new GetRefundOperation(this); }
+
+  /** Bind the deleteDisputeEvidence Mutation. */ deleteDisputeEvidence(): DeleteDisputeEvidenceOperation { return new DeleteDisputeEvidenceOperation(this); }
+  /** Bind the chargePaymentMethod Mutation. */ chargePaymentMethod(): ChargePaymentMethodOperation { return new ChargePaymentMethodOperation(this); }
+  /** Bind the captureTransaction Mutation. */ captureTransaction(): CaptureTransactionOperation { return new CaptureTransactionOperation(this); }
+  /** Bind the voidTransaction Mutation. */ voidTransaction(): VoidTransactionOperation { return new VoidTransactionOperation(this); }
+  /** Bind the refundTransaction Mutation. */ refundTransaction(): RefundTransactionOperation { return new RefundTransactionOperation(this); }
+  /** Bind the deletePaymentMethodFromVault Mutation. */ deletePaymentMethodFromVault(): DeletePaymentMethodFromVaultOperation { return new DeletePaymentMethodFromVaultOperation(this); }
+  /** Bind the updateCustomer Mutation. */ updateCustomer(): UpdateCustomerOperation { return new UpdateCustomerOperation(this); }
+  /** Bind the deleteCustomer Mutation. */ deleteCustomer(): DeleteCustomerOperation { return new DeleteCustomerOperation(this); }
 
   /** Resolve credentials and send one bounded transaction lookup. */
   async get(call: Call, input: GetTransactionInput): Promise<Exchange> {

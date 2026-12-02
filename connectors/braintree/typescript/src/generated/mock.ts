@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetDisputeInput, DisputeEvidenceProfile, DisputeProfile, SearchDisputesInput, DisputesPage, SearchTransactionsInput, TransactionProfile, TransactionsPage, GetCustomerInput, CustomerProfile, GetPaymentMethodInput, PaymentMethodProfile, GetRefundInput, RefundProfile, GetTransactionInput } from './models.js';
-import { GetDisputeInputSchema, DisputeEvidenceProfileSchema, DisputeProfileSchema, SearchDisputesInputSchema, DisputesPageSchema, SearchTransactionsInputSchema, TransactionProfileSchema, TransactionsPageSchema, GetCustomerInputSchema, CustomerProfileSchema, GetPaymentMethodInputSchema, PaymentMethodProfileSchema, GetRefundInputSchema, RefundProfileSchema, GetTransactionInputSchema } from './models.js';
-import { ProviderID, GetDisputeDefinition, SearchDisputesDefinition, SearchTransactionsDefinition, GetCustomerDefinition, GetPaymentMethodDefinition, GetRefundDefinition, GetTransactionDefinition } from './definitions.js';
+import type { GetDisputeInput, DisputeEvidenceProfile, DisputeProfile, SearchDisputesInput, DisputesPage, DeleteDisputeEvidenceInput, DisputeEvidenceDeleteResult, SearchTransactionsInput, TransactionProfile, TransactionsPage, ChargePaymentMethodInput, CaptureTransactionInput, GetTransactionInput, RefundTransactionInput, RefundProfile, GetPaymentMethodInput, PaymentMethodDeleteResult, UpdateCustomerInput, CustomerProfile, GetCustomerInput, CustomerDeleteResult, PaymentMethodProfile, GetRefundInput } from './models.js';
+import { GetDisputeInputSchema, DisputeEvidenceProfileSchema, DisputeProfileSchema, SearchDisputesInputSchema, DisputesPageSchema, DeleteDisputeEvidenceInputSchema, DisputeEvidenceDeleteResultSchema, SearchTransactionsInputSchema, TransactionProfileSchema, TransactionsPageSchema, ChargePaymentMethodInputSchema, CaptureTransactionInputSchema, GetTransactionInputSchema, RefundTransactionInputSchema, RefundProfileSchema, GetPaymentMethodInputSchema, PaymentMethodDeleteResultSchema, UpdateCustomerInputSchema, CustomerProfileSchema, GetCustomerInputSchema, CustomerDeleteResultSchema, PaymentMethodProfileSchema, GetRefundInputSchema } from './models.js';
+import { ProviderID, GetDisputeDefinition, SearchDisputesDefinition, DeleteDisputeEvidenceDefinition, SearchTransactionsDefinition, ChargePaymentMethodDefinition, CaptureTransactionDefinition, VoidTransactionDefinition, RefundTransactionDefinition, DeletePaymentMethodFromVaultDefinition, UpdateCustomerDefinition, DeleteCustomerDefinition, GetCustomerDefinition, GetPaymentMethodDefinition, GetRefundDefinition, GetTransactionDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetDisputeInput in scripted cases. */
@@ -30,6 +30,17 @@ export const emptyDisputesPage: DisputesPage = DisputesPageSchema.parse({
   "disputes": [],
   "hasNextPage": false,
 });
+/** Go zero value for DeleteDisputeEvidenceInput in scripted cases. */
+export const emptyDeleteDisputeEvidenceInput: DeleteDisputeEvidenceInput = DeleteDisputeEvidenceInputSchema.parse({
+  "disputeId": '',
+  "evidenceId": '',
+});
+/** Go zero value for DisputeEvidenceDeleteResult in scripted cases. */
+export const emptyDisputeEvidenceDeleteResult: DisputeEvidenceDeleteResult = DisputeEvidenceDeleteResultSchema.parse({
+  "disputeId": '',
+  "evidenceId": '',
+  "deleted": false,
+});
 /** Go zero value for SearchTransactionsInput in scripted cases. */
 export const emptySearchTransactionsInput: SearchTransactionsInput = SearchTransactionsInputSchema.parse({
 });
@@ -43,9 +54,43 @@ export const emptyTransactionsPage: TransactionsPage = TransactionsPageSchema.pa
   "transactions": [],
   "hasNextPage": false,
 });
-/** Go zero value for GetCustomerInput in scripted cases. */
-export const emptyGetCustomerInput: GetCustomerInput = GetCustomerInputSchema.parse({
+/** Go zero value for ChargePaymentMethodInput in scripted cases. */
+export const emptyChargePaymentMethodInput: ChargePaymentMethodInput = ChargePaymentMethodInputSchema.parse({
+  "paymentMethodId": '',
+  "amount": '',
+});
+/** Go zero value for CaptureTransactionInput in scripted cases. */
+export const emptyCaptureTransactionInput: CaptureTransactionInput = CaptureTransactionInputSchema.parse({
+  "transactionId": '',
+});
+/** Go zero value for GetTransactionInput in scripted cases. */
+export const emptyGetTransactionInput: GetTransactionInput = GetTransactionInputSchema.parse({
+  "transactionId": '',
+});
+/** Go zero value for RefundTransactionInput in scripted cases. */
+export const emptyRefundTransactionInput: RefundTransactionInput = RefundTransactionInputSchema.parse({
+  "transactionId": '',
+});
+/** Go zero value for RefundProfile in scripted cases. */
+export const emptyRefundProfile: RefundProfile = RefundProfileSchema.parse({
+  "id": '',
+  "status": '',
+});
+/** Go zero value for GetPaymentMethodInput in scripted cases. */
+export const emptyGetPaymentMethodInput: GetPaymentMethodInput = GetPaymentMethodInputSchema.parse({
+  "paymentMethodId": '',
+});
+/** Go zero value for PaymentMethodDeleteResult in scripted cases. */
+export const emptyPaymentMethodDeleteResult: PaymentMethodDeleteResult = PaymentMethodDeleteResultSchema.parse({
+  "paymentMethodId": '',
+  "deleted": false,
+});
+/** Go zero value for UpdateCustomerInput in scripted cases. */
+export const emptyUpdateCustomerInput: UpdateCustomerInput = UpdateCustomerInputSchema.parse({
   "customerId": '',
+  "firstName": '',
+  "lastName": '',
+  "email": '',
 });
 /** Go zero value for CustomerProfile in scripted cases. */
 export const emptyCustomerProfile: CustomerProfile = CustomerProfileSchema.parse({
@@ -54,9 +99,14 @@ export const emptyCustomerProfile: CustomerProfile = CustomerProfileSchema.parse
   "lastName": '',
   "email": '',
 });
-/** Go zero value for GetPaymentMethodInput in scripted cases. */
-export const emptyGetPaymentMethodInput: GetPaymentMethodInput = GetPaymentMethodInputSchema.parse({
-  "paymentMethodId": '',
+/** Go zero value for GetCustomerInput in scripted cases. */
+export const emptyGetCustomerInput: GetCustomerInput = GetCustomerInputSchema.parse({
+  "customerId": '',
+});
+/** Go zero value for CustomerDeleteResult in scripted cases. */
+export const emptyCustomerDeleteResult: CustomerDeleteResult = CustomerDeleteResultSchema.parse({
+  "customerId": '',
+  "deleted": false,
 });
 /** Go zero value for PaymentMethodProfile in scripted cases. */
 export const emptyPaymentMethodProfile: PaymentMethodProfile = PaymentMethodProfileSchema.parse({
@@ -66,15 +116,6 @@ export const emptyPaymentMethodProfile: PaymentMethodProfile = PaymentMethodProf
 /** Go zero value for GetRefundInput in scripted cases. */
 export const emptyGetRefundInput: GetRefundInput = GetRefundInputSchema.parse({
   "refundId": '',
-});
-/** Go zero value for RefundProfile in scripted cases. */
-export const emptyRefundProfile: RefundProfile = RefundProfileSchema.parse({
-  "id": '',
-  "status": '',
-});
-/** Go zero value for GetTransactionInput in scripted cases. */
-export const emptyGetTransactionInput: GetTransactionInput = GetTransactionInputSchema.parse({
-  "transactionId": '',
 });
 
 /** Script the found branch. */
@@ -117,6 +158,26 @@ export function searchDisputesSearchedDefault(): Case<DisputesPage> {
 /** Default searchDisputes scenario. */
 export function searchDisputesDefault(): Case<DisputesPage> { return searchDisputesSearchedDefault(); }
 
+/** Script the deleted branch. */
+export function deleteDisputeEvidenceDeleted(value: DisputeEvidenceDeleteResult, failure?: Failure): Case<DisputeEvidenceDeleteResult> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteDisputeEvidenceNotFound(value: DisputeEvidenceDeleteResult, failure?: Failure): Case<DisputeEvidenceDeleteResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteDisputeEvidenceProviderRejected(value: DisputeEvidenceDeleteResult, failure?: Failure): Case<DisputeEvidenceDeleteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteDisputeEvidenceInvalidResponse(value: DisputeEvidenceDeleteResult, failure?: Failure): Case<DisputeEvidenceDeleteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteDisputeEvidenceDefect(value: DisputeEvidenceDeleteResult, failure?: Failure): Case<DisputeEvidenceDeleteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteDisputeEvidence. */
+export function deleteDisputeEvidenceRetry(failure: Failure, retryAfterMs = 0): Case<DisputeEvidenceDeleteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteDisputeEvidence. */
+export function deleteDisputeEvidenceDeletedDefault(): Case<DisputeEvidenceDeleteResult> {
+  const value = DisputeEvidenceDeleteResultSchema.parse({"deleted":true,"disputeId":"dispute-1","evidenceId":"evidence-1"});
+  return branchCase("deleted", value);
+}
+/** Default deleteDisputeEvidence scenario. */
+export function deleteDisputeEvidenceDefault(): Case<DisputeEvidenceDeleteResult> { return deleteDisputeEvidenceDeletedDefault(); }
+
 /** Script the searched branch. */
 export function searchTransactionsSearched(value: TransactionsPage, failure?: Failure): Case<TransactionsPage> { return branchCase("searched", value, failure); }
 /** Script the notFound branch. */
@@ -136,6 +197,138 @@ export function searchTransactionsSearchedDefault(): Case<TransactionsPage> {
 }
 /** Default searchTransactions scenario. */
 export function searchTransactionsDefault(): Case<TransactionsPage> { return searchTransactionsSearchedDefault(); }
+
+/** Script the charged branch. */
+export function chargePaymentMethodCharged(value: TransactionProfile, failure?: Failure): Case<TransactionProfile> { return branchCase("charged", value, failure); }
+/** Script the notFound branch. */
+export function chargePaymentMethodNotFound(value: TransactionProfile, failure?: Failure): Case<TransactionProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function chargePaymentMethodProviderRejected(value: TransactionProfile, failure?: Failure): Case<TransactionProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function chargePaymentMethodDefect(value: TransactionProfile, failure?: Failure): Case<TransactionProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of chargePaymentMethod. */
+export function chargePaymentMethodRetry(failure: Failure, retryAfterMs = 0): Case<TransactionProfile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario chargedDefault for chargePaymentMethod. */
+export function chargePaymentMethodChargedDefault(): Case<TransactionProfile> {
+  const value = TransactionProfileSchema.parse({"id":"txn-1","status":"SUBMITTED_FOR_SETTLEMENT"});
+  return branchCase("charged", value);
+}
+/** Default chargePaymentMethod scenario. */
+export function chargePaymentMethodDefault(): Case<TransactionProfile> { return chargePaymentMethodChargedDefault(); }
+
+/** Script the captured branch. */
+export function captureTransactionCaptured(value: TransactionProfile, failure?: Failure): Case<TransactionProfile> { return branchCase("captured", value, failure); }
+/** Script the notFound branch. */
+export function captureTransactionNotFound(value: TransactionProfile, failure?: Failure): Case<TransactionProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function captureTransactionProviderRejected(value: TransactionProfile, failure?: Failure): Case<TransactionProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function captureTransactionDefect(value: TransactionProfile, failure?: Failure): Case<TransactionProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of captureTransaction. */
+export function captureTransactionRetry(failure: Failure, retryAfterMs = 0): Case<TransactionProfile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario capturedDefault for captureTransaction. */
+export function captureTransactionCapturedDefault(): Case<TransactionProfile> {
+  const value = TransactionProfileSchema.parse({"id":"txn-1","status":"SUBMITTED_FOR_SETTLEMENT"});
+  return branchCase("captured", value);
+}
+/** Default captureTransaction scenario. */
+export function captureTransactionDefault(): Case<TransactionProfile> { return captureTransactionCapturedDefault(); }
+
+/** Script the voided branch. */
+export function voidTransactionVoided(value: TransactionProfile, failure?: Failure): Case<TransactionProfile> { return branchCase("voided", value, failure); }
+/** Script the notFound branch. */
+export function voidTransactionNotFound(value: TransactionProfile, failure?: Failure): Case<TransactionProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function voidTransactionProviderRejected(value: TransactionProfile, failure?: Failure): Case<TransactionProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function voidTransactionDefect(value: TransactionProfile, failure?: Failure): Case<TransactionProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of voidTransaction. */
+export function voidTransactionRetry(failure: Failure, retryAfterMs = 0): Case<TransactionProfile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario voidedDefault for voidTransaction. */
+export function voidTransactionVoidedDefault(): Case<TransactionProfile> {
+  const value = TransactionProfileSchema.parse({"id":"txn-1","status":"SUBMITTED_FOR_SETTLEMENT"});
+  return branchCase("voided", value);
+}
+/** Default voidTransaction scenario. */
+export function voidTransactionDefault(): Case<TransactionProfile> { return voidTransactionVoidedDefault(); }
+
+/** Script the refunded branch. */
+export function refundTransactionRefunded(value: RefundProfile, failure?: Failure): Case<RefundProfile> { return branchCase("refunded", value, failure); }
+/** Script the notFound branch. */
+export function refundTransactionNotFound(value: RefundProfile, failure?: Failure): Case<RefundProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function refundTransactionProviderRejected(value: RefundProfile, failure?: Failure): Case<RefundProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function refundTransactionDefect(value: RefundProfile, failure?: Failure): Case<RefundProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of refundTransaction. */
+export function refundTransactionRetry(failure: Failure, retryAfterMs = 0): Case<RefundProfile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario refundedDefault for refundTransaction. */
+export function refundTransactionRefundedDefault(): Case<RefundProfile> {
+  const value = RefundProfileSchema.parse({"id":"refund-1","status":"SETTLED"});
+  return branchCase("refunded", value);
+}
+/** Default refundTransaction scenario. */
+export function refundTransactionDefault(): Case<RefundProfile> { return refundTransactionRefundedDefault(); }
+
+/** Script the deleted branch. */
+export function deletePaymentMethodFromVaultDeleted(value: PaymentMethodDeleteResult, failure?: Failure): Case<PaymentMethodDeleteResult> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deletePaymentMethodFromVaultNotFound(value: PaymentMethodDeleteResult, failure?: Failure): Case<PaymentMethodDeleteResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deletePaymentMethodFromVaultProviderRejected(value: PaymentMethodDeleteResult, failure?: Failure): Case<PaymentMethodDeleteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deletePaymentMethodFromVaultInvalidResponse(value: PaymentMethodDeleteResult, failure?: Failure): Case<PaymentMethodDeleteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deletePaymentMethodFromVaultDefect(value: PaymentMethodDeleteResult, failure?: Failure): Case<PaymentMethodDeleteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deletePaymentMethodFromVault. */
+export function deletePaymentMethodFromVaultRetry(failure: Failure, retryAfterMs = 0): Case<PaymentMethodDeleteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deletePaymentMethodFromVault. */
+export function deletePaymentMethodFromVaultDeletedDefault(): Case<PaymentMethodDeleteResult> {
+  const value = PaymentMethodDeleteResultSchema.parse({"deleted":true,"paymentMethodId":"payment-method-1"});
+  return branchCase("deleted", value);
+}
+/** Default deletePaymentMethodFromVault scenario. */
+export function deletePaymentMethodFromVaultDefault(): Case<PaymentMethodDeleteResult> { return deletePaymentMethodFromVaultDeletedDefault(); }
+
+/** Script the updated branch. */
+export function updateCustomerUpdated(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateCustomerNotFound(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCustomerProviderRejected(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateCustomerInvalidResponse(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateCustomerDefect(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCustomer. */
+export function updateCustomerRetry(failure: Failure, retryAfterMs = 0): Case<CustomerProfile> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateCustomer. */
+export function updateCustomerUpdatedDefault(): Case<CustomerProfile> {
+  const value = CustomerProfileSchema.parse({"email":"ada@example.com","firstName":"Ada","id":"customer-1","lastName":"Lovelace"});
+  return branchCase("updated", value);
+}
+/** Default updateCustomer scenario. */
+export function updateCustomerDefault(): Case<CustomerProfile> { return updateCustomerUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteCustomerDeleted(value: CustomerDeleteResult, failure?: Failure): Case<CustomerDeleteResult> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteCustomerNotFound(value: CustomerDeleteResult, failure?: Failure): Case<CustomerDeleteResult> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteCustomerProviderRejected(value: CustomerDeleteResult, failure?: Failure): Case<CustomerDeleteResult> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteCustomerInvalidResponse(value: CustomerDeleteResult, failure?: Failure): Case<CustomerDeleteResult> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteCustomerDefect(value: CustomerDeleteResult, failure?: Failure): Case<CustomerDeleteResult> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteCustomer. */
+export function deleteCustomerRetry(failure: Failure, retryAfterMs = 0): Case<CustomerDeleteResult> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteCustomer. */
+export function deleteCustomerDeletedDefault(): Case<CustomerDeleteResult> {
+  const value = CustomerDeleteResultSchema.parse({"customerId":"customer-1","deleted":true});
+  return branchCase("deleted", value);
+}
+/** Default deleteCustomer scenario. */
+export function deleteCustomerDefault(): Case<CustomerDeleteResult> { return deleteCustomerDeletedDefault(); }
 
 /** Script the found branch. */
 export function getCustomerFound(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("found", value, failure); }
@@ -221,7 +414,15 @@ export function getTransactionDefault(): Case<TransactionProfile> { return getTr
 export class GeneratedMock implements Operations {
   readonly #getDispute: MockQuery<GetDisputeInput, DisputeProfile>;
   readonly #searchDisputes: MockQuery<SearchDisputesInput, DisputesPage>;
+  readonly #deleteDisputeEvidence: MockMutation<DeleteDisputeEvidenceInput, DisputeEvidenceDeleteResult>;
   readonly #searchTransactions: MockQuery<SearchTransactionsInput, TransactionsPage>;
+  readonly #chargePaymentMethod: MockMutation<ChargePaymentMethodInput, TransactionProfile>;
+  readonly #captureTransaction: MockMutation<CaptureTransactionInput, TransactionProfile>;
+  readonly #voidTransaction: MockMutation<GetTransactionInput, TransactionProfile>;
+  readonly #refundTransaction: MockMutation<RefundTransactionInput, RefundProfile>;
+  readonly #deletePaymentMethodFromVault: MockMutation<GetPaymentMethodInput, PaymentMethodDeleteResult>;
+  readonly #updateCustomer: MockMutation<UpdateCustomerInput, CustomerProfile>;
+  readonly #deleteCustomer: MockMutation<GetCustomerInput, CustomerDeleteResult>;
   readonly #getCustomer: MockQuery<GetCustomerInput, CustomerProfile>;
   readonly #getPaymentMethod: MockQuery<GetPaymentMethodInput, PaymentMethodProfile>;
   readonly #getRefund: MockQuery<GetRefundInput, RefundProfile>;
@@ -231,7 +432,15 @@ export class GeneratedMock implements Operations {
   constructor(connectionName: string) {
     this.#getDispute = newQuery<GetDisputeInput, DisputeProfile>(GetDisputeDefinition).default(getDisputeDefault());
     this.#searchDisputes = newQuery<SearchDisputesInput, DisputesPage>(SearchDisputesDefinition).default(searchDisputesDefault());
+    this.#deleteDisputeEvidence = newMutation<DeleteDisputeEvidenceInput, DisputeEvidenceDeleteResult>(DeleteDisputeEvidenceDefinition).default(deleteDisputeEvidenceDefault());
     this.#searchTransactions = newQuery<SearchTransactionsInput, TransactionsPage>(SearchTransactionsDefinition).default(searchTransactionsDefault());
+    this.#chargePaymentMethod = newMutation<ChargePaymentMethodInput, TransactionProfile>(ChargePaymentMethodDefinition).default(chargePaymentMethodDefault());
+    this.#captureTransaction = newMutation<CaptureTransactionInput, TransactionProfile>(CaptureTransactionDefinition).default(captureTransactionDefault());
+    this.#voidTransaction = newMutation<GetTransactionInput, TransactionProfile>(VoidTransactionDefinition).default(voidTransactionDefault());
+    this.#refundTransaction = newMutation<RefundTransactionInput, RefundProfile>(RefundTransactionDefinition).default(refundTransactionDefault());
+    this.#deletePaymentMethodFromVault = newMutation<GetPaymentMethodInput, PaymentMethodDeleteResult>(DeletePaymentMethodFromVaultDefinition).default(deletePaymentMethodFromVaultDefault());
+    this.#updateCustomer = newMutation<UpdateCustomerInput, CustomerProfile>(UpdateCustomerDefinition).default(updateCustomerDefault());
+    this.#deleteCustomer = newMutation<GetCustomerInput, CustomerDeleteResult>(DeleteCustomerDefinition).default(deleteCustomerDefault());
     this.#getCustomer = newQuery<GetCustomerInput, CustomerProfile>(GetCustomerDefinition).default(getCustomerDefault());
     this.#getPaymentMethod = newQuery<GetPaymentMethodInput, PaymentMethodProfile>(GetPaymentMethodDefinition).default(getPaymentMethodDefault());
     this.#getRefund = newQuery<GetRefundInput, RefundProfile>(GetRefundDefinition).default(getRefundDefault());
@@ -242,7 +451,15 @@ export class GeneratedMock implements Operations {
   connection(): Connection { return this.#connection; }
   getDispute(): MockQuery<GetDisputeInput, DisputeProfile> { return this.#getDispute; }
   searchDisputes(): MockQuery<SearchDisputesInput, DisputesPage> { return this.#searchDisputes; }
+  deleteDisputeEvidence(): MockMutation<DeleteDisputeEvidenceInput, DisputeEvidenceDeleteResult> { return this.#deleteDisputeEvidence; }
   searchTransactions(): MockQuery<SearchTransactionsInput, TransactionsPage> { return this.#searchTransactions; }
+  chargePaymentMethod(): MockMutation<ChargePaymentMethodInput, TransactionProfile> { return this.#chargePaymentMethod; }
+  captureTransaction(): MockMutation<CaptureTransactionInput, TransactionProfile> { return this.#captureTransaction; }
+  voidTransaction(): MockMutation<GetTransactionInput, TransactionProfile> { return this.#voidTransaction; }
+  refundTransaction(): MockMutation<RefundTransactionInput, RefundProfile> { return this.#refundTransaction; }
+  deletePaymentMethodFromVault(): MockMutation<GetPaymentMethodInput, PaymentMethodDeleteResult> { return this.#deletePaymentMethodFromVault; }
+  updateCustomer(): MockMutation<UpdateCustomerInput, CustomerProfile> { return this.#updateCustomer; }
+  deleteCustomer(): MockMutation<GetCustomerInput, CustomerDeleteResult> { return this.#deleteCustomer; }
   getCustomer(): MockQuery<GetCustomerInput, CustomerProfile> { return this.#getCustomer; }
   getPaymentMethod(): MockQuery<GetPaymentMethodInput, PaymentMethodProfile> { return this.#getPaymentMethod; }
   getRefund(): MockQuery<GetRefundInput, RefundProfile> { return this.#getRefund; }
@@ -250,7 +467,15 @@ export class GeneratedMock implements Operations {
   assertNoFailures(): void {
     this.#getDispute.assertNoFailures();
     this.#searchDisputes.assertNoFailures();
+    this.#deleteDisputeEvidence.assertNoFailures();
     this.#searchTransactions.assertNoFailures();
+    this.#chargePaymentMethod.assertNoFailures();
+    this.#captureTransaction.assertNoFailures();
+    this.#voidTransaction.assertNoFailures();
+    this.#refundTransaction.assertNoFailures();
+    this.#deletePaymentMethodFromVault.assertNoFailures();
+    this.#updateCustomer.assertNoFailures();
+    this.#deleteCustomer.assertNoFailures();
     this.#getCustomer.assertNoFailures();
     this.#getPaymentMethod.assertNoFailures();
     this.#getRefund.assertNoFailures();

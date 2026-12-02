@@ -120,6 +120,22 @@ export interface DisputesPage {
   /** EndCursor is used as After on the next request. */
   "endCursor"?: string | undefined;
 }
+/** DeleteDisputeEvidenceInput identifies one attached evidence item. */
+export interface DeleteDisputeEvidenceInput {
+  /** DisputeID is the owning GraphQL dispute ID. */
+  "disputeId": string;
+  /** EvidenceID is the attached evidence GraphQL ID. */
+  "evidenceId": string;
+}
+/** DisputeEvidenceDeleteResult confirms evidence removal. */
+export interface DisputeEvidenceDeleteResult {
+  /** DisputeID is the owning dispute. */
+  "disputeId": string;
+  /** EvidenceID is the removed evidence item. */
+  "evidenceId": string;
+  /** Deleted is true only on a successful response. */
+  "deleted": boolean;
+}
 /** SearchTransactionsInput filters by exact GraphQL transaction or order ID. */
 export interface SearchTransactionsInput {
   /** TransactionID is an optional exact GraphQL ID. */
@@ -147,10 +163,67 @@ export interface TransactionsPage {
   /** EndCursor is passed as After for the next page. */
   "endCursor"?: string | undefined;
 }
-/** GetCustomerInput identifies a customer by its GraphQL ID. */
-export interface GetCustomerInput {
-  /** CustomerID is a GraphQL ID, not a legacy SDK ID. */
+/** ChargePaymentMethodInput supplies a tokenized payment method and charge amount. */
+export interface ChargePaymentMethodInput {
+  /** PaymentMethodID is a single-use or vaulted GraphQL payment method ID. */
+  "paymentMethodId": string;
+  /** Amount is a positive decimal amount in the merchant account's currency. */
+  "amount": string;
+  /** MerchantAccountID selects a merchant account; blank uses the provider default. */
+  "merchantAccountId"?: string | undefined;
+  /** OrderID is an optional merchant reconciliation ID. */
+  "orderId"?: string | undefined;
+}
+/** CaptureTransactionInput identifies an authorization and optional partial amount. */
+export interface CaptureTransactionInput {
+  /** TransactionID is the authorized GraphQL transaction ID. */
+  "transactionId": string;
+  /** Amount is a positive partial amount; blank captures the entire authorization. */
+  "amount"?: string | undefined;
+}
+/** GetTransactionInput selects one Braintree GraphQL node by ID. */
+export interface GetTransactionInput {
+  /** TransactionID is the GraphQL transaction ID, not a legacy SDK ID. */
+  "transactionId": string;
+}
+/** RefundTransactionInput identifies a settled transaction and optional partial amount. */
+export interface RefundTransactionInput {
+  /** TransactionID is the settled GraphQL transaction ID. */
+  "transactionId": string;
+  /** Amount is a positive partial refund; blank refunds the entire transaction. */
+  "amount"?: string | undefined;
+  /** OrderID is an optional refund reconciliation ID; blank inherits the transaction's. */
+  "orderId"?: string | undefined;
+}
+/** RefundProfile contains a refund's ID and status. */
+export interface RefundProfile {
+  /** ID is the GraphQL refund ID. */
+  "id": string;
+  /** Status is the current PaymentStatus when supplied. */
+  "status": string;
+}
+/** GetPaymentMethodInput identifies a payment method by its GraphQL ID. */
+export interface GetPaymentMethodInput {
+  /** PaymentMethodID is a GraphQL ID, not a legacy SDK ID. */
+  "paymentMethodId": string;
+}
+/** PaymentMethodDeleteResult confirms a vaulted method deletion. */
+export interface PaymentMethodDeleteResult {
+  /** PaymentMethodID identifies the removed method. */
+  "paymentMethodId": string;
+  /** Deleted is true only after a successful mutation response. */
+  "deleted": boolean;
+}
+/** UpdateCustomerInput replaces the selected contact fields. */
+export interface UpdateCustomerInput {
+  /** CustomerID is the Braintree GraphQL customer ID. */
   "customerId": string;
+  /** FirstName is the replacement given name; blank clears it. */
+  "firstName": string;
+  /** LastName is the replacement family name; blank clears it. */
+  "lastName": string;
+  /** Email is the replacement contact address; blank clears it. */
+  "email": string;
 }
 /** CustomerProfile contains a Braintree customer's contact identity. */
 export interface CustomerProfile {
@@ -163,10 +236,17 @@ export interface CustomerProfile {
   /** Email is the customer's email, when supplied. */
   "email": string;
 }
-/** GetPaymentMethodInput identifies a payment method by its GraphQL ID. */
-export interface GetPaymentMethodInput {
-  /** PaymentMethodID is a GraphQL ID, not a legacy SDK ID. */
-  "paymentMethodId": string;
+/** GetCustomerInput identifies a customer by its GraphQL ID. */
+export interface GetCustomerInput {
+  /** CustomerID is a GraphQL ID, not a legacy SDK ID. */
+  "customerId": string;
+}
+/** CustomerDeleteResult confirms the selected customer deletion. */
+export interface CustomerDeleteResult {
+  /** CustomerID identifies the deleted customer. */
+  "customerId": string;
+  /** Deleted is true only on a successful mutation response. */
+  "deleted": boolean;
 }
 /** PaymentMethodProfile contains a payment method's ID and usage. */
 export interface PaymentMethodProfile {
@@ -179,18 +259,6 @@ export interface PaymentMethodProfile {
 export interface GetRefundInput {
   /** RefundID is a GraphQL ID, not a legacy SDK ID. */
   "refundId": string;
-}
-/** RefundProfile contains a refund's ID and status. */
-export interface RefundProfile {
-  /** ID is the GraphQL refund ID. */
-  "id": string;
-  /** Status is the current PaymentStatus when supplied. */
-  "status": string;
-}
-/** GetTransactionInput selects one Braintree GraphQL node by ID. */
-export interface GetTransactionInput {
-  /** TransactionID is the GraphQL transaction ID, not a legacy SDK ID. */
-  "transactionId": string;
 }
 
 /** Runtime validator for GetDisputeInput. */
@@ -228,6 +296,19 @@ export const DisputesPageSchema = z.strictObject({
   "endCursor": z.string().optional(),
 }) satisfies z.ZodType<DisputesPage>;
 
+/** Runtime validator for DeleteDisputeEvidenceInput. */
+export const DeleteDisputeEvidenceInputSchema = z.strictObject({
+  "disputeId": z.string(),
+  "evidenceId": z.string(),
+}) satisfies z.ZodType<DeleteDisputeEvidenceInput>;
+
+/** Runtime validator for DisputeEvidenceDeleteResult. */
+export const DisputeEvidenceDeleteResultSchema = z.strictObject({
+  "disputeId": z.string(),
+  "evidenceId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<DisputeEvidenceDeleteResult>;
+
 /** Runtime validator for SearchTransactionsInput. */
 export const SearchTransactionsInputSchema = z.strictObject({
   "transactionId": z.string().optional(),
@@ -249,10 +330,56 @@ export const TransactionsPageSchema = z.strictObject({
   "endCursor": z.string().optional(),
 }) satisfies z.ZodType<TransactionsPage>;
 
-/** Runtime validator for GetCustomerInput. */
-export const GetCustomerInputSchema = z.strictObject({
+/** Runtime validator for ChargePaymentMethodInput. */
+export const ChargePaymentMethodInputSchema = z.strictObject({
+  "paymentMethodId": z.string(),
+  "amount": z.string(),
+  "merchantAccountId": z.string().optional(),
+  "orderId": z.string().optional(),
+}) satisfies z.ZodType<ChargePaymentMethodInput>;
+
+/** Runtime validator for CaptureTransactionInput. */
+export const CaptureTransactionInputSchema = z.strictObject({
+  "transactionId": z.string(),
+  "amount": z.string().optional(),
+}) satisfies z.ZodType<CaptureTransactionInput>;
+
+/** Runtime validator for GetTransactionInput. */
+export const GetTransactionInputSchema = z.strictObject({
+  "transactionId": z.string(),
+}) satisfies z.ZodType<GetTransactionInput>;
+
+/** Runtime validator for RefundTransactionInput. */
+export const RefundTransactionInputSchema = z.strictObject({
+  "transactionId": z.string(),
+  "amount": z.string().optional(),
+  "orderId": z.string().optional(),
+}) satisfies z.ZodType<RefundTransactionInput>;
+
+/** Runtime validator for RefundProfile. */
+export const RefundProfileSchema = z.strictObject({
+  "id": z.string(),
+  "status": z.string(),
+}) satisfies z.ZodType<RefundProfile>;
+
+/** Runtime validator for GetPaymentMethodInput. */
+export const GetPaymentMethodInputSchema = z.strictObject({
+  "paymentMethodId": z.string(),
+}) satisfies z.ZodType<GetPaymentMethodInput>;
+
+/** Runtime validator for PaymentMethodDeleteResult. */
+export const PaymentMethodDeleteResultSchema = z.strictObject({
+  "paymentMethodId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<PaymentMethodDeleteResult>;
+
+/** Runtime validator for UpdateCustomerInput. */
+export const UpdateCustomerInputSchema = z.strictObject({
   "customerId": z.string(),
-}) satisfies z.ZodType<GetCustomerInput>;
+  "firstName": z.string(),
+  "lastName": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<UpdateCustomerInput>;
 
 /** Runtime validator for CustomerProfile. */
 export const CustomerProfileSchema = z.strictObject({
@@ -262,10 +389,16 @@ export const CustomerProfileSchema = z.strictObject({
   "email": z.string(),
 }) satisfies z.ZodType<CustomerProfile>;
 
-/** Runtime validator for GetPaymentMethodInput. */
-export const GetPaymentMethodInputSchema = z.strictObject({
-  "paymentMethodId": z.string(),
-}) satisfies z.ZodType<GetPaymentMethodInput>;
+/** Runtime validator for GetCustomerInput. */
+export const GetCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+}) satisfies z.ZodType<GetCustomerInput>;
+
+/** Runtime validator for CustomerDeleteResult. */
+export const CustomerDeleteResultSchema = z.strictObject({
+  "customerId": z.string(),
+  "deleted": z.boolean(),
+}) satisfies z.ZodType<CustomerDeleteResult>;
 
 /** Runtime validator for PaymentMethodProfile. */
 export const PaymentMethodProfileSchema = z.strictObject({
@@ -277,14 +410,3 @@ export const PaymentMethodProfileSchema = z.strictObject({
 export const GetRefundInputSchema = z.strictObject({
   "refundId": z.string(),
 }) satisfies z.ZodType<GetRefundInput>;
-
-/** Runtime validator for RefundProfile. */
-export const RefundProfileSchema = z.strictObject({
-  "id": z.string(),
-  "status": z.string(),
-}) satisfies z.ZodType<RefundProfile>;
-
-/** Runtime validator for GetTransactionInput. */
-export const GetTransactionInputSchema = z.strictObject({
-  "transactionId": z.string(),
-}) satisfies z.ZodType<GetTransactionInput>;

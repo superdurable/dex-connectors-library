@@ -7,6 +7,7 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import * as operations from './operations.js';
+import * as writeFlows from './write-flows.js';
 import { ConnectionName, TransactionReadFlow } from './flow.js';
 
 /** Serve the worker inspection Flow with its static project connection. */
@@ -21,6 +22,14 @@ export async function runBraintreeWorker(signal: AbortSignal): Promise<void> {
     new operations.GetCustomerFlow(connection),
     new operations.GetPaymentMethodFlow(connection),
     new operations.GetRefundFlow(connection),
+    new writeFlows.DeleteDisputeEvidenceFlow(connection),
+    new writeFlows.ChargePaymentMethodFlow(connection),
+    new writeFlows.CaptureTransactionFlow(connection),
+    new writeFlows.VoidTransactionFlow(connection),
+    new writeFlows.RefundTransactionFlow(connection),
+    new writeFlows.DeletePaymentMethodFromVaultFlow(connection),
+    new writeFlows.UpdateCustomerFlow(connection),
+    new writeFlows.DeleteCustomerFlow(connection),
   ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-braintree-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });

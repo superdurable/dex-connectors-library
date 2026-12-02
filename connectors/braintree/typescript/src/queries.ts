@@ -216,27 +216,32 @@ function searchPage(data: Fields, key: string) {
   return { nodes, page: { hasNextPage, ...(endCursor ? { endCursor } : {}) } };
 }
 
-function object(value: unknown): Fields {
+/** Shared Braintree GraphQL field handling. @internal */
+export function object(value: unknown): Fields {
   if (!isObject(value)) throw new TypeError('expected a GraphQL object');
   return value;
 }
 
-function string(value: unknown): string {
+/** Shared Braintree GraphQL field handling. @internal */
+export function string(value: unknown): string {
   if (value == null) return '';
   if (typeof value !== 'string') throw new TypeError('expected a GraphQL string');
   return value;
 }
 
-function arrayOrEmpty(value: unknown): unknown[] {
+/** Shared Braintree GraphQL field handling. @internal */
+export function arrayOrEmpty(value: unknown): unknown[] {
   if (value == null) return [];
   if (!Array.isArray(value)) throw new TypeError('expected a GraphQL list');
   return value;
 }
 
-function isValidByteLength(value: unknown, maximum: number): value is string {
+/** Shared Braintree GraphQL field handling. @internal */
+export function isValidByteLength(value: unknown, maximum: number): value is string {
   return typeof value === 'string' && !/\p{Cs}/u.test(value) && Buffer.byteLength(value) <= maximum;
 }
 
-function isValidOrderID(value: string): boolean {
+/** Shared Braintree GraphQL field handling. @internal */
+export function isValidOrderID(value: string): boolean {
   return isValidByteLength(value, 255) && !/^\p{White_Space}|\p{White_Space}$|[\r\n]/u.test(value);
 }

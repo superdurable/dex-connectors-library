@@ -8,3 +8,4 @@ export { Connection, newConnection, newConnectionWithOperations } from './genera
 export { newProjectConnection } from './project.js';
 export { BraintreeClient, GetTransactionOperation, type BraintreeClientOptions } from './client.js';
 export { GetDisputeOperation, SearchDisputesOperation, SearchTransactionsOperation, GetCustomerOperation, GetPaymentMethodOperation, GetRefundOperation } from './queries.js';
+export { DeleteDisputeEvidenceOperation, ChargePaymentMethodOperation, CaptureTransactionOperation, VoidTransactionOperation, RefundTransactionOperation, DeletePaymentMethodFromVaultOperation, UpdateCustomerOperation, DeleteCustomerOperation } from './mutations.js';

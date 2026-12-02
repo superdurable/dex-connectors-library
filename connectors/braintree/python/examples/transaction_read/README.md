@@ -7,3 +7,9 @@ From `connectors/braintree/python`, run `uv run python -m examples.transaction_r
 The same Worker registers [typed read Flows](operations.py) for all other Queries.
 Use the corresponding GraphQL resource ID for each lookup. For search
 pagination, pass the returned `endCursor` as `after` when `hasNextPage` is true.
+
+The Worker also registers [write Flows](write_flows.py) for charge, capture, void,
+refund, customer updates, and deletions. The four payment mutations reuse
+Braintree’s `apiRequestKey` for each retry of a Dex call. The local integration
+suite uses recorded responses for all eight write Flows and checks stable keys
+after provider 500 responses.

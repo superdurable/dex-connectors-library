@@ -2,9 +2,9 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { ConnectionRefSchema, type ConnectionRef, type Query } from '@superdurable/connectors-sdk';
+import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetDisputeInput, DisputeProfile, SearchDisputesInput, DisputesPage, SearchTransactionsInput, TransactionsPage, GetCustomerInput, CustomerProfile, GetPaymentMethodInput, PaymentMethodProfile, GetRefundInput, RefundProfile, GetTransactionInput, TransactionProfile } from './models.js';
+import type { GetDisputeInput, DisputeProfile, SearchDisputesInput, DisputesPage, DeleteDisputeEvidenceInput, DisputeEvidenceDeleteResult, SearchTransactionsInput, TransactionsPage, ChargePaymentMethodInput, TransactionProfile, CaptureTransactionInput, GetTransactionInput, RefundTransactionInput, RefundProfile, GetPaymentMethodInput, PaymentMethodDeleteResult, UpdateCustomerInput, CustomerProfile, GetCustomerInput, CustomerDeleteResult, PaymentMethodProfile, GetRefundInput } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -13,8 +13,24 @@ export interface Operations {
   getDispute(): Query<GetDisputeInput, DisputeProfile>;
   /** Invoke searchDisputes through this connection. */
   searchDisputes(): Query<SearchDisputesInput, DisputesPage>;
+  /** Invoke deleteDisputeEvidence through this connection. */
+  deleteDisputeEvidence(): Mutation<DeleteDisputeEvidenceInput, DisputeEvidenceDeleteResult>;
   /** Invoke searchTransactions through this connection. */
   searchTransactions(): Query<SearchTransactionsInput, TransactionsPage>;
+  /** Invoke chargePaymentMethod through this connection. */
+  chargePaymentMethod(): Mutation<ChargePaymentMethodInput, TransactionProfile>;
+  /** Invoke captureTransaction through this connection. */
+  captureTransaction(): Mutation<CaptureTransactionInput, TransactionProfile>;
+  /** Invoke voidTransaction through this connection. */
+  voidTransaction(): Mutation<GetTransactionInput, TransactionProfile>;
+  /** Invoke refundTransaction through this connection. */
+  refundTransaction(): Mutation<RefundTransactionInput, RefundProfile>;
+  /** Invoke deletePaymentMethodFromVault through this connection. */
+  deletePaymentMethodFromVault(): Mutation<GetPaymentMethodInput, PaymentMethodDeleteResult>;
+  /** Invoke updateCustomer through this connection. */
+  updateCustomer(): Mutation<UpdateCustomerInput, CustomerProfile>;
+  /** Invoke deleteCustomer through this connection. */
+  deleteCustomer(): Mutation<GetCustomerInput, CustomerDeleteResult>;
   /** Invoke getCustomer through this connection. */
   getCustomer(): Query<GetCustomerInput, CustomerProfile>;
   /** Invoke getPaymentMethod through this connection. */

@@ -13,12 +13,12 @@ spec:
     python:
       version: v0.2.0
       package: dex-connector-braintree
-      operations: [getDispute, searchDisputes, searchTransactions, getCustomer, getPaymentMethod, getRefund, getTransaction]
+      operations: [getDispute, searchDisputes, deleteDisputeEvidence, searchTransactions, chargePaymentMethod, captureTransaction, voidTransaction, refundTransaction, deletePaymentMethodFromVault, updateCustomer, deleteCustomer, getCustomer, getPaymentMethod, getRefund, getTransaction]
       triggers: []
     typescript:
       version: v0.2.0
       package: '@superdurable/connector-braintree'
-      operations: [getDispute, searchDisputes, searchTransactions, getCustomer, getPaymentMethod, getRefund, getTransaction]
+      operations: [getDispute, searchDisputes, deleteDisputeEvidence, searchTransactions, chargePaymentMethod, captureTransaction, voidTransaction, refundTransaction, deletePaymentMethodFromVault, updateCustomer, deleteCustomer, getCustomer, getPaymentMethod, getRefund, getTransaction]
       triggers: []
   codegen:
     go:

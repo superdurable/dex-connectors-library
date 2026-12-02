@@ -7,6 +7,9 @@ from typing import Any, TypeVar
 
 import dex
 from dex_connectors.sdk import (
+    MutationResult,
+    MutationStep,
+    MutationStepConfig,
     QueryResult,
     QueryStep,
     QueryStepConfig,
@@ -14,7 +17,7 @@ from dex_connectors.sdk import (
 )
 
 from ..connection import Connection
-from ..models import CustomerProfile, DisputeProfile, DisputesPage, GetCustomerInput, GetDisputeInput, GetPaymentMethodInput, GetRefundInput, GetTransactionInput, PaymentMethodProfile, RefundProfile, SearchDisputesInput, SearchTransactionsInput, TransactionProfile, TransactionsPage
+from ..models import CaptureTransactionInput, ChargePaymentMethodInput, CustomerDeleteResult, CustomerProfile, DeleteDisputeEvidenceInput, DisputeEvidenceDeleteResult, DisputeProfile, DisputesPage, GetCustomerInput, GetDisputeInput, GetPaymentMethodInput, GetRefundInput, GetTransactionInput, PaymentMethodDeleteResult, PaymentMethodProfile, RefundProfile, RefundTransactionInput, SearchDisputesInput, SearchTransactionsInput, TransactionProfile, TransactionsPage, UpdateCustomerInput
 
 StepInput = TypeVar("StepInput")
 
@@ -124,6 +127,61 @@ def new_search_disputes_step(
 
 setattr(new_search_disputes_step, '__module__', 'dex_connectors.braintree.steps')
 
+def new_delete_dispute_evidence_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], DeleteDisputeEvidenceInput],
+    deleted: dex.StepTarget[MutationResult[DisputeEvidenceDeleteResult]],
+    not_found: dex.StepTarget[MutationResult[DisputeEvidenceDeleteResult]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[DisputeEvidenceDeleteResult]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[DisputeEvidenceDeleteResult]] | None = None,
+    defect: dex.StepTarget[MutationResult[DisputeEvidenceDeleteResult]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[DisputeEvidenceDeleteResult]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, DeleteDisputeEvidenceInput, DisputeEvidenceDeleteResult]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Braintree Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Braintree Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Braintree Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "deleted": deleted,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "delete_dispute_evidence"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_delete_dispute_evidence_step, '__module__', 'dex_connectors.braintree.steps')
+
 def new_search_transactions_step(
     *,
     step_type: str,
@@ -176,6 +234,379 @@ def new_search_transactions_step(
     )
 
 setattr(new_search_transactions_step, '__module__', 'dex_connectors.braintree.steps')
+
+def new_charge_payment_method_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], ChargePaymentMethodInput],
+    charged: dex.StepTarget[MutationResult[TransactionProfile]],
+    not_found: dex.StepTarget[MutationResult[TransactionProfile]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[TransactionProfile]] | None = None,
+    defect: dex.StepTarget[MutationResult[TransactionProfile]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[TransactionProfile]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, ChargePaymentMethodInput, TransactionProfile]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Braintree Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Braintree Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Braintree Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "charged": charged,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "charge_payment_method"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_charge_payment_method_step, '__module__', 'dex_connectors.braintree.steps')
+
+def new_capture_transaction_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], CaptureTransactionInput],
+    captured: dex.StepTarget[MutationResult[TransactionProfile]],
+    not_found: dex.StepTarget[MutationResult[TransactionProfile]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[TransactionProfile]] | None = None,
+    defect: dex.StepTarget[MutationResult[TransactionProfile]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[TransactionProfile]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, CaptureTransactionInput, TransactionProfile]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Braintree Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Braintree Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Braintree Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "captured": captured,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "capture_transaction"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_capture_transaction_step, '__module__', 'dex_connectors.braintree.steps')
+
+def new_void_transaction_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], GetTransactionInput],
+    voided: dex.StepTarget[MutationResult[TransactionProfile]],
+    not_found: dex.StepTarget[MutationResult[TransactionProfile]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[TransactionProfile]] | None = None,
+    defect: dex.StepTarget[MutationResult[TransactionProfile]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[TransactionProfile]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, GetTransactionInput, TransactionProfile]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Braintree Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Braintree Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Braintree Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "voided": voided,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "void_transaction"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_void_transaction_step, '__module__', 'dex_connectors.braintree.steps')
+
+def new_refund_transaction_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], RefundTransactionInput],
+    refunded: dex.StepTarget[MutationResult[RefundProfile]],
+    not_found: dex.StepTarget[MutationResult[RefundProfile]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[RefundProfile]] | None = None,
+    defect: dex.StepTarget[MutationResult[RefundProfile]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[RefundProfile]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, RefundTransactionInput, RefundProfile]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Braintree Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Braintree Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Braintree Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "refunded": refunded,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "refund_transaction"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_refund_transaction_step, '__module__', 'dex_connectors.braintree.steps')
+
+def new_delete_payment_method_from_vault_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], GetPaymentMethodInput],
+    deleted: dex.StepTarget[MutationResult[PaymentMethodDeleteResult]],
+    not_found: dex.StepTarget[MutationResult[PaymentMethodDeleteResult]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[PaymentMethodDeleteResult]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[PaymentMethodDeleteResult]] | None = None,
+    defect: dex.StepTarget[MutationResult[PaymentMethodDeleteResult]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[PaymentMethodDeleteResult]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, GetPaymentMethodInput, PaymentMethodDeleteResult]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Braintree Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Braintree Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Braintree Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "deleted": deleted,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "delete_payment_method_from_vault"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_delete_payment_method_from_vault_step, '__module__', 'dex_connectors.braintree.steps')
+
+def new_update_customer_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], UpdateCustomerInput],
+    updated: dex.StepTarget[MutationResult[CustomerProfile]],
+    not_found: dex.StepTarget[MutationResult[CustomerProfile]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[CustomerProfile]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[CustomerProfile]] | None = None,
+    defect: dex.StepTarget[MutationResult[CustomerProfile]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[CustomerProfile]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, UpdateCustomerInput, CustomerProfile]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Braintree Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Braintree Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Braintree Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "updated": updated,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "update_customer"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_update_customer_step, '__module__', 'dex_connectors.braintree.steps')
+
+def new_delete_customer_step(
+    *,
+    step_type: str,
+    step_input_type: type[StepInput],
+    annotations: StepAnnotations | Mapping[str, str],
+    connection: Connection,
+    connection_name: str,
+    map_to_operation_input: Callable[[StepInput], GetCustomerInput],
+    deleted: dex.StepTarget[MutationResult[CustomerDeleteResult]],
+    not_found: dex.StepTarget[MutationResult[CustomerDeleteResult]] | None = None,
+    provider_rejected: dex.StepTarget[MutationResult[CustomerDeleteResult]] | None = None,
+    invalid_response: dex.StepTarget[MutationResult[CustomerDeleteResult]] | None = None,
+    defect: dex.StepTarget[MutationResult[CustomerDeleteResult]] | None = None,
+    result_attribute: dex.Attribute[MutationResult[CustomerDeleteResult]] | None = None,
+    step_options_override: dex.StepOptions | None = None,
+    # Accepted for compatibility; ignored because the operation is safe to repeat.
+    max_sends_override: int | None = None,
+) -> MutationStep[StepInput, GetCustomerInput, CustomerDeleteResult]:
+    if connection is None or connection.reference.name != connection_name:
+        raise ValueError("Braintree Step connection name must match its connection reference")
+    if isinstance(annotations, StepAnnotations):
+        step_annotations = annotations
+    else:
+        if not isinstance(annotations, Mapping) or set(annotations) != {"groupId", "groupLabel", "explanation"}:
+            raise ValueError("Braintree Step annotations require groupId, groupLabel, and explanation")
+        if any(not isinstance(value, str) for value in annotations.values()):
+            raise ValueError("Braintree Step annotations must be strings")
+        step_annotations = StepAnnotations(annotations["groupId"], annotations["groupLabel"], annotations["explanation"])
+    branches = {
+        "deleted": deleted,
+    }
+    if not_found is not None:
+        branches["notFound"] = not_found
+    if provider_rejected is not None:
+        branches["providerRejected"] = provider_rejected
+    if invalid_response is not None:
+        branches["invalidResponse"] = invalid_response
+    if defect is not None:
+        branches["defect"] = defect
+    return MutationStep(
+        MutationStepConfig(
+            step_type=step_type,
+            step_input_type=step_input_type,
+            annotations=step_annotations,
+            operation=_bound_operation(connection, "delete_customer"),
+            connection=connection.reference,
+            map_to_operation_input=map_to_operation_input,
+            branches=branches,
+            result_attribute=result_attribute,
+            step_options_override=step_options_override,
+        )
+    )
+
+setattr(new_delete_customer_step, '__module__', 'dex_connectors.braintree.steps')
 
 def new_get_customer_step(
     *,

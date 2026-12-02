@@ -44,6 +44,16 @@ _API_VERSION = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}\Z")
 
 
 if TYPE_CHECKING:
+    from .mutations import (
+        CaptureTransactionOperation,
+        ChargePaymentMethodOperation,
+        DeleteCustomerOperation,
+        DeleteDisputeEvidenceOperation,
+        DeletePaymentMethodFromVaultOperation,
+        RefundTransactionOperation,
+        UpdateCustomerOperation,
+        VoidTransactionOperation,
+    )
     from .queries import (
         GetCustomerOperation,
         GetDisputeOperation,
@@ -227,6 +237,54 @@ class Client:
         from .queries import GetRefundOperation
 
         return GetRefundOperation(self)
+
+    def delete_dispute_evidence(self) -> DeleteDisputeEvidenceOperation:
+        """Bind the deleteDisputeEvidence Mutation to this client."""
+        from .mutations import DeleteDisputeEvidenceOperation
+
+        return DeleteDisputeEvidenceOperation(self)
+
+    def charge_payment_method(self) -> ChargePaymentMethodOperation:
+        """Bind the chargePaymentMethod Mutation to this client."""
+        from .mutations import ChargePaymentMethodOperation
+
+        return ChargePaymentMethodOperation(self)
+
+    def capture_transaction(self) -> CaptureTransactionOperation:
+        """Bind the captureTransaction Mutation to this client."""
+        from .mutations import CaptureTransactionOperation
+
+        return CaptureTransactionOperation(self)
+
+    def void_transaction(self) -> VoidTransactionOperation:
+        """Bind the voidTransaction Mutation to this client."""
+        from .mutations import VoidTransactionOperation
+
+        return VoidTransactionOperation(self)
+
+    def refund_transaction(self) -> RefundTransactionOperation:
+        """Bind the refundTransaction Mutation to this client."""
+        from .mutations import RefundTransactionOperation
+
+        return RefundTransactionOperation(self)
+
+    def delete_payment_method_from_vault(self) -> DeletePaymentMethodFromVaultOperation:
+        """Bind the deletePaymentMethodFromVault Mutation to this client."""
+        from .mutations import DeletePaymentMethodFromVaultOperation
+
+        return DeletePaymentMethodFromVaultOperation(self)
+
+    def update_customer(self) -> UpdateCustomerOperation:
+        """Bind the updateCustomer Mutation to this client."""
+        from .mutations import UpdateCustomerOperation
+
+        return UpdateCustomerOperation(self)
+
+    def delete_customer(self) -> DeleteCustomerOperation:
+        """Bind the deleteCustomer Mutation to this client."""
+        from .mutations import DeleteCustomerOperation
+
+        return DeleteCustomerOperation(self)
 
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""

@@ -14,19 +14,27 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 import connector_scenarios as conformance  # type: ignore[import-not-found]  # noqa: E402
 
+OPERATIONS = {
+    "getTransaction",
+    "getDispute",
+    "searchDisputes",
+    "searchTransactions",
+    "getCustomer",
+    "getPaymentMethod",
+    "getRefund",
+    "deleteDisputeEvidence",
+    "chargePaymentMethod",
+    "captureTransaction",
+    "voidTransaction",
+    "refundTransaction",
+    "deletePaymentMethodFromVault",
+    "updateCustomer",
+    "deleteCustomer",
+}
 SCENARIOS = [
-    scenario
-    for scenario in conformance.load_scenarios(ROOT / "conformance/connectors/braintree/scenarios.json")
-    if scenario["operation"]
-    in {
-        "getTransaction",
-        "getDispute",
-        "searchDisputes",
-        "searchTransactions",
-        "getCustomer",
-        "getPaymentMethod",
-        "getRefund",
-    }
+    case
+    for case in conformance.load_scenarios(ROOT / "conformance/connectors/braintree/scenarios.json")
+    if case["operation"] in OPERATIONS
 ]
 CONNECTION = sdk.ConnectionRef("braintree", "braintree")
 TEST_CREDENTIALS = braintree.Credentials("sample-public-key", sdk.SecretString("sample-private-key"))
@@ -39,6 +47,12 @@ ADAPTER = conformance.PythonOperationAdapter(
         conformance.static_credentials(CONNECTION, TEST_CREDENTIALS),
         http_client,
     ),
+    with_context=True,
+    input_types={
+        "voidTransaction": braintree.GetTransactionInput,
+        "deletePaymentMethodFromVault": braintree.GetPaymentMethodInput,
+        "deleteCustomer": braintree.GetCustomerInput,
+    },
 )
 
 

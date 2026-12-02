@@ -88,6 +88,32 @@ DisputesPage.__dataclass_fields__['disputes'].type = tuple[DisputeProfile, ...] 
 setattr(DisputesPage, '__module__', 'dex_connectors.braintree.models')
 
 
+# DeleteDisputeEvidenceInput identifies one attached evidence item.
+@dataclass(frozen=True, slots=True)
+class DeleteDisputeEvidenceInput:
+    # DisputeID is the owning GraphQL dispute ID.
+    dispute_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'disputeId'})
+    # EvidenceID is the attached evidence GraphQL ID.
+    evidence_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'evidenceId'})
+
+
+setattr(DeleteDisputeEvidenceInput, '__module__', 'dex_connectors.braintree.models')
+
+
+# DisputeEvidenceDeleteResult confirms evidence removal.
+@dataclass(frozen=True, slots=True)
+class DisputeEvidenceDeleteResult:
+    # DisputeID is the owning dispute.
+    dispute_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'disputeId'})
+    # EvidenceID is the removed evidence item.
+    evidence_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'evidenceId'})
+    # Deleted is true only on a successful response.
+    deleted: bool = False
+
+
+setattr(DisputeEvidenceDeleteResult, '__module__', 'dex_connectors.braintree.models')
+
+
 # SearchTransactionsInput filters by exact GraphQL transaction or order ID.
 @dataclass(frozen=True, slots=True)
 class SearchTransactionsInput:
@@ -135,14 +161,106 @@ TransactionsPage.__dataclass_fields__['transactions'].type = tuple[TransactionPr
 setattr(TransactionsPage, '__module__', 'dex_connectors.braintree.models')
 
 
-# GetCustomerInput identifies a customer by its GraphQL ID.
+# ChargePaymentMethodInput supplies a tokenized payment method and charge amount.
 @dataclass(frozen=True, slots=True)
-class GetCustomerInput:
-    # CustomerID is a GraphQL ID, not a legacy SDK ID.
+class ChargePaymentMethodInput:
+    # PaymentMethodID is a single-use or vaulted GraphQL payment method ID.
+    payment_method_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'paymentMethodId'})
+    # Amount is a positive decimal amount in the merchant account's currency.
+    amount: str = ''
+    # MerchantAccountID selects a merchant account; blank uses the provider default.
+    merchant_account_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'merchantAccountId', 'dex_json_omit_default': True})
+    # OrderID is an optional merchant reconciliation ID.
+    order_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'orderId', 'dex_json_omit_default': True})
+
+
+setattr(ChargePaymentMethodInput, '__module__', 'dex_connectors.braintree.models')
+
+
+# CaptureTransactionInput identifies an authorization and optional partial amount.
+@dataclass(frozen=True, slots=True)
+class CaptureTransactionInput:
+    # TransactionID is the authorized GraphQL transaction ID.
+    transaction_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'transactionId'})
+    # Amount is a positive partial amount; blank captures the entire authorization.
+    amount: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(CaptureTransactionInput, '__module__', 'dex_connectors.braintree.models')
+
+
+# GetTransactionInput selects one Braintree GraphQL node by ID.
+@dataclass(frozen=True, slots=True)
+class GetTransactionInput:
+    # TransactionID is the GraphQL transaction ID, not a legacy SDK ID.
+    transaction_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'transactionId'})
+
+
+setattr(GetTransactionInput, '__module__', 'dex_connectors.braintree.models')
+
+
+# RefundTransactionInput identifies a settled transaction and optional partial amount.
+@dataclass(frozen=True, slots=True)
+class RefundTransactionInput:
+    # TransactionID is the settled GraphQL transaction ID.
+    transaction_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'transactionId'})
+    # Amount is a positive partial refund; blank refunds the entire transaction.
+    amount: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # OrderID is an optional refund reconciliation ID; blank inherits the transaction's.
+    order_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'orderId', 'dex_json_omit_default': True})
+
+
+setattr(RefundTransactionInput, '__module__', 'dex_connectors.braintree.models')
+
+
+# RefundProfile contains a refund's ID and status.
+@dataclass(frozen=True, slots=True)
+class RefundProfile:
+    # ID is the GraphQL refund ID.
+    id: str = ''
+    # Status is the current PaymentStatus when supplied.
+    status: str = ''
+
+
+setattr(RefundProfile, '__module__', 'dex_connectors.braintree.models')
+
+
+# GetPaymentMethodInput identifies a payment method by its GraphQL ID.
+@dataclass(frozen=True, slots=True)
+class GetPaymentMethodInput:
+    # PaymentMethodID is a GraphQL ID, not a legacy SDK ID.
+    payment_method_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'paymentMethodId'})
+
+
+setattr(GetPaymentMethodInput, '__module__', 'dex_connectors.braintree.models')
+
+
+# PaymentMethodDeleteResult confirms a vaulted method deletion.
+@dataclass(frozen=True, slots=True)
+class PaymentMethodDeleteResult:
+    # PaymentMethodID identifies the removed method.
+    payment_method_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'paymentMethodId'})
+    # Deleted is true only after a successful mutation response.
+    deleted: bool = False
+
+
+setattr(PaymentMethodDeleteResult, '__module__', 'dex_connectors.braintree.models')
+
+
+# UpdateCustomerInput replaces the selected contact fields.
+@dataclass(frozen=True, slots=True)
+class UpdateCustomerInput:
+    # CustomerID is the Braintree GraphQL customer ID.
     customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId'})
+    # FirstName is the replacement given name; blank clears it.
+    first_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'firstName'})
+    # LastName is the replacement family name; blank clears it.
+    last_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'lastName'})
+    # Email is the replacement contact address; blank clears it.
+    email: str = ''
 
 
-setattr(GetCustomerInput, '__module__', 'dex_connectors.braintree.models')
+setattr(UpdateCustomerInput, '__module__', 'dex_connectors.braintree.models')
 
 
 # CustomerProfile contains a Braintree customer's contact identity.
@@ -161,14 +279,26 @@ class CustomerProfile:
 setattr(CustomerProfile, '__module__', 'dex_connectors.braintree.models')
 
 
-# GetPaymentMethodInput identifies a payment method by its GraphQL ID.
+# GetCustomerInput identifies a customer by its GraphQL ID.
 @dataclass(frozen=True, slots=True)
-class GetPaymentMethodInput:
-    # PaymentMethodID is a GraphQL ID, not a legacy SDK ID.
-    payment_method_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'paymentMethodId'})
+class GetCustomerInput:
+    # CustomerID is a GraphQL ID, not a legacy SDK ID.
+    customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId'})
 
 
-setattr(GetPaymentMethodInput, '__module__', 'dex_connectors.braintree.models')
+setattr(GetCustomerInput, '__module__', 'dex_connectors.braintree.models')
+
+
+# CustomerDeleteResult confirms the selected customer deletion.
+@dataclass(frozen=True, slots=True)
+class CustomerDeleteResult:
+    # CustomerID identifies the deleted customer.
+    customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId'})
+    # Deleted is true only on a successful mutation response.
+    deleted: bool = False
+
+
+setattr(CustomerDeleteResult, '__module__', 'dex_connectors.braintree.models')
 
 
 # PaymentMethodProfile contains a payment method's ID and usage.
@@ -191,25 +321,3 @@ class GetRefundInput:
 
 
 setattr(GetRefundInput, '__module__', 'dex_connectors.braintree.models')
-
-
-# RefundProfile contains a refund's ID and status.
-@dataclass(frozen=True, slots=True)
-class RefundProfile:
-    # ID is the GraphQL refund ID.
-    id: str = ''
-    # Status is the current PaymentStatus when supplied.
-    status: str = ''
-
-
-setattr(RefundProfile, '__module__', 'dex_connectors.braintree.models')
-
-
-# GetTransactionInput selects one Braintree GraphQL node by ID.
-@dataclass(frozen=True, slots=True)
-class GetTransactionInput:
-    # TransactionID is the GraphQL transaction ID, not a legacy SDK ID.
-    transaction_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'transactionId'})
-
-
-setattr(GetTransactionInput, '__module__', 'dex_connectors.braintree.models')
