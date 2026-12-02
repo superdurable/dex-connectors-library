@@ -1,6 +1,6 @@
 {
   "connectorId": "lever",
-  "releaseTag": "connectors/lever/go/v0.2.0",
+  "releaseTag": "connectors/lever/go/v0.2.1",
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-lever",
@@ -120,6 +120,183 @@
       }
     },
     {
+      "name": "newUpdateOpportunityStageStep",
+      "kind": "mutation",
+      "operationId": "updateOpportunityStage",
+      "inputType": "UpdateOpportunityStageInput",
+      "description": "Replace an opportunity's current stage with a selected stage UID.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateOpportunityStageInput selects the opportunity and absolute next stage.",
+        "properties": {
+          "opportunityId": {
+            "description": "OpportunityID is the opportunity UID from Lever Opportunities or listOpportunities.",
+            "type": "string"
+          },
+          "stageId": {
+            "description": "StageID is a stage UID from Lever Settings > Pipeline and archive reasons.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opportunityId",
+          "stageId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSetOpportunityArchiveStateStep",
+      "kind": "mutation",
+      "operationId": "setOpportunityArchiveState",
+      "inputType": "SetOpportunityArchiveStateInput",
+      "description": "Archive an opportunity with a reason UID or unarchive it when the reason is blank.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetOpportunityArchiveStateInput chooses the opportunity and its absolute archive reason.",
+        "properties": {
+          "opportunityId": {
+            "description": "OpportunityID is the opportunity UID from Lever Opportunities or listOpportunities.",
+            "type": "string"
+          },
+          "reasonId": {
+            "description": "ReasonID is an archive reason UID; blank unarchives the opportunity.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opportunityId",
+          "reasonId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateOpportunityStep",
+      "kind": "mutation",
+      "operationId": "createOpportunity",
+      "inputType": "CreateOpportunityInput",
+      "description": "Create one candidate opportunity using a name and email address.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateOpportunityInput names a candidate and the Lever user performing the create.",
+        "properties": {
+          "email": {
+            "description": "Email is the candidate's email address used by Lever to deduplicate contacts.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the candidate's full display name.",
+            "type": "string"
+          },
+          "performAsUserId": {
+            "description": "PerformAsUserID is a Lever user UID selected in Settings > Users.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "email",
+          "name",
+          "performAsUserId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetPostingStep",
       "kind": "query",
       "operationId": "getPosting",
@@ -214,6 +391,130 @@
             "type": "string"
           }
         },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreatePostingStep",
+      "kind": "mutation",
+      "operationId": "createPosting",
+      "inputType": "CreatePostingInput",
+      "description": "Create a draft job posting with required team, department, and location categories.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreatePostingInput supplies the required draft posting title, categories, and actor.",
+        "properties": {
+          "department": {
+            "type": "string"
+          },
+          "location": {
+            "type": "string"
+          },
+          "performAsUserId": {
+            "type": "string"
+          },
+          "team": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "department",
+          "location",
+          "performAsUserId",
+          "team",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdatePostingStep",
+      "kind": "mutation",
+      "operationId": "updatePosting",
+      "inputType": "UpdatePostingInput",
+      "description": "Set a posting's title and state to absolute values.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdatePostingInput supplies absolute title and state values for one posting.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "performAsUserId": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "performAsUserId",
+          "state",
+          "title"
+        ],
         "type": "object"
       }
     },
@@ -320,6 +621,174 @@
           }
         },
         "required": [
+          "opportunityId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateNoteStep",
+      "kind": "mutation",
+      "operationId": "createNote",
+      "inputType": "CreateNoteInput",
+      "description": "Create a note on one opportunity.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateNoteInput supplies text for a new note on one opportunity.",
+        "properties": {
+          "opportunityId": {
+            "description": "OpportunityID is the candidate opportunity UID.",
+            "type": "string"
+          },
+          "value": {
+            "description": "Value is the required note text.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "opportunityId",
+          "value"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateNoteStep",
+      "kind": "mutation",
+      "operationId": "updateNote",
+      "inputType": "UpdateNoteInput",
+      "description": "Replace all comments of an API-created note.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateNoteInput replaces all comments of one API-created note.",
+        "properties": {
+          "noteId": {
+            "description": "NoteID is the UID of a note created through the API.",
+            "type": "string"
+          },
+          "opportunityId": {
+            "description": "OpportunityID is the candidate opportunity UID.",
+            "type": "string"
+          },
+          "values": {
+            "description": "Values contains every replacement comment, in order.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "noteId",
+          "opportunityId",
+          "values"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteNoteStep",
+      "kind": "mutation",
+      "operationId": "deleteNote",
+      "inputType": "DeleteNoteInput",
+      "description": "Delete an API-created opportunity note.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteNoteInput identifies an API-created note to delete.",
+        "properties": {
+          "noteId": {
+            "description": "NoteID is the UID of a note created through the API.",
+            "type": "string"
+          },
+          "opportunityId": {
+            "description": "OpportunityID is the candidate opportunity UID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "noteId",
           "opportunityId"
         ],
         "type": "object"
@@ -434,6 +903,249 @@
       }
     },
     {
+      "name": "newCreateInterviewStep",
+      "kind": "mutation",
+      "operationId": "createInterview",
+      "inputType": "CreateInterviewInput",
+      "description": "Schedule an interview on an externally managed panel.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateInterviewInput schedules an interview on an externally managed panel.",
+        "properties": {
+          "date": {
+            "description": "Date is the interview time in Unix milliseconds.",
+            "type": "integer"
+          },
+          "durationMinutes": {
+            "description": "DurationMinutes is the positive interview length in minutes.",
+            "type": "integer"
+          },
+          "interviewerIds": {
+            "description": "InterviewerIDs is a nonempty list of Lever user UIDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "location": {
+            "description": "Location is an optional room or phone location.",
+            "type": "string"
+          },
+          "note": {
+            "description": "Note is optional interviewer guidance.",
+            "type": "string"
+          },
+          "opportunityId": {
+            "description": "OpportunityID is the candidate opportunity UID.",
+            "type": "string"
+          },
+          "panelId": {
+            "description": "PanelID is an externally managed panel UID.",
+            "type": "string"
+          },
+          "performAsUserId": {
+            "description": "PerformAsUserID is the acting Lever user UID.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is an optional calendar subject.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "durationMinutes",
+          "interviewerIds",
+          "opportunityId",
+          "panelId",
+          "performAsUserId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateInterviewStep",
+      "kind": "mutation",
+      "operationId": "updateInterview",
+      "inputType": "UpdateInterviewInput",
+      "description": "Replace the schedule and metadata of an externally managed interview.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateInterviewInput completely replaces an externally managed interview.",
+        "properties": {
+          "date": {
+            "description": "Date is the interview time in Unix milliseconds.",
+            "type": "integer"
+          },
+          "durationMinutes": {
+            "description": "DurationMinutes is the positive interview length in minutes.",
+            "type": "integer"
+          },
+          "interviewId": {
+            "description": "InterviewID is the interview UID.",
+            "type": "string"
+          },
+          "interviewerIds": {
+            "description": "InterviewerIDs is a nonempty list of Lever user UIDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": [
+              "array",
+              "null"
+            ]
+          },
+          "location": {
+            "description": "Location is an optional room or phone location; blank clears it.",
+            "type": "string"
+          },
+          "note": {
+            "description": "Note is optional interviewer guidance; blank clears it.",
+            "type": "string"
+          },
+          "opportunityId": {
+            "description": "OpportunityID is the candidate opportunity UID.",
+            "type": "string"
+          },
+          "panelId": {
+            "description": "PanelID is an externally managed panel UID.",
+            "type": "string"
+          },
+          "performAsUserId": {
+            "description": "PerformAsUserID is the acting Lever user UID.",
+            "type": "string"
+          },
+          "subject": {
+            "description": "Subject is an optional calendar subject; blank clears it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "durationMinutes",
+          "interviewId",
+          "interviewerIds",
+          "opportunityId",
+          "panelId",
+          "performAsUserId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteInterviewStep",
+      "kind": "mutation",
+      "operationId": "deleteInterview",
+      "inputType": "DeleteInterviewInput",
+      "description": "Delete an interview from an externally managed panel.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteInterviewInput identifies an externally managed interview to delete.",
+        "properties": {
+          "interviewId": {
+            "description": "InterviewID is the interview UID.",
+            "type": "string"
+          },
+          "opportunityId": {
+            "description": "OpportunityID is the candidate opportunity UID.",
+            "type": "string"
+          },
+          "performAsUserId": {
+            "description": "PerformAsUserID is the acting Lever user UID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "interviewId",
+          "opportunityId",
+          "performAsUserId"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "newGetUserStep",
       "kind": "query",
       "operationId": "getUser",
@@ -536,6 +1248,246 @@
         },
         "required": [
           "includeDeactivated"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateUserStep",
+      "kind": "mutation",
+      "operationId": "createUser",
+      "inputType": "CreateUserInput",
+      "description": "Create a Lever user with an explicit access role.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateUserInput supplies the required name, email, and explicit access role.",
+        "properties": {
+          "accessRole": {
+            "description": "AccessRole is the Lever role name or custom role ID.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email is the new user's email address.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the new user's preferred name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accessRole",
+          "email",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateUserStep",
+      "kind": "mutation",
+      "operationId": "updateUser",
+      "inputType": "UpdateUserInput",
+      "description": "Replace a Lever user's name, email, role, and optional directory fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateUserInput replaces the supplied user profile fields.",
+        "properties": {
+          "accessRole": {
+            "description": "AccessRole is the Lever role name or custom role ID.",
+            "type": "string"
+          },
+          "email": {
+            "description": "Email is the user's email address.",
+            "type": "string"
+          },
+          "externalDirectoryId": {
+            "description": "ExternalDirectoryID is an optional HR directory ID; blank clears it.",
+            "type": "string"
+          },
+          "id": {
+            "description": "ID is the Lever user UID.",
+            "type": "string"
+          },
+          "jobTitle": {
+            "description": "JobTitle is optional; blank clears it.",
+            "type": "string"
+          },
+          "linkedContactIds": {
+            "description": "LinkedContactIDs is the complete set of linked Lever contact UIDs.",
+            "items": {
+              "type": "string"
+            },
+            "type": "array"
+          },
+          "managerId": {
+            "description": "ManagerID is an optional Lever user UID; blank clears it.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the user's preferred name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "accessRole",
+          "email",
+          "id",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeactivateUserStep",
+      "kind": "mutation",
+      "operationId": "deactivateUser",
+      "inputType": "SetUserActivationInput",
+      "description": "Disable login for one Lever user.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetUserActivationInput identifies one Lever user to deactivate or reactivate.",
+        "properties": {
+          "id": {
+            "description": "ID is the Lever user UID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newReactivateUserStep",
+      "kind": "mutation",
+      "operationId": "reactivateUser",
+      "inputType": "SetUserActivationInput",
+      "description": "Restore login for one Lever user.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetUserActivationInput identifies one Lever user to deactivate or reactivate.",
+        "properties": {
+          "id": {
+            "description": "ID is the Lever user UID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id"
         ],
         "type": "object"
       }

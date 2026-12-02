@@ -162,6 +162,43 @@ export interface GetOpportunityInput {
   /** OpportunityID is the ID shown in Lever Opportunities or returned by the API. */
   "opportunityId": string;
 }
+/** UpdateOpportunityStageInput selects the opportunity and absolute next stage. */
+export interface UpdateOpportunityStageInput {
+  /** OpportunityID is the opportunity UID from Lever Opportunities or listOpportunities. */
+  "opportunityId": string;
+  /** StageID is a stage UID from Lever Settings > Pipeline and archive reasons. */
+  "stageId": string;
+}
+/** SetOpportunityArchiveStateInput chooses the opportunity and its absolute archive reason. */
+export interface SetOpportunityArchiveStateInput {
+  /** OpportunityID is the opportunity UID from Lever Opportunities or listOpportunities. */
+  "opportunityId": string;
+  /** ReasonID is an archive reason UID; blank unarchives the opportunity. */
+  "reasonId": string;
+}
+/** OpportunityArchiveState is the provider-confirmed archive state. */
+export interface OpportunityArchiveState {
+  /** OpportunityID is the Lever opportunity UID. */
+  "opportunityId": string;
+  /** Archived reports whether Lever has archived the opportunity. */
+  "archived": boolean;
+  /** ReasonID is blank for an active opportunity. */
+  "reasonId": string;
+}
+/** CreateOpportunityInput names a candidate and the Lever user performing the create. */
+export interface CreateOpportunityInput {
+  /** PerformAsUserID is a Lever user UID selected in Settings > Users. */
+  "performAsUserId": string;
+  /** Name is the candidate's full display name. */
+  "name": string;
+  /** Email is the candidate's email address used by Lever to deduplicate contacts. */
+  "email": string;
+}
+/** CreatedOpportunity identifies the confirmed new opportunity. */
+export interface CreatedOpportunity {
+  /** ID is the provider-assigned opportunity UID. */
+  "id": string;
+}
 /** GetPostingInput identifies one job posting. */
 export interface GetPostingInput {
   "id": string;
@@ -182,6 +219,21 @@ export interface ListPostingsInput {
 /** PostingsPage contains selected posting fields from one list response. */
 export interface PostingsPage {
   "postings": Array<Posting> | null;
+}
+/** CreatePostingInput supplies the required draft posting title, categories, and actor. */
+export interface CreatePostingInput {
+  "performAsUserId": string;
+  "title": string;
+  "team": string;
+  "department": string;
+  "location": string;
+}
+/** UpdatePostingInput supplies absolute title and state values for one posting. */
+export interface UpdatePostingInput {
+  "id": string;
+  "performAsUserId": string;
+  "title": string;
+  "state": string;
 }
 /** GetNoteInput identifies a note on one opportunity. */
 export interface GetNoteInput {
@@ -208,6 +260,34 @@ export interface ListNotesInput {
 export interface NotesPage {
   /** Notes contains metadata for each visible note. */
   "notes": Array<NoteSummary> | null;
+}
+/** CreateNoteInput supplies text for a new note on one opportunity. */
+export interface CreateNoteInput {
+  /** OpportunityID is the candidate opportunity UID. */
+  "opportunityId": string;
+  /** Value is the required note text. */
+  "value": string;
+}
+/** NoteIdentity identifies a note confirmed by Lever. */
+export interface NoteIdentity {
+  /** ID is the Lever note UID. */
+  "id": string;
+}
+/** UpdateNoteInput replaces all comments of one API-created note. */
+export interface UpdateNoteInput {
+  /** OpportunityID is the candidate opportunity UID. */
+  "opportunityId": string;
+  /** NoteID is the UID of a note created through the API. */
+  "noteId": string;
+  /** Values contains every replacement comment, in order. */
+  "values": Array<string> | null;
+}
+/** DeleteNoteInput identifies an API-created note to delete. */
+export interface DeleteNoteInput {
+  /** OpportunityID is the candidate opportunity UID. */
+  "opportunityId": string;
+  /** NoteID is the UID of a note created through the API. */
+  "noteId": string;
 }
 /** GetInterviewInput identifies one interview. */
 export interface GetInterviewInput {
@@ -237,6 +317,64 @@ export interface InterviewsPage {
   /** Interviews contains schedule metadata without candidate details. */
   "interviews": Array<InterviewSummary> | null;
 }
+/** CreateInterviewInput schedules an interview on an externally managed panel. */
+export interface CreateInterviewInput {
+  /** OpportunityID is the candidate opportunity UID. */
+  "opportunityId": string;
+  /** PerformAsUserID is the acting Lever user UID. */
+  "performAsUserId": string;
+  /** PanelID is an externally managed panel UID. */
+  "panelId": string;
+  /** InterviewerIDs is a nonempty list of Lever user UIDs. */
+  "interviewerIds": Array<string> | null;
+  /** Date is the interview time in Unix milliseconds. */
+  "date": SignedInteger;
+  /** DurationMinutes is the positive interview length in minutes. */
+  "durationMinutes": SignedInteger;
+  /** Subject is an optional calendar subject. */
+  "subject"?: string | undefined;
+  /** Note is optional interviewer guidance. */
+  "note"?: string | undefined;
+  /** Location is an optional room or phone location. */
+  "location"?: string | undefined;
+}
+/** UpdateInterviewInput completely replaces an externally managed interview. */
+export interface UpdateInterviewInput {
+  /** OpportunityID is the candidate opportunity UID. */
+  "opportunityId": string;
+  /** InterviewID is the interview UID. */
+  "interviewId": string;
+  /** PerformAsUserID is the acting Lever user UID. */
+  "performAsUserId": string;
+  /** PanelID is an externally managed panel UID. */
+  "panelId": string;
+  /** InterviewerIDs is a nonempty list of Lever user UIDs. */
+  "interviewerIds": Array<string> | null;
+  /** Date is the interview time in Unix milliseconds. */
+  "date": SignedInteger;
+  /** DurationMinutes is the positive interview length in minutes. */
+  "durationMinutes": SignedInteger;
+  /** Subject is an optional calendar subject; blank clears it. */
+  "subject"?: string | undefined;
+  /** Note is optional interviewer guidance; blank clears it. */
+  "note"?: string | undefined;
+  /** Location is an optional room or phone location; blank clears it. */
+  "location"?: string | undefined;
+}
+/** DeleteInterviewInput identifies an externally managed interview to delete. */
+export interface DeleteInterviewInput {
+  /** OpportunityID is the candidate opportunity UID. */
+  "opportunityId": string;
+  /** InterviewID is the interview UID. */
+  "interviewId": string;
+  /** PerformAsUserID is the acting Lever user UID. */
+  "performAsUserId": string;
+}
+/** InterviewIdentity identifies a deleted interview. */
+export interface InterviewIdentity {
+  /** ID is the Lever interview UID. */
+  "id": string;
+}
 /** GetUserInput identifies one Lever user. */
 export interface GetUserInput {
   /** ID is the Lever user UID. */
@@ -262,6 +400,39 @@ export interface ListUsersInput {
 export interface UsersPage {
   /** Users contains roles and activation states. */
   "users": Array<UserSummary> | null;
+}
+/** CreateUserInput supplies the required name, email, and explicit access role. */
+export interface CreateUserInput {
+  /** Name is the new user's preferred name. */
+  "name": string;
+  /** Email is the new user's email address. */
+  "email": string;
+  /** AccessRole is the Lever role name or custom role ID. */
+  "accessRole": string;
+}
+/** UpdateUserInput replaces the supplied user profile fields. */
+export interface UpdateUserInput {
+  /** ID is the Lever user UID. */
+  "id": string;
+  /** Name is the user's preferred name. */
+  "name": string;
+  /** Email is the user's email address. */
+  "email": string;
+  /** AccessRole is the Lever role name or custom role ID. */
+  "accessRole": string;
+  /** ExternalDirectoryID is an optional HR directory ID; blank clears it. */
+  "externalDirectoryId"?: string | undefined;
+  /** JobTitle is optional; blank clears it. */
+  "jobTitle"?: string | undefined;
+  /** ManagerID is an optional Lever user UID; blank clears it. */
+  "managerId"?: string | undefined;
+  /** LinkedContactIDs is the complete set of linked Lever contact UIDs. */
+  "linkedContactIds"?: Array<string> | undefined;
+}
+/** SetUserActivationInput identifies one Lever user to deactivate or reactivate. */
+export interface SetUserActivationInput {
+  /** ID is the Lever user UID. */
+  "id": string;
 }
 
 /** Runtime validator for ListOpportunitiesInput. */
@@ -290,6 +461,37 @@ export const GetOpportunityInputSchema = z.strictObject({
   "opportunityId": z.string(),
 }) satisfies z.ZodType<GetOpportunityInput>;
 
+/** Runtime validator for UpdateOpportunityStageInput. */
+export const UpdateOpportunityStageInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+  "stageId": z.string(),
+}) satisfies z.ZodType<UpdateOpportunityStageInput>;
+
+/** Runtime validator for SetOpportunityArchiveStateInput. */
+export const SetOpportunityArchiveStateInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+  "reasonId": z.string(),
+}) satisfies z.ZodType<SetOpportunityArchiveStateInput>;
+
+/** Runtime validator for OpportunityArchiveState. */
+export const OpportunityArchiveStateSchema = z.strictObject({
+  "opportunityId": z.string(),
+  "archived": z.boolean(),
+  "reasonId": z.string(),
+}) satisfies z.ZodType<OpportunityArchiveState>;
+
+/** Runtime validator for CreateOpportunityInput. */
+export const CreateOpportunityInputSchema = z.strictObject({
+  "performAsUserId": z.string(),
+  "name": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<CreateOpportunityInput>;
+
+/** Runtime validator for CreatedOpportunity. */
+export const CreatedOpportunitySchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<CreatedOpportunity>;
+
 /** Runtime validator for GetPostingInput. */
 export const GetPostingInputSchema = z.strictObject({
   "id": z.string(),
@@ -311,6 +513,23 @@ export const ListPostingsInputSchema = z.strictObject({
 export const PostingsPageSchema = z.strictObject({
   "postings": z.array(PostingSchema).nullable(),
 }) satisfies z.ZodType<PostingsPage>;
+
+/** Runtime validator for CreatePostingInput. */
+export const CreatePostingInputSchema = z.strictObject({
+  "performAsUserId": z.string(),
+  "title": z.string(),
+  "team": z.string(),
+  "department": z.string(),
+  "location": z.string(),
+}) satisfies z.ZodType<CreatePostingInput>;
+
+/** Runtime validator for UpdatePostingInput. */
+export const UpdatePostingInputSchema = z.strictObject({
+  "id": z.string(),
+  "performAsUserId": z.string(),
+  "title": z.string(),
+  "state": z.string(),
+}) satisfies z.ZodType<UpdatePostingInput>;
 
 /** Runtime validator for GetNoteInput. */
 export const GetNoteInputSchema = z.strictObject({
@@ -334,6 +553,30 @@ export const ListNotesInputSchema = z.strictObject({
 export const NotesPageSchema = z.strictObject({
   "notes": z.array(NoteSummarySchema).nullable(),
 }) satisfies z.ZodType<NotesPage>;
+
+/** Runtime validator for CreateNoteInput. */
+export const CreateNoteInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+  "value": z.string(),
+}) satisfies z.ZodType<CreateNoteInput>;
+
+/** Runtime validator for NoteIdentity. */
+export const NoteIdentitySchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<NoteIdentity>;
+
+/** Runtime validator for UpdateNoteInput. */
+export const UpdateNoteInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+  "noteId": z.string(),
+  "values": z.array(z.string()).nullable(),
+}) satisfies z.ZodType<UpdateNoteInput>;
+
+/** Runtime validator for DeleteNoteInput. */
+export const DeleteNoteInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+  "noteId": z.string(),
+}) satisfies z.ZodType<DeleteNoteInput>;
 
 /** Runtime validator for GetInterviewInput. */
 export const GetInterviewInputSchema = z.strictObject({
@@ -359,6 +602,45 @@ export const InterviewsPageSchema = z.strictObject({
   "interviews": z.array(InterviewSummarySchema).nullable(),
 }) satisfies z.ZodType<InterviewsPage>;
 
+/** Runtime validator for CreateInterviewInput. */
+export const CreateInterviewInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+  "performAsUserId": z.string(),
+  "panelId": z.string(),
+  "interviewerIds": z.array(z.string()).nullable(),
+  "date": signedIntegerSchema,
+  "durationMinutes": signedIntegerSchema,
+  "subject": z.string().optional(),
+  "note": z.string().optional(),
+  "location": z.string().optional(),
+}) satisfies z.ZodType<CreateInterviewInput>;
+
+/** Runtime validator for UpdateInterviewInput. */
+export const UpdateInterviewInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+  "interviewId": z.string(),
+  "performAsUserId": z.string(),
+  "panelId": z.string(),
+  "interviewerIds": z.array(z.string()).nullable(),
+  "date": signedIntegerSchema,
+  "durationMinutes": signedIntegerSchema,
+  "subject": z.string().optional(),
+  "note": z.string().optional(),
+  "location": z.string().optional(),
+}) satisfies z.ZodType<UpdateInterviewInput>;
+
+/** Runtime validator for DeleteInterviewInput. */
+export const DeleteInterviewInputSchema = z.strictObject({
+  "opportunityId": z.string(),
+  "interviewId": z.string(),
+  "performAsUserId": z.string(),
+}) satisfies z.ZodType<DeleteInterviewInput>;
+
+/** Runtime validator for InterviewIdentity. */
+export const InterviewIdentitySchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<InterviewIdentity>;
+
 /** Runtime validator for GetUserInput. */
 export const GetUserInputSchema = z.strictObject({
   "id": z.string(),
@@ -381,3 +663,27 @@ export const ListUsersInputSchema = z.strictObject({
 export const UsersPageSchema = z.strictObject({
   "users": z.array(UserSummarySchema).nullable(),
 }) satisfies z.ZodType<UsersPage>;
+
+/** Runtime validator for CreateUserInput. */
+export const CreateUserInputSchema = z.strictObject({
+  "name": z.string(),
+  "email": z.string(),
+  "accessRole": z.string(),
+}) satisfies z.ZodType<CreateUserInput>;
+
+/** Runtime validator for UpdateUserInput. */
+export const UpdateUserInputSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "email": z.string(),
+  "accessRole": z.string(),
+  "externalDirectoryId": z.string().optional(),
+  "jobTitle": z.string().optional(),
+  "managerId": z.string().optional(),
+  "linkedContactIds": z.array(z.string()).optional(),
+}) satisfies z.ZodType<UpdateUserInput>;
+
+/** Runtime validator for SetUserActivationInput. */
+export const SetUserActivationInputSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<SetUserActivationInput>;

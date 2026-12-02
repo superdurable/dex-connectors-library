@@ -6,20 +6,20 @@ metadata:
   description: Read and manage Lever opportunities, postings, notes, interviews, and users through the Data API.
   company: Lever
   categories: [hr-recruiting]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: lever
   languages:
     python:
       version: v0.2.0
       package: dex-connector-lever
-      operations: [listOpportunities, getOpportunity, getPosting, listPostings, getNote, listNotes, getInterview, listInterviews, getUser, listUsers]
+      operations: [listOpportunities, getOpportunity, updateOpportunityStage, setOpportunityArchiveState, createOpportunity, getPosting, listPostings, createPosting, updatePosting, getNote, listNotes, createNote, updateNote, deleteNote, getInterview, listInterviews, createInterview, updateInterview, deleteInterview, getUser, listUsers, createUser, updateUser, deactivateUser, reactivateUser]
       triggers: []
     typescript:
       version: v0.2.0
       package: "@superdurable/connector-lever"
-      operations: [listOpportunities, getOpportunity, getPosting, listPostings, getNote, listNotes, getInterview, listInterviews, getUser, listUsers]
-      exactIntegerModels: [NoteSummary, InterviewSummary]
+      operations: [listOpportunities, getOpportunity, updateOpportunityStage, setOpportunityArchiveState, createOpportunity, getPosting, listPostings, createPosting, updatePosting, getNote, listNotes, createNote, updateNote, deleteNote, getInterview, listInterviews, createInterview, updateInterview, deleteInterview, getUser, listUsers, createUser, updateUser, deactivateUser, reactivateUser]
+      exactIntegerModels: [NoteSummary, InterviewSummary, CreateInterviewInput, UpdateInterviewInput]
       triggers: []
   codegen:
     go:
@@ -53,7 +53,7 @@ spec:
     guide:
       startURL: https://hire.lever.co
       steps:
-        - In Lever, open Settings > Integrations and API > API Credentials, create an API key with read access to opportunities, postings, notes, interviews, and users and write access if using Go mutations, then copy the opaque secret into Dex Web api_key. Blank is invalid; revoke or rotate it on the same page.
+        - In Lever, open Settings > Integrations and API > API Credentials, create an API key with read access to opportunities, postings, notes, interviews, and users and write access for the mutations you use, then copy the opaque secret into Dex Web api_key. Blank is invalid; revoke or rotate it on the same page.
         - Leave baseUrl, timeout, and maxResponseBytes blank for their displayed defaults. Find the non-secret opportunity, posting, note, interview, or user UID in Lever or the respective list operation and pass it as the relevant ID; blank is invalid. Confidential records require corresponding account access.
   operations:
     - name: listOpportunities

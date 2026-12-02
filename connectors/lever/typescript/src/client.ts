@@ -8,6 +8,10 @@ import type { Config, Credentials, OpportunityStage, GetOpportunityInput } from 
 
 import { ListOpportunitiesOperation, GetPostingOperation, ListPostingsOperation, GetNoteOperation, ListNotesOperation, GetInterviewOperation, ListInterviewsOperation, GetUserOperation, ListUsersOperation } from './queries.js';
 
+import { UpdateOpportunityStageOperation, SetOpportunityArchiveStateOperation, UpdatePostingOperation, UpdateNoteOperation, DeleteNoteOperation, UpdateInterviewOperation, DeleteInterviewOperation, UpdateUserOperation, DeactivateUserOperation, ReactivateUserOperation } from './mutations.js';
+
+import { CreateOpportunityOperation, CreatePostingOperation, CreateNoteOperation, CreateInterviewOperation, CreateUserOperation } from './creates.js';
+
 const defaultBaseURL = 'https://api.lever.co/v1';
 const emptyOpportunity = (): OpportunityStage => ({ id: '', name: '', stage: '' });
 
@@ -16,7 +20,8 @@ export interface LeverClientOptions {
   /** Provider sender; omitted uses the SDK transport. */ send?: (request: ProviderRequest) => Promise<ProviderResponse>;
 }
 
-interface Exchange {
+/** One bounded provider exchange. @internal */
+export interface Exchange {
   status: number;
   body: Uint8Array;
   retryAfterMs: number;
@@ -54,13 +59,30 @@ export class LeverClient {
   /** Bind the getUser Query. */ getUser(): GetUserOperation { return new GetUserOperation(this); }
   /** Bind the listUsers Query. */ listUsers(): ListUsersOperation { return new ListUsersOperation(this); }
 
+  /** Bind the updateOpportunityStage Mutation. */ updateOpportunityStage(): UpdateOpportunityStageOperation { return new UpdateOpportunityStageOperation(this); }
+  /** Bind the setOpportunityArchiveState Mutation. */ setOpportunityArchiveState(): SetOpportunityArchiveStateOperation { return new SetOpportunityArchiveStateOperation(this); }
+  /** Bind the updatePosting Mutation. */ updatePosting(): UpdatePostingOperation { return new UpdatePostingOperation(this); }
+  /** Bind the updateNote Mutation. */ updateNote(): UpdateNoteOperation { return new UpdateNoteOperation(this); }
+  /** Bind the deleteNote Mutation. */ deleteNote(): DeleteNoteOperation { return new DeleteNoteOperation(this); }
+  /** Bind the updateInterview Mutation. */ updateInterview(): UpdateInterviewOperation { return new UpdateInterviewOperation(this); }
+  /** Bind the deleteInterview Mutation. */ deleteInterview(): DeleteInterviewOperation { return new DeleteInterviewOperation(this); }
+  /** Bind the updateUser Mutation. */ updateUser(): UpdateUserOperation { return new UpdateUserOperation(this); }
+  /** Bind the deactivateUser Mutation. */ deactivateUser(): DeactivateUserOperation { return new DeactivateUserOperation(this); }
+  /** Bind the reactivateUser Mutation. */ reactivateUser(): ReactivateUserOperation { return new ReactivateUserOperation(this); }
+
+  /** Bind the createOpportunity Mutation. */ createOpportunity(): CreateOpportunityOperation { return new CreateOpportunityOperation(this); }
+  /** Bind the createPosting Mutation. */ createPosting(): CreatePostingOperation { return new CreatePostingOperation(this); }
+  /** Bind the createNote Mutation. */ createNote(): CreateNoteOperation { return new CreateNoteOperation(this); }
+  /** Bind the createInterview Mutation. */ createInterview(): CreateInterviewOperation { return new CreateInterviewOperation(this); }
+  /** Bind the createUser Mutation. */ createUser(): CreateUserOperation { return new CreateUserOperation(this); }
+
   /** Resolve the API key and send one bounded opportunity lookup. */
   async get(call: Call, opportunityID: string): Promise<Exchange> {
     return this.request(call, 'GET', `/opportunities/${encodeURIComponent(opportunityID)}`);
   }
 
   /** Resolve the API key and send one bounded Lever Data API request. */
-  async request(call: Call, method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, payload?: Readonly<Record<string, unknown>>): Promise<Exchange> {
+  async request(call: Call, method: 'GET' | 'POST' | 'PUT' | 'DELETE', path: string, payload?: Readonly<Record<string, unknown>>, signal?: AbortSignal): Promise<Exchange> {
     if (!path.startsWith('/')) return emptyExchange('request');
     let apiKey: string;
     try {
@@ -78,7 +100,7 @@ export class LeverClient {
       ...(body === undefined ? {} : { body }),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal: signal ?? call.context.cancellationSignal,
     };
     let response: ProviderResponse;
     let isTooLarge = false;
@@ -134,7 +156,8 @@ function header(headers: ProviderResponse['headers'], name: string): string {
   return Array.isArray(entry) ? entry[0] ?? '' : entry ?? '';
 }
 function isObject(value: unknown): value is Record<string, unknown> { return typeof value === 'object' && value !== null && !Array.isArray(value); }
-function decodeOpportunity(body: Uint8Array, opportunityID: string): OpportunityStage | undefined {
+/** Decode the selected opportunity fields for its requested ID. @internal */
+export function decodeOpportunity(body: Uint8Array, opportunityID: string): OpportunityStage | undefined {
   let raw: unknown;
   try { raw = JSON.parse(Buffer.from(body).toString('utf8')) as unknown; } catch { return undefined; }
   if (!isObject(raw) || !isObject(raw.data)) return undefined;

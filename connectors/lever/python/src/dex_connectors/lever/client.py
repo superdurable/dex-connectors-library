@@ -39,6 +39,25 @@ from ._generated.definitions import GET_OPPORTUNITY_DEFINITION
 from .models import GetOpportunityInput, OpportunityStage
 
 if TYPE_CHECKING:
+    from .creates import (
+        CreateInterviewOperation,
+        CreateNoteOperation,
+        CreateOpportunityOperation,
+        CreatePostingOperation,
+        CreateUserOperation,
+    )
+    from .mutations import (
+        DeactivateUserOperation,
+        DeleteInterviewOperation,
+        DeleteNoteOperation,
+        ReactivateUserOperation,
+        SetOpportunityArchiveStateOperation,
+        UpdateInterviewOperation,
+        UpdateNoteOperation,
+        UpdateOpportunityStageOperation,
+        UpdatePostingOperation,
+        UpdateUserOperation,
+    )
     from .queries import (
         GetInterviewOperation,
         GetNoteOperation,
@@ -174,6 +193,96 @@ class Client:
         from .queries import ListUsersOperation
 
         return ListUsersOperation(self)
+
+    def update_opportunity_stage(self) -> UpdateOpportunityStageOperation:
+        """Bind the updateOpportunityStage Mutation to this client."""
+        from .mutations import UpdateOpportunityStageOperation
+
+        return UpdateOpportunityStageOperation(self)
+
+    def set_opportunity_archive_state(self) -> SetOpportunityArchiveStateOperation:
+        """Bind the setOpportunityArchiveState Mutation to this client."""
+        from .mutations import SetOpportunityArchiveStateOperation
+
+        return SetOpportunityArchiveStateOperation(self)
+
+    def update_posting(self) -> UpdatePostingOperation:
+        """Bind the updatePosting Mutation to this client."""
+        from .mutations import UpdatePostingOperation
+
+        return UpdatePostingOperation(self)
+
+    def update_note(self) -> UpdateNoteOperation:
+        """Bind the updateNote Mutation to this client."""
+        from .mutations import UpdateNoteOperation
+
+        return UpdateNoteOperation(self)
+
+    def delete_note(self) -> DeleteNoteOperation:
+        """Bind the deleteNote Mutation to this client."""
+        from .mutations import DeleteNoteOperation
+
+        return DeleteNoteOperation(self)
+
+    def update_interview(self) -> UpdateInterviewOperation:
+        """Bind the updateInterview Mutation to this client."""
+        from .mutations import UpdateInterviewOperation
+
+        return UpdateInterviewOperation(self)
+
+    def delete_interview(self) -> DeleteInterviewOperation:
+        """Bind the deleteInterview Mutation to this client."""
+        from .mutations import DeleteInterviewOperation
+
+        return DeleteInterviewOperation(self)
+
+    def update_user(self) -> UpdateUserOperation:
+        """Bind the updateUser Mutation to this client."""
+        from .mutations import UpdateUserOperation
+
+        return UpdateUserOperation(self)
+
+    def deactivate_user(self) -> DeactivateUserOperation:
+        """Bind the deactivateUser Mutation to this client."""
+        from .mutations import DeactivateUserOperation
+
+        return DeactivateUserOperation(self)
+
+    def reactivate_user(self) -> ReactivateUserOperation:
+        """Bind the reactivateUser Mutation to this client."""
+        from .mutations import ReactivateUserOperation
+
+        return ReactivateUserOperation(self)
+
+    def create_opportunity(self) -> CreateOpportunityOperation:
+        """Bind the createOpportunity Mutation to this client."""
+        from .creates import CreateOpportunityOperation
+
+        return CreateOpportunityOperation(self)
+
+    def create_posting(self) -> CreatePostingOperation:
+        """Bind the createPosting Mutation to this client."""
+        from .creates import CreatePostingOperation
+
+        return CreatePostingOperation(self)
+
+    def create_note(self) -> CreateNoteOperation:
+        """Bind the createNote Mutation to this client."""
+        from .creates import CreateNoteOperation
+
+        return CreateNoteOperation(self)
+
+    def create_interview(self) -> CreateInterviewOperation:
+        """Bind the createInterview Mutation to this client."""
+        from .creates import CreateInterviewOperation
+
+        return CreateInterviewOperation(self)
+
+    def create_user(self) -> CreateUserOperation:
+        """Bind the createUser Mutation to this client."""
+        from .creates import CreateUserOperation
+
+        return CreateUserOperation(self)
 
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""

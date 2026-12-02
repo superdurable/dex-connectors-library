@@ -18,12 +18,15 @@ const conformanceFixturePathPrefix = "/api"
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	t.Helper()
 	attemptContext := &conformanceAttemptContext{attempt: 1}
+	priorAttempt := conformancePriorAttempt(t, scenario.PriorHeartbeat, func(value []byte) {
+		attemptContext.lastHeartbeat = value
+	})
 	reference := sdkgo.ConnectionRef{Provider: "lever", Name: "lever"}
 	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{
 		reference: {APIKey: sdkgo.NewSecretString("sample-lever-api-key")},
 	}, WithHTTPClient(transport))
 	require.NoError(t, err)
-	return &conformanceMappedInvoker{t: t, scenario: scenario, before: func(attempt int) { attemptContext.attempt = int32(attempt) }, actions: map[string]conformanceOperationInvocation{
+	return &conformanceMappedInvoker{t: t, scenario: scenario, before: func(attempt int) { attemptContext.attempt = priorAttempt + int32(attempt) }, actions: map[string]conformanceOperationInvocation{
 		"getOpportunity":             newConformanceQueryInvocation(t, scenario.Input, attemptContext, client.GetOpportunity(), reference),
 		"listOpportunities":          newConformanceQueryInvocation(t, scenario.Input, attemptContext, client.ListOpportunities(), reference),
 		"updateOpportunityStage":     newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.UpdateOpportunityStage(), reference, scenario.CallID),
@@ -38,17 +41,17 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		"createNote":                 newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.CreateNote(), reference, scenario.CallID),
 		"updateNote":                 newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.UpdateNote(), reference, scenario.CallID),
 		"deleteNote":                 newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.DeleteNote(), reference, scenario.CallID),
-		"getInterview":              newConformanceQueryInvocation(t, scenario.Input, attemptContext, client.GetInterview(), reference),
-		"listInterviews":            newConformanceQueryInvocation(t, scenario.Input, attemptContext, client.ListInterviews(), reference),
-		"createInterview":           newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.CreateInterview(), reference, scenario.CallID),
-		"updateInterview":           newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.UpdateInterview(), reference, scenario.CallID),
-		"deleteInterview":           newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.DeleteInterview(), reference, scenario.CallID),
-		"getUser":                   newConformanceQueryInvocation(t, scenario.Input, attemptContext, client.GetUser(), reference),
-		"listUsers":                 newConformanceQueryInvocation(t, scenario.Input, attemptContext, client.ListUsers(), reference),
-		"createUser":                newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.CreateUser(), reference, scenario.CallID),
-		"updateUser":                newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.UpdateUser(), reference, scenario.CallID),
-		"deactivateUser":            newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.DeactivateUser(), reference, scenario.CallID),
-		"reactivateUser":            newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.ReactivateUser(), reference, scenario.CallID),
+		"getInterview":               newConformanceQueryInvocation(t, scenario.Input, attemptContext, client.GetInterview(), reference),
+		"listInterviews":             newConformanceQueryInvocation(t, scenario.Input, attemptContext, client.ListInterviews(), reference),
+		"createInterview":            newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.CreateInterview(), reference, scenario.CallID),
+		"updateInterview":            newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.UpdateInterview(), reference, scenario.CallID),
+		"deleteInterview":            newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.DeleteInterview(), reference, scenario.CallID),
+		"getUser":                    newConformanceQueryInvocation(t, scenario.Input, attemptContext, client.GetUser(), reference),
+		"listUsers":                  newConformanceQueryInvocation(t, scenario.Input, attemptContext, client.ListUsers(), reference),
+		"createUser":                 newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.CreateUser(), reference, scenario.CallID),
+		"updateUser":                 newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.UpdateUser(), reference, scenario.CallID),
+		"deactivateUser":             newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.DeactivateUser(), reference, scenario.CallID),
+		"reactivateUser":             newConformanceMutationInvocation(t, scenario.Input, attemptContext, client.ReactivateUser(), reference, scenario.CallID),
 	}}
 }
 

@@ -185,29 +185,34 @@ function opportunity(value: unknown): models.OpportunityStage {
   return { id: id(data.id), name: nonblank(data.name), stage: id(data.stage) };
 }
 
-function posting(value: unknown): models.Posting {
+/** Shared by the Lever read and write operations. @internal */
+export function posting(value: unknown): models.Posting {
   const data = object(value);
   if (!isValidPostingState(data.state)) throw new TypeError('invalid posting state');
   return { id: id(data.id), title: nonblank(data.text), state: data.state };
 }
 
-function note(value: unknown): models.NoteSummary {
+/** Shared by the Lever note reads and creation read-back. @internal */
+export function note(value: unknown): models.NoteSummary {
   const data = object(value);
   return { id: id(data.id), createdAt: positiveInteger(data.createdAt), commentCount: array(data.fields).length };
 }
 
-function interview(value: unknown): models.InterviewSummary {
+/** Shared by the Lever read and write operations. @internal */
+export function interview(value: unknown): models.InterviewSummary {
   const data = object(value);
   return { id: id(data.id), panelId: id(data.panel), date: positiveInteger(data.date), durationMinutes: positiveInteger(data.duration) };
 }
 
-function user(value: unknown): models.UserSummary {
+/** Shared by the Lever read and write operations. @internal */
+export function user(value: unknown): models.UserSummary {
   const data = object(value);
   if (data.deactivatedAt != null) decodeSignedInteger(data.deactivatedAt);
   return { id: id(data.id), accessRole: nonblank(data.accessRole), active: data.deactivatedAt == null };
 }
 
-function object(value: unknown): Record<string, unknown> {
+/** Shared by the Lever read and write operations. @internal */
+export function object(value: unknown): Record<string, unknown> {
   if (typeof value !== 'object' || value === null || Array.isArray(value)) throw new TypeError('expected a Lever object');
   return value as Record<string, unknown>;
 }
@@ -217,7 +222,8 @@ function array(value: unknown): unknown[] {
   return value;
 }
 
-function id(value: unknown): string {
+/** Shared by the Lever read and write operations. @internal */
+export function id(value: unknown): string {
   if (!isValidOpportunityID(value)) throw new TypeError('invalid Lever ID');
   return value;
 }
@@ -227,14 +233,16 @@ function nonblank(value: unknown): string {
   return value;
 }
 
-function positiveInteger(value: unknown): models.SignedInteger {
+/** Shared by the Lever read and write operations. @internal */
+export function positiveInteger(value: unknown): models.SignedInteger {
   const parsed = decodeSignedInteger(value);
   if (typeof parsed === 'number' ? parsed <= 0 : BigInt(parsed.rawJSON) <= 0n) throw new TypeError('invalid positive Lever integer');
   return parsed;
 }
 
 const postingStates = new Set(['published', 'internal', 'closed', 'draft', 'pending', 'rejected']);
-function isValidPostingState(value: unknown): value is string {
+/** Shared by the Lever read and write operations. @internal */
+export function isValidPostingState(value: unknown): value is string {
   return typeof value === 'string' && postingStates.has(value);
 }
 
@@ -244,7 +252,8 @@ function isValidCursor(value: unknown): value is string {
 
 const mailAtom = String.raw`[^\x00-\x20\x7f()<>\[\]:;@\\,."]+`;
 const mailDotAtom = new RegExp(`^${mailAtom}(?:\\.${mailAtom})*$`, 'u');
-function isValidEmail(value: unknown): value is string {
+/** Shared by the Lever read and write operations. @internal */
+export function isValidEmail(value: unknown): value is string {
   if (typeof value !== 'string' || /^\p{White_Space}|\p{White_Space}$/u.test(value) ||
     /\p{Cs}/u.test(value) || Buffer.byteLength(value) > 320) return false;
   const separator = value.indexOf('@');
@@ -255,7 +264,8 @@ function isValidEmail(value: unknown): value is string {
 }
 
 
-function withQuery(path: string, params: Record<string, string>): string {
+/** Shared by the Lever read and write operations. @internal */
+export function withQuery(path: string, params: Record<string, string>): string {
   const encode = (value: string) => encodeURIComponent(value).replace(/%20/g, '+').replace(/[!'()*]/g,
     character => '%' + character.charCodeAt(0).toString(16).toUpperCase());
   const query = Object.keys(params).sort().flatMap(key => params[key] ? [`${encode(key)}=${encode(params[key])}`] : []).join('&');

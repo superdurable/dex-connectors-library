@@ -70,6 +70,68 @@ class GetOpportunityInput:
 setattr(GetOpportunityInput, '__module__', 'dex_connectors.lever.models')
 
 
+# UpdateOpportunityStageInput selects the opportunity and absolute next stage.
+@dataclass(frozen=True, slots=True)
+class UpdateOpportunityStageInput:
+    # OpportunityID is the opportunity UID from Lever Opportunities or listOpportunities.
+    opportunity_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'opportunityId'})
+    # StageID is a stage UID from Lever Settings > Pipeline and archive reasons.
+    stage_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'stageId'})
+
+
+setattr(UpdateOpportunityStageInput, '__module__', 'dex_connectors.lever.models')
+
+
+# SetOpportunityArchiveStateInput chooses the opportunity and its absolute archive reason.
+@dataclass(frozen=True, slots=True)
+class SetOpportunityArchiveStateInput:
+    # OpportunityID is the opportunity UID from Lever Opportunities or listOpportunities.
+    opportunity_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'opportunityId'})
+    # ReasonID is an archive reason UID; blank unarchives the opportunity.
+    reason_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'reasonId'})
+
+
+setattr(SetOpportunityArchiveStateInput, '__module__', 'dex_connectors.lever.models')
+
+
+# OpportunityArchiveState is the provider-confirmed archive state.
+@dataclass(frozen=True, slots=True)
+class OpportunityArchiveState:
+    # OpportunityID is the Lever opportunity UID.
+    opportunity_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'opportunityId'})
+    # Archived reports whether Lever has archived the opportunity.
+    archived: bool = False
+    # ReasonID is blank for an active opportunity.
+    reason_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'reasonId'})
+
+
+setattr(OpportunityArchiveState, '__module__', 'dex_connectors.lever.models')
+
+
+# CreateOpportunityInput names a candidate and the Lever user performing the create.
+@dataclass(frozen=True, slots=True)
+class CreateOpportunityInput:
+    # PerformAsUserID is a Lever user UID selected in Settings > Users.
+    perform_as_user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'performAsUserId'})
+    # Name is the candidate's full display name.
+    name: str = ''
+    # Email is the candidate's email address used by Lever to deduplicate contacts.
+    email: str = ''
+
+
+setattr(CreateOpportunityInput, '__module__', 'dex_connectors.lever.models')
+
+
+# CreatedOpportunity identifies the confirmed new opportunity.
+@dataclass(frozen=True, slots=True)
+class CreatedOpportunity:
+    # ID is the provider-assigned opportunity UID.
+    id: str = ''
+
+
+setattr(CreatedOpportunity, '__module__', 'dex_connectors.lever.models')
+
+
 # GetPostingInput identifies one job posting.
 @dataclass(frozen=True, slots=True)
 class GetPostingInput:
@@ -114,6 +176,31 @@ class PostingsPage:
 PostingsPage.__annotations__['postings'] = tuple[Posting, ...] | None
 PostingsPage.__dataclass_fields__['postings'].type = tuple[Posting, ...] | None
 setattr(PostingsPage, '__module__', 'dex_connectors.lever.models')
+
+
+# CreatePostingInput supplies the required draft posting title, categories, and actor.
+@dataclass(frozen=True, slots=True)
+class CreatePostingInput:
+    perform_as_user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'performAsUserId'})
+    title: str = ''
+    team: str = ''
+    department: str = ''
+    location: str = ''
+
+
+setattr(CreatePostingInput, '__module__', 'dex_connectors.lever.models')
+
+
+# UpdatePostingInput supplies absolute title and state values for one posting.
+@dataclass(frozen=True, slots=True)
+class UpdatePostingInput:
+    id: str = ''
+    perform_as_user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'performAsUserId'})
+    title: str = ''
+    state: str = ''
+
+
+setattr(UpdatePostingInput, '__module__', 'dex_connectors.lever.models')
 
 
 # GetNoteInput identifies a note on one opportunity.
@@ -165,6 +252,59 @@ class NotesPage:
 NotesPage.__annotations__['notes'] = tuple[NoteSummary, ...] | None
 NotesPage.__dataclass_fields__['notes'].type = tuple[NoteSummary, ...] | None
 setattr(NotesPage, '__module__', 'dex_connectors.lever.models')
+
+
+# CreateNoteInput supplies text for a new note on one opportunity.
+@dataclass(frozen=True, slots=True)
+class CreateNoteInput:
+    # OpportunityID is the candidate opportunity UID.
+    opportunity_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'opportunityId'})
+    # Value is the required note text.
+    value: str = ''
+
+
+setattr(CreateNoteInput, '__module__', 'dex_connectors.lever.models')
+
+
+# NoteIdentity identifies a note confirmed by Lever.
+@dataclass(frozen=True, slots=True)
+class NoteIdentity:
+    # ID is the Lever note UID.
+    id: str = ''
+
+
+setattr(NoteIdentity, '__module__', 'dex_connectors.lever.models')
+
+
+# UpdateNoteInput replaces all comments of one API-created note.
+@dataclass(frozen=True, slots=True)
+class UpdateNoteInput:
+    # OpportunityID is the candidate opportunity UID.
+    opportunity_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'opportunityId'})
+    # NoteID is the UID of a note created through the API.
+    note_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'noteId'})
+    # Values contains every replacement comment, in order.
+    values: tuple[str, ...] = ()
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'values', _replace_nil_slices(self.values, 1))
+
+
+UpdateNoteInput.__annotations__['values'] = tuple[str, ...] | None
+UpdateNoteInput.__dataclass_fields__['values'].type = tuple[str, ...] | None
+setattr(UpdateNoteInput, '__module__', 'dex_connectors.lever.models')
+
+
+# DeleteNoteInput identifies an API-created note to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteNoteInput:
+    # OpportunityID is the candidate opportunity UID.
+    opportunity_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'opportunityId'})
+    # NoteID is the UID of a note created through the API.
+    note_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'noteId'})
+
+
+setattr(DeleteNoteInput, '__module__', 'dex_connectors.lever.models')
 
 
 # GetInterviewInput identifies one interview.
@@ -220,6 +360,94 @@ InterviewsPage.__dataclass_fields__['interviews'].type = tuple[InterviewSummary,
 setattr(InterviewsPage, '__module__', 'dex_connectors.lever.models')
 
 
+# CreateInterviewInput schedules an interview on an externally managed panel.
+@dataclass(frozen=True, slots=True)
+class CreateInterviewInput:
+    # OpportunityID is the candidate opportunity UID.
+    opportunity_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'opportunityId'})
+    # PerformAsUserID is the acting Lever user UID.
+    perform_as_user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'performAsUserId'})
+    # PanelID is an externally managed panel UID.
+    panel_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'panelId'})
+    # InterviewerIDs is a nonempty list of Lever user UIDs.
+    interviewer_ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'interviewerIds'})
+    # Date is the interview time in Unix milliseconds.
+    date: int = 0
+    # DurationMinutes is the positive interview length in minutes.
+    duration_minutes: int = _dataclass_field(default=0, metadata={'dex_json_name': 'durationMinutes'})
+    # Subject is an optional calendar subject.
+    subject: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Note is optional interviewer guidance.
+    note: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Location is an optional room or phone location.
+    location: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'interviewer_ids', _replace_nil_slices(self.interviewer_ids, 1))
+
+
+CreateInterviewInput.__annotations__['interviewer_ids'] = tuple[str, ...] | None
+CreateInterviewInput.__dataclass_fields__['interviewer_ids'].type = tuple[str, ...] | None
+setattr(CreateInterviewInput, '__module__', 'dex_connectors.lever.models')
+
+
+# UpdateInterviewInput completely replaces an externally managed interview.
+@dataclass(frozen=True, slots=True)
+class UpdateInterviewInput:
+    # OpportunityID is the candidate opportunity UID.
+    opportunity_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'opportunityId'})
+    # InterviewID is the interview UID.
+    interview_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'interviewId'})
+    # PerformAsUserID is the acting Lever user UID.
+    perform_as_user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'performAsUserId'})
+    # PanelID is an externally managed panel UID.
+    panel_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'panelId'})
+    # InterviewerIDs is a nonempty list of Lever user UIDs.
+    interviewer_ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'interviewerIds'})
+    # Date is the interview time in Unix milliseconds.
+    date: int = 0
+    # DurationMinutes is the positive interview length in minutes.
+    duration_minutes: int = _dataclass_field(default=0, metadata={'dex_json_name': 'durationMinutes'})
+    # Subject is an optional calendar subject; blank clears it.
+    subject: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Note is optional interviewer guidance; blank clears it.
+    note: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Location is an optional room or phone location; blank clears it.
+    location: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+    def __post_init__(self) -> None:
+        object.__setattr__(self, 'interviewer_ids', _replace_nil_slices(self.interviewer_ids, 1))
+
+
+UpdateInterviewInput.__annotations__['interviewer_ids'] = tuple[str, ...] | None
+UpdateInterviewInput.__dataclass_fields__['interviewer_ids'].type = tuple[str, ...] | None
+setattr(UpdateInterviewInput, '__module__', 'dex_connectors.lever.models')
+
+
+# DeleteInterviewInput identifies an externally managed interview to delete.
+@dataclass(frozen=True, slots=True)
+class DeleteInterviewInput:
+    # OpportunityID is the candidate opportunity UID.
+    opportunity_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'opportunityId'})
+    # InterviewID is the interview UID.
+    interview_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'interviewId'})
+    # PerformAsUserID is the acting Lever user UID.
+    perform_as_user_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'performAsUserId'})
+
+
+setattr(DeleteInterviewInput, '__module__', 'dex_connectors.lever.models')
+
+
+# InterviewIdentity identifies a deleted interview.
+@dataclass(frozen=True, slots=True)
+class InterviewIdentity:
+    # ID is the Lever interview UID.
+    id: str = ''
+
+
+setattr(InterviewIdentity, '__module__', 'dex_connectors.lever.models')
+
+
 # GetUserInput identifies one Lever user.
 @dataclass(frozen=True, slots=True)
 class GetUserInput:
@@ -269,3 +497,51 @@ class UsersPage:
 UsersPage.__annotations__['users'] = tuple[UserSummary, ...] | None
 UsersPage.__dataclass_fields__['users'].type = tuple[UserSummary, ...] | None
 setattr(UsersPage, '__module__', 'dex_connectors.lever.models')
+
+
+# CreateUserInput supplies the required name, email, and explicit access role.
+@dataclass(frozen=True, slots=True)
+class CreateUserInput:
+    # Name is the new user's preferred name.
+    name: str = ''
+    # Email is the new user's email address.
+    email: str = ''
+    # AccessRole is the Lever role name or custom role ID.
+    access_role: str = _dataclass_field(default='', metadata={'dex_json_name': 'accessRole'})
+
+
+setattr(CreateUserInput, '__module__', 'dex_connectors.lever.models')
+
+
+# UpdateUserInput replaces the supplied user profile fields.
+@dataclass(frozen=True, slots=True)
+class UpdateUserInput:
+    # ID is the Lever user UID.
+    id: str = ''
+    # Name is the user's preferred name.
+    name: str = ''
+    # Email is the user's email address.
+    email: str = ''
+    # AccessRole is the Lever role name or custom role ID.
+    access_role: str = _dataclass_field(default='', metadata={'dex_json_name': 'accessRole'})
+    # ExternalDirectoryID is an optional HR directory ID; blank clears it.
+    external_directory_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'externalDirectoryId', 'dex_json_omit_default': True})
+    # JobTitle is optional; blank clears it.
+    job_title: str = _dataclass_field(default='', metadata={'dex_json_name': 'jobTitle', 'dex_json_omit_default': True})
+    # ManagerID is an optional Lever user UID; blank clears it.
+    manager_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'managerId', 'dex_json_omit_default': True})
+    # LinkedContactIDs is the complete set of linked Lever contact UIDs.
+    linked_contact_ids: tuple[str, ...] = _dataclass_field(default=(), metadata={'dex_json_name': 'linkedContactIds', 'dex_json_omit_default': True})
+
+
+setattr(UpdateUserInput, '__module__', 'dex_connectors.lever.models')
+
+
+# SetUserActivationInput identifies one Lever user to deactivate or reactivate.
+@dataclass(frozen=True, slots=True)
+class SetUserActivationInput:
+    # ID is the Lever user UID.
+    id: str = ''
+
+
+setattr(SetUserActivationInput, '__module__', 'dex_connectors.lever.models')

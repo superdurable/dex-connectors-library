@@ -9,3 +9,10 @@ interviews, and users. Use the `Lever<Operation>TypeScript` Flow type and the
 corresponding typed JSON input. For example, start `LeverListPostingsTypeScript`
 with `{"state":"draft"}`. See the runnable [read Flows](operations.ts) for the full
 list of Flow types and input models.
+
+The Worker also registers [write Flows](write-flows.ts) for all 15 mutations. For
+example, run the stage update with the opportunity UID and destination stage
+UID from your Lever account. The Step reads the current stage first and
+confirms that Lever reports the requested stage. Create Flows use the
+connector’s configured send cap and fail the Flow if the result remains
+uncertain at that cap.
