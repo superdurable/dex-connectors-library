@@ -11,7 +11,7 @@ import { Client, Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import { expect, it } from 'vitest';
 import { VercelClient } from '../../src/client.js';
-import { newConnection, type Deployment } from '../../src/index.js';
+import { exactIntegerJSONCodec, newConnection, type Deployment } from '../../src/index.js';
 import { ConnectionName, VercelLookupFlow } from '../../examples/vercel-lookup/flow/workflow.js';
 
 it('runs the checked-in lookup through Dex and fails an unwired rejection', async () => {
@@ -23,7 +23,7 @@ it('runs the checked-in lookup through Dex and fails an unwired rejection', asyn
     if (request.headers.authorization !== 'Bearer test-accesstoken') { response.writeHead(401).end(); return; }
     if (request.url?.includes('denied')) { response.writeHead(403).end('{}'); return; }
     if (request.method !== 'GET' || !request.url?.startsWith('/v13/deployments/')) { response.writeHead(404).end(); return; }
-    response.writeHead(200, { 'Content-Type': 'application/json' }).end('{"uid":"dpl_meridian1","name":"meridian-web","url":"meridian-web.vercel.app","readyState":"READY","created":1761436800000}');
+    response.writeHead(200, { 'Content-Type': 'application/json' }).end('{"uid":"dpl_meridian1","name":"meridian-web","url":"meridian-web.vercel.app","readyState":"READY","created":9007199254740993}');
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
@@ -43,7 +43,9 @@ it('runs the checked-in lookup through Dex and fails an unwired rejection', asyn
     await client.startFlow(flow, successId, { idOrUrl: 'dpl_meridian1' });
     const success = await client.waitForFlow(successId, 60_000);
     expect(success.status, success.errorMessage).toBe('completed');
-    expect(success.singleOutput<Deployment>().uid).toBe('dpl_meridian1');
+    const deployment = success.singleOutput(exactIntegerJSONCodec<Deployment>());
+    expect(deployment.uid).toBe('dpl_meridian1');
+    expect(JSON.stringify(deployment.created)).toBe('9007199254740993');
     const rejectionId = `vercel-rejected-${randomUUID()}`;
     await client.startFlow(flow, rejectionId, { idOrUrl: 'denied' });
     const rejected = await client.waitForFlow(rejectionId, 60_000);

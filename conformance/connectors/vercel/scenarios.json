@@ -7163,6 +7163,264 @@
       },
       "name": "removeProjectDomain-empty-400-retry",
       "operation": "removeProjectDomain"
+    },
+    {
+      "callId": "04be9b2f-4f24-58c1-b24b-df952c406ce7",
+      "exchanges": [
+        {
+          "body": "{\"projects\":[{\"id\":\"prj_meridian1\",\"name\":\"meridian-web\"}],\"pagination\":{\"next\":9007199254740993}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v9/projects",
+          "query": {
+            "teamId": [
+              "team_123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-accesstoken"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "pagination": {
+            "next": 9007199254740993
+          },
+          "projects": [
+            {
+              "framework": "",
+              "id": "prj_meridian1",
+              "name": "meridian-web"
+            }
+          ]
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "teamId": "team_123"
+      },
+      "name": "listProjects-exact-cursor",
+      "operation": "listProjects"
+    },
+    {
+      "callId": "00000000-0000-4000-8000-000000001001",
+      "exchanges": [
+        {
+          "body": "{\"domains\":[{\"name\":\"meridian.example.com\",\"projectId\":\"prj_meridian1\",\"verified\":true}],\"pagination\":{\"next\":9007199254740993}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v9/projects/prj_meridian1/domains",
+          "query": {
+            "teamId": [
+              "team_123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-accesstoken"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "domains": [
+            {
+              "gitBranch": "",
+              "name": "meridian.example.com",
+              "projectId": "prj_meridian1",
+              "verified": true
+            }
+          ],
+          "pagination": {
+            "next": 9007199254740993
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "projectId": "prj_meridian1",
+        "teamId": "team_123"
+      },
+      "name": "listProjectDomains-exact-cursor",
+      "operation": "listProjectDomains"
+    },
+    {
+      "callId": "c2771e9c-a223-50fd-86a1-f48bd72646b0",
+      "exchanges": [
+        {
+          "body": "{\"deployments\":[{\"uid\":\"dpl_meridian1\",\"name\":\"meridian-web\",\"url\":\"meridian-web.vercel.app\",\"state\":\"READY\",\"created\":1761436800000}],\"pagination\":{\"next\":9007199254740993}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v6/deployments",
+          "query": {
+            "teamId": [
+              "team_123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-accesstoken"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "deployments": [
+            {
+              "created": 1761436800000,
+              "id": "",
+              "name": "meridian-web",
+              "readyState": "",
+              "state": "READY",
+              "uid": "dpl_meridian1",
+              "url": "meridian-web.vercel.app"
+            }
+          ],
+          "pagination": {
+            "next": 9007199254740993
+          }
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "teamId": "team_123"
+      },
+      "name": "listDeployments-exact-cursor",
+      "operation": "listDeployments"
+    },
+    {
+      "callId": "dba06dd8-9995-5187-8a71-40f5d06a800f",
+      "exchanges": [
+        {
+          "body": "{\"id\":\"dpl_meridian1\",\"name\":\"meridian-web\",\"readyState\":\"CANCELED\",\"created\":9007199254740993}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "PATCH",
+          "path": "/v12/deployments/dpl_meridian1/cancel",
+          "query": {
+            "teamId": [
+              "team_123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-accesstoken"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "canceled",
+        "failureKind": "",
+        "output": {
+          "created": 9007199254740993,
+          "id": "dpl_meridian1",
+          "name": "meridian-web",
+          "readyState": "CANCELED",
+          "state": "",
+          "uid": "",
+          "url": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "dba06dd8-9995-5187-8a71-40f5d06a800f",
+      "input": {
+        "deploymentId": "dpl_meridian1",
+        "teamId": "team_123"
+      },
+      "name": "cancelDeployment-exact-timestamp",
+      "operation": "cancelDeployment"
+    },
+    {
+      "callId": "fc259c64-3c20-567e-9ad8-f34d334d8cb9",
+      "exchanges": [
+        {
+          "body": "{\"uid\":\"dpl_meridian1\",\"name\":\"meridian-web\",\"url\":\"meridian-web.vercel.app\",\"readyState\":\"READY\",\"created\":9007199254740993}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "GET",
+          "path": "/v13/deployments/dpl_meridian1",
+          "query": {
+            "teamId": [
+              "team_123"
+            ]
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Bearer test-accesstoken"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "found",
+        "failureKind": "",
+        "output": {
+          "created": 9007199254740993,
+          "id": "",
+          "name": "meridian-web",
+          "readyState": "READY",
+          "state": "",
+          "uid": "dpl_meridian1",
+          "url": "meridian-web.vercel.app"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "idOrUrl": "dpl_meridian1",
+        "teamId": "team_123"
+      },
+      "name": "getDeployment-exact-timestamp",
+      "operation": "getDeployment"
     }
   ],
   "schemaVersion": 1

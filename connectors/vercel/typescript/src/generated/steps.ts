@@ -2,10 +2,10 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { goToBranch, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
+import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { ListDeploymentsInput, DeploymentsPage, GetDeploymentInput, Deployment } from './models.js';
+import type { ListDeploymentsInput, DeploymentsPage, GetDeploymentInput, Deployment, CancelDeploymentInput, DeleteDeploymentInput, DeletedDeployment, ListProjectsInput, ProjectsPage, GetProjectInput, Project, CreateProjectInput, UpdateProjectInput, DeleteProjectInput, DeletedProject, ListProjectDomainsInput, ProjectDomainsPage, ProjectDomainInput, ProjectDomain, UpdateProjectDomainInput, RemovedProjectDomain } from './models.js';
 
 /** Configuration for the listDeployments connector Step. */
 export interface ListDeploymentsStepConfig<StepInput, OperationInput = ListDeploymentsInput, OperationOutput = DeploymentsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -59,6 +59,403 @@ export function newGetDeploymentStep<StepInput, OperationInput = GetDeploymentIn
   if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
   return newQueryStep({ ...stepConfiguration, operation: connection.operations.getDeployment(), connection: connection.reference, branches: [
     goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the cancelDeployment connector Step. */
+export interface CancelDeploymentStepConfig<StepInput, OperationInput = CancelDeploymentInput, OperationOutput = Deployment> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ cancelDeployment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** Vercel accepted the cancellation. */
+  canceled: StepTarget<MutationResult<OperationOutput>>;
+  /** The deployment does not exist or is inaccessible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Vercel conclusively rejected cancellation. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Vercel returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The deployment ID or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the cancelDeployment Step from a named connection. */
+export function newCancelDeploymentStep<StepInput, OperationInput = CancelDeploymentInput, OperationOutput = Deployment>(configuration: CancelDeploymentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, canceled, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.cancelDeployment(), connection: connection.reference, branches: [
+    goToBranch("canceled", canceled),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteDeployment connector Step. */
+export interface DeleteDeploymentStepConfig<StepInput, OperationInput = DeleteDeploymentInput, OperationOutput = DeletedDeployment> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteDeployment(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The deployment is now absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Vercel conclusively rejected deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The deployment ID or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteDeployment Step from a named connection. */
+export function newDeleteDeploymentStep<StepInput, OperationInput = DeleteDeploymentInput, OperationOutput = DeletedDeployment>(configuration: DeleteDeploymentStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteDeployment(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listProjects connector Step. */
+export interface ListProjectsStepConfig<StepInput, OperationInput = ListProjectsInput, OperationOutput = ProjectsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listProjects(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** A page of projects was returned. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** Vercel rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Vercel returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The team ID or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listProjects Step from a named connection. */
+export function newListProjectsStep<StepInput, OperationInput = ListProjectsInput, OperationOutput = ProjectsPage>(configuration: ListProjectsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listProjects(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getProject connector Step. */
+export interface GetProjectStepConfig<StepInput, OperationInput = GetProjectInput, OperationOutput = Project> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getProject(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The project was returned. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The project does not exist or is inaccessible. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Vercel rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Vercel returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The project ID or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getProject Step from a named connection. */
+export function newGetProjectStep<StepInput, OperationInput = GetProjectInput, OperationOutput = Project>(configuration: GetProjectStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getProject(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the createProject connector Step. */
+export interface CreateProjectStepConfig<StepInput, OperationInput = CreateProjectInput, OperationOutput = Project> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ createProject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The project was created. */
+  created: StepTarget<MutationResult<OperationOutput>>;
+  /** Vercel rejected the create request. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The project may have been created but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The project name or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the createProject Step from a named connection. */
+export function newCreateProjectStep<StepInput, OperationInput = CreateProjectInput, OperationOutput = Project>(configuration: CreateProjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, created, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.createProject(), connection: connection.reference, branches: [
+    goToBranch("created", created),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateProject connector Step. */
+export interface UpdateProjectStepConfig<StepInput, OperationInput = UpdateProjectInput, OperationOutput = Project> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateProject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The project has the requested name. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The project does not exist or is inaccessible. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Vercel rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Vercel returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The project ID, name, or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateProject Step from a named connection. */
+export function newUpdateProjectStep<StepInput, OperationInput = UpdateProjectInput, OperationOutput = Project>(configuration: UpdateProjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateProject(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the deleteProject connector Step. */
+export interface DeleteProjectStepConfig<StepInput, OperationInput = DeleteProjectInput, OperationOutput = DeletedProject> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ deleteProject(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The project is now absent. */
+  deleted: StepTarget<MutationResult<OperationOutput>>;
+  /** Vercel rejected the deletion. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The project ID or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the deleteProject Step from a named connection. */
+export function newDeleteProjectStep<StepInput, OperationInput = DeleteProjectInput, OperationOutput = DeletedProject>(configuration: DeleteProjectStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, deleted, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.deleteProject(), connection: connection.reference, branches: [
+    goToBranch("deleted", deleted),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listProjectDomains connector Step. */
+export interface ListProjectDomainsStepConfig<StepInput, OperationInput = ListProjectDomainsInput, OperationOutput = ProjectDomainsPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listProjectDomains(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The project domains were returned. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The project does not exist. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Vercel rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Vercel returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listProjectDomains Step from a named connection. */
+export function newListProjectDomainsStep<StepInput, OperationInput = ListProjectDomainsInput, OperationOutput = ProjectDomainsPage>(configuration: ListProjectDomainsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listProjectDomains(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the getProjectDomain connector Step. */
+export interface GetProjectDomainStepConfig<StepInput, OperationInput = ProjectDomainInput, OperationOutput = ProjectDomain> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ getProjectDomain(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The project domain was returned. */
+  found: StepTarget<QueryResult<OperationOutput>>;
+  /** The domain is not assigned to the project. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** Vercel rejected the request. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** Vercel returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the getProjectDomain Step from a named connection. */
+export function newGetProjectDomainStep<StepInput, OperationInput = ProjectDomainInput, OperationOutput = ProjectDomain>(configuration: GetProjectDomainStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, found, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.getProjectDomain(), connection: connection.reference, branches: [
+    goToBranch("found", found),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the addProjectDomain connector Step. */
+export interface AddProjectDomainStepConfig<StepInput, OperationInput = ProjectDomainInput, OperationOutput = ProjectDomain> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ addProjectDomain(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The domain was assigned. */
+  added: StepTarget<MutationResult<OperationOutput>>;
+  /** Vercel rejected the assignment. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The assignment may have succeeded but could not be confirmed. */
+  uncertain?: StepTarget<MutationResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+}
+
+/** Build the addProjectDomain Step from a named connection. */
+export function newAddProjectDomainStep<StepInput, OperationInput = ProjectDomainInput, OperationOutput = ProjectDomain>(configuration: AddProjectDomainStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, added, providerRejected, uncertain, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.addProjectDomain(), connection: connection.reference, branches: [
+    goToBranch("added", added),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the updateProjectDomain connector Step. */
+export interface UpdateProjectDomainStepConfig<StepInput, OperationInput = UpdateProjectDomainInput, OperationOutput = ProjectDomain> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ updateProjectDomain(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The domain uses the requested branch. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The domain is not assigned to the project. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** Vercel rejected the update. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Vercel returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the updateProjectDomain Step from a named connection. */
+export function newUpdateProjectDomainStep<StepInput, OperationInput = UpdateProjectDomainInput, OperationOutput = ProjectDomain>(configuration: UpdateProjectDomainStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.updateProjectDomain(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the removeProjectDomain connector Step. */
+export interface RemoveProjectDomainStepConfig<StepInput, OperationInput = ProjectDomainInput, OperationOutput = RemovedProjectDomain> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ removeProjectDomain(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The domain is no longer assigned. */
+  removed: StepTarget<MutationResult<OperationOutput>>;
+  /** Vercel rejected the removal. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the removeProjectDomain Step from a named connection. */
+export function newRemoveProjectDomainStep<StepInput, OperationInput = ProjectDomainInput, OperationOutput = RemovedProjectDomain>(configuration: RemoveProjectDomainStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, removed, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.removeProjectDomain(), connection: connection.reference, branches: [
+    goToBranch("removed", removed),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the verifyProjectDomain connector Step. */
+export interface VerifyProjectDomainStepConfig<StepInput, OperationInput = ProjectDomainInput, OperationOutput = ProjectDomain> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ verifyProjectDomain(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The domain was verified. */
+  verified: StepTarget<MutationResult<OperationOutput>>;
+  /** The domain is not assigned to the project. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** The challenge is incomplete or Vercel rejected it. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Vercel returned malformed or oversized JSON. */
+  invalidResponse?: StepTarget<MutationResult<OperationOutput>>;
+  /** The input or connection is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the verifyProjectDomain Step from a named connection. */
+export function newVerifyProjectDomainStep<StepInput, OperationInput = ProjectDomainInput, OperationOutput = ProjectDomain>(configuration: VerifyProjectDomainStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, verified, notFound, providerRejected, invalidResponse, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.verifyProjectDomain(), connection: connection.reference, branches: [
+    goToBranch("verified", verified),
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),

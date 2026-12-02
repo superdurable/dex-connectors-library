@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { CredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 /** Connector configuration; omitted fields use manifest defaults. */
 export interface Config {
@@ -84,11 +150,11 @@ export interface Deployment {
   /** ReadyState is the detail endpoint's deployment state. */
   "readyState": string;
   /** Created is the creation timestamp in Unix milliseconds. */
-  "created": number;
+  "created": SignedInteger;
 }
 /** JSON model DeploymentsPagePagination from the connector Go package. */
 export interface DeploymentsPagePagination {
-  "next": number | null;
+  "next": SignedInteger | null;
 }
 /** DeploymentsPage contains Vercel's deployments and pagination cursor. */
 export interface DeploymentsPage {
@@ -104,6 +170,141 @@ export interface GetDeploymentInput {
   /** TeamID is the team ID; blank uses the personal account. */
   "teamId"?: string | undefined;
 }
+/** CancelDeploymentInput identifies a deployment and optional owning team. */
+export interface CancelDeploymentInput {
+  /** DeploymentID is the Vercel deployment ID, beginning dpl_. */
+  "deploymentId": string;
+  /** TeamID selects a team; blank uses the personal account. */
+  "teamId"?: string | undefined;
+}
+/** DeleteDeploymentInput identifies a deployment and optional owning team. */
+export interface DeleteDeploymentInput {
+  /** DeploymentID is the Vercel deployment ID, beginning dpl_. */
+  "deploymentId": string;
+  /** TeamID selects a team; blank uses the personal account. */
+  "teamId"?: string | undefined;
+}
+/** DeletedDeployment identifies the deployment that is now absent. */
+export interface DeletedDeployment {
+  /** DeploymentID is the requested Vercel deployment ID. */
+  "deploymentId": string;
+}
+/** ListProjectsInput selects a personal account or team. */
+export interface ListProjectsInput {
+  /** TeamID selects a team; blank selects the personal account. */
+  "teamId"?: string | undefined;
+}
+/** Project contains public Vercel project metadata. */
+export interface Project {
+  /** ID is the stable Vercel project identifier. */
+  "id": string;
+  /** Name is the current project name. */
+  "name": string;
+  /** Framework is the configured framework when present. */
+  "framework": string;
+}
+/** JSON model ProjectsPagePagination from the connector Go package. */
+export interface ProjectsPagePagination {
+  "next": SignedInteger | null;
+}
+/** ProjectsPage contains one Vercel project page and its next cursor. */
+export interface ProjectsPage {
+  /** Projects contains the returned projects. */
+  "projects": Array<Project> | null;
+  /** Pagination carries the next cursor when another page exists. */
+  "pagination": ProjectsPagePagination;
+}
+/** GetProjectInput identifies one project and optional team. */
+export interface GetProjectInput {
+  /** ProjectID is the Vercel project ID or name. */
+  "projectId": string;
+  /** TeamID selects a team; blank selects the personal account. */
+  "teamId"?: string | undefined;
+}
+/** CreateProjectInput supplies the exact project name and optional team. */
+export interface CreateProjectInput {
+  /** Name is the unique project name to create. */
+  "name": string;
+  /** TeamID selects a team; blank selects the personal account. */
+  "teamId"?: string | undefined;
+}
+/** UpdateProjectInput replaces one project's name. */
+export interface UpdateProjectInput {
+  /** ProjectID is the project ID or current name. */
+  "projectId": string;
+  /** Name is the replacement project name. */
+  "name": string;
+  /** TeamID selects a team; blank selects the personal account. */
+  "teamId"?: string | undefined;
+}
+/** DeleteProjectInput identifies one project to remove. */
+export interface DeleteProjectInput {
+  /** ProjectID is the project ID or name to remove. */
+  "projectId": string;
+  /** TeamID selects a team; blank selects the personal account. */
+  "teamId"?: string | undefined;
+}
+/** DeletedProject identifies the project that is now absent. */
+export interface DeletedProject {
+  /** ProjectID identifies the project now absent. */
+  "projectId": string;
+}
+/** ListProjectDomainsInput identifies a project and optional team. */
+export interface ListProjectDomainsInput {
+  /** ProjectID is the Vercel project ID or name. */
+  "projectId": string;
+  /** TeamID selects a team; blank selects the personal account. */
+  "teamId"?: string | undefined;
+}
+/** ProjectDomain is a domain assigned to a Vercel project. */
+export interface ProjectDomain {
+  /** Name is the fully qualified domain name. */
+  "name": string;
+  /** ProjectID identifies the project that owns the assignment. */
+  "projectId": string;
+  /** GitBranch is the linked branch when present. */
+  "gitBranch": string;
+  /** Verified reports whether the DNS challenge has passed. */
+  "verified": boolean;
+}
+/** JSON model ProjectDomainsPagePagination from the connector Go package. */
+export interface ProjectDomainsPagePagination {
+  "next": SignedInteger | null;
+}
+/** ProjectDomainsPage contains one page of project domain assignments. */
+export interface ProjectDomainsPage {
+  /** Domains contains the assigned domains. */
+  "domains": Array<ProjectDomain> | null;
+  /** Pagination carries the next cursor when another page exists. */
+  "pagination": ProjectDomainsPagePagination;
+}
+/** ProjectDomainInput identifies a project domain and optional team. */
+export interface ProjectDomainInput {
+  /** ProjectID is the Vercel project ID or name. */
+  "projectId": string;
+  /** Domain is the fully qualified domain name. */
+  "domain": string;
+  /** TeamID selects a team; blank selects the personal account. */
+  "teamId"?: string | undefined;
+}
+/** UpdateProjectDomainInput assigns a domain to one Git branch. */
+export interface UpdateProjectDomainInput {
+  /** ProjectID is the Vercel project ID or name. */
+  "projectId": string;
+  /** Domain is the fully qualified domain name. */
+  "domain": string;
+  /** GitBranch is the branch to assign. */
+  "gitBranch": string;
+  /** TeamID selects a team; blank selects the personal account. */
+  "teamId"?: string | undefined;
+}
+/** RemovedProjectDomain identifies a domain assignment now absent. */
+export interface RemovedProjectDomain {
+  /** ProjectID is the project from which the domain was removed. */
+  "projectId": string;
+  /** Name is the domain removed from the project. */
+  "name": string;
+}
 
 /** Runtime validator for ListDeploymentsInput. */
 export const ListDeploymentsInputSchema = z.strictObject({
@@ -118,12 +319,12 @@ export const DeploymentSchema = z.strictObject({
   "url": z.string(),
   "state": z.string(),
   "readyState": z.string(),
-  "created": z.number().int(),
+  "created": signedIntegerSchema,
 }) satisfies z.ZodType<Deployment>;
 
 /** Runtime validator for DeploymentsPagePagination. */
 export const DeploymentsPagePaginationSchema = z.strictObject({
-  "next": z.number().int().nullable(),
+  "next": signedIntegerSchema.nullable(),
 }) satisfies z.ZodType<DeploymentsPagePagination>;
 
 /** Runtime validator for DeploymentsPage. */
@@ -137,3 +338,119 @@ export const GetDeploymentInputSchema = z.strictObject({
   "idOrUrl": z.string(),
   "teamId": z.string().optional(),
 }) satisfies z.ZodType<GetDeploymentInput>;
+
+/** Runtime validator for CancelDeploymentInput. */
+export const CancelDeploymentInputSchema = z.strictObject({
+  "deploymentId": z.string(),
+  "teamId": z.string().optional(),
+}) satisfies z.ZodType<CancelDeploymentInput>;
+
+/** Runtime validator for DeleteDeploymentInput. */
+export const DeleteDeploymentInputSchema = z.strictObject({
+  "deploymentId": z.string(),
+  "teamId": z.string().optional(),
+}) satisfies z.ZodType<DeleteDeploymentInput>;
+
+/** Runtime validator for DeletedDeployment. */
+export const DeletedDeploymentSchema = z.strictObject({
+  "deploymentId": z.string(),
+}) satisfies z.ZodType<DeletedDeployment>;
+
+/** Runtime validator for ListProjectsInput. */
+export const ListProjectsInputSchema = z.strictObject({
+  "teamId": z.string().optional(),
+}) satisfies z.ZodType<ListProjectsInput>;
+
+/** Runtime validator for Project. */
+export const ProjectSchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+  "framework": z.string(),
+}) satisfies z.ZodType<Project>;
+
+/** Runtime validator for ProjectsPagePagination. */
+export const ProjectsPagePaginationSchema = z.strictObject({
+  "next": signedIntegerSchema.nullable(),
+}) satisfies z.ZodType<ProjectsPagePagination>;
+
+/** Runtime validator for ProjectsPage. */
+export const ProjectsPageSchema = z.strictObject({
+  "projects": z.array(ProjectSchema).nullable(),
+  "pagination": ProjectsPagePaginationSchema,
+}) satisfies z.ZodType<ProjectsPage>;
+
+/** Runtime validator for GetProjectInput. */
+export const GetProjectInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "teamId": z.string().optional(),
+}) satisfies z.ZodType<GetProjectInput>;
+
+/** Runtime validator for CreateProjectInput. */
+export const CreateProjectInputSchema = z.strictObject({
+  "name": z.string(),
+  "teamId": z.string().optional(),
+}) satisfies z.ZodType<CreateProjectInput>;
+
+/** Runtime validator for UpdateProjectInput. */
+export const UpdateProjectInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "name": z.string(),
+  "teamId": z.string().optional(),
+}) satisfies z.ZodType<UpdateProjectInput>;
+
+/** Runtime validator for DeleteProjectInput. */
+export const DeleteProjectInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "teamId": z.string().optional(),
+}) satisfies z.ZodType<DeleteProjectInput>;
+
+/** Runtime validator for DeletedProject. */
+export const DeletedProjectSchema = z.strictObject({
+  "projectId": z.string(),
+}) satisfies z.ZodType<DeletedProject>;
+
+/** Runtime validator for ListProjectDomainsInput. */
+export const ListProjectDomainsInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "teamId": z.string().optional(),
+}) satisfies z.ZodType<ListProjectDomainsInput>;
+
+/** Runtime validator for ProjectDomain. */
+export const ProjectDomainSchema = z.strictObject({
+  "name": z.string(),
+  "projectId": z.string(),
+  "gitBranch": z.string(),
+  "verified": z.boolean(),
+}) satisfies z.ZodType<ProjectDomain>;
+
+/** Runtime validator for ProjectDomainsPagePagination. */
+export const ProjectDomainsPagePaginationSchema = z.strictObject({
+  "next": signedIntegerSchema.nullable(),
+}) satisfies z.ZodType<ProjectDomainsPagePagination>;
+
+/** Runtime validator for ProjectDomainsPage. */
+export const ProjectDomainsPageSchema = z.strictObject({
+  "domains": z.array(ProjectDomainSchema).nullable(),
+  "pagination": ProjectDomainsPagePaginationSchema,
+}) satisfies z.ZodType<ProjectDomainsPage>;
+
+/** Runtime validator for ProjectDomainInput. */
+export const ProjectDomainInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "domain": z.string(),
+  "teamId": z.string().optional(),
+}) satisfies z.ZodType<ProjectDomainInput>;
+
+/** Runtime validator for UpdateProjectDomainInput. */
+export const UpdateProjectDomainInputSchema = z.strictObject({
+  "projectId": z.string(),
+  "domain": z.string(),
+  "gitBranch": z.string(),
+  "teamId": z.string().optional(),
+}) satisfies z.ZodType<UpdateProjectDomainInput>;
+
+/** Runtime validator for RemovedProjectDomain. */
+export const RemovedProjectDomainSchema = z.strictObject({
+  "projectId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<RemovedProjectDomain>;

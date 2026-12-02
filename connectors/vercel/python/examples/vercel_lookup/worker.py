@@ -13,6 +13,21 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.vercel import new_project_connection
 
 from .flow import CONNECTION_NAME, VercelLookupFlow
+from .operations import (
+    AddProjectDomainFlow,
+    CancelDeploymentFlow,
+    CreateProjectFlow,
+    DeleteDeploymentFlow,
+    DeleteProjectFlow,
+    GetProjectDomainFlow,
+    GetProjectFlow,
+    ListProjectDomainsFlow,
+    ListProjectsFlow,
+    RemoveProjectDomainFlow,
+    UpdateProjectDomainFlow,
+    UpdateProjectFlow,
+    VerifyProjectDomainFlow,
+)
 
 
 async def run_worker() -> None:
@@ -22,7 +37,25 @@ async def run_worker() -> None:
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([VercelLookupFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                VercelLookupFlow(connection),
+                CancelDeploymentFlow(connection),
+                DeleteDeploymentFlow(connection),
+                ListProjectsFlow(connection),
+                GetProjectFlow(connection),
+                CreateProjectFlow(connection),
+                UpdateProjectFlow(connection),
+                DeleteProjectFlow(connection),
+                ListProjectDomainsFlow(connection),
+                GetProjectDomainFlow(connection),
+                AddProjectDomainFlow(connection),
+                UpdateProjectDomainFlow(connection),
+                RemoveProjectDomainFlow(connection),
+                VerifyProjectDomainFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR", str(Path(tempfile.gettempdir()) / "dex-vercel-lookup-blobs")
         )
