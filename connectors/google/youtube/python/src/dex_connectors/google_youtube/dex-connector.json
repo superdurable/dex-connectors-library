@@ -4,9 +4,903 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-google-youtube",
-    "version": "0.2.1"
+    "version": "0.3.0"
   },
   "factories": [
+    {
+      "name": "new_list_channels_step",
+      "kind": "query",
+      "operationId": "listChannels",
+      "inputType": "ListChannelsInput",
+      "description": "List the connected account's channel identities.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "quotaExhausted",
+          "field": "quota_exhausted",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListChannelsInput selects one page of channels owned by the connected account.",
+        "properties": {
+          "maxResults": {
+            "description": "MaxResults bounds one page from 1 to 50; zero uses YouTube's default.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is an opaque cursor from a previous page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_channel_step",
+      "kind": "mutation",
+      "operationId": "updateChannel",
+      "inputType": "UpdateChannelInput",
+      "description": "Replace one owned channel's description while preserving its other branding settings.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "quotaExhausted",
+          "field": "quota_exhausted",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateChannelInput replaces one channel's description.",
+        "properties": {
+          "channelId": {
+            "description": "ChannelID is the owned channel's UC-prefixed ID.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description is the complete replacement description; blank clears it.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "channelId",
+          "description"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_videos_step",
+      "kind": "query",
+      "operationId": "listVideos",
+      "inputType": "ListVideosInput",
+      "description": "Read YouTube listVideos using the documented Data API v3 endpoint.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "quotaExhausted",
+          "field": "quota_exhausted",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListVideosInput selects one page of the most popular videos in a region.",
+        "properties": {
+          "maxResults": {
+            "description": "MaxResults bounds one page from 1 to 50; zero uses YouTube's default.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the opaque cursor from a previous page.",
+            "type": "string"
+          },
+          "regionCode": {
+            "description": "RegionCode is the ISO 3166-1 alpha-2 country code, such as US.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "regionCode"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_video_categories_step",
+      "kind": "query",
+      "operationId": "listVideoCategories",
+      "inputType": "ListVideoCategoriesInput",
+      "description": "Read YouTube listVideoCategories using the documented Data API v3 endpoint.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "quotaExhausted",
+          "field": "quota_exhausted",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListVideoCategoriesInput selects the assignable categories for a country.",
+        "properties": {
+          "regionCode": {
+            "description": "RegionCode is the ISO 3166-1 alpha-2 country code, such as US.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "regionCode"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_rate_video_step",
+      "kind": "mutation",
+      "operationId": "rateVideo",
+      "inputType": "RateVideoInput",
+      "description": "Apply YouTube rateVideo using the documented Data API v3 endpoint.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "rated",
+          "field": "rated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "quotaExhausted",
+          "field": "quota_exhausted",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RateVideoInput replaces the connected account's rating of one video.",
+        "properties": {
+          "rating": {
+            "description": "Rating is like, dislike, or none.",
+            "type": "string"
+          },
+          "videoId": {
+            "description": "VideoID is the 11-character video ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "rating",
+          "videoId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_video_step",
+      "kind": "mutation",
+      "operationId": "deleteVideo",
+      "inputType": "GetVideoInput",
+      "description": "Apply YouTube deleteVideo using the documented Data API v3 endpoint.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "quotaExhausted",
+          "field": "quota_exhausted",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetVideoInput identifies one video.",
+        "properties": {
+          "videoId": {
+            "description": "VideoID is the 11-character video ID, such as dQw4w9WgXcQ from youtube.com/watch?v=dQw4w9WgXcQ.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "videoId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_video_step",
+      "kind": "mutation",
+      "operationId": "updateVideo",
+      "inputType": "UpdateVideoInput",
+      "description": "Apply YouTube updateVideo using the documented Data API v3 endpoint.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "quotaExhausted",
+          "field": "quota_exhausted",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateVideoInput replaces one owned video's editable metadata.",
+        "properties": {
+          "categoryId": {
+            "description": "CategoryID is an assignable ID from listVideoCategories.",
+            "type": "string"
+          },
+          "description": {
+            "description": "Description is the complete replacement description; blank clears it.",
+            "type": "string"
+          },
+          "privacyStatus": {
+            "description": "PrivacyStatus is public, unlisted, or private.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the complete replacement title.",
+            "type": "string"
+          },
+          "videoId": {
+            "description": "VideoID is the 11-character video ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "categoryId",
+          "description",
+          "privacyStatus",
+          "title",
+          "videoId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_playlist_step",
+      "kind": "mutation",
+      "operationId": "createPlaylist",
+      "inputType": "CreatePlaylistInput",
+      "description": "Create one owned playlist with a title, description, and privacy setting. A request marker is appended to the provider description for read-back confirmation.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "quotaExhausted",
+          "field": "quota_exhausted",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreatePlaylistInput supplies complete metadata for one new playlist.",
+        "properties": {
+          "description": {
+            "description": "Description is optional playlist text; blank creates an empty description.",
+            "type": "string"
+          },
+          "privacyStatus": {
+            "description": "PrivacyStatus is public, unlisted, or private.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the new playlist title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "privacyStatus",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_playlist_item_step",
+      "kind": "query",
+      "operationId": "getPlaylistItem",
+      "inputType": "PlaylistItemIDInput",
+      "description": "Read one playlist item by its stable YouTube item ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "quotaExhausted",
+          "field": "quota_exhausted",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PlaylistItemIDInput selects one item by its playlist item ID.",
+        "properties": {
+          "playlistItemId": {
+            "description": "PlaylistItemID is the ID returned by listPlaylistItems or addPlaylistItem.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "playlistItemId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_playlist_item_step",
+      "kind": "mutation",
+      "operationId": "deletePlaylistItem",
+      "inputType": "PlaylistItemIDInput",
+      "description": "Delete one playlist item by its stable YouTube item ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "quotaExhausted",
+          "field": "quota_exhausted",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "PlaylistItemIDInput selects one item by its playlist item ID.",
+        "properties": {
+          "playlistItemId": {
+            "description": "PlaylistItemID is the ID returned by listPlaylistItems or addPlaylistItem.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "playlistItemId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_playlist_step",
+      "kind": "query",
+      "operationId": "getPlaylist",
+      "inputType": "GetPlaylistInput",
+      "description": "Read one playlist's title, description, and privacy setting by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "quotaExhausted",
+          "field": "quota_exhausted",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPlaylistInput identifies one playlist by the ID in its YouTube URL.",
+        "properties": {
+          "playlistId": {
+            "description": "PlaylistID is the ID after list= in a YouTube playlist URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "playlistId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_playlists_step",
+      "kind": "query",
+      "operationId": "listPlaylists",
+      "inputType": "ListPlaylistsInput",
+      "description": "List one page of playlists owned by the connected account or a selected channel.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "quotaExhausted",
+          "field": "quota_exhausted",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListPlaylistsInput selects the connected account's or one channel's playlists.",
+        "properties": {
+          "channelId": {
+            "description": "ChannelID selects public playlists of this channel instead of Mine.",
+            "type": "string"
+          },
+          "maxResults": {
+            "description": "MaxResults bounds one page from 1 to 50; zero uses YouTube's default.",
+            "type": "integer"
+          },
+          "mine": {
+            "description": "Mine selects playlists owned by the connected account.",
+            "type": "boolean"
+          },
+          "pageToken": {
+            "description": "PageToken is the opaque cursor returned by a previous page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_playlist_step",
+      "kind": "mutation",
+      "operationId": "updatePlaylist",
+      "inputType": "UpdatePlaylistInput",
+      "description": "Replace one playlist's title, description, and privacy setting with supplied values.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "quotaExhausted",
+          "field": "quota_exhausted",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdatePlaylistInput replaces one playlist's editable metadata.",
+        "properties": {
+          "description": {
+            "description": "Description is the complete replacement description; blank clears it.",
+            "type": "string"
+          },
+          "playlistId": {
+            "description": "PlaylistID is the playlist to replace.",
+            "type": "string"
+          },
+          "privacyStatus": {
+            "description": "PrivacyStatus is public, unlisted, or private.",
+            "type": "string"
+          },
+          "title": {
+            "description": "Title is the complete replacement title.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "description",
+          "playlistId",
+          "privacyStatus",
+          "title"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_playlist_step",
+      "kind": "mutation",
+      "operationId": "deletePlaylist",
+      "inputType": "GetPlaylistInput",
+      "description": "Delete an owned playlist by ID; a missing playlist is already absent.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "quotaExhausted",
+          "field": "quota_exhausted",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetPlaylistInput identifies one playlist by the ID in its YouTube URL.",
+        "properties": {
+          "playlistId": {
+            "description": "PlaylistID is the ID after list= in a YouTube playlist URL.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "playlistId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_search_videos_step",
       "kind": "query",

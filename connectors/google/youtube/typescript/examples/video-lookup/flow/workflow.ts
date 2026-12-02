@@ -1,14 +1,14 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { Attribute, StepList, StepRef, forceFail, goTo, gracefulComplete, jsonCodec, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
+import { Attribute, StepList, StepRef, forceFail, goTo, gracefulComplete, type Context, type Flow, type PersistenceSchema, type Step, type StepDecision } from '@superdurable/dex';
 import type { QueryResult } from '@superdurable/connectors-sdk';
-import { newGetVideoStep, type Connection, type GetVideoInput, type Video } from '@superdurable/connector-google-youtube';
+import { exactIntegerJSONCodec, newGetVideoStep, type Connection, type GetVideoInput, type Video } from '@superdurable/connector-google-youtube';
 
 /** Static connection selected in Dex Web. */
 export const ConnectionName = 'youtube-video-reader';
 /** Persisted video response. */
-export const videoResult = new Attribute<Video>('youtube-video-result', jsonCodec<Video>());
+export const videoResult = new Attribute<Video>('youtube-video-result', exactIntegerJSONCodec<Video>());
 
 /** Read one YouTube video through a Dex Step. */
 export class VideoLookupFlow implements Flow<GetVideoInput> {
@@ -42,6 +42,8 @@ export class PrepareVideoLookup implements Step<GetVideoInput> {
 // dex:explanation text:"Persist the video details and complete the Flow."
 /** Complete the Flow with one video. */
 export class CompleteVideoLookup implements Step<QueryResult<Video>> {
+  /** Preserve exact provider counts in the Step result. */
+  readonly inputCodec = exactIntegerJSONCodec<QueryResult<Video>>();
   /** Stable Step identity. */ getStepType(): string { return 'CompleteYouTubeVideoLookup'; }
   /** Persist only provider public data. */ execute(context: Context, result: QueryResult<Video>): StepDecision {
     videoResult.set(context, result.value);

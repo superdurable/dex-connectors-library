@@ -7,8 +7,9 @@ import { ConnectionNotSelectedError, CredentialBrokerRejectedError, ObjectNotFou
 import { ReauthorizationRequiredError, resolveCredential, resolveCredentialAfterRejection, type Call } from '@superdurable/connectors-sdk';
 import { CheckpointError, DispatchNotAllowedError, InsufficientTimeError, type Fence } from '@superdurable/connectors-sdk/singledispatch';
 import { Authorization, CredentialFields } from './generated/refresh.js';
-import { isCredentialMaterialError, type Config, type CredentialSource, type Credentials } from './generated/models.js';
+import { decodeSignedInteger, isCredentialMaterialError, parseJSONNumberTokens, type Config, type CredentialSource, type Credentials } from './generated/models.js';
 import { SearchVideosOperation, GetVideoOperation, GetChannelOperation, ListPlaylistItemsOperation, AddPlaylistItemOperation } from './operations.js';
+import * as management from './operations.js';
 
 const defaultEndpoint = 'https://www.googleapis.com/youtube/v3';
 const defaultResponseBytes = 4_194_304;
@@ -26,7 +27,7 @@ export interface YouTubeResponse { status: number; headers: ProviderResponse['he
  * be resolved or refreshed without a revoked grant.
  */
 export class YouTubeExchangeError extends Error {
-  constructor(readonly disposition: 'retry' | 'retryUnprocessed' | 'writeUnconfirmed' | 'acceptedUnreadable' | 'quotaExhausted' | 'notFound' | 'providerRejected' | 'invalidResponse' | 'defect', readonly kind: string, message: string, readonly response?: YouTubeResponse, readonly retryAfterMs = 0, readonly isTransientCredentialFailure = false) { super(message); }
+  constructor(readonly disposition: 'retry' | 'retryUnprocessed' | 'writeUnconfirmed' | 'acceptedUnreadable' | 'quotaExhausted' | 'notFound' | 'providerRejected' | 'invalidResponse' | 'defect', readonly kind: string, message: string, readonly response?: YouTubeResponse, readonly retryAfterMs = 0, readonly isTransientCredentialFailure = false, readonly isUnknownWriteOutcome = false) { super(message); }
 }
 
 /** YouTube API client using the generated OAuth refresh declaration. */
@@ -56,8 +57,50 @@ export class YouTubeClient {
   /** Bind the playlist query. */ listPlaylistItems() { return new ListPlaylistItemsOperation(this); }
   /** Bind the playlist mutation. */ addPlaylistItem() { return new AddPlaylistItemOperation(this); }
 
+  /** Bind the listChannels operation. */
+  listChannels(): management.ListChannelsOperation { return new management.ListChannelsOperation(this); }
+
+  /** Bind the updateChannel operation. */
+  updateChannel(): management.UpdateChannelOperation { return new management.UpdateChannelOperation(this); }
+
+  /** Bind the listVideos operation. */
+  listVideos(): management.ListVideosOperation { return new management.ListVideosOperation(this); }
+
+  /** Bind the listVideoCategories operation. */
+  listVideoCategories(): management.ListVideoCategoriesOperation { return new management.ListVideoCategoriesOperation(this); }
+
+  /** Bind the rateVideo operation. */
+  rateVideo(): management.RateVideoOperation { return new management.RateVideoOperation(this); }
+
+  /** Bind the deleteVideo operation. */
+  deleteVideo(): management.DeleteVideoOperation { return new management.DeleteVideoOperation(this); }
+
+  /** Bind the updateVideo operation. */
+  updateVideo(): management.UpdateVideoOperation { return new management.UpdateVideoOperation(this); }
+
+  /** Bind the createPlaylist operation. */
+  createPlaylist(): management.CreatePlaylistOperation { return new management.CreatePlaylistOperation(this); }
+
+  /** Bind the getPlaylistItem operation. */
+  getPlaylistItem(): management.GetPlaylistItemOperation { return new management.GetPlaylistItemOperation(this); }
+
+  /** Bind the deletePlaylistItem operation. */
+  deletePlaylistItem(): management.DeletePlaylistItemOperation { return new management.DeletePlaylistItemOperation(this); }
+
+  /** Bind the getPlaylist operation. */
+  getPlaylist(): management.GetPlaylistOperation { return new management.GetPlaylistOperation(this); }
+
+  /** Bind the listPlaylists operation. */
+  listPlaylists(): management.ListPlaylistsOperation { return new management.ListPlaylistsOperation(this); }
+
+  /** Bind the updatePlaylist operation. */
+  updatePlaylist(): management.UpdatePlaylistOperation { return new management.UpdatePlaylistOperation(this); }
+
+  /** Bind the deletePlaylist operation. */
+  deletePlaylist(): management.DeletePlaylistOperation { return new management.DeletePlaylistOperation(this); }
+
   /** Send one request, resolving and refreshing credentials as the host requires; a write fence sends it at most once. */
-  async exchange(call: Call, operation: string, path: string, query: Record<string, string>, requiresManage = false, body?: string, writeFence?: Fence): Promise<YouTubeResponse> {
+  async exchange(call: Call, operation: string, path: string, query: Record<string, string>, requiresManage = false, body?: string, writeFence?: Fence, method = body === undefined ? 'GET' : 'POST'): Promise<YouTubeResponse> {
     let credentials: Credentials;
     try { credentials = await resolveCredential(this.credentials, call, this.refreshDriver, call.context.cancellationSignal); }
     catch (error) {
@@ -65,11 +108,11 @@ export class YouTubeClient {
       throw new YouTubeExchangeError('retry', 'AUTHENTICATION', 'YouTube connection credentials are temporarily unavailable', undefined, 0, true);
     }
     if (!credentials.accessToken || !isHeaderSafeCredential(credentials.accessToken.reveal())) throw new YouTubeExchangeError('defect', 'AUTHENTICATION', 'YouTube connection credentials are unavailable or invalid');
-    if (requiresManage && credentials.authMethodId !== 'google-oauth-manage') throw new YouTubeExchangeError('providerRejected', 'AUTHORIZATION', 'addPlaylistItem requires a YouTube connection authorized with the google-oauth-manage method and its youtube scope');
+    if (requiresManage && credentials.authMethodId !== 'google-oauth-manage') throw new YouTubeExchangeError('providerRejected', 'AUTHORIZATION', `${operation} requires a YouTube connection authorized with the google-oauth-manage method and its youtube scope`);
     const encoded = Object.keys(query).sort((left, right) => Buffer.compare(Buffer.from(left), Buffer.from(right))).map(key => `${goQueryEscape(key)}=${goQueryEscape(query[key]!)}`).join('&');
     const url = `${this.endpoint}${path}${encoded ? `?${encoded}` : ''}`;
-    if (!writeFence) return this.sendAndClassify(call, operation, url, credentials, body, call.context.cancellationSignal, false);
-    try { return await writeFence.dispatch(signal => this.sendAndClassify(call, operation, url, credentials, body, signal, true)); }
+    if (!writeFence) return this.sendAndClassify(call, operation, method, url, credentials, body, call.context.cancellationSignal, false);
+    try { return await writeFence.dispatch(signal => this.sendAndClassify(call, operation, method, url, credentials, body, signal, true)); }
     catch (error) {
       if (error instanceof CheckpointError || error instanceof InsufficientTimeError || error instanceof DispatchNotAllowedError || error instanceof AggregateError)
         throw new YouTubeExchangeError('retry', 'TRANSPORT', 'the YouTube insert was not started');
@@ -82,13 +125,13 @@ export class YouTubeClient {
    * unprocessed only after a rate-limit refusal, 503, or a connection that never opened; any other failure may have
    * applied it. A 2xx whose body cannot be read is accepted and never resent.
    */
-  private async sendAndClassify(call: Call, operation: string, url: string, initialCredentials: Credentials, body: string | undefined, signal: AbortSignal, isFencedWrite: boolean): Promise<YouTubeResponse> {
+  private async sendAndClassify(call: Call, operation: string, method: string, url: string, initialCredentials: Credentials, body: string | undefined, signal: AbortSignal, isFencedWrite: boolean): Promise<YouTubeResponse> {
     let credentials = initialCredentials;
-    let response = await this.request(url, credentials.accessToken.reveal(), body, signal, isFencedWrite);
-    if (response.status === 401 && 'resolveAfterRejection' in this.credentials) {
+    let response = await this.request(method, url, credentials.accessToken.reveal(), body, signal, isFencedWrite);
+    if (response.status === 401 && operation !== 'createPlaylist' && 'resolveAfterRejection' in this.credentials) {
       try {
         credentials = await resolveCredentialAfterRejection(this.credentials, call, this.refreshDriver, call.context.cancellationSignal);
-        response = await this.request(url, credentials.accessToken.reveal(), body, signal, isFencedWrite);
+        response = await this.request(method, url, credentials.accessToken.reveal(), body, signal, isFencedWrite);
       } catch (error) {
         if (error instanceof YouTubeExchangeError) throw error;
         if (isTerminalCredentialError(error)) throw new YouTubeExchangeError('providerRejected', 'AUTHENTICATION', 'the YouTube connection must be authorized again');
@@ -98,7 +141,13 @@ export class YouTubeClient {
     if (response.isTooLarge) throw new YouTubeExchangeError(isFencedWrite ? 'acceptedUnreadable' : 'invalidResponse', 'RESPONSE_TOO_LARGE', 'YouTube response exceeds the configured size limit', response);
     if (response.status >= 200 && response.status < 300) return response;
     const classified = classifyError(response, operation, this.now());
-    if (!isFencedWrite) throw classified;
+    if (!isFencedWrite) {
+      if (method !== 'GET' && !definiteYouTubeRefusal(response)) {
+        throw new YouTubeExchangeError(classified.disposition, classified.kind, classified.message,
+          response, classified.retryAfterMs, false, true);
+      }
+      throw classified;
+    }
     // An item ID contradicts any other status, so YouTube stored the insert; it is read back, never resent.
     if (insertedItemID(response.body)) throw new YouTubeExchangeError('acceptedUnreadable', classified.kind, classified.message, response);
     if (classified.disposition === 'retry') {
@@ -107,13 +156,14 @@ export class YouTubeClient {
     }
     // Any other status, such as 409, a redirect, or an unlisted 4xx, may follow an applied insert,
     // and an oversized refusal body might hide an item ID.
-    if (classified.disposition !== 'quotaExhausted' && (!definiteRefusalStatuses.has(response.status) || response.isErrorBodyTooLarge))
+    if (classified.disposition !== 'quotaExhausted' && (operation === 'addPlaylistItem' ? !definiteRefusalStatuses.has(response.status) || response.isErrorBodyTooLarge
+      : !definiteYouTubeRefusal(response)))
       throw new YouTubeExchangeError('writeUnconfirmed', classified.kind, classified.message, response);
     throw classified;
   }
 
-  private async request(url: string, token: string, body: string | undefined, signal: AbortSignal, isFencedWrite: boolean): Promise<YouTubeResponse> {
-    const request: ProviderRequest = { url, method: body === undefined ? 'GET' : 'POST', headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) }, ...(body === undefined ? {} : { body: new TextEncoder().encode(body) }), addressPolicy: this.endpoint.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP', maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs, signal };
+  private async request(method: string, url: string, token: string, body: string | undefined, signal: AbortSignal, isFencedWrite: boolean): Promise<YouTubeResponse> {
+    const request: ProviderRequest = { url, method, headers: { Accept: 'application/json', Authorization: `Bearer ${token}`, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }) }, ...(body === undefined ? {} : { body: new TextEncoder().encode(body) }), addressPolicy: this.endpoint.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP', maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs, signal };
     try { return { ...(await this.send(request)), isTooLarge: false }; }
     catch (error) {
       if (error instanceof BodyTooLargeError && error.status !== undefined && error.headers !== undefined) {
@@ -131,6 +181,20 @@ export class YouTubeClient {
 
 // Only these statuses prove YouTube refused a write; every other status is an unknown outcome.
 const definiteRefusalStatuses = new Set([400, 401, 403, 404, 411, 413, 414, 415, 422]);
+
+function definiteYouTubeRefusal(response: YouTubeResponse): boolean {
+  if (response.isErrorBodyTooLarge) return false;
+  try {
+    const envelope = parseJSONNumberTokens(new TextDecoder('utf-8', { fatal: true }).decode(response.body)) as {
+      error?: { code?: unknown; errors?: { reason?: unknown }[] }
+    };
+    if (Object.keys(envelope).length !== 1 || !envelope.error || decodeSignedInteger(envelope.error.code) !== response.status ||
+      !Array.isArray(envelope.error.errors)) return false;
+    const reason = envelope.error.errors[0]?.reason;
+    return typeof reason === 'string' && reason !== '' &&
+      (definiteRefusalStatuses.has(response.status) || reason === 'quotaExceeded' || reason === 'dailyLimitExceeded');
+  } catch { return false; }
+}
 
 /** Return the playlist item ID an error response still carries, whatever its other fields hold. */
 export function insertedItemID(body: Uint8Array | undefined): string {

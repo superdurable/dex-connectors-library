@@ -9,6 +9,529 @@ export const ConnectorID = "google-youtube";
 /** Provider identity for named connections. */
 export const ProviderID = "google";
 
+/** Branch IDs for listChannels. */
+export const ListChannelsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  QuotaExhausted: "quotaExhausted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** YouTube confirmed the channel listed result. */
+export const ListChannelsBranchListed = ListChannelsBranch.Listed;
+/** The selected channel is not visible. */
+export const ListChannelsBranchNotFound = ListChannelsBranch.NotFound;
+/** YouTube daily quota is exhausted. */
+export const ListChannelsBranchQuotaExhausted = ListChannelsBranch.QuotaExhausted;
+/** YouTube definitively rejected the request. */
+export const ListChannelsBranchProviderRejected = ListChannelsBranch.ProviderRejected;
+/** YouTube returned malformed or oversized JSON. */
+export const ListChannelsBranchInvalidResponse = ListChannelsBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const ListChannelsBranchDefect = ListChannelsBranch.Defect;
+/** Manifest definition for listChannels. */
+export const ListChannelsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listChannels" },
+  branches: [
+    { id: "listed", description: "YouTube confirmed the channel listed result." },
+    { id: "notFound", description: "The selected channel is not visible.", optional: true },
+    { id: "quotaExhausted", description: "YouTube daily quota is exhausted.", optional: true },
+    { id: "providerRejected", description: "YouTube definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "YouTube returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listChannels. */
+export const ListChannelsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updateChannel. */
+export const UpdateChannelBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  QuotaExhausted: "quotaExhausted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** YouTube confirmed the channel updated result. */
+export const UpdateChannelBranchUpdated = UpdateChannelBranch.Updated;
+/** The selected channel is not visible. */
+export const UpdateChannelBranchNotFound = UpdateChannelBranch.NotFound;
+/** YouTube daily quota is exhausted. */
+export const UpdateChannelBranchQuotaExhausted = UpdateChannelBranch.QuotaExhausted;
+/** YouTube definitively rejected the request. */
+export const UpdateChannelBranchProviderRejected = UpdateChannelBranch.ProviderRejected;
+/** YouTube returned malformed or oversized JSON. */
+export const UpdateChannelBranchInvalidResponse = UpdateChannelBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const UpdateChannelBranchDefect = UpdateChannelBranch.Defect;
+/** Manifest definition for updateChannel. */
+export const UpdateChannelDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateChannel" },
+  branches: [
+    { id: "updated", description: "YouTube confirmed the channel updated result." },
+    { id: "notFound", description: "The selected channel is not visible.", optional: true },
+    { id: "quotaExhausted", description: "YouTube daily quota is exhausted.", optional: true },
+    { id: "providerRejected", description: "YouTube definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "YouTube returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateChannel. */
+export const UpdateChannelMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listVideos. */
+export const ListVideosBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  QuotaExhausted: "quotaExhausted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** YouTube confirmed the listVideos result. */
+export const ListVideosBranchListed = ListVideosBranch.Listed;
+/** The selected video is not visible. */
+export const ListVideosBranchNotFound = ListVideosBranch.NotFound;
+/** YouTube daily quota is exhausted. */
+export const ListVideosBranchQuotaExhausted = ListVideosBranch.QuotaExhausted;
+/** YouTube definitively rejected the request. */
+export const ListVideosBranchProviderRejected = ListVideosBranch.ProviderRejected;
+/** YouTube returned malformed or oversized JSON. */
+export const ListVideosBranchInvalidResponse = ListVideosBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const ListVideosBranchDefect = ListVideosBranch.Defect;
+/** Manifest definition for listVideos. */
+export const ListVideosDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listVideos" },
+  branches: [
+    { id: "listed", description: "YouTube confirmed the listVideos result." },
+    { id: "notFound", description: "The selected video is not visible.", optional: true },
+    { id: "quotaExhausted", description: "YouTube daily quota is exhausted.", optional: true },
+    { id: "providerRejected", description: "YouTube definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "YouTube returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listVideos. */
+export const ListVideosMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listVideoCategories. */
+export const ListVideoCategoriesBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  QuotaExhausted: "quotaExhausted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** YouTube confirmed the listVideoCategories result. */
+export const ListVideoCategoriesBranchListed = ListVideoCategoriesBranch.Listed;
+/** The selected video is not visible. */
+export const ListVideoCategoriesBranchNotFound = ListVideoCategoriesBranch.NotFound;
+/** YouTube daily quota is exhausted. */
+export const ListVideoCategoriesBranchQuotaExhausted = ListVideoCategoriesBranch.QuotaExhausted;
+/** YouTube definitively rejected the request. */
+export const ListVideoCategoriesBranchProviderRejected = ListVideoCategoriesBranch.ProviderRejected;
+/** YouTube returned malformed or oversized JSON. */
+export const ListVideoCategoriesBranchInvalidResponse = ListVideoCategoriesBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const ListVideoCategoriesBranchDefect = ListVideoCategoriesBranch.Defect;
+/** Manifest definition for listVideoCategories. */
+export const ListVideoCategoriesDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listVideoCategories" },
+  branches: [
+    { id: "listed", description: "YouTube confirmed the listVideoCategories result." },
+    { id: "notFound", description: "The selected video is not visible.", optional: true },
+    { id: "quotaExhausted", description: "YouTube daily quota is exhausted.", optional: true },
+    { id: "providerRejected", description: "YouTube definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "YouTube returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listVideoCategories. */
+export const ListVideoCategoriesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for rateVideo. */
+export const RateVideoBranch = {
+  Rated: "rated",
+  NotFound: "notFound",
+  QuotaExhausted: "quotaExhausted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** YouTube confirmed the rateVideo result. */
+export const RateVideoBranchRated = RateVideoBranch.Rated;
+/** The selected video is not visible. */
+export const RateVideoBranchNotFound = RateVideoBranch.NotFound;
+/** YouTube daily quota is exhausted. */
+export const RateVideoBranchQuotaExhausted = RateVideoBranch.QuotaExhausted;
+/** YouTube definitively rejected the request. */
+export const RateVideoBranchProviderRejected = RateVideoBranch.ProviderRejected;
+/** YouTube returned malformed or oversized JSON. */
+export const RateVideoBranchInvalidResponse = RateVideoBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const RateVideoBranchDefect = RateVideoBranch.Defect;
+/** Manifest definition for rateVideo. */
+export const RateVideoDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "rateVideo" },
+  branches: [
+    { id: "rated", description: "YouTube confirmed the rateVideo result." },
+    { id: "notFound", description: "The selected video is not visible.", optional: true },
+    { id: "quotaExhausted", description: "YouTube daily quota is exhausted.", optional: true },
+    { id: "providerRejected", description: "YouTube definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "YouTube returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for rateVideo. */
+export const RateVideoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteVideo. */
+export const DeleteVideoBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  QuotaExhausted: "quotaExhausted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** YouTube confirmed the deleteVideo result. */
+export const DeleteVideoBranchDeleted = DeleteVideoBranch.Deleted;
+/** The selected video is not visible. */
+export const DeleteVideoBranchNotFound = DeleteVideoBranch.NotFound;
+/** YouTube daily quota is exhausted. */
+export const DeleteVideoBranchQuotaExhausted = DeleteVideoBranch.QuotaExhausted;
+/** YouTube definitively rejected the request. */
+export const DeleteVideoBranchProviderRejected = DeleteVideoBranch.ProviderRejected;
+/** YouTube returned malformed or oversized JSON. */
+export const DeleteVideoBranchInvalidResponse = DeleteVideoBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const DeleteVideoBranchDefect = DeleteVideoBranch.Defect;
+/** Manifest definition for deleteVideo. */
+export const DeleteVideoDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteVideo" },
+  branches: [
+    { id: "deleted", description: "YouTube confirmed the deleteVideo result." },
+    { id: "notFound", description: "The selected video is not visible.", optional: true },
+    { id: "quotaExhausted", description: "YouTube daily quota is exhausted.", optional: true },
+    { id: "providerRejected", description: "YouTube definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "YouTube returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteVideo. */
+export const DeleteVideoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateVideo. */
+export const UpdateVideoBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  QuotaExhausted: "quotaExhausted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** YouTube confirmed the updateVideo result. */
+export const UpdateVideoBranchUpdated = UpdateVideoBranch.Updated;
+/** The selected video is not visible. */
+export const UpdateVideoBranchNotFound = UpdateVideoBranch.NotFound;
+/** YouTube daily quota is exhausted. */
+export const UpdateVideoBranchQuotaExhausted = UpdateVideoBranch.QuotaExhausted;
+/** YouTube definitively rejected the request. */
+export const UpdateVideoBranchProviderRejected = UpdateVideoBranch.ProviderRejected;
+/** YouTube returned malformed or oversized JSON. */
+export const UpdateVideoBranchInvalidResponse = UpdateVideoBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const UpdateVideoBranchDefect = UpdateVideoBranch.Defect;
+/** Manifest definition for updateVideo. */
+export const UpdateVideoDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateVideo" },
+  branches: [
+    { id: "updated", description: "YouTube confirmed the updateVideo result." },
+    { id: "notFound", description: "The selected video is not visible.", optional: true },
+    { id: "quotaExhausted", description: "YouTube daily quota is exhausted.", optional: true },
+    { id: "providerRejected", description: "YouTube definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "YouTube returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateVideo. */
+export const UpdateVideoMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createPlaylist. */
+export const CreatePlaylistBranch = {
+  Created: "created",
+  QuotaExhausted: "quotaExhausted",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** YouTube confirmed the created playlist. */
+export const CreatePlaylistBranchCreated = CreatePlaylistBranch.Created;
+/** YouTube daily quota is exhausted. */
+export const CreatePlaylistBranchQuotaExhausted = CreatePlaylistBranch.QuotaExhausted;
+/** YouTube definitively rejected the request. */
+export const CreatePlaylistBranchProviderRejected = CreatePlaylistBranch.ProviderRejected;
+/** A prior create may have succeeded but could not be confirmed. */
+export const CreatePlaylistBranchUncertain = CreatePlaylistBranch.Uncertain;
+/** Input or connection credentials are invalid. */
+export const CreatePlaylistBranchDefect = CreatePlaylistBranch.Defect;
+/** Manifest definition for createPlaylist. */
+export const CreatePlaylistDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createPlaylist" },
+  branches: [
+    { id: "created", description: "YouTube confirmed the created playlist." },
+    { id: "quotaExhausted", description: "YouTube daily quota is exhausted.", optional: true },
+    { id: "providerRejected", description: "YouTube definitively rejected the request.", optional: true },
+    { id: "uncertain", description: "A prior create may have succeeded but could not be confirmed.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createPlaylist. */
+export const CreatePlaylistMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getPlaylistItem. */
+export const GetPlaylistItemBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  QuotaExhausted: "quotaExhausted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** YouTube confirmed the item found result. */
+export const GetPlaylistItemBranchFound = GetPlaylistItemBranch.Found;
+/** The item is not visible. */
+export const GetPlaylistItemBranchNotFound = GetPlaylistItemBranch.NotFound;
+/** YouTube daily quota is exhausted. */
+export const GetPlaylistItemBranchQuotaExhausted = GetPlaylistItemBranch.QuotaExhausted;
+/** YouTube definitively rejected the request. */
+export const GetPlaylistItemBranchProviderRejected = GetPlaylistItemBranch.ProviderRejected;
+/** YouTube returned malformed or oversized JSON. */
+export const GetPlaylistItemBranchInvalidResponse = GetPlaylistItemBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const GetPlaylistItemBranchDefect = GetPlaylistItemBranch.Defect;
+/** Manifest definition for getPlaylistItem. */
+export const GetPlaylistItemDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPlaylistItem" },
+  branches: [
+    { id: "found", description: "YouTube confirmed the item found result." },
+    { id: "notFound", description: "The item is not visible.", optional: true },
+    { id: "quotaExhausted", description: "YouTube daily quota is exhausted.", optional: true },
+    { id: "providerRejected", description: "YouTube definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "YouTube returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPlaylistItem. */
+export const GetPlaylistItemMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for deletePlaylistItem. */
+export const DeletePlaylistItemBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  QuotaExhausted: "quotaExhausted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** YouTube confirmed the item deleted result. */
+export const DeletePlaylistItemBranchDeleted = DeletePlaylistItemBranch.Deleted;
+/** The item is not visible. */
+export const DeletePlaylistItemBranchNotFound = DeletePlaylistItemBranch.NotFound;
+/** YouTube daily quota is exhausted. */
+export const DeletePlaylistItemBranchQuotaExhausted = DeletePlaylistItemBranch.QuotaExhausted;
+/** YouTube definitively rejected the request. */
+export const DeletePlaylistItemBranchProviderRejected = DeletePlaylistItemBranch.ProviderRejected;
+/** YouTube returned malformed or oversized JSON. */
+export const DeletePlaylistItemBranchInvalidResponse = DeletePlaylistItemBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const DeletePlaylistItemBranchDefect = DeletePlaylistItemBranch.Defect;
+/** Manifest definition for deletePlaylistItem. */
+export const DeletePlaylistItemDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deletePlaylistItem" },
+  branches: [
+    { id: "deleted", description: "YouTube confirmed the item deleted result." },
+    { id: "notFound", description: "The item is not visible.", optional: true },
+    { id: "quotaExhausted", description: "YouTube daily quota is exhausted.", optional: true },
+    { id: "providerRejected", description: "YouTube definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "YouTube returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deletePlaylistItem. */
+export const DeletePlaylistItemMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for getPlaylist. */
+export const GetPlaylistBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  QuotaExhausted: "quotaExhausted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** YouTube confirmed the getPlaylist result. */
+export const GetPlaylistBranchFound = GetPlaylistBranch.Found;
+/** The selected playlist is not visible. */
+export const GetPlaylistBranchNotFound = GetPlaylistBranch.NotFound;
+/** YouTube daily quota is exhausted. */
+export const GetPlaylistBranchQuotaExhausted = GetPlaylistBranch.QuotaExhausted;
+/** YouTube definitively rejected the request. */
+export const GetPlaylistBranchProviderRejected = GetPlaylistBranch.ProviderRejected;
+/** YouTube returned malformed or oversized JSON. */
+export const GetPlaylistBranchInvalidResponse = GetPlaylistBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const GetPlaylistBranchDefect = GetPlaylistBranch.Defect;
+/** Manifest definition for getPlaylist. */
+export const GetPlaylistDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getPlaylist" },
+  branches: [
+    { id: "found", description: "YouTube confirmed the getPlaylist result." },
+    { id: "notFound", description: "The selected playlist is not visible.", optional: true },
+    { id: "quotaExhausted", description: "YouTube daily quota is exhausted.", optional: true },
+    { id: "providerRejected", description: "YouTube definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "YouTube returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getPlaylist. */
+export const GetPlaylistMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listPlaylists. */
+export const ListPlaylistsBranch = {
+  Listed: "listed",
+  NotFound: "notFound",
+  QuotaExhausted: "quotaExhausted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** YouTube confirmed the listPlaylists result. */
+export const ListPlaylistsBranchListed = ListPlaylistsBranch.Listed;
+/** The selected playlist is not visible. */
+export const ListPlaylistsBranchNotFound = ListPlaylistsBranch.NotFound;
+/** YouTube daily quota is exhausted. */
+export const ListPlaylistsBranchQuotaExhausted = ListPlaylistsBranch.QuotaExhausted;
+/** YouTube definitively rejected the request. */
+export const ListPlaylistsBranchProviderRejected = ListPlaylistsBranch.ProviderRejected;
+/** YouTube returned malformed or oversized JSON. */
+export const ListPlaylistsBranchInvalidResponse = ListPlaylistsBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const ListPlaylistsBranchDefect = ListPlaylistsBranch.Defect;
+/** Manifest definition for listPlaylists. */
+export const ListPlaylistsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listPlaylists" },
+  branches: [
+    { id: "listed", description: "YouTube confirmed the listPlaylists result." },
+    { id: "notFound", description: "The selected playlist is not visible.", optional: true },
+    { id: "quotaExhausted", description: "YouTube daily quota is exhausted.", optional: true },
+    { id: "providerRejected", description: "YouTube definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "YouTube returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listPlaylists. */
+export const ListPlaylistsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for updatePlaylist. */
+export const UpdatePlaylistBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  QuotaExhausted: "quotaExhausted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** YouTube confirmed the updatePlaylist result. */
+export const UpdatePlaylistBranchUpdated = UpdatePlaylistBranch.Updated;
+/** The selected playlist is not visible. */
+export const UpdatePlaylistBranchNotFound = UpdatePlaylistBranch.NotFound;
+/** YouTube daily quota is exhausted. */
+export const UpdatePlaylistBranchQuotaExhausted = UpdatePlaylistBranch.QuotaExhausted;
+/** YouTube definitively rejected the request. */
+export const UpdatePlaylistBranchProviderRejected = UpdatePlaylistBranch.ProviderRejected;
+/** YouTube returned malformed or oversized JSON. */
+export const UpdatePlaylistBranchInvalidResponse = UpdatePlaylistBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const UpdatePlaylistBranchDefect = UpdatePlaylistBranch.Defect;
+/** Manifest definition for updatePlaylist. */
+export const UpdatePlaylistDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updatePlaylist" },
+  branches: [
+    { id: "updated", description: "YouTube confirmed the updatePlaylist result." },
+    { id: "notFound", description: "The selected playlist is not visible.", optional: true },
+    { id: "quotaExhausted", description: "YouTube daily quota is exhausted.", optional: true },
+    { id: "providerRejected", description: "YouTube definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "YouTube returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updatePlaylist. */
+export const UpdatePlaylistMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deletePlaylist. */
+export const DeletePlaylistBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  QuotaExhausted: "quotaExhausted",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** YouTube confirmed the deletePlaylist result. */
+export const DeletePlaylistBranchDeleted = DeletePlaylistBranch.Deleted;
+/** The selected playlist is not visible. */
+export const DeletePlaylistBranchNotFound = DeletePlaylistBranch.NotFound;
+/** YouTube daily quota is exhausted. */
+export const DeletePlaylistBranchQuotaExhausted = DeletePlaylistBranch.QuotaExhausted;
+/** YouTube definitively rejected the request. */
+export const DeletePlaylistBranchProviderRejected = DeletePlaylistBranch.ProviderRejected;
+/** YouTube returned malformed or oversized JSON. */
+export const DeletePlaylistBranchInvalidResponse = DeletePlaylistBranch.InvalidResponse;
+/** Input or connection credentials are invalid. */
+export const DeletePlaylistBranchDefect = DeletePlaylistBranch.Defect;
+/** Manifest definition for deletePlaylist. */
+export const DeletePlaylistDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deletePlaylist" },
+  branches: [
+    { id: "deleted", description: "YouTube confirmed the deletePlaylist result." },
+    { id: "notFound", description: "The selected playlist is not visible.", optional: true },
+    { id: "quotaExhausted", description: "YouTube daily quota is exhausted.", optional: true },
+    { id: "providerRejected", description: "YouTube definitively rejected the request.", optional: true },
+    { id: "invalidResponse", description: "YouTube returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deletePlaylist. */
+export const DeletePlaylistMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for searchVideos. */
 export const SearchVideosBranch = {
   Searched: "searched",

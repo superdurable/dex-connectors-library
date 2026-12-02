@@ -5,11 +5,39 @@
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { SearchVideosInput, VideoSearchPage, GetVideoInput, Video, GetChannelInput, Channel, ListPlaylistItemsInput, PlaylistItemPage, AddPlaylistItemInput, AddedPlaylistItem } from './models.js';
+import type { ListChannelsInput, ChannelsPage, UpdateChannelInput, UpdatedChannelDescription, ListVideosInput, VideosPage, ListVideoCategoriesInput, VideoCategoriesPage, RateVideoInput, RatedVideo, GetVideoInput, DeletedVideo, UpdateVideoInput, UpdatedVideo, CreatePlaylistInput, Playlist, PlaylistItemIDInput, PlaylistItem, DeletedPlaylistItem, GetPlaylistInput, ListPlaylistsInput, PlaylistsPage, UpdatePlaylistInput, DeletedPlaylist, SearchVideosInput, VideoSearchPage, Video, GetChannelInput, Channel, ListPlaylistItemsInput, PlaylistItemPage, AddPlaylistItemInput, AddedPlaylistItem } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
 export interface Operations {
+  /** Invoke listChannels through this connection. */
+  listChannels(): Query<ListChannelsInput, ChannelsPage>;
+  /** Invoke updateChannel through this connection. */
+  updateChannel(): Mutation<UpdateChannelInput, UpdatedChannelDescription>;
+  /** Invoke listVideos through this connection. */
+  listVideos(): Query<ListVideosInput, VideosPage>;
+  /** Invoke listVideoCategories through this connection. */
+  listVideoCategories(): Query<ListVideoCategoriesInput, VideoCategoriesPage>;
+  /** Invoke rateVideo through this connection. */
+  rateVideo(): Mutation<RateVideoInput, RatedVideo>;
+  /** Invoke deleteVideo through this connection. */
+  deleteVideo(): Mutation<GetVideoInput, DeletedVideo>;
+  /** Invoke updateVideo through this connection. */
+  updateVideo(): Mutation<UpdateVideoInput, UpdatedVideo>;
+  /** Invoke createPlaylist through this connection. */
+  createPlaylist(): Mutation<CreatePlaylistInput, Playlist>;
+  /** Invoke getPlaylistItem through this connection. */
+  getPlaylistItem(): Query<PlaylistItemIDInput, PlaylistItem>;
+  /** Invoke deletePlaylistItem through this connection. */
+  deletePlaylistItem(): Mutation<PlaylistItemIDInput, DeletedPlaylistItem>;
+  /** Invoke getPlaylist through this connection. */
+  getPlaylist(): Query<GetPlaylistInput, Playlist>;
+  /** Invoke listPlaylists through this connection. */
+  listPlaylists(): Query<ListPlaylistsInput, PlaylistsPage>;
+  /** Invoke updatePlaylist through this connection. */
+  updatePlaylist(): Mutation<UpdatePlaylistInput, Playlist>;
+  /** Invoke deletePlaylist through this connection. */
+  deletePlaylist(): Mutation<GetPlaylistInput, DeletedPlaylist>;
   /** Invoke searchVideos through this connection. */
   searchVideos(): Query<SearchVideosInput, VideoSearchPage>;
   /** Invoke getVideo through this connection. */

@@ -1,5 +1,7 @@
 # YouTube connector for Dex Python
 
-This package implements `searchVideos`, `getVideo`, `getChannel`, `listPlaylistItems`, and `addPlaylistItem` against the YouTube Data API v3. It uses the manifest-generated Google OAuth refresh wiring. The read operations accept a read-only or manage connection; `addPlaylistItem` requires `google-oauth-manage`, checks for an existing playlist item before inserting, reads the playlist back and resends an unknown insert outcome while possible inserts stay below the send cap (`max_sends`, default 3), and selects `uncertain` only at the cap when the listing does not show the video.
+The package implements all 19 YouTube operations for video search, channels, videos, categories, playlists, and playlist items. Queries accept a read-only or manage connection. Mutations require `google-oauth-manage`. Playlist creation uses bounded dispatch and reads back a request marker before a possible resend.
 
-The runnable Flow is in `examples/playlist_curator/`. Register the connection in Dex Web under the static name `youtube-playlist-curator` and follow the OAuth guide there. Run the example with `DEX_FLOW_SERVICE_ADDRESS` set to a running `dexcli dev` server. The checked-in conformance suite replays Go-recorded provider responses; live Google authorization and API behavior have not been verified.
+The [example Worker](examples/video_search/README.md) serves video search and management Flows through the static `youtube-playlist-curator` connection. The conformance suite replays Go-recorded provider requests, outputs, and retry decisions. The local integration test uses a real Dex Worker and a provider stand-in. Live Google authorization remains unverified.
+
+Custom connections built with `new_connection_with_operations` now supply the full operation set. Use `new_connection` for the provider client or the connector mock for tests.

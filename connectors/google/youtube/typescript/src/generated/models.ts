@@ -3,8 +3,74 @@
 // SPDX-License-Identifier: MIT
 
 import { z } from 'zod';
+import type { Codec } from '@superdurable/dex';
 import { SecretString } from '@superdurable/connectors-sdk';
 import type { RefreshingCredentialProvider } from '@superdurable/connectors-sdk';
+
+/** A signed 64-bit JSON integer. Values outside the safe number range retain their decimal token. */
+export type SignedInteger = number | Readonly<{ rawJSON: string }>;
+
+const nativeJSON = JSON as typeof JSON & {
+  rawJSON(source: string): Readonly<{ rawJSON: string }>;
+  isRawJSON(value: unknown): value is Readonly<{ rawJSON: string }>;
+};
+const signedIntegerToken = /^-?(?:0|[1-9][0-9]*)$/;
+const minimumSignedInteger = -(1n << 63n);
+const maximumSignedInteger = (1n << 63n) - 1n;
+
+/** Decode one signed Go integer from a safe number or a native raw JSON number token. */
+export function decodeSignedInteger(value: unknown): SignedInteger {
+  if (typeof value === 'number' && Number.isSafeInteger(value)) return value === 0 ? 0 : value;
+  if (!nativeJSON.isRawJSON(value) || value.rawJSON.length > 20 || !signedIntegerToken.test(value.rawJSON)) {
+    throw new TypeError('expected a signed 64-bit integer');
+  }
+  const integer = BigInt(value.rawJSON);
+  if (integer < minimumSignedInteger || integer > maximumSignedInteger) throw new RangeError('signed 64-bit integer out of range');
+  const number = Number(integer);
+  return Number.isSafeInteger(number) ? number : value;
+}
+
+const signedIntegerSchema = z.unknown().transform((value, context): SignedInteger => {
+  try { return decodeSignedInteger(value); } catch {
+    context.addIssue({ code: 'custom', message: 'expected a signed 64-bit integer' });
+    return z.NEVER;
+  }
+});
+
+/** Read provider JSON with the original syntax of every numeric token for typed field validation. */
+export function parseJSONNumberTokens(text: string): unknown {
+  return JSON.parse(text, (_key, value: unknown, context?: { source?: string }) =>
+    typeof value === 'number' && context?.source !== undefined ? nativeJSON.rawJSON(context.source) : value);
+}
+
+/** Decode JSON while retaining exact decimal tokens for integers outside JavaScript's safe range. */
+export function parseExactIntegerJSON(text: string): unknown {
+  return JSON.parse(text, (_key, field: unknown, context?: { source?: string }) =>
+    typeof field === 'number' && !Number.isSafeInteger(field) && context?.source && signedIntegerToken.test(context.source)
+      ? nativeJSON.rawJSON(context.source) : field);
+}
+
+/** JSON-wire codec for records with signed integer fields. An optional decoder validates the application type. */
+export function exactIntegerJSONCodec<T>(decode?: (value: unknown) => T): Codec<T> {
+  return {
+    typeName: 'json', wireKind: 'json',
+    encode(value) {
+      const data = JSON.stringify(value, (_key, field: unknown) => {
+        if (typeof field === 'number' && Number.isInteger(field) && !Number.isSafeInteger(field)) {
+          throw new RangeError('use a raw JSON token for integers outside the safe number range');
+        }
+        return field;
+      });
+      if (data === undefined) throw new TypeError('value cannot be encoded as JSON');
+      return { kind: 'json', data };
+    },
+    decode(wire) {
+      if (wire.kind !== 'json' || typeof wire.data !== 'string') throw new TypeError('expected Dex JSON wire data');
+      const value = parseExactIntegerJSON(wire.data);
+      return decode ? decode(value) : value as T;
+    },
+  };
+}
 
 const goTimeJSONPattern = /^(\d{4})-(\d{2})-(\d{2})T(\d{1,2}):(\d{2}):(\d{2})(?:[.,](\d+))?(Z|([+-])(\d{2}):(\d{2}))$/;
 
@@ -162,6 +228,240 @@ export function decodeSharedCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = RefreshingCredentialProvider<Credentials>;
 
+/** ListChannelsInput selects one page of channels owned by the connected account. */
+export interface ListChannelsInput {
+  /** MaxResults bounds one page from 1 to 50; zero uses YouTube's default. */
+  "maxResults"?: number | undefined;
+  /** PageToken is an opaque cursor from a previous page. */
+  "pageToken"?: string | undefined;
+}
+/** ChannelIdentity projects a channel without account-private settings. */
+export interface ChannelIdentity {
+  /** ID is the stable YouTube channel ID. */
+  "id": string;
+  /** Title is untrusted provider text. */
+  "title": string;
+  /** Description is untrusted provider text. */
+  "description": string;
+}
+/** ChannelsPage contains one bounded page of owned channels. */
+export interface ChannelsPage {
+  /** Channels are channel identities and display fields. */
+  "channels": Array<ChannelIdentity> | null;
+  /** NextPageToken is blank on the final page. */
+  "nextPageToken": string;
+}
+/** UpdateChannelInput replaces one channel's description. */
+export interface UpdateChannelInput {
+  /** ChannelID is the owned channel's UC-prefixed ID. */
+  "channelId": string;
+  /** Description is the complete replacement description; blank clears it. */
+  "description": string;
+}
+/** UpdatedChannelDescription confirms the channel's new description. */
+export interface UpdatedChannelDescription {
+  /** ID is the updated channel ID. */
+  "id": string;
+  /** Description is the confirmed description. */
+  "description": string;
+}
+/** ListVideosInput selects one page of the most popular videos in a region. */
+export interface ListVideosInput {
+  /** RegionCode is the ISO 3166-1 alpha-2 country code, such as US. */
+  "regionCode": string;
+  /** MaxResults bounds one page from 1 to 50; zero uses YouTube's default. */
+  "maxResults"?: number | undefined;
+  /** PageToken is the opaque cursor from a previous page. */
+  "pageToken"?: string | undefined;
+}
+/** Video is one video's details. Title and Description are untrusted provider
+   * text: escape them before rendering HTML. */
+export interface Video {
+  /** ID is the 11-character video ID. */
+  "id": string;
+  /** ChannelID is the ID of the channel that published the video. */
+  "channelId": string;
+  /** ChannelTitle is that channel's display name. */
+  "channelTitle": string;
+  /** Title is the video title. */
+  "title": string;
+  /** Description is the video description. */
+  "description": string;
+  /** PublishedAt is when the video was published, in UTC. */
+  "publishedAt": string;
+  /** Duration is the ISO 8601 duration, such as PT4M13S; blank for an upcoming live stream. */
+  "duration"?: string | undefined;
+  /** PrivacyStatus is public, unlisted, or private. */
+  "privacyStatus": string;
+  /** ViewCount is the view count, or nil when YouTube does not report it. */
+  "viewCount"?: SignedInteger | undefined;
+  /** LikeCount is the like count, or nil when the owner hides it. */
+  "likeCount"?: SignedInteger | undefined;
+  /** CommentCount is the comment count, or nil when comments are disabled. */
+  "commentCount"?: SignedInteger | undefined;
+}
+/** VideosPage contains one page of popular video metadata. */
+export interface VideosPage {
+  /** Videos are projected video details. */
+  "videos": Array<Video> | null;
+  /** NextPageToken is blank on the final page. */
+  "nextPageToken": string;
+}
+/** ListVideoCategoriesInput selects the assignable categories for a country. */
+export interface ListVideoCategoriesInput {
+  /** RegionCode is the ISO 3166-1 alpha-2 country code, such as US. */
+  "regionCode": string;
+}
+/** VideoCategory is an available YouTube video category. */
+export interface VideoCategory {
+  /** ID is the category identifier used by updateVideo. */
+  "id": string;
+  /** Title is the localized category label. */
+  "title": string;
+  /** Assignable reports whether uploads can select this category. */
+  "assignable": boolean;
+}
+/** VideoCategoriesPage contains the categories YouTube returned for one region. */
+export interface VideoCategoriesPage {
+  /** Categories are the region's categories. */
+  "categories": Array<VideoCategory> | null;
+}
+/** RateVideoInput replaces the connected account's rating of one video. */
+export interface RateVideoInput {
+  /** VideoID is the 11-character video ID. */
+  "videoId": string;
+  /** Rating is like, dislike, or none. */
+  "rating": string;
+}
+/** RatedVideo records the requested rating. */
+export interface RatedVideo {
+  /** VideoID is the rated video ID. */
+  "videoId": string;
+  /** Rating is the applied rating. */
+  "rating": string;
+}
+/** GetVideoInput identifies one video. */
+export interface GetVideoInput {
+  /** VideoID is the 11-character video ID, such as dQw4w9WgXcQ from youtube.com/watch?v=dQw4w9WgXcQ. */
+  "videoId": string;
+}
+/** DeletedVideo identifies a video confirmed deleted. */
+export interface DeletedVideo {
+  /** VideoID is the deleted video ID. */
+  "videoId": string;
+}
+/** UpdateVideoInput replaces one owned video's editable metadata. */
+export interface UpdateVideoInput {
+  /** VideoID is the 11-character video ID. */
+  "videoId": string;
+  /** Title is the complete replacement title. */
+  "title": string;
+  /** Description is the complete replacement description; blank clears it. */
+  "description": string;
+  /** CategoryID is an assignable ID from listVideoCategories. */
+  "categoryId": string;
+  /** PrivacyStatus is public, unlisted, or private. */
+  "privacyStatus": string;
+}
+/** UpdatedVideo contains the editable metadata confirmed by YouTube. */
+export interface UpdatedVideo {
+  /** VideoID is the updated video ID. */
+  "videoId": string;
+  /** Title is the confirmed title. */
+  "title": string;
+  /** Description is the confirmed description. */
+  "description": string;
+  /** CategoryID is the confirmed category ID. */
+  "categoryId": string;
+  /** PrivacyStatus is the confirmed visibility setting. */
+  "privacyStatus": string;
+}
+/** CreatePlaylistInput supplies complete metadata for one new playlist. */
+export interface CreatePlaylistInput {
+  /** Title is the new playlist title. */
+  "title": string;
+  /** Description is optional playlist text; blank creates an empty description. */
+  "description": string;
+  /** PrivacyStatus is public, unlisted, or private. */
+  "privacyStatus": string;
+}
+/** Playlist contains the public-facing identity and metadata of one playlist. */
+export interface Playlist {
+  /** ID is the YouTube playlist ID. */
+  "id": string;
+  /** Title is untrusted provider text. */
+  "title": string;
+  /** Description is untrusted provider text. */
+  "description": string;
+  /** PrivacyStatus is public, unlisted, or private. */
+  "privacyStatus": string;
+}
+/** PlaylistItemIDInput selects one item by its playlist item ID. */
+export interface PlaylistItemIDInput {
+  /** PlaylistItemID is the ID returned by listPlaylistItems or addPlaylistItem. */
+  "playlistItemId": string;
+}
+/** PlaylistItem is one entry of a playlist. Title is untrusted provider text. */
+export interface PlaylistItem {
+  /** ID is the playlist item ID, distinct from the video ID. */
+  "id": string;
+  /** PlaylistID is the playlist holding the item. */
+  "playlistId": string;
+  /** VideoID is the 11-character ID of the video. */
+  "videoId": string;
+  /** Title is the video title, or "Private video" or "Deleted video" for unavailable videos. */
+  "title": string;
+  /** Position is the zero-based position in the playlist. */
+  "position": number;
+  /** AddedAt is when the item was added to the playlist, in UTC. */
+  "addedAt": string;
+  /** VideoPublishedAt is when the video was published, or nil when it is private or deleted. */
+  "videoPublishedAt"?: string | null | undefined;
+}
+/** DeletedPlaylistItem identifies an item confirmed deleted. */
+export interface DeletedPlaylistItem {
+  /** PlaylistItemID is the deleted playlist item ID. */
+  "playlistItemId": string;
+}
+/** GetPlaylistInput identifies one playlist by the ID in its YouTube URL. */
+export interface GetPlaylistInput {
+  /** PlaylistID is the ID after list= in a YouTube playlist URL. */
+  "playlistId": string;
+}
+/** ListPlaylistsInput selects the connected account's or one channel's playlists. */
+export interface ListPlaylistsInput {
+  /** Mine selects playlists owned by the connected account. */
+  "mine"?: boolean | undefined;
+  /** ChannelID selects public playlists of this channel instead of Mine. */
+  "channelId"?: string | undefined;
+  /** MaxResults bounds one page from 1 to 50; zero uses YouTube's default. */
+  "maxResults"?: number | undefined;
+  /** PageToken is the opaque cursor returned by a previous page. */
+  "pageToken"?: string | undefined;
+}
+/** PlaylistsPage contains one bounded page of playlists. */
+export interface PlaylistsPage {
+  /** Playlists are playlist identities and metadata. */
+  "playlists": Array<Playlist> | null;
+  /** NextPageToken is blank on the last page. */
+  "nextPageToken": string;
+}
+/** UpdatePlaylistInput replaces one playlist's editable metadata. */
+export interface UpdatePlaylistInput {
+  /** PlaylistID is the playlist to replace. */
+  "playlistId": string;
+  /** Title is the complete replacement title. */
+  "title": string;
+  /** Description is the complete replacement description; blank clears it. */
+  "description": string;
+  /** PrivacyStatus is public, unlisted, or private. */
+  "privacyStatus": string;
+}
+/** DeletedPlaylist identifies the playlist confirmed absent. */
+export interface DeletedPlaylist {
+  /** PlaylistID is the requested playlist ID. */
+  "playlistId": string;
+}
 /** SearchVideosInput selects one page of public video search results.
    * Query or ChannelID must be set. */
 export interface SearchVideosInput {
@@ -201,37 +501,6 @@ export interface VideoSearchPage {
   "nextPageToken"?: string | undefined;
   /** TotalResults is YouTube's approximate total, which may exceed the results it serves. */
   "totalResults": number;
-}
-/** GetVideoInput identifies one video. */
-export interface GetVideoInput {
-  /** VideoID is the 11-character video ID, such as dQw4w9WgXcQ from youtube.com/watch?v=dQw4w9WgXcQ. */
-  "videoId": string;
-}
-/** Video is one video's details. Title and Description are untrusted provider
-   * text: escape them before rendering HTML. */
-export interface Video {
-  /** ID is the 11-character video ID. */
-  "id": string;
-  /** ChannelID is the ID of the channel that published the video. */
-  "channelId": string;
-  /** ChannelTitle is that channel's display name. */
-  "channelTitle": string;
-  /** Title is the video title. */
-  "title": string;
-  /** Description is the video description. */
-  "description": string;
-  /** PublishedAt is when the video was published, in UTC. */
-  "publishedAt": string;
-  /** Duration is the ISO 8601 duration, such as PT4M13S; blank for an upcoming live stream. */
-  "duration"?: string | undefined;
-  /** PrivacyStatus is public, unlisted, or private. */
-  "privacyStatus": string;
-  /** ViewCount is the view count, or nil when YouTube does not report it. */
-  "viewCount"?: number | undefined;
-  /** LikeCount is the like count, or nil when the owner hides it. */
-  "likeCount"?: number | undefined;
-  /** CommentCount is the comment count, or nil when comments are disabled. */
-  "commentCount"?: number | undefined;
 }
 /** GetChannelInput selects one channel. Set exactly one field. */
 export interface GetChannelInput {
@@ -274,23 +543,6 @@ export interface ListPlaylistItemsInput {
   /** PageToken continues from the previous page's NextPageToken; blank starts at the first page. */
   "pageToken"?: string | undefined;
 }
-/** PlaylistItem is one entry of a playlist. Title is untrusted provider text. */
-export interface PlaylistItem {
-  /** ID is the playlist item ID, distinct from the video ID. */
-  "id": string;
-  /** PlaylistID is the playlist holding the item. */
-  "playlistId": string;
-  /** VideoID is the 11-character ID of the video. */
-  "videoId": string;
-  /** Title is the video title, or "Private video" or "Deleted video" for unavailable videos. */
-  "title": string;
-  /** Position is the zero-based position in the playlist. */
-  "position": number;
-  /** AddedAt is when the item was added to the playlist, in UTC. */
-  "addedAt": string;
-  /** VideoPublishedAt is when the video was published, or nil when it is private or deleted. */
-  "videoPublishedAt"?: string | null | undefined;
-}
 /** PlaylistItemPage is one page of playlist items. */
 export interface PlaylistItemPage {
   /** Items holds this page in playlist position order, possibly empty. */
@@ -315,6 +567,190 @@ export interface AddedPlaylistItem {
    * after an interrupted attempt, that attempt may have added it. */
   "wasAlreadyPresent": boolean;
 }
+
+/** Runtime validator for ListChannelsInput. */
+export const ListChannelsInputSchema = z.strictObject({
+  "maxResults": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListChannelsInput>;
+
+/** Runtime validator for ChannelIdentity. */
+export const ChannelIdentitySchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "description": z.string(),
+}) satisfies z.ZodType<ChannelIdentity>;
+
+/** Runtime validator for ChannelsPage. */
+export const ChannelsPageSchema = z.strictObject({
+  "channels": z.array(ChannelIdentitySchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<ChannelsPage>;
+
+/** Runtime validator for UpdateChannelInput. */
+export const UpdateChannelInputSchema = z.strictObject({
+  "channelId": z.string(),
+  "description": z.string(),
+}) satisfies z.ZodType<UpdateChannelInput>;
+
+/** Runtime validator for UpdatedChannelDescription. */
+export const UpdatedChannelDescriptionSchema = z.strictObject({
+  "id": z.string(),
+  "description": z.string(),
+}) satisfies z.ZodType<UpdatedChannelDescription>;
+
+/** Runtime validator for ListVideosInput. */
+export const ListVideosInputSchema = z.strictObject({
+  "regionCode": z.string(),
+  "maxResults": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListVideosInput>;
+
+/** Runtime validator for Video. */
+export const VideoSchema = z.strictObject({
+  "id": z.string(),
+  "channelId": z.string(),
+  "channelTitle": z.string(),
+  "title": z.string(),
+  "description": z.string(),
+  "publishedAt": GoTimeJSONSchema,
+  "duration": z.string().optional(),
+  "privacyStatus": z.string(),
+  "viewCount": signedIntegerSchema.optional(),
+  "likeCount": signedIntegerSchema.optional(),
+  "commentCount": signedIntegerSchema.optional(),
+}) satisfies z.ZodType<Video>;
+
+/** Runtime validator for VideosPage. */
+export const VideosPageSchema = z.strictObject({
+  "videos": z.array(VideoSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<VideosPage>;
+
+/** Runtime validator for ListVideoCategoriesInput. */
+export const ListVideoCategoriesInputSchema = z.strictObject({
+  "regionCode": z.string(),
+}) satisfies z.ZodType<ListVideoCategoriesInput>;
+
+/** Runtime validator for VideoCategory. */
+export const VideoCategorySchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "assignable": z.boolean(),
+}) satisfies z.ZodType<VideoCategory>;
+
+/** Runtime validator for VideoCategoriesPage. */
+export const VideoCategoriesPageSchema = z.strictObject({
+  "categories": z.array(VideoCategorySchema).nullable(),
+}) satisfies z.ZodType<VideoCategoriesPage>;
+
+/** Runtime validator for RateVideoInput. */
+export const RateVideoInputSchema = z.strictObject({
+  "videoId": z.string(),
+  "rating": z.string(),
+}) satisfies z.ZodType<RateVideoInput>;
+
+/** Runtime validator for RatedVideo. */
+export const RatedVideoSchema = z.strictObject({
+  "videoId": z.string(),
+  "rating": z.string(),
+}) satisfies z.ZodType<RatedVideo>;
+
+/** Runtime validator for GetVideoInput. */
+export const GetVideoInputSchema = z.strictObject({
+  "videoId": z.string(),
+}) satisfies z.ZodType<GetVideoInput>;
+
+/** Runtime validator for DeletedVideo. */
+export const DeletedVideoSchema = z.strictObject({
+  "videoId": z.string(),
+}) satisfies z.ZodType<DeletedVideo>;
+
+/** Runtime validator for UpdateVideoInput. */
+export const UpdateVideoInputSchema = z.strictObject({
+  "videoId": z.string(),
+  "title": z.string(),
+  "description": z.string(),
+  "categoryId": z.string(),
+  "privacyStatus": z.string(),
+}) satisfies z.ZodType<UpdateVideoInput>;
+
+/** Runtime validator for UpdatedVideo. */
+export const UpdatedVideoSchema = z.strictObject({
+  "videoId": z.string(),
+  "title": z.string(),
+  "description": z.string(),
+  "categoryId": z.string(),
+  "privacyStatus": z.string(),
+}) satisfies z.ZodType<UpdatedVideo>;
+
+/** Runtime validator for CreatePlaylistInput. */
+export const CreatePlaylistInputSchema = z.strictObject({
+  "title": z.string(),
+  "description": z.string(),
+  "privacyStatus": z.string(),
+}) satisfies z.ZodType<CreatePlaylistInput>;
+
+/** Runtime validator for Playlist. */
+export const PlaylistSchema = z.strictObject({
+  "id": z.string(),
+  "title": z.string(),
+  "description": z.string(),
+  "privacyStatus": z.string(),
+}) satisfies z.ZodType<Playlist>;
+
+/** Runtime validator for PlaylistItemIDInput. */
+export const PlaylistItemIDInputSchema = z.strictObject({
+  "playlistItemId": z.string(),
+}) satisfies z.ZodType<PlaylistItemIDInput>;
+
+/** Runtime validator for PlaylistItem. */
+export const PlaylistItemSchema = z.strictObject({
+  "id": z.string(),
+  "playlistId": z.string(),
+  "videoId": z.string(),
+  "title": z.string(),
+  "position": z.number().int(),
+  "addedAt": GoTimeJSONSchema,
+  "videoPublishedAt": GoTimeJSONSchema.nullable().optional(),
+}) satisfies z.ZodType<PlaylistItem>;
+
+/** Runtime validator for DeletedPlaylistItem. */
+export const DeletedPlaylistItemSchema = z.strictObject({
+  "playlistItemId": z.string(),
+}) satisfies z.ZodType<DeletedPlaylistItem>;
+
+/** Runtime validator for GetPlaylistInput. */
+export const GetPlaylistInputSchema = z.strictObject({
+  "playlistId": z.string(),
+}) satisfies z.ZodType<GetPlaylistInput>;
+
+/** Runtime validator for ListPlaylistsInput. */
+export const ListPlaylistsInputSchema = z.strictObject({
+  "mine": z.boolean().optional(),
+  "channelId": z.string().optional(),
+  "maxResults": z.number().int().optional(),
+  "pageToken": z.string().optional(),
+}) satisfies z.ZodType<ListPlaylistsInput>;
+
+/** Runtime validator for PlaylistsPage. */
+export const PlaylistsPageSchema = z.strictObject({
+  "playlists": z.array(PlaylistSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<PlaylistsPage>;
+
+/** Runtime validator for UpdatePlaylistInput. */
+export const UpdatePlaylistInputSchema = z.strictObject({
+  "playlistId": z.string(),
+  "title": z.string(),
+  "description": z.string(),
+  "privacyStatus": z.string(),
+}) satisfies z.ZodType<UpdatePlaylistInput>;
+
+/** Runtime validator for DeletedPlaylist. */
+export const DeletedPlaylistSchema = z.strictObject({
+  "playlistId": z.string(),
+}) satisfies z.ZodType<DeletedPlaylist>;
 
 /** Runtime validator for SearchVideosInput. */
 export const SearchVideosInputSchema = z.strictObject({
@@ -343,26 +779,6 @@ export const VideoSearchPageSchema = z.strictObject({
   "totalResults": z.number().int(),
 }) satisfies z.ZodType<VideoSearchPage>;
 
-/** Runtime validator for GetVideoInput. */
-export const GetVideoInputSchema = z.strictObject({
-  "videoId": z.string(),
-}) satisfies z.ZodType<GetVideoInput>;
-
-/** Runtime validator for Video. */
-export const VideoSchema = z.strictObject({
-  "id": z.string(),
-  "channelId": z.string(),
-  "channelTitle": z.string(),
-  "title": z.string(),
-  "description": z.string(),
-  "publishedAt": GoTimeJSONSchema,
-  "duration": z.string().optional(),
-  "privacyStatus": z.string(),
-  "viewCount": z.number().int().optional(),
-  "likeCount": z.number().int().optional(),
-  "commentCount": z.number().int().optional(),
-}) satisfies z.ZodType<Video>;
-
 /** Runtime validator for GetChannelInput. */
 export const GetChannelInputSchema = z.strictObject({
   "channelId": z.string().optional(),
@@ -390,17 +806,6 @@ export const ListPlaylistItemsInputSchema = z.strictObject({
   "maxResults": z.number().int().optional(),
   "pageToken": z.string().optional(),
 }) satisfies z.ZodType<ListPlaylistItemsInput>;
-
-/** Runtime validator for PlaylistItem. */
-export const PlaylistItemSchema = z.strictObject({
-  "id": z.string(),
-  "playlistId": z.string(),
-  "videoId": z.string(),
-  "title": z.string(),
-  "position": z.number().int(),
-  "addedAt": GoTimeJSONSchema,
-  "videoPublishedAt": GoTimeJSONSchema.nullable().optional(),
-}) satisfies z.ZodType<PlaylistItem>;
 
 /** Runtime validator for PlaylistItemPage. */
 export const PlaylistItemPageSchema = z.strictObject({

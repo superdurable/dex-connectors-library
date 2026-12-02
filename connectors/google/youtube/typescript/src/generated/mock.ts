@@ -4,11 +4,155 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { SearchVideosInput, VideoSearchResult, VideoSearchPage, GetVideoInput, Video, GetChannelInput, Channel, ListPlaylistItemsInput, PlaylistItem, PlaylistItemPage, AddPlaylistItemInput, AddedPlaylistItem } from './models.js';
-import { SearchVideosInputSchema, VideoSearchResultSchema, VideoSearchPageSchema, GetVideoInputSchema, VideoSchema, GetChannelInputSchema, ChannelSchema, ListPlaylistItemsInputSchema, PlaylistItemSchema, PlaylistItemPageSchema, AddPlaylistItemInputSchema, AddedPlaylistItemSchema } from './models.js';
-import { ProviderID, ConnectorID, SearchVideosDefinition, GetVideoDefinition, GetChannelDefinition, ListPlaylistItemsDefinition, AddPlaylistItemDefinition } from './definitions.js';
+import type { ListChannelsInput, ChannelIdentity, ChannelsPage, UpdateChannelInput, UpdatedChannelDescription, ListVideosInput, Video, VideosPage, ListVideoCategoriesInput, VideoCategory, VideoCategoriesPage, RateVideoInput, RatedVideo, GetVideoInput, DeletedVideo, UpdateVideoInput, UpdatedVideo, CreatePlaylistInput, Playlist, PlaylistItemIDInput, PlaylistItem, DeletedPlaylistItem, GetPlaylistInput, ListPlaylistsInput, PlaylistsPage, UpdatePlaylistInput, DeletedPlaylist, SearchVideosInput, VideoSearchResult, VideoSearchPage, GetChannelInput, Channel, ListPlaylistItemsInput, PlaylistItemPage, AddPlaylistItemInput, AddedPlaylistItem } from './models.js';
+import { parseExactIntegerJSON, ListChannelsInputSchema, ChannelIdentitySchema, ChannelsPageSchema, UpdateChannelInputSchema, UpdatedChannelDescriptionSchema, ListVideosInputSchema, VideoSchema, VideosPageSchema, ListVideoCategoriesInputSchema, VideoCategorySchema, VideoCategoriesPageSchema, RateVideoInputSchema, RatedVideoSchema, GetVideoInputSchema, DeletedVideoSchema, UpdateVideoInputSchema, UpdatedVideoSchema, CreatePlaylistInputSchema, PlaylistSchema, PlaylistItemIDInputSchema, PlaylistItemSchema, DeletedPlaylistItemSchema, GetPlaylistInputSchema, ListPlaylistsInputSchema, PlaylistsPageSchema, UpdatePlaylistInputSchema, DeletedPlaylistSchema, SearchVideosInputSchema, VideoSearchResultSchema, VideoSearchPageSchema, GetChannelInputSchema, ChannelSchema, ListPlaylistItemsInputSchema, PlaylistItemPageSchema, AddPlaylistItemInputSchema, AddedPlaylistItemSchema } from './models.js';
+import { ProviderID, ConnectorID, ListChannelsDefinition, UpdateChannelDefinition, ListVideosDefinition, ListVideoCategoriesDefinition, RateVideoDefinition, DeleteVideoDefinition, UpdateVideoDefinition, CreatePlaylistDefinition, GetPlaylistItemDefinition, DeletePlaylistItemDefinition, GetPlaylistDefinition, ListPlaylistsDefinition, UpdatePlaylistDefinition, DeletePlaylistDefinition, SearchVideosDefinition, GetVideoDefinition, GetChannelDefinition, ListPlaylistItemsDefinition, AddPlaylistItemDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
+/** Go zero value for ListChannelsInput in scripted cases. */
+export const emptyListChannelsInput: ListChannelsInput = ListChannelsInputSchema.parse({
+});
+/** Go zero value for ChannelIdentity in scripted cases. */
+export const emptyChannelIdentity: ChannelIdentity = ChannelIdentitySchema.parse({
+  "id": '',
+  "title": '',
+  "description": '',
+});
+/** Go zero value for ChannelsPage in scripted cases. */
+export const emptyChannelsPage: ChannelsPage = ChannelsPageSchema.parse({
+  "channels": [],
+  "nextPageToken": '',
+});
+/** Go zero value for UpdateChannelInput in scripted cases. */
+export const emptyUpdateChannelInput: UpdateChannelInput = UpdateChannelInputSchema.parse({
+  "channelId": '',
+  "description": '',
+});
+/** Go zero value for UpdatedChannelDescription in scripted cases. */
+export const emptyUpdatedChannelDescription: UpdatedChannelDescription = UpdatedChannelDescriptionSchema.parse({
+  "id": '',
+  "description": '',
+});
+/** Go zero value for ListVideosInput in scripted cases. */
+export const emptyListVideosInput: ListVideosInput = ListVideosInputSchema.parse({
+  "regionCode": '',
+});
+/** Go zero value for Video in scripted cases. */
+export const emptyVideo: Video = VideoSchema.parse({
+  "id": '',
+  "channelId": '',
+  "channelTitle": '',
+  "title": '',
+  "description": '',
+  "publishedAt": '0001-01-01T00:00:00Z',
+  "privacyStatus": '',
+});
+/** Go zero value for VideosPage in scripted cases. */
+export const emptyVideosPage: VideosPage = VideosPageSchema.parse({
+  "videos": [],
+  "nextPageToken": '',
+});
+/** Go zero value for ListVideoCategoriesInput in scripted cases. */
+export const emptyListVideoCategoriesInput: ListVideoCategoriesInput = ListVideoCategoriesInputSchema.parse({
+  "regionCode": '',
+});
+/** Go zero value for VideoCategory in scripted cases. */
+export const emptyVideoCategory: VideoCategory = VideoCategorySchema.parse({
+  "id": '',
+  "title": '',
+  "assignable": false,
+});
+/** Go zero value for VideoCategoriesPage in scripted cases. */
+export const emptyVideoCategoriesPage: VideoCategoriesPage = VideoCategoriesPageSchema.parse({
+  "categories": [],
+});
+/** Go zero value for RateVideoInput in scripted cases. */
+export const emptyRateVideoInput: RateVideoInput = RateVideoInputSchema.parse({
+  "videoId": '',
+  "rating": '',
+});
+/** Go zero value for RatedVideo in scripted cases. */
+export const emptyRatedVideo: RatedVideo = RatedVideoSchema.parse({
+  "videoId": '',
+  "rating": '',
+});
+/** Go zero value for GetVideoInput in scripted cases. */
+export const emptyGetVideoInput: GetVideoInput = GetVideoInputSchema.parse({
+  "videoId": '',
+});
+/** Go zero value for DeletedVideo in scripted cases. */
+export const emptyDeletedVideo: DeletedVideo = DeletedVideoSchema.parse({
+  "videoId": '',
+});
+/** Go zero value for UpdateVideoInput in scripted cases. */
+export const emptyUpdateVideoInput: UpdateVideoInput = UpdateVideoInputSchema.parse({
+  "videoId": '',
+  "title": '',
+  "description": '',
+  "categoryId": '',
+  "privacyStatus": '',
+});
+/** Go zero value for UpdatedVideo in scripted cases. */
+export const emptyUpdatedVideo: UpdatedVideo = UpdatedVideoSchema.parse({
+  "videoId": '',
+  "title": '',
+  "description": '',
+  "categoryId": '',
+  "privacyStatus": '',
+});
+/** Go zero value for CreatePlaylistInput in scripted cases. */
+export const emptyCreatePlaylistInput: CreatePlaylistInput = CreatePlaylistInputSchema.parse({
+  "title": '',
+  "description": '',
+  "privacyStatus": '',
+});
+/** Go zero value for Playlist in scripted cases. */
+export const emptyPlaylist: Playlist = PlaylistSchema.parse({
+  "id": '',
+  "title": '',
+  "description": '',
+  "privacyStatus": '',
+});
+/** Go zero value for PlaylistItemIDInput in scripted cases. */
+export const emptyPlaylistItemIDInput: PlaylistItemIDInput = PlaylistItemIDInputSchema.parse({
+  "playlistItemId": '',
+});
+/** Go zero value for PlaylistItem in scripted cases. */
+export const emptyPlaylistItem: PlaylistItem = PlaylistItemSchema.parse({
+  "id": '',
+  "playlistId": '',
+  "videoId": '',
+  "title": '',
+  "position": 0,
+  "addedAt": '0001-01-01T00:00:00Z',
+});
+/** Go zero value for DeletedPlaylistItem in scripted cases. */
+export const emptyDeletedPlaylistItem: DeletedPlaylistItem = DeletedPlaylistItemSchema.parse({
+  "playlistItemId": '',
+});
+/** Go zero value for GetPlaylistInput in scripted cases. */
+export const emptyGetPlaylistInput: GetPlaylistInput = GetPlaylistInputSchema.parse({
+  "playlistId": '',
+});
+/** Go zero value for ListPlaylistsInput in scripted cases. */
+export const emptyListPlaylistsInput: ListPlaylistsInput = ListPlaylistsInputSchema.parse({
+});
+/** Go zero value for PlaylistsPage in scripted cases. */
+export const emptyPlaylistsPage: PlaylistsPage = PlaylistsPageSchema.parse({
+  "playlists": [],
+  "nextPageToken": '',
+});
+/** Go zero value for UpdatePlaylistInput in scripted cases. */
+export const emptyUpdatePlaylistInput: UpdatePlaylistInput = UpdatePlaylistInputSchema.parse({
+  "playlistId": '',
+  "title": '',
+  "description": '',
+  "privacyStatus": '',
+});
+/** Go zero value for DeletedPlaylist in scripted cases. */
+export const emptyDeletedPlaylist: DeletedPlaylist = DeletedPlaylistSchema.parse({
+  "playlistId": '',
+});
 /** Go zero value for SearchVideosInput in scripted cases. */
 export const emptySearchVideosInput: SearchVideosInput = SearchVideosInputSchema.parse({
 });
@@ -26,20 +170,6 @@ export const emptyVideoSearchPage: VideoSearchPage = VideoSearchPageSchema.parse
   "results": [],
   "totalResults": 0,
 });
-/** Go zero value for GetVideoInput in scripted cases. */
-export const emptyGetVideoInput: GetVideoInput = GetVideoInputSchema.parse({
-  "videoId": '',
-});
-/** Go zero value for Video in scripted cases. */
-export const emptyVideo: Video = VideoSchema.parse({
-  "id": '',
-  "channelId": '',
-  "channelTitle": '',
-  "title": '',
-  "description": '',
-  "publishedAt": '0001-01-01T00:00:00Z',
-  "privacyStatus": '',
-});
 /** Go zero value for GetChannelInput in scripted cases. */
 export const emptyGetChannelInput: GetChannelInput = GetChannelInputSchema.parse({
 });
@@ -54,15 +184,6 @@ export const emptyChannel: Channel = ChannelSchema.parse({
 /** Go zero value for ListPlaylistItemsInput in scripted cases. */
 export const emptyListPlaylistItemsInput: ListPlaylistItemsInput = ListPlaylistItemsInputSchema.parse({
   "playlistId": '',
-});
-/** Go zero value for PlaylistItem in scripted cases. */
-export const emptyPlaylistItem: PlaylistItem = PlaylistItemSchema.parse({
-  "id": '',
-  "playlistId": '',
-  "videoId": '',
-  "title": '',
-  "position": 0,
-  "addedAt": '0001-01-01T00:00:00Z',
 });
 /** Go zero value for PlaylistItemPage in scripted cases. */
 export const emptyPlaylistItemPage: PlaylistItemPage = PlaylistItemPageSchema.parse({
@@ -79,6 +200,312 @@ export const emptyAddedPlaylistItem: AddedPlaylistItem = AddedPlaylistItemSchema
   "item": emptyPlaylistItem,
   "wasAlreadyPresent": false,
 });
+
+/** Script the listed branch. */
+export function listChannelsListed(value: ChannelsPage, failure?: Failure): Case<ChannelsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listChannelsNotFound(value: ChannelsPage, failure?: Failure): Case<ChannelsPage> { return branchCase("notFound", value, failure); }
+/** Script the quotaExhausted branch. */
+export function listChannelsQuotaExhausted(value: ChannelsPage, failure?: Failure): Case<ChannelsPage> { return branchCase("quotaExhausted", value, failure); }
+/** Script the providerRejected branch. */
+export function listChannelsProviderRejected(value: ChannelsPage, failure?: Failure): Case<ChannelsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listChannelsInvalidResponse(value: ChannelsPage, failure?: Failure): Case<ChannelsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listChannelsDefect(value: ChannelsPage, failure?: Failure): Case<ChannelsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listChannels. */
+export function listChannelsRetry(failure: Failure, retryAfterMs = 0): Case<ChannelsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listChannels. */
+export function listChannelsListedDefault(): Case<ChannelsPage> {
+  const value = ChannelsPageSchema.parse(parseExactIntegerJSON("{\"channels\":[{\"description\":\"Compiler tutorials\",\"id\":\"UC1234567890123456789012\",\"title\":\"Compiler Lab\"}],\"nextPageToken\":\"\"}"));
+  return branchCase("listed", value);
+}
+/** Default listChannels scenario. */
+export function listChannelsDefault(): Case<ChannelsPage> { return listChannelsListedDefault(); }
+
+/** Script the updated branch. */
+export function updateChannelUpdated(value: UpdatedChannelDescription, failure?: Failure): Case<UpdatedChannelDescription> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateChannelNotFound(value: UpdatedChannelDescription, failure?: Failure): Case<UpdatedChannelDescription> { return branchCase("notFound", value, failure); }
+/** Script the quotaExhausted branch. */
+export function updateChannelQuotaExhausted(value: UpdatedChannelDescription, failure?: Failure): Case<UpdatedChannelDescription> { return branchCase("quotaExhausted", value, failure); }
+/** Script the providerRejected branch. */
+export function updateChannelProviderRejected(value: UpdatedChannelDescription, failure?: Failure): Case<UpdatedChannelDescription> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateChannelInvalidResponse(value: UpdatedChannelDescription, failure?: Failure): Case<UpdatedChannelDescription> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateChannelDefect(value: UpdatedChannelDescription, failure?: Failure): Case<UpdatedChannelDescription> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateChannel. */
+export function updateChannelRetry(failure: Failure, retryAfterMs = 0): Case<UpdatedChannelDescription> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateChannel. */
+export function updateChannelUpdatedDefault(): Case<UpdatedChannelDescription> {
+  const value = UpdatedChannelDescriptionSchema.parse(parseExactIntegerJSON("{\"description\":\"Updated compiler tutorials\",\"id\":\"UC1234567890123456789012\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateChannel scenario. */
+export function updateChannelDefault(): Case<UpdatedChannelDescription> { return updateChannelUpdatedDefault(); }
+
+/** Script the listed branch. */
+export function listVideosListed(value: VideosPage, failure?: Failure): Case<VideosPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listVideosNotFound(value: VideosPage, failure?: Failure): Case<VideosPage> { return branchCase("notFound", value, failure); }
+/** Script the quotaExhausted branch. */
+export function listVideosQuotaExhausted(value: VideosPage, failure?: Failure): Case<VideosPage> { return branchCase("quotaExhausted", value, failure); }
+/** Script the providerRejected branch. */
+export function listVideosProviderRejected(value: VideosPage, failure?: Failure): Case<VideosPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listVideosInvalidResponse(value: VideosPage, failure?: Failure): Case<VideosPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listVideosDefect(value: VideosPage, failure?: Failure): Case<VideosPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listVideos. */
+export function listVideosRetry(failure: Failure, retryAfterMs = 0): Case<VideosPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listVideos. */
+export function listVideosListedDefault(): Case<VideosPage> {
+  const value = VideosPageSchema.parse(parseExactIntegerJSON("{\"nextPageToken\":\"\",\"videos\":[{\"channelId\":\"UC1234567890123456789012\",\"channelTitle\":\"Compiler Lab\",\"description\":\"A short compiler tour\",\"id\":\"AbCdEfGhI12\",\"privacyStatus\":\"public\",\"publishedAt\":\"2026-10-20T10:00:00Z\",\"title\":\"Compiler release walkthrough\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listVideos scenario. */
+export function listVideosDefault(): Case<VideosPage> { return listVideosListedDefault(); }
+
+/** Script the listed branch. */
+export function listVideoCategoriesListed(value: VideoCategoriesPage, failure?: Failure): Case<VideoCategoriesPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listVideoCategoriesNotFound(value: VideoCategoriesPage, failure?: Failure): Case<VideoCategoriesPage> { return branchCase("notFound", value, failure); }
+/** Script the quotaExhausted branch. */
+export function listVideoCategoriesQuotaExhausted(value: VideoCategoriesPage, failure?: Failure): Case<VideoCategoriesPage> { return branchCase("quotaExhausted", value, failure); }
+/** Script the providerRejected branch. */
+export function listVideoCategoriesProviderRejected(value: VideoCategoriesPage, failure?: Failure): Case<VideoCategoriesPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listVideoCategoriesInvalidResponse(value: VideoCategoriesPage, failure?: Failure): Case<VideoCategoriesPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listVideoCategoriesDefect(value: VideoCategoriesPage, failure?: Failure): Case<VideoCategoriesPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listVideoCategories. */
+export function listVideoCategoriesRetry(failure: Failure, retryAfterMs = 0): Case<VideoCategoriesPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listVideoCategories. */
+export function listVideoCategoriesListedDefault(): Case<VideoCategoriesPage> {
+  const value = VideoCategoriesPageSchema.parse(parseExactIntegerJSON("{\"categories\":[{\"assignable\":true,\"id\":\"27\",\"title\":\"Education\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listVideoCategories scenario. */
+export function listVideoCategoriesDefault(): Case<VideoCategoriesPage> { return listVideoCategoriesListedDefault(); }
+
+/** Script the rated branch. */
+export function rateVideoRated(value: RatedVideo, failure?: Failure): Case<RatedVideo> { return branchCase("rated", value, failure); }
+/** Script the notFound branch. */
+export function rateVideoNotFound(value: RatedVideo, failure?: Failure): Case<RatedVideo> { return branchCase("notFound", value, failure); }
+/** Script the quotaExhausted branch. */
+export function rateVideoQuotaExhausted(value: RatedVideo, failure?: Failure): Case<RatedVideo> { return branchCase("quotaExhausted", value, failure); }
+/** Script the providerRejected branch. */
+export function rateVideoProviderRejected(value: RatedVideo, failure?: Failure): Case<RatedVideo> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function rateVideoInvalidResponse(value: RatedVideo, failure?: Failure): Case<RatedVideo> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function rateVideoDefect(value: RatedVideo, failure?: Failure): Case<RatedVideo> { return branchCase("defect", value, failure); }
+/** Script a safe retry of rateVideo. */
+export function rateVideoRetry(failure: Failure, retryAfterMs = 0): Case<RatedVideo> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario ratedDefault for rateVideo. */
+export function rateVideoRatedDefault(): Case<RatedVideo> {
+  const value = RatedVideoSchema.parse(parseExactIntegerJSON("{\"rating\":\"like\",\"videoId\":\"AbCdEfGhI12\"}"));
+  return branchCase("rated", value);
+}
+/** Default rateVideo scenario. */
+export function rateVideoDefault(): Case<RatedVideo> { return rateVideoRatedDefault(); }
+
+/** Script the deleted branch. */
+export function deleteVideoDeleted(value: DeletedVideo, failure?: Failure): Case<DeletedVideo> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteVideoNotFound(value: DeletedVideo, failure?: Failure): Case<DeletedVideo> { return branchCase("notFound", value, failure); }
+/** Script the quotaExhausted branch. */
+export function deleteVideoQuotaExhausted(value: DeletedVideo, failure?: Failure): Case<DeletedVideo> { return branchCase("quotaExhausted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteVideoProviderRejected(value: DeletedVideo, failure?: Failure): Case<DeletedVideo> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deleteVideoInvalidResponse(value: DeletedVideo, failure?: Failure): Case<DeletedVideo> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deleteVideoDefect(value: DeletedVideo, failure?: Failure): Case<DeletedVideo> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteVideo. */
+export function deleteVideoRetry(failure: Failure, retryAfterMs = 0): Case<DeletedVideo> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteVideo. */
+export function deleteVideoDeletedDefault(): Case<DeletedVideo> {
+  const value = DeletedVideoSchema.parse(parseExactIntegerJSON("{\"videoId\":\"AbCdEfGhI12\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deleteVideo scenario. */
+export function deleteVideoDefault(): Case<DeletedVideo> { return deleteVideoDeletedDefault(); }
+
+/** Script the updated branch. */
+export function updateVideoUpdated(value: UpdatedVideo, failure?: Failure): Case<UpdatedVideo> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateVideoNotFound(value: UpdatedVideo, failure?: Failure): Case<UpdatedVideo> { return branchCase("notFound", value, failure); }
+/** Script the quotaExhausted branch. */
+export function updateVideoQuotaExhausted(value: UpdatedVideo, failure?: Failure): Case<UpdatedVideo> { return branchCase("quotaExhausted", value, failure); }
+/** Script the providerRejected branch. */
+export function updateVideoProviderRejected(value: UpdatedVideo, failure?: Failure): Case<UpdatedVideo> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updateVideoInvalidResponse(value: UpdatedVideo, failure?: Failure): Case<UpdatedVideo> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updateVideoDefect(value: UpdatedVideo, failure?: Failure): Case<UpdatedVideo> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateVideo. */
+export function updateVideoRetry(failure: Failure, retryAfterMs = 0): Case<UpdatedVideo> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updateVideo. */
+export function updateVideoUpdatedDefault(): Case<UpdatedVideo> {
+  const value = UpdatedVideoSchema.parse(parseExactIntegerJSON("{\"categoryId\":\"27\",\"description\":\"A short compiler tour\",\"privacyStatus\":\"public\",\"title\":\"Updated walkthrough\",\"videoId\":\"AbCdEfGhI12\"}"));
+  return branchCase("updated", value);
+}
+/** Default updateVideo scenario. */
+export function updateVideoDefault(): Case<UpdatedVideo> { return updateVideoUpdatedDefault(); }
+
+/** Script the created branch. */
+export function createPlaylistCreated(value: Playlist, failure?: Failure): Case<Playlist> { return branchCase("created", value, failure); }
+/** Script the quotaExhausted branch. */
+export function createPlaylistQuotaExhausted(value: Playlist, failure?: Failure): Case<Playlist> { return branchCase("quotaExhausted", value, failure); }
+/** Script the providerRejected branch. */
+export function createPlaylistProviderRejected(value: Playlist, failure?: Failure): Case<Playlist> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createPlaylistDefect(value: Playlist, failure?: Failure): Case<Playlist> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createPlaylist. */
+export function createPlaylistRetry(failure: Failure, retryAfterMs = 0): Case<Playlist> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createPlaylist attempt. */
+export function createPlaylistUncertain(value: Playlist, failure: Failure): Case<Playlist> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createPlaylist. */
+export function createPlaylistCreatedDefault(): Case<Playlist> {
+  const value = PlaylistSchema.parse(parseExactIntegerJSON("{\"description\":\"Curated videos\",\"id\":\"PLcurated123\",\"privacyStatus\":\"private\",\"title\":\"Compiler picks\"}"));
+  return branchCase("created", value);
+}
+/** Default createPlaylist scenario. */
+export function createPlaylistDefault(): Case<Playlist> { return createPlaylistCreatedDefault(); }
+
+/** Script the found branch. */
+export function getPlaylistItemFound(value: PlaylistItem, failure?: Failure): Case<PlaylistItem> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getPlaylistItemNotFound(value: PlaylistItem, failure?: Failure): Case<PlaylistItem> { return branchCase("notFound", value, failure); }
+/** Script the quotaExhausted branch. */
+export function getPlaylistItemQuotaExhausted(value: PlaylistItem, failure?: Failure): Case<PlaylistItem> { return branchCase("quotaExhausted", value, failure); }
+/** Script the providerRejected branch. */
+export function getPlaylistItemProviderRejected(value: PlaylistItem, failure?: Failure): Case<PlaylistItem> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getPlaylistItemInvalidResponse(value: PlaylistItem, failure?: Failure): Case<PlaylistItem> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getPlaylistItemDefect(value: PlaylistItem, failure?: Failure): Case<PlaylistItem> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getPlaylistItem. */
+export function getPlaylistItemRetry(failure: Failure, retryAfterMs = 0): Case<PlaylistItem> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getPlaylistItem. */
+export function getPlaylistItemFoundDefault(): Case<PlaylistItem> {
+  const value = PlaylistItemSchema.parse(parseExactIntegerJSON("{\"addedAt\":\"2026-10-26T10:00:00Z\",\"id\":\"PLITEM001\",\"playlistId\":\"PLcurated123\",\"position\":0,\"title\":\"Compiler release walkthrough\",\"videoId\":\"AbCdEfGhI12\",\"videoPublishedAt\":\"2026-10-20T10:00:00Z\"}"));
+  return branchCase("found", value);
+}
+/** Default getPlaylistItem scenario. */
+export function getPlaylistItemDefault(): Case<PlaylistItem> { return getPlaylistItemFoundDefault(); }
+
+/** Script the deleted branch. */
+export function deletePlaylistItemDeleted(value: DeletedPlaylistItem, failure?: Failure): Case<DeletedPlaylistItem> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deletePlaylistItemNotFound(value: DeletedPlaylistItem, failure?: Failure): Case<DeletedPlaylistItem> { return branchCase("notFound", value, failure); }
+/** Script the quotaExhausted branch. */
+export function deletePlaylistItemQuotaExhausted(value: DeletedPlaylistItem, failure?: Failure): Case<DeletedPlaylistItem> { return branchCase("quotaExhausted", value, failure); }
+/** Script the providerRejected branch. */
+export function deletePlaylistItemProviderRejected(value: DeletedPlaylistItem, failure?: Failure): Case<DeletedPlaylistItem> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deletePlaylistItemInvalidResponse(value: DeletedPlaylistItem, failure?: Failure): Case<DeletedPlaylistItem> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deletePlaylistItemDefect(value: DeletedPlaylistItem, failure?: Failure): Case<DeletedPlaylistItem> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deletePlaylistItem. */
+export function deletePlaylistItemRetry(failure: Failure, retryAfterMs = 0): Case<DeletedPlaylistItem> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deletePlaylistItem. */
+export function deletePlaylistItemDeletedDefault(): Case<DeletedPlaylistItem> {
+  const value = DeletedPlaylistItemSchema.parse(parseExactIntegerJSON("{\"playlistItemId\":\"PLITEM001\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deletePlaylistItem scenario. */
+export function deletePlaylistItemDefault(): Case<DeletedPlaylistItem> { return deletePlaylistItemDeletedDefault(); }
+
+/** Script the found branch. */
+export function getPlaylistFound(value: Playlist, failure?: Failure): Case<Playlist> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getPlaylistNotFound(value: Playlist, failure?: Failure): Case<Playlist> { return branchCase("notFound", value, failure); }
+/** Script the quotaExhausted branch. */
+export function getPlaylistQuotaExhausted(value: Playlist, failure?: Failure): Case<Playlist> { return branchCase("quotaExhausted", value, failure); }
+/** Script the providerRejected branch. */
+export function getPlaylistProviderRejected(value: Playlist, failure?: Failure): Case<Playlist> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getPlaylistInvalidResponse(value: Playlist, failure?: Failure): Case<Playlist> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getPlaylistDefect(value: Playlist, failure?: Failure): Case<Playlist> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getPlaylist. */
+export function getPlaylistRetry(failure: Failure, retryAfterMs = 0): Case<Playlist> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getPlaylist. */
+export function getPlaylistFoundDefault(): Case<Playlist> {
+  const value = PlaylistSchema.parse(parseExactIntegerJSON("{\"description\":\"Curated videos\",\"id\":\"PLcurated123\",\"privacyStatus\":\"private\",\"title\":\"Compiler picks\"}"));
+  return branchCase("found", value);
+}
+/** Default getPlaylist scenario. */
+export function getPlaylistDefault(): Case<Playlist> { return getPlaylistFoundDefault(); }
+
+/** Script the listed branch. */
+export function listPlaylistsListed(value: PlaylistsPage, failure?: Failure): Case<PlaylistsPage> { return branchCase("listed", value, failure); }
+/** Script the notFound branch. */
+export function listPlaylistsNotFound(value: PlaylistsPage, failure?: Failure): Case<PlaylistsPage> { return branchCase("notFound", value, failure); }
+/** Script the quotaExhausted branch. */
+export function listPlaylistsQuotaExhausted(value: PlaylistsPage, failure?: Failure): Case<PlaylistsPage> { return branchCase("quotaExhausted", value, failure); }
+/** Script the providerRejected branch. */
+export function listPlaylistsProviderRejected(value: PlaylistsPage, failure?: Failure): Case<PlaylistsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listPlaylistsInvalidResponse(value: PlaylistsPage, failure?: Failure): Case<PlaylistsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listPlaylistsDefect(value: PlaylistsPage, failure?: Failure): Case<PlaylistsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listPlaylists. */
+export function listPlaylistsRetry(failure: Failure, retryAfterMs = 0): Case<PlaylistsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listPlaylists. */
+export function listPlaylistsListedDefault(): Case<PlaylistsPage> {
+  const value = PlaylistsPageSchema.parse(parseExactIntegerJSON("{\"nextPageToken\":\"\",\"playlists\":[{\"description\":\"Curated videos\",\"id\":\"PLcurated123\",\"privacyStatus\":\"private\",\"title\":\"Compiler picks\"}]}"));
+  return branchCase("listed", value);
+}
+/** Default listPlaylists scenario. */
+export function listPlaylistsDefault(): Case<PlaylistsPage> { return listPlaylistsListedDefault(); }
+
+/** Script the updated branch. */
+export function updatePlaylistUpdated(value: Playlist, failure?: Failure): Case<Playlist> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updatePlaylistNotFound(value: Playlist, failure?: Failure): Case<Playlist> { return branchCase("notFound", value, failure); }
+/** Script the quotaExhausted branch. */
+export function updatePlaylistQuotaExhausted(value: Playlist, failure?: Failure): Case<Playlist> { return branchCase("quotaExhausted", value, failure); }
+/** Script the providerRejected branch. */
+export function updatePlaylistProviderRejected(value: Playlist, failure?: Failure): Case<Playlist> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function updatePlaylistInvalidResponse(value: Playlist, failure?: Failure): Case<Playlist> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function updatePlaylistDefect(value: Playlist, failure?: Failure): Case<Playlist> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updatePlaylist. */
+export function updatePlaylistRetry(failure: Failure, retryAfterMs = 0): Case<Playlist> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario updatedDefault for updatePlaylist. */
+export function updatePlaylistUpdatedDefault(): Case<Playlist> {
+  const value = PlaylistSchema.parse(parseExactIntegerJSON("{\"description\":\"Curated videos\",\"id\":\"PLcurated123\",\"privacyStatus\":\"private\",\"title\":\"Updated picks\"}"));
+  return branchCase("updated", value);
+}
+/** Default updatePlaylist scenario. */
+export function updatePlaylistDefault(): Case<Playlist> { return updatePlaylistUpdatedDefault(); }
+
+/** Script the deleted branch. */
+export function deletePlaylistDeleted(value: DeletedPlaylist, failure?: Failure): Case<DeletedPlaylist> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deletePlaylistNotFound(value: DeletedPlaylist, failure?: Failure): Case<DeletedPlaylist> { return branchCase("notFound", value, failure); }
+/** Script the quotaExhausted branch. */
+export function deletePlaylistQuotaExhausted(value: DeletedPlaylist, failure?: Failure): Case<DeletedPlaylist> { return branchCase("quotaExhausted", value, failure); }
+/** Script the providerRejected branch. */
+export function deletePlaylistProviderRejected(value: DeletedPlaylist, failure?: Failure): Case<DeletedPlaylist> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function deletePlaylistInvalidResponse(value: DeletedPlaylist, failure?: Failure): Case<DeletedPlaylist> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function deletePlaylistDefect(value: DeletedPlaylist, failure?: Failure): Case<DeletedPlaylist> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deletePlaylist. */
+export function deletePlaylistRetry(failure: Failure, retryAfterMs = 0): Case<DeletedPlaylist> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deletePlaylist. */
+export function deletePlaylistDeletedDefault(): Case<DeletedPlaylist> {
+  const value = DeletedPlaylistSchema.parse(parseExactIntegerJSON("{\"playlistId\":\"PLcurated123\"}"));
+  return branchCase("deleted", value);
+}
+/** Default deletePlaylist scenario. */
+export function deletePlaylistDefault(): Case<DeletedPlaylist> { return deletePlaylistDeletedDefault(); }
 
 /** Script the searched branch. */
 export function searchVideosSearched(value: VideoSearchPage, failure?: Failure): Case<VideoSearchPage> { return branchCase("searched", value, failure); }
@@ -126,7 +553,7 @@ export function getVideoDefect(value: Video, failure?: Failure): Case<Video> { r
 export function getVideoRetry(failure: Failure, retryAfterMs = 0): Case<Video> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario compilerVideo for getVideo. */
 export function getVideoCompilerVideo(): Case<Video> {
-  const value = VideoSchema.parse({"channelId":"UC1234567890123456789012","channelTitle":"Compiler Lab","description":"A short compiler tour","duration":"PT4M13S","id":"AbCdEfGhI12","privacyStatus":"public","publishedAt":"2026-10-20T10:00:00Z","title":"Compiler release walkthrough","viewCount":1200});
+  const value = VideoSchema.parse(parseExactIntegerJSON("{\"channelId\":\"UC1234567890123456789012\",\"channelTitle\":\"Compiler Lab\",\"description\":\"A short compiler tour\",\"duration\":\"PT4M13S\",\"id\":\"AbCdEfGhI12\",\"privacyStatus\":\"public\",\"publishedAt\":\"2026-10-20T10:00:00Z\",\"title\":\"Compiler release walkthrough\",\"viewCount\":1200}"));
   return branchCase("found", value);
 }
 /** Default getVideo scenario. */
@@ -163,7 +590,7 @@ export function getChannelDefect(value: Channel, failure?: Failure): Case<Channe
 export function getChannelRetry(failure: Failure, retryAfterMs = 0): Case<Channel> { return retryCase(failure, retryAfterMs); }
 /** Manifest scenario compilerChannel for getChannel. */
 export function getChannelCompilerChannel(): Case<Channel> {
-  const value = ChannelSchema.parse({"customUrl":"@CompilerLab","description":"Compiler tutorials","id":"UC1234567890123456789012","publishedAt":"2020-01-01T00:00:00Z","title":"Compiler Lab","uploadsPlaylistId":"UU1234567890123456789012","videoCount":42});
+  const value = ChannelSchema.parse(parseExactIntegerJSON("{\"customUrl\":\"@CompilerLab\",\"description\":\"Compiler tutorials\",\"id\":\"UC1234567890123456789012\",\"publishedAt\":\"2020-01-01T00:00:00Z\",\"title\":\"Compiler Lab\",\"uploadsPlaylistId\":\"UU1234567890123456789012\",\"videoCount\":42}"));
   return branchCase("found", value);
 }
 /** Default getChannel scenario. */
@@ -239,7 +666,7 @@ export function addPlaylistItemRetry(failure: Failure, retryAfterMs = 0): Case<A
 export function addPlaylistItemUncertain(value: AddedPlaylistItem, failure: Failure): Case<AddedPlaylistItem> { return uncertainCase(value, failure); }
 /** Manifest scenario compilerVideoAdded for addPlaylistItem. */
 export function addPlaylistItemCompilerVideoAdded(): Case<AddedPlaylistItem> {
-  const value = AddedPlaylistItemSchema.parse({"item":{"addedAt":"2026-10-26T10:00:00Z","id":"PLITEM001","playlistId":"PLcurated123","position":0,"title":"Compiler release walkthrough","videoId":"AbCdEfGhI12","videoPublishedAt":"2026-10-20T10:00:00Z"},"wasAlreadyPresent":false});
+  const value = AddedPlaylistItemSchema.parse(parseExactIntegerJSON("{\"item\":{\"addedAt\":\"2026-10-26T10:00:00Z\",\"id\":\"PLITEM001\",\"playlistId\":\"PLcurated123\",\"position\":0,\"title\":\"Compiler release walkthrough\",\"videoId\":\"AbCdEfGhI12\",\"videoPublishedAt\":\"2026-10-20T10:00:00Z\"},\"wasAlreadyPresent\":false}"));
   return branchCase("added", value);
 }
 /** Default addPlaylistItem scenario. */
@@ -267,6 +694,20 @@ export function addPlaylistItemInsertOutcomeUnknown(): Case<AddedPlaylistItem> {
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listChannels: MockQuery<ListChannelsInput, ChannelsPage>;
+  readonly #updateChannel: MockMutation<UpdateChannelInput, UpdatedChannelDescription>;
+  readonly #listVideos: MockQuery<ListVideosInput, VideosPage>;
+  readonly #listVideoCategories: MockQuery<ListVideoCategoriesInput, VideoCategoriesPage>;
+  readonly #rateVideo: MockMutation<RateVideoInput, RatedVideo>;
+  readonly #deleteVideo: MockMutation<GetVideoInput, DeletedVideo>;
+  readonly #updateVideo: MockMutation<UpdateVideoInput, UpdatedVideo>;
+  readonly #createPlaylist: MockMutation<CreatePlaylistInput, Playlist>;
+  readonly #getPlaylistItem: MockQuery<PlaylistItemIDInput, PlaylistItem>;
+  readonly #deletePlaylistItem: MockMutation<PlaylistItemIDInput, DeletedPlaylistItem>;
+  readonly #getPlaylist: MockQuery<GetPlaylistInput, Playlist>;
+  readonly #listPlaylists: MockQuery<ListPlaylistsInput, PlaylistsPage>;
+  readonly #updatePlaylist: MockMutation<UpdatePlaylistInput, Playlist>;
+  readonly #deletePlaylist: MockMutation<GetPlaylistInput, DeletedPlaylist>;
   readonly #searchVideos: MockQuery<SearchVideosInput, VideoSearchPage>;
   readonly #getVideo: MockQuery<GetVideoInput, Video>;
   readonly #getChannel: MockQuery<GetChannelInput, Channel>;
@@ -275,6 +716,20 @@ export class GeneratedMock implements Operations {
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listChannels = newQuery<ListChannelsInput, ChannelsPage>(ListChannelsDefinition).default(listChannelsDefault());
+    this.#updateChannel = newMutation<UpdateChannelInput, UpdatedChannelDescription>(UpdateChannelDefinition).default(updateChannelDefault());
+    this.#listVideos = newQuery<ListVideosInput, VideosPage>(ListVideosDefinition).default(listVideosDefault());
+    this.#listVideoCategories = newQuery<ListVideoCategoriesInput, VideoCategoriesPage>(ListVideoCategoriesDefinition).default(listVideoCategoriesDefault());
+    this.#rateVideo = newMutation<RateVideoInput, RatedVideo>(RateVideoDefinition).default(rateVideoDefault());
+    this.#deleteVideo = newMutation<GetVideoInput, DeletedVideo>(DeleteVideoDefinition).default(deleteVideoDefault());
+    this.#updateVideo = newMutation<UpdateVideoInput, UpdatedVideo>(UpdateVideoDefinition).default(updateVideoDefault());
+    this.#createPlaylist = newMutation<CreatePlaylistInput, Playlist>(CreatePlaylistDefinition).default(createPlaylistDefault());
+    this.#getPlaylistItem = newQuery<PlaylistItemIDInput, PlaylistItem>(GetPlaylistItemDefinition).default(getPlaylistItemDefault());
+    this.#deletePlaylistItem = newMutation<PlaylistItemIDInput, DeletedPlaylistItem>(DeletePlaylistItemDefinition).default(deletePlaylistItemDefault());
+    this.#getPlaylist = newQuery<GetPlaylistInput, Playlist>(GetPlaylistDefinition).default(getPlaylistDefault());
+    this.#listPlaylists = newQuery<ListPlaylistsInput, PlaylistsPage>(ListPlaylistsDefinition).default(listPlaylistsDefault());
+    this.#updatePlaylist = newMutation<UpdatePlaylistInput, Playlist>(UpdatePlaylistDefinition).default(updatePlaylistDefault());
+    this.#deletePlaylist = newMutation<GetPlaylistInput, DeletedPlaylist>(DeletePlaylistDefinition).default(deletePlaylistDefault());
     this.#searchVideos = newQuery<SearchVideosInput, VideoSearchPage>(SearchVideosDefinition).default(searchVideosDefault());
     this.#getVideo = newQuery<GetVideoInput, Video>(GetVideoDefinition).default(getVideoDefault());
     this.#getChannel = newQuery<GetChannelInput, Channel>(GetChannelDefinition).default(getChannelDefault());
@@ -284,12 +739,40 @@ export class GeneratedMock implements Operations {
   }
 
   connection(): Connection { return this.#connection; }
+  listChannels(): MockQuery<ListChannelsInput, ChannelsPage> { return this.#listChannels; }
+  updateChannel(): MockMutation<UpdateChannelInput, UpdatedChannelDescription> { return this.#updateChannel; }
+  listVideos(): MockQuery<ListVideosInput, VideosPage> { return this.#listVideos; }
+  listVideoCategories(): MockQuery<ListVideoCategoriesInput, VideoCategoriesPage> { return this.#listVideoCategories; }
+  rateVideo(): MockMutation<RateVideoInput, RatedVideo> { return this.#rateVideo; }
+  deleteVideo(): MockMutation<GetVideoInput, DeletedVideo> { return this.#deleteVideo; }
+  updateVideo(): MockMutation<UpdateVideoInput, UpdatedVideo> { return this.#updateVideo; }
+  createPlaylist(): MockMutation<CreatePlaylistInput, Playlist> { return this.#createPlaylist; }
+  getPlaylistItem(): MockQuery<PlaylistItemIDInput, PlaylistItem> { return this.#getPlaylistItem; }
+  deletePlaylistItem(): MockMutation<PlaylistItemIDInput, DeletedPlaylistItem> { return this.#deletePlaylistItem; }
+  getPlaylist(): MockQuery<GetPlaylistInput, Playlist> { return this.#getPlaylist; }
+  listPlaylists(): MockQuery<ListPlaylistsInput, PlaylistsPage> { return this.#listPlaylists; }
+  updatePlaylist(): MockMutation<UpdatePlaylistInput, Playlist> { return this.#updatePlaylist; }
+  deletePlaylist(): MockMutation<GetPlaylistInput, DeletedPlaylist> { return this.#deletePlaylist; }
   searchVideos(): MockQuery<SearchVideosInput, VideoSearchPage> { return this.#searchVideos; }
   getVideo(): MockQuery<GetVideoInput, Video> { return this.#getVideo; }
   getChannel(): MockQuery<GetChannelInput, Channel> { return this.#getChannel; }
   listPlaylistItems(): MockQuery<ListPlaylistItemsInput, PlaylistItemPage> { return this.#listPlaylistItems; }
   addPlaylistItem(): MockMutation<AddPlaylistItemInput, AddedPlaylistItem> { return this.#addPlaylistItem; }
   assertNoFailures(): void {
+    this.#listChannels.assertNoFailures();
+    this.#updateChannel.assertNoFailures();
+    this.#listVideos.assertNoFailures();
+    this.#listVideoCategories.assertNoFailures();
+    this.#rateVideo.assertNoFailures();
+    this.#deleteVideo.assertNoFailures();
+    this.#updateVideo.assertNoFailures();
+    this.#createPlaylist.assertNoFailures();
+    this.#getPlaylistItem.assertNoFailures();
+    this.#deletePlaylistItem.assertNoFailures();
+    this.#getPlaylist.assertNoFailures();
+    this.#listPlaylists.assertNoFailures();
+    this.#updatePlaylist.assertNoFailures();
+    this.#deletePlaylist.assertNoFailures();
     this.#searchVideos.assertNoFailures();
     this.#getVideo.assertNoFailures();
     this.#getChannel.assertNoFailures();
