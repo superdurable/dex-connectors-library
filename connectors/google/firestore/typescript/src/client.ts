@@ -7,6 +7,7 @@ import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, pars
 import { Authorization, CredentialFields } from './generated/refresh.js';
 import type { Config, Credentials } from './generated/models.js';
 import { ListDocumentsOperation } from './operations.js';
+import { GetDocumentOperation, ListDocumentDetailsOperation, CreateDocumentOperation, PutDocumentOperation, DeleteDocumentOperation, RunDocumentQueryOperation, ListRootCollectionsOperation } from './documents.js';
 
 /** Injectable Firestore transport and OAuth refresh dependencies. */
 export interface FirestoreClientOptions {
@@ -49,8 +50,36 @@ export class FirestoreClient {
 
   /** Bind the document page Query. */ listDocuments(): ListDocumentsOperation { return new ListDocumentsOperation(this); }
 
+  /** Read one document and its Firestore fields. */
+  getDocument(): GetDocumentOperation { return new GetDocumentOperation(this); }
+
+  /** Read one page of full documents. */
+  listDocumentDetails(): ListDocumentDetailsOperation { return new ListDocumentDetailsOperation(this); }
+
+  /** Create a document at a new ID. */
+  createDocument(): CreateDocumentOperation { return new CreateDocumentOperation(this); }
+
+  /** Replace the fields at a document ID. */
+  putDocument(): PutDocumentOperation { return new PutDocumentOperation(this); }
+
+  /** Delete a document at a known ID. */
+  deleteDocument(): DeleteDocumentOperation { return new DeleteDocumentOperation(this); }
+
+  /** Run a structured query with a bounded result limit. */
+  runDocumentQuery(): RunDocumentQueryOperation { return new RunDocumentQueryOperation(this); }
+
+  /** List a page of top-level collection IDs. */
+  listRootCollections(): ListRootCollectionsOperation { return new ListRootCollectionsOperation(this); }
+
   /** Send one bounded GET with a bearer token held outside Flow state. */
   async get(call: Call, path: string): Promise<FirestoreExchange> {
+    return this.request(call, 'GET', path);
+  }
+
+  /** Send one bounded request with the named connector credential. */
+  async request(
+    call: Call, method: string, path: string, payload?: string, signal = call.context.cancellationSignal,
+  ): Promise<FirestoreExchange> {
     let token: string;
     try {
       const resolved = await resolveCredential(this.credentials, call, this.refreshDriver, call.context.cancellationSignal);
@@ -60,10 +89,14 @@ export class FirestoreClient {
       return failedExchange(error instanceof ReauthorizationRequiredError ? 'credential' : 'refresh');
     }
     const request: ProviderRequest = {
-      url: this.baseURL + path, method: 'GET', headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      url: this.baseURL + path, method, headers: {
+        Accept: 'application/json', Authorization: `Bearer ${token}`,
+        ...(payload === undefined ? {} : { 'Content-Type': 'application/json' }),
+      },
+      ...(payload === undefined ? {} : { body: Buffer.from(payload) }),
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
-      signal: call.context.cancellationSignal,
+      signal,
     };
     let response: ProviderResponse;
     try { response = await this.sendRequest(request); }
@@ -74,6 +107,8 @@ export class FirestoreClient {
       return failedExchange('request');
     }
     const retryAfterMs = parseRetryAfter(header(response.headers, 'retry-after'), this.now());
+    if (response.body.byteLength > this.maxResponseBytes)
+      return { ...failedExchange('tooLarge'), status: response.status, retryAfterMs };
     if (Buffer.from(response.body).includes(token)) return { ...failedExchange('credential'), status: response.status, retryAfterMs };
     return { status: response.status, body: response.body, retryAfterMs };
   }

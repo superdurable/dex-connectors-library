@@ -4,9 +4,433 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-google-firestore",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_list_document_details_step",
+      "kind": "query",
+      "operationId": "listDocumentDetails",
+      "inputType": "ListDocumentsInput",
+      "description": "List one page of documents with their Firestore field values.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListDocumentsInput selects one bounded collection page in the default Firestore database.",
+        "properties": {
+          "collectionId": {
+            "description": "CollectionID is the top-level collection ID shown in Firestore Documents.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize limits this page to 1 through 100 documents; zero uses 100.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is returned by the previous page; blank selects the first page.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the Google Cloud project ID shown in Firestore Databases.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collectionId",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_document_step",
+      "kind": "query",
+      "operationId": "getDocument",
+      "inputType": "GetDocumentInput",
+      "description": "Read one document in the default Firestore database.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDocumentInput selects a document in the default database.",
+        "properties": {
+          "collectionId": {
+            "description": "CollectionID is the top-level collection ID.",
+            "type": "string"
+          },
+          "documentId": {
+            "description": "DocumentID is the document ID within that collection.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the project ID from Firestore Databases.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collectionId",
+          "documentId",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_document_step",
+      "kind": "mutation",
+      "operationId": "createDocument",
+      "inputType": "WriteDocumentInput",
+      "description": "Create a document with a chosen unused ID and a request marker field in the default database.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "alreadyExists",
+          "field": "already_exists",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "WriteDocumentInput supplies Firestore REST Value JSON for a chosen document ID.",
+        "properties": {
+          "collectionId": {
+            "description": "CollectionID is the top-level collection ID.",
+            "type": "string"
+          },
+          "documentId": {
+            "description": "DocumentID is a chosen document ID within that collection.",
+            "type": "string"
+          },
+          "fieldsJson": {
+            "description": "FieldsJSON is a JSON object of field names to Firestore REST Value objects; never include secrets.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the project ID from Firestore Databases.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collectionId",
+          "documentId",
+          "fieldsJson",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_put_document_step",
+      "kind": "mutation",
+      "operationId": "putDocument",
+      "inputType": "WriteDocumentInput",
+      "description": "Replace or create a document at a chosen ID with absolute field values.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "written",
+          "field": "written",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "WriteDocumentInput supplies Firestore REST Value JSON for a chosen document ID.",
+        "properties": {
+          "collectionId": {
+            "description": "CollectionID is the top-level collection ID.",
+            "type": "string"
+          },
+          "documentId": {
+            "description": "DocumentID is a chosen document ID within that collection.",
+            "type": "string"
+          },
+          "fieldsJson": {
+            "description": "FieldsJSON is a JSON object of field names to Firestore REST Value objects; never include secrets.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the project ID from Firestore Databases.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collectionId",
+          "documentId",
+          "fieldsJson",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_document_step",
+      "kind": "mutation",
+      "operationId": "deleteDocument",
+      "inputType": "GetDocumentInput",
+      "description": "Delete a document at a chosen ID, treating absence as complete.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDocumentInput selects a document in the default database.",
+        "properties": {
+          "collectionId": {
+            "description": "CollectionID is the top-level collection ID.",
+            "type": "string"
+          },
+          "documentId": {
+            "description": "DocumentID is the document ID within that collection.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the project ID from Firestore Databases.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "collectionId",
+          "documentId",
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_run_document_query_step",
+      "kind": "query",
+      "operationId": "runDocumentQuery",
+      "inputType": "RunDocumentQueryInput",
+      "description": "Run a bounded structured query in the default database.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "queried",
+          "field": "queried",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RunDocumentQueryInput supplies a Firestore structuredQuery JSON object.",
+        "properties": {
+          "projectId": {
+            "description": "ProjectID is the project ID from Firestore Databases.",
+            "type": "string"
+          },
+          "structuredQueryJson": {
+            "description": "StructuredQueryJSON is a Firestore REST structuredQuery object with an explicit limit.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId",
+          "structuredQueryJson"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_root_collections_step",
+      "kind": "query",
+      "operationId": "listRootCollections",
+      "inputType": "ListRootCollectionsInput",
+      "description": "List one page of root collection IDs in the default database.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListRootCollectionsInput selects a page of top-level collection IDs.",
+        "properties": {
+          "pageSize": {
+            "description": "PageSize is 1 through 100; zero uses 100.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is the opaque cursor returned by the prior page.",
+            "type": "string"
+          },
+          "projectId": {
+            "description": "ProjectID is the project ID from Firestore Databases.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "projectId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_list_documents_step",
       "kind": "query",

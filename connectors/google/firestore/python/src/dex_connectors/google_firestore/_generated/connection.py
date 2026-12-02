@@ -5,33 +5,82 @@
 from typing import Any
 
 import httpx
-from dex_connectors.sdk import ConnectionRef, Query, Call, SecretString, CredentialRefreshDriver
+from dex_connectors.sdk import ConnectionRef, Mutation, Query, Call, SecretString, CredentialRefreshDriver
 from dex_connectors.sdk.projectconfig import ConnectionKey, LoadedProject
 from dex_connectors.sdk.projectconfig.provider import RefreshingCredentialProvider
 from dex_connectors.sdk.oauthtoken import ManifestCredentialRefreshDriver
 
 from ..client import Client, Config, Credentials
-from .definitions import CONNECTOR_ID, LIST_DOCUMENTS_DEFINITION
+from .definitions import CONNECTOR_ID, CREATE_DOCUMENT_DEFINITION, DELETE_DOCUMENT_DEFINITION, GET_DOCUMENT_DEFINITION, LIST_DOCUMENTS_DEFINITION, LIST_DOCUMENT_DETAILS_DEFINITION, LIST_ROOT_COLLECTIONS_DEFINITION, PUT_DOCUMENT_DEFINITION, RUN_DOCUMENT_QUERY_DEFINITION
 from .refresh import AUTHORIZATION, CREDENTIAL_FIELDS
-from ..models import DocumentsPage, ListDocumentsInput
+from ..models import CollectionsPage, DocumentDetailsPage, DocumentsPage, FirestoreDocument, GetDocumentInput, ListDocumentsInput, ListRootCollectionsInput, QueriedDocuments, RunDocumentQueryInput, WriteDocumentInput
 
 class Connection:
 
-    __slots__ = ('_list_documents', '_client', 'reference')
+    __slots__ = ('_list_document_details', '_get_document', '_create_document', '_put_document', '_delete_document', '_run_document_query', '_list_root_collections', '_list_documents', '_client', 'reference')
 
     def __init__(self,
         reference: ConnectionRef,
+        list_document_details: Query[ListDocumentsInput, DocumentDetailsPage],
+        get_document: Query[GetDocumentInput, FirestoreDocument],
+        create_document: Mutation[WriteDocumentInput, FirestoreDocument],
+        put_document: Mutation[WriteDocumentInput, FirestoreDocument],
+        delete_document: Mutation[GetDocumentInput, FirestoreDocument],
+        run_document_query: Query[RunDocumentQueryInput, QueriedDocuments],
+        list_root_collections: Query[ListRootCollectionsInput, CollectionsPage],
         list_documents: Query[ListDocumentsInput, DocumentsPage],
         client: Client | None = None,
     ) -> None:
         reference.validate()
-        if reference.provider != CONNECTOR_ID or list_documents is None:
+        if reference.provider != CONNECTOR_ID or list_document_details is None or get_document is None or create_document is None or put_document is None or delete_document is None or run_document_query is None or list_root_collections is None or list_documents is None:
             raise ValueError("Cloud Firestore connection provider and operations are required")
+        if list_document_details.definition().operation != LIST_DOCUMENT_DETAILS_DEFINITION.operation:
+            raise ValueError("Cloud Firestore connection operation identity differs")
+        if get_document.definition().operation != GET_DOCUMENT_DEFINITION.operation:
+            raise ValueError("Cloud Firestore connection operation identity differs")
+        if create_document.definition().operation != CREATE_DOCUMENT_DEFINITION.operation:
+            raise ValueError("Cloud Firestore connection operation identity differs")
+        if put_document.definition().operation != PUT_DOCUMENT_DEFINITION.operation:
+            raise ValueError("Cloud Firestore connection operation identity differs")
+        if delete_document.definition().operation != DELETE_DOCUMENT_DEFINITION.operation:
+            raise ValueError("Cloud Firestore connection operation identity differs")
+        if run_document_query.definition().operation != RUN_DOCUMENT_QUERY_DEFINITION.operation:
+            raise ValueError("Cloud Firestore connection operation identity differs")
+        if list_root_collections.definition().operation != LIST_ROOT_COLLECTIONS_DEFINITION.operation:
+            raise ValueError("Cloud Firestore connection operation identity differs")
         if list_documents.definition().operation != LIST_DOCUMENTS_DEFINITION.operation:
             raise ValueError("Cloud Firestore connection operation identity differs")
         self.reference = reference
+        self._list_document_details = list_document_details
+        self._get_document = get_document
+        self._create_document = create_document
+        self._put_document = put_document
+        self._delete_document = delete_document
+        self._run_document_query = run_document_query
+        self._list_root_collections = list_root_collections
         self._list_documents = list_documents
         self._client = client
+
+    def list_document_details(self) -> Query[ListDocumentsInput, DocumentDetailsPage]:
+        return self._list_document_details
+
+    def get_document(self) -> Query[GetDocumentInput, FirestoreDocument]:
+        return self._get_document
+
+    def create_document(self) -> Mutation[WriteDocumentInput, FirestoreDocument]:
+        return self._create_document
+
+    def put_document(self) -> Mutation[WriteDocumentInput, FirestoreDocument]:
+        return self._put_document
+
+    def delete_document(self) -> Mutation[GetDocumentInput, FirestoreDocument]:
+        return self._delete_document
+
+    def run_document_query(self) -> Query[RunDocumentQueryInput, QueriedDocuments]:
+        return self._run_document_query
+
+    def list_root_collections(self) -> Query[ListRootCollectionsInput, CollectionsPage]:
+        return self._list_root_collections
 
     def list_documents(self) -> Query[ListDocumentsInput, DocumentsPage]:
         return self._list_documents
@@ -52,16 +101,23 @@ setattr(Connection, '__module__', 'dex_connectors.google_firestore.connection')
 def new_connection(client: Client, reference: ConnectionRef) -> Connection:
     if client is None:
         raise ValueError("Cloud Firestore client is required")
-    return Connection(reference, client.list_documents(), client)
+    return Connection(reference, client.list_document_details(), client.get_document(), client.create_document(), client.put_document(), client.delete_document(), client.run_document_query(), client.list_root_collections(), client.list_documents(), client)
 
 setattr(new_connection, '__module__', 'dex_connectors.google_firestore.connection')
 
 
 def new_connection_with_operations(
+    list_document_details: Query[ListDocumentsInput, DocumentDetailsPage],
+    get_document: Query[GetDocumentInput, FirestoreDocument],
+    create_document: Mutation[WriteDocumentInput, FirestoreDocument],
+    put_document: Mutation[WriteDocumentInput, FirestoreDocument],
+    delete_document: Mutation[GetDocumentInput, FirestoreDocument],
+    run_document_query: Query[RunDocumentQueryInput, QueriedDocuments],
+    list_root_collections: Query[ListRootCollectionsInput, CollectionsPage],
     list_documents: Query[ListDocumentsInput, DocumentsPage],
     reference: ConnectionRef,
 ) -> Connection:
-    return Connection(reference, list_documents)
+    return Connection(reference, list_document_details, get_document, create_document, put_document, delete_document, run_document_query, list_root_collections, list_documents)
 
 setattr(new_connection_with_operations, '__module__', 'dex_connectors.google_firestore.connection')
 

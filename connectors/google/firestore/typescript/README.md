@@ -1,5 +1,5 @@
-# Firestore connector for TypeScript
+# Cloud Firestore connector for TypeScript
 
-This package implements `listDocuments` with the shared [manifest](../connector.yaml) and Go-recorded provider scenarios. See the [connector guide](../README.md) for OAuth setup. The [runnable document Flow](examples/documents/README.md) uses the static `google-firestore` Dex Web connection and requires project and top-level collection IDs in its start input.
+Use typed Step factories for all eight Firestore operations. The [connector guide](../README.md) describes OAuth setup, REST Value JSON, and create retry behavior. Applications supplying custom operations through `newConnectionWithOperations` must bind all eight.
 
-Run `npm ci` and `npm run check` from this directory. Live Firestore authorization and Dex Web field rendering have not been verified.
+The [runnable examples](examples/documents/README.md) use the static `google-firestore` connection. Run `npm ci` and then `npm run check` from this directory. The tests replay Go-recorded provider attempts. Live Google OAuth and Firestore API calls remain unverified.

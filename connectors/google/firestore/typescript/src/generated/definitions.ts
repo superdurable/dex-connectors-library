@@ -2,12 +2,223 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "google-firestore";
 /** Provider identity for named connections. */
 export const ProviderID = "google-firestore";
+
+/** Branch IDs for listDocumentDetails. */
+export const ListDocumentDetailsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Firestore returned a document content page. */
+export const ListDocumentDetailsBranchListed = ListDocumentDetailsBranch.Listed;
+/** Firestore rejected the listing. */
+export const ListDocumentDetailsBranchProviderRejected = ListDocumentDetailsBranch.ProviderRejected;
+/** Firestore returned invalid JSON. */
+export const ListDocumentDetailsBranchInvalidResponse = ListDocumentDetailsBranch.InvalidResponse;
+/** The page input or connection is invalid. */
+export const ListDocumentDetailsBranchDefect = ListDocumentDetailsBranch.Defect;
+/** Manifest definition for listDocumentDetails. */
+export const ListDocumentDetailsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listDocumentDetails" },
+  branches: [
+    { id: "listed", description: "Firestore returned a document content page." },
+    { id: "providerRejected", description: "Firestore rejected the listing.", optional: true },
+    { id: "invalidResponse", description: "Firestore returned invalid JSON.", optional: true },
+    { id: "defect", description: "The page input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listDocumentDetails. */
+export const ListDocumentDetailsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getDocument. */
+export const GetDocumentBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Firestore returned the document. */
+export const GetDocumentBranchFound = GetDocumentBranch.Found;
+/** The document does not exist. */
+export const GetDocumentBranchNotFound = GetDocumentBranch.NotFound;
+/** Firestore rejected the read. */
+export const GetDocumentBranchProviderRejected = GetDocumentBranch.ProviderRejected;
+/** Firestore returned invalid JSON. */
+export const GetDocumentBranchInvalidResponse = GetDocumentBranch.InvalidResponse;
+/** The document identity or connection is invalid. */
+export const GetDocumentBranchDefect = GetDocumentBranch.Defect;
+/** Manifest definition for getDocument. */
+export const GetDocumentDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getDocument" },
+  branches: [
+    { id: "found", description: "Firestore returned the document." },
+    { id: "notFound", description: "The document does not exist.", optional: true },
+    { id: "providerRejected", description: "Firestore rejected the read.", optional: true },
+    { id: "invalidResponse", description: "Firestore returned invalid JSON.", optional: true },
+    { id: "defect", description: "The document identity or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getDocument. */
+export const GetDocumentMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for createDocument. */
+export const CreateDocumentBranch = {
+  Created: "created",
+  AlreadyExists: "alreadyExists",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Firestore created the document. */
+export const CreateDocumentBranchCreated = CreateDocumentBranch.Created;
+/** Kept for compatibility; an unconfirmed conflict repeats or becomes uncertain. */
+export const CreateDocumentBranchAlreadyExists = CreateDocumentBranch.AlreadyExists;
+/** Firestore rejected the create. */
+export const CreateDocumentBranchProviderRejected = CreateDocumentBranch.ProviderRejected;
+/** A prior create could not be confirmed after the send cap. */
+export const CreateDocumentBranchUncertain = CreateDocumentBranch.Uncertain;
+/** The document input or connection is invalid. */
+export const CreateDocumentBranchDefect = CreateDocumentBranch.Defect;
+/** Manifest definition for createDocument. */
+export const CreateDocumentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createDocument" },
+  branches: [
+    { id: "created", description: "Firestore created the document." },
+    { id: "alreadyExists", description: "Kept for compatibility; an unconfirmed conflict repeats or becomes uncertain.", optional: true },
+    { id: "providerRejected", description: "Firestore rejected the create.", optional: true },
+    { id: "uncertain", description: "A prior create could not be confirmed after the send cap.", optional: true },
+    { id: "defect", description: "The document input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createDocument. */
+export const CreateDocumentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for putDocument. */
+export const PutDocumentBranch = {
+  Written: "written",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Firestore replaced or created the document. */
+export const PutDocumentBranchWritten = PutDocumentBranch.Written;
+/** Firestore rejected the write. */
+export const PutDocumentBranchProviderRejected = PutDocumentBranch.ProviderRejected;
+/** Kept for compatibility; damaged write responses now retry. */
+export const PutDocumentBranchInvalidResponse = PutDocumentBranch.InvalidResponse;
+/** The document input or connection is invalid. */
+export const PutDocumentBranchDefect = PutDocumentBranch.Defect;
+/** Manifest definition for putDocument. */
+export const PutDocumentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "putDocument" },
+  branches: [
+    { id: "written", description: "Firestore replaced or created the document." },
+    { id: "providerRejected", description: "Firestore rejected the write.", optional: true },
+    { id: "invalidResponse", description: "Kept for compatibility; damaged write responses now retry.", optional: true },
+    { id: "defect", description: "The document input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for putDocument. */
+export const PutDocumentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteDocument. */
+export const DeleteDocumentBranch = {
+  Deleted: "deleted",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** The document is absent. */
+export const DeleteDocumentBranchDeleted = DeleteDocumentBranch.Deleted;
+/** Firestore rejected the deletion. */
+export const DeleteDocumentBranchProviderRejected = DeleteDocumentBranch.ProviderRejected;
+/** The document identity or connection is invalid. */
+export const DeleteDocumentBranchDefect = DeleteDocumentBranch.Defect;
+/** Manifest definition for deleteDocument. */
+export const DeleteDocumentDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteDocument" },
+  branches: [
+    { id: "deleted", description: "The document is absent." },
+    { id: "providerRejected", description: "Firestore rejected the deletion.", optional: true },
+    { id: "defect", description: "The document identity or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteDocument. */
+export const DeleteDocumentMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for runDocumentQuery. */
+export const RunDocumentQueryBranch = {
+  Queried: "queried",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Firestore returned query results. */
+export const RunDocumentQueryBranchQueried = RunDocumentQueryBranch.Queried;
+/** Firestore rejected the query. */
+export const RunDocumentQueryBranchProviderRejected = RunDocumentQueryBranch.ProviderRejected;
+/** Firestore returned invalid JSON. */
+export const RunDocumentQueryBranchInvalidResponse = RunDocumentQueryBranch.InvalidResponse;
+/** The query input or connection is invalid. */
+export const RunDocumentQueryBranchDefect = RunDocumentQueryBranch.Defect;
+/** Manifest definition for runDocumentQuery. */
+export const RunDocumentQueryDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "runDocumentQuery" },
+  branches: [
+    { id: "queried", description: "Firestore returned query results." },
+    { id: "providerRejected", description: "Firestore rejected the query.", optional: true },
+    { id: "invalidResponse", description: "Firestore returned invalid JSON.", optional: true },
+    { id: "defect", description: "The query input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for runDocumentQuery. */
+export const RunDocumentQueryMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listRootCollections. */
+export const ListRootCollectionsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Firestore returned collection IDs. */
+export const ListRootCollectionsBranchListed = ListRootCollectionsBranch.Listed;
+/** Firestore rejected the listing. */
+export const ListRootCollectionsBranchProviderRejected = ListRootCollectionsBranch.ProviderRejected;
+/** Firestore returned invalid JSON. */
+export const ListRootCollectionsBranchInvalidResponse = ListRootCollectionsBranch.InvalidResponse;
+/** The project input or connection is invalid. */
+export const ListRootCollectionsBranchDefect = ListRootCollectionsBranch.Defect;
+/** Manifest definition for listRootCollections. */
+export const ListRootCollectionsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listRootCollections" },
+  branches: [
+    { id: "listed", description: "Firestore returned collection IDs." },
+    { id: "providerRejected", description: "Firestore rejected the listing.", optional: true },
+    { id: "invalidResponse", description: "Firestore returned invalid JSON.", optional: true },
+    { id: "defect", description: "The project input or connection is invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listRootCollections. */
+export const ListRootCollectionsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
 /** Branch IDs for listDocuments. */
 export const ListDocumentsBranch = {

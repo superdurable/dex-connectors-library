@@ -22,6 +22,9 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		OAuthClientID: "synthetic-client-id", OAuthClientSecret: sdkgo.NewSecretString("synthetic-client-secret"),
 		AccessToken: sdkgo.NewSecretString("test-google-firestore-token"), RefreshToken: sdkgo.NewSecretString("synthetic-refresh-token"),
 	}
+	if scenario.Name == "createDocument-unavailable-credential" {
+		credentials.AccessToken = sdkgo.NewSecretString("")
+	}
 	client, err := New(Config{BaseURL: endpoint}, sdkgo.StaticCredentialProvider[Credentials]{reference: credentials}, WithHTTPClient(transport))
 	require.NoError(t, err)
 	context := singledispatchtest.NewContext("firestore-conformance", "provider-step")

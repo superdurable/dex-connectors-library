@@ -11,13 +11,13 @@ spec:
   provider: google-firestore
   languages:
     python:
-      version: v0.1.0
-      operations: [listDocuments]
+      version: v0.2.0
+      operations: [listDocumentDetails, getDocument, createDocument, putDocument, deleteDocument, runDocumentQuery, listRootCollections, listDocuments]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-google-firestore'
-      operations: [listDocuments]
+      operations: [listDocumentDetails, getDocument, createDocument, putDocument, deleteDocument, runDocumentQuery, listRootCollections, listDocuments]
       triggers: []
   codegen:
     go:

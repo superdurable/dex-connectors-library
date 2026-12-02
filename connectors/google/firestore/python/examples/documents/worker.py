@@ -13,16 +13,37 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.google_firestore import new_project_connection
 
 from .flow import CONNECTION_NAME, DocumentsFlow
+from .operations import (
+    CreateDocumentFlow,
+    DeleteDocumentFlow,
+    GetDocumentFlow,
+    ListDocumentDetailsFlow,
+    ListRootCollectionsFlow,
+    PutDocumentFlow,
+    RunDocumentQueryFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Firestore reads."""
+    """Load the named Dex Web connection and serve the Firestore example Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([DocumentsFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                DocumentsFlow(connection),
+                GetDocumentFlow(connection),
+                ListDocumentDetailsFlow(connection),
+                CreateDocumentFlow(connection),
+                PutDocumentFlow(connection),
+                DeleteDocumentFlow(connection),
+                RunDocumentQueryFlow(connection),
+                ListRootCollectionsFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-google_firestore-python-page-blobs"),

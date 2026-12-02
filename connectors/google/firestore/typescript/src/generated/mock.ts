@@ -2,17 +2,57 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { ListDocumentsInput, Document, DocumentsPage } from './models.js';
-import { ListDocumentsInputSchema, DocumentSchema, DocumentsPageSchema } from './models.js';
-import { ProviderID, ListDocumentsDefinition } from './definitions.js';
+import type { ListDocumentsInput, FirestoreDocument, DocumentDetailsPage, GetDocumentInput, WriteDocumentInput, RunDocumentQueryInput, QueriedDocuments, ListRootCollectionsInput, CollectionsPage, Document, DocumentsPage } from './models.js';
+import { ListDocumentsInputSchema, FirestoreDocumentSchema, DocumentDetailsPageSchema, GetDocumentInputSchema, WriteDocumentInputSchema, RunDocumentQueryInputSchema, QueriedDocumentsSchema, ListRootCollectionsInputSchema, CollectionsPageSchema, DocumentSchema, DocumentsPageSchema } from './models.js';
+import { ProviderID, ListDocumentDetailsDefinition, GetDocumentDefinition, CreateDocumentDefinition, PutDocumentDefinition, DeleteDocumentDefinition, RunDocumentQueryDefinition, ListRootCollectionsDefinition, ListDocumentsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for ListDocumentsInput in scripted cases. */
 export const emptyListDocumentsInput: ListDocumentsInput = ListDocumentsInputSchema.parse({
   "projectId": '',
   "collectionId": '',
+});
+/** Go zero value for FirestoreDocument in scripted cases. */
+export const emptyFirestoreDocument: FirestoreDocument = FirestoreDocumentSchema.parse({
+  "name": '',
+});
+/** Go zero value for DocumentDetailsPage in scripted cases. */
+export const emptyDocumentDetailsPage: DocumentDetailsPage = DocumentDetailsPageSchema.parse({
+  "documents": [],
+  "nextPageToken": '',
+});
+/** Go zero value for GetDocumentInput in scripted cases. */
+export const emptyGetDocumentInput: GetDocumentInput = GetDocumentInputSchema.parse({
+  "projectId": '',
+  "collectionId": '',
+  "documentId": '',
+});
+/** Go zero value for WriteDocumentInput in scripted cases. */
+export const emptyWriteDocumentInput: WriteDocumentInput = WriteDocumentInputSchema.parse({
+  "projectId": '',
+  "collectionId": '',
+  "documentId": '',
+  "fieldsJson": '',
+});
+/** Go zero value for RunDocumentQueryInput in scripted cases. */
+export const emptyRunDocumentQueryInput: RunDocumentQueryInput = RunDocumentQueryInputSchema.parse({
+  "projectId": '',
+  "structuredQueryJson": '',
+});
+/** Go zero value for QueriedDocuments in scripted cases. */
+export const emptyQueriedDocuments: QueriedDocuments = QueriedDocumentsSchema.parse({
+  "documents": [],
+});
+/** Go zero value for ListRootCollectionsInput in scripted cases. */
+export const emptyListRootCollectionsInput: ListRootCollectionsInput = ListRootCollectionsInputSchema.parse({
+  "projectId": '',
+});
+/** Go zero value for CollectionsPage in scripted cases. */
+export const emptyCollectionsPage: CollectionsPage = CollectionsPageSchema.parse({
+  "collectionIds": [],
+  "nextPageToken": '',
 });
 /** Go zero value for Document in scripted cases. */
 export const emptyDocument: Document = DocumentSchema.parse({
@@ -23,6 +63,134 @@ export const emptyDocumentsPage: DocumentsPage = DocumentsPageSchema.parse({
   "documents": [],
   "nextPageToken": '',
 });
+
+/** Script the listed branch. */
+export function listDocumentDetailsListed(value: DocumentDetailsPage, failure?: Failure): Case<DocumentDetailsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listDocumentDetailsProviderRejected(value: DocumentDetailsPage, failure?: Failure): Case<DocumentDetailsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listDocumentDetailsInvalidResponse(value: DocumentDetailsPage, failure?: Failure): Case<DocumentDetailsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listDocumentDetailsDefect(value: DocumentDetailsPage, failure?: Failure): Case<DocumentDetailsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listDocumentDetails. */
+export function listDocumentDetailsRetry(failure: Failure, retryAfterMs = 0): Case<DocumentDetailsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listDocumentDetails. */
+export function listDocumentDetailsListedDefault(): Case<DocumentDetailsPage> {
+  const value = DocumentDetailsPageSchema.parse({"documents":[{"fieldsJson":"{\"title\":{\"stringValue\":\"Hello\"}}","name":"projects/sample-project/databases/(default)/documents/events/sample-event"}],"nextPageToken":""});
+  return branchCase("listed", value);
+}
+/** Default listDocumentDetails scenario. */
+export function listDocumentDetailsDefault(): Case<DocumentDetailsPage> { return listDocumentDetailsListedDefault(); }
+
+/** Script the found branch. */
+export function getDocumentFound(value: FirestoreDocument, failure?: Failure): Case<FirestoreDocument> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getDocumentNotFound(value: FirestoreDocument, failure?: Failure): Case<FirestoreDocument> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getDocumentProviderRejected(value: FirestoreDocument, failure?: Failure): Case<FirestoreDocument> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getDocumentInvalidResponse(value: FirestoreDocument, failure?: Failure): Case<FirestoreDocument> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getDocumentDefect(value: FirestoreDocument, failure?: Failure): Case<FirestoreDocument> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getDocument. */
+export function getDocumentRetry(failure: Failure, retryAfterMs = 0): Case<FirestoreDocument> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getDocument. */
+export function getDocumentFoundDefault(): Case<FirestoreDocument> {
+  const value = FirestoreDocumentSchema.parse({"fieldsJson":"{\"title\":{\"stringValue\":\"Hello\"}}","name":"projects/sample-project/databases/(default)/documents/events/sample-event"});
+  return branchCase("found", value);
+}
+/** Default getDocument scenario. */
+export function getDocumentDefault(): Case<FirestoreDocument> { return getDocumentFoundDefault(); }
+
+/** Script the created branch. */
+export function createDocumentCreated(value: FirestoreDocument, failure?: Failure): Case<FirestoreDocument> { return branchCase("created", value, failure); }
+/** Script the alreadyExists branch. */
+export function createDocumentAlreadyExists(value: FirestoreDocument, failure?: Failure): Case<FirestoreDocument> { return branchCase("alreadyExists", value, failure); }
+/** Script the providerRejected branch. */
+export function createDocumentProviderRejected(value: FirestoreDocument, failure?: Failure): Case<FirestoreDocument> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createDocumentDefect(value: FirestoreDocument, failure?: Failure): Case<FirestoreDocument> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createDocument. */
+export function createDocumentRetry(failure: Failure, retryAfterMs = 0): Case<FirestoreDocument> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createDocument attempt. */
+export function createDocumentUncertain(value: FirestoreDocument, failure: Failure): Case<FirestoreDocument> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createDocument. */
+export function createDocumentCreatedDefault(): Case<FirestoreDocument> {
+  const value = FirestoreDocumentSchema.parse({"fieldsJson":"{\"title\":{\"stringValue\":\"Hello\"}}","name":"projects/sample-project/databases/(default)/documents/events/sample-event"});
+  return branchCase("created", value);
+}
+/** Default createDocument scenario. */
+export function createDocumentDefault(): Case<FirestoreDocument> { return createDocumentCreatedDefault(); }
+
+/** Script the written branch. */
+export function putDocumentWritten(value: FirestoreDocument, failure?: Failure): Case<FirestoreDocument> { return branchCase("written", value, failure); }
+/** Script the providerRejected branch. */
+export function putDocumentProviderRejected(value: FirestoreDocument, failure?: Failure): Case<FirestoreDocument> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function putDocumentInvalidResponse(value: FirestoreDocument, failure?: Failure): Case<FirestoreDocument> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function putDocumentDefect(value: FirestoreDocument, failure?: Failure): Case<FirestoreDocument> { return branchCase("defect", value, failure); }
+/** Script a safe retry of putDocument. */
+export function putDocumentRetry(failure: Failure, retryAfterMs = 0): Case<FirestoreDocument> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario writtenDefault for putDocument. */
+export function putDocumentWrittenDefault(): Case<FirestoreDocument> {
+  const value = FirestoreDocumentSchema.parse({"fieldsJson":"{\"title\":{\"stringValue\":\"Hello\"}}","name":"projects/sample-project/databases/(default)/documents/events/sample-event"});
+  return branchCase("written", value);
+}
+/** Default putDocument scenario. */
+export function putDocumentDefault(): Case<FirestoreDocument> { return putDocumentWrittenDefault(); }
+
+/** Script the deleted branch. */
+export function deleteDocumentDeleted(value: FirestoreDocument, failure?: Failure): Case<FirestoreDocument> { return branchCase("deleted", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteDocumentProviderRejected(value: FirestoreDocument, failure?: Failure): Case<FirestoreDocument> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteDocumentDefect(value: FirestoreDocument, failure?: Failure): Case<FirestoreDocument> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteDocument. */
+export function deleteDocumentRetry(failure: Failure, retryAfterMs = 0): Case<FirestoreDocument> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario deletedDefault for deleteDocument. */
+export function deleteDocumentDeletedDefault(): Case<FirestoreDocument> {
+  const value = FirestoreDocumentSchema.parse({"name":"projects/sample-project/databases/(default)/documents/events/sample-event"});
+  return branchCase("deleted", value);
+}
+/** Default deleteDocument scenario. */
+export function deleteDocumentDefault(): Case<FirestoreDocument> { return deleteDocumentDeletedDefault(); }
+
+/** Script the queried branch. */
+export function runDocumentQueryQueried(value: QueriedDocuments, failure?: Failure): Case<QueriedDocuments> { return branchCase("queried", value, failure); }
+/** Script the providerRejected branch. */
+export function runDocumentQueryProviderRejected(value: QueriedDocuments, failure?: Failure): Case<QueriedDocuments> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function runDocumentQueryInvalidResponse(value: QueriedDocuments, failure?: Failure): Case<QueriedDocuments> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function runDocumentQueryDefect(value: QueriedDocuments, failure?: Failure): Case<QueriedDocuments> { return branchCase("defect", value, failure); }
+/** Script a safe retry of runDocumentQuery. */
+export function runDocumentQueryRetry(failure: Failure, retryAfterMs = 0): Case<QueriedDocuments> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario queriedDefault for runDocumentQuery. */
+export function runDocumentQueryQueriedDefault(): Case<QueriedDocuments> {
+  const value = QueriedDocumentsSchema.parse({"documents":[{"fieldsJson":"{\"title\":{\"stringValue\":\"Hello\"}}","name":"projects/sample-project/databases/(default)/documents/events/sample-event"}]});
+  return branchCase("queried", value);
+}
+/** Default runDocumentQuery scenario. */
+export function runDocumentQueryDefault(): Case<QueriedDocuments> { return runDocumentQueryQueriedDefault(); }
+
+/** Script the listed branch. */
+export function listRootCollectionsListed(value: CollectionsPage, failure?: Failure): Case<CollectionsPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listRootCollectionsProviderRejected(value: CollectionsPage, failure?: Failure): Case<CollectionsPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listRootCollectionsInvalidResponse(value: CollectionsPage, failure?: Failure): Case<CollectionsPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listRootCollectionsDefect(value: CollectionsPage, failure?: Failure): Case<CollectionsPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listRootCollections. */
+export function listRootCollectionsRetry(failure: Failure, retryAfterMs = 0): Case<CollectionsPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listRootCollections. */
+export function listRootCollectionsListedDefault(): Case<CollectionsPage> {
+  const value = CollectionsPageSchema.parse({"collectionIds":["events"],"nextPageToken":""});
+  return branchCase("listed", value);
+}
+/** Default listRootCollections scenario. */
+export function listRootCollectionsDefault(): Case<CollectionsPage> { return listRootCollectionsListedDefault(); }
 
 /** Script the listed branch. */
 export function listDocumentsListed(value: DocumentsPage, failure?: Failure): Case<DocumentsPage> { return branchCase("listed", value, failure); }
@@ -44,17 +212,45 @@ export function listDocumentsDefault(): Case<DocumentsPage> { return listDocumen
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #listDocumentDetails: MockQuery<ListDocumentsInput, DocumentDetailsPage>;
+  readonly #getDocument: MockQuery<GetDocumentInput, FirestoreDocument>;
+  readonly #createDocument: MockMutation<WriteDocumentInput, FirestoreDocument>;
+  readonly #putDocument: MockMutation<WriteDocumentInput, FirestoreDocument>;
+  readonly #deleteDocument: MockMutation<GetDocumentInput, FirestoreDocument>;
+  readonly #runDocumentQuery: MockQuery<RunDocumentQueryInput, QueriedDocuments>;
+  readonly #listRootCollections: MockQuery<ListRootCollectionsInput, CollectionsPage>;
   readonly #listDocuments: MockQuery<ListDocumentsInput, DocumentsPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#listDocumentDetails = newQuery<ListDocumentsInput, DocumentDetailsPage>(ListDocumentDetailsDefinition).default(listDocumentDetailsDefault());
+    this.#getDocument = newQuery<GetDocumentInput, FirestoreDocument>(GetDocumentDefinition).default(getDocumentDefault());
+    this.#createDocument = newMutation<WriteDocumentInput, FirestoreDocument>(CreateDocumentDefinition).default(createDocumentDefault());
+    this.#putDocument = newMutation<WriteDocumentInput, FirestoreDocument>(PutDocumentDefinition).default(putDocumentDefault());
+    this.#deleteDocument = newMutation<GetDocumentInput, FirestoreDocument>(DeleteDocumentDefinition).default(deleteDocumentDefault());
+    this.#runDocumentQuery = newQuery<RunDocumentQueryInput, QueriedDocuments>(RunDocumentQueryDefinition).default(runDocumentQueryDefault());
+    this.#listRootCollections = newQuery<ListRootCollectionsInput, CollectionsPage>(ListRootCollectionsDefinition).default(listRootCollectionsDefault());
     this.#listDocuments = newQuery<ListDocumentsInput, DocumentsPage>(ListDocumentsDefinition).default(listDocumentsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  listDocumentDetails(): MockQuery<ListDocumentsInput, DocumentDetailsPage> { return this.#listDocumentDetails; }
+  getDocument(): MockQuery<GetDocumentInput, FirestoreDocument> { return this.#getDocument; }
+  createDocument(): MockMutation<WriteDocumentInput, FirestoreDocument> { return this.#createDocument; }
+  putDocument(): MockMutation<WriteDocumentInput, FirestoreDocument> { return this.#putDocument; }
+  deleteDocument(): MockMutation<GetDocumentInput, FirestoreDocument> { return this.#deleteDocument; }
+  runDocumentQuery(): MockQuery<RunDocumentQueryInput, QueriedDocuments> { return this.#runDocumentQuery; }
+  listRootCollections(): MockQuery<ListRootCollectionsInput, CollectionsPage> { return this.#listRootCollections; }
   listDocuments(): MockQuery<ListDocumentsInput, DocumentsPage> { return this.#listDocuments; }
   assertNoFailures(): void {
+    this.#listDocumentDetails.assertNoFailures();
+    this.#getDocument.assertNoFailures();
+    this.#createDocument.assertNoFailures();
+    this.#putDocument.assertNoFailures();
+    this.#deleteDocument.assertNoFailures();
+    this.#runDocumentQuery.assertNoFailures();
+    this.#listRootCollections.assertNoFailures();
     this.#listDocuments.assertNoFailures();
   }
 }

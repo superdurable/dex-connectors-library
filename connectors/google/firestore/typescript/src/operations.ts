@@ -51,8 +51,10 @@ function classifyRead(exchange: FirestoreExchange): QueryAttempt<DocumentsPage> 
   if (exchange.status !== 200) return branch('providerRejected', 'PROVIDER_REJECTION', `Firestore rejected HTTP ${exchange.status}`);
   return undefined;
 }
-function validProjectID(value: unknown): value is string { return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9:._~-]{0,255}$/.test(value); }
-function validCollectionID(value: unknown): value is string { return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.~-]{0,255}$/.test(value); }
+/** Validate the project ID used in Firestore REST paths. */
+export function validProjectID(value: unknown): value is string { return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9:._~-]{0,255}$/.test(value); }
+/** Validate a top-level Firestore collection ID. */
+export function validCollectionID(value: unknown): value is string { return typeof value === 'string' && /^[A-Za-z0-9][A-Za-z0-9_.~-]{0,255}$/.test(value); }
 // Firestore's documented UTF-8 document ID limit.
 const maxDocumentIDBytes = 1500;
 function validDocumentID(value: unknown): value is string { return typeof value === 'string' && value.length > 0 && Buffer.byteLength(value, 'utf8') <= maxDocumentIDBytes && !/[/\r\n]/.test(value); }
