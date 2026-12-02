@@ -64,10 +64,68 @@ export function decodeCredentials(value: unknown): Credentials {
 /** Host-owned source of private connector credentials. */
 export type CredentialSource = CredentialProvider<Credentials>;
 
-/** GetJobRunInput selects a job run by its non-secret Databricks ID. */
-export interface GetJobRunInput {
-  /** RunID is the ID shown in Databricks JobRuns or returned by the API. */
-  "runId": string;
+/** CreateJobInput creates one notebook job on an existing cluster. */
+export interface CreateJobInput {
+  /** Name is the visible job name, 1 to 255 Unicode characters. */
+  "name": string;
+  /** NotebookPath is the absolute workspace notebook path, starting with /. */
+  "notebookPath": string;
+  /** ExistingClusterID is the cluster identifier copied from Compute in the workspace. */
+  "existingClusterId": string;
+}
+/** JobSummary exposes a job's ID and name without its task settings or workspace metadata. */
+export interface JobSummary {
+  /** ID is the decimal Databricks job ID. */
+  "id": string;
+  /** Name is the job name. */
+  "name": string;
+}
+/** UpdateJobNameInput replaces only a saved job's visible name. */
+export interface UpdateJobNameInput {
+  /** JobID is the decimal ID of the saved job. */
+  "jobId": string;
+  /** Name is the complete replacement job name, 1 to 255 UTF-8 bytes. */
+  "name": string;
+}
+/** DeleteJobInput selects a saved job by immutable ID. */
+export interface DeleteJobInput {
+  /** JobID is the decimal ID of the saved job. */
+  "jobId": string;
+}
+/** DeletedJob identifies the saved job removed by Databricks. */
+export interface DeletedJob {
+  /** ID is the decimal job ID. */
+  "id": string;
+}
+/** ListJobsInput selects one page of jobs. Empty fields use the provider's first page and default size. */
+export interface ListJobsInput {
+  /** Name filters by exact job name, ignoring case. Blank includes all visible jobs. */
+  "name"?: string | undefined;
+  /** PageToken is the opaque continuation returned by a prior page. Blank starts at the first page. */
+  "pageToken"?: string | undefined;
+  /** Limit is a page size from 1 through 100. Zero uses the Databricks default of 20. */
+  "limit"?: number | undefined;
+}
+/** JobPage is one bounded page of jobs. */
+export interface JobPage {
+  /** Jobs is empty when no jobs match. */
+  "jobs": Array<JobSummary> | null;
+  /** NextPageToken is blank after the last page. */
+  "nextPageToken": string;
+}
+/** GetJobInput identifies one job by its decimal ID. */
+export interface GetJobInput {
+  /** JobID is the numeric ID shown under Jobs & Pipelines. */
+  "jobId": string;
+}
+/** ListJobRunsInput selects one page of runs for one job. */
+export interface ListJobRunsInput {
+  /** JobID identifies the job whose runs are listed. */
+  "jobId": string;
+  /** PageToken is a continuation returned by the previous page; blank starts at the first page. */
+  "pageToken"?: string | undefined;
+  /** Limit is a page size from 1 through 25; zero uses the provider default of 20. */
+  "limit"?: number | undefined;
 }
 /** JobRunStatus excludes task details and other workspace metadata. */
 export interface JobRunStatus {
@@ -78,11 +136,92 @@ export interface JobRunStatus {
   /** Status is the current run state, such as RUNNING. */
   "status": string;
 }
+/** JobRunPage contains bounded run summaries and the next-page token. */
+export interface JobRunPage {
+  /** Runs contains this page of runs, possibly empty. */
+  "runs": Array<JobRunStatus> | null;
+  /** NextPageToken is blank after the last page. */
+  "nextPageToken": string;
+}
+/** RunJobInput identifies a saved job to start with its stored parameters. */
+export interface RunJobInput {
+  /** JobID is the decimal job ID shown under Jobs & Pipelines. */
+  "jobId": string;
+}
+/** StartedJobRun identifies the run accepted by Databricks. */
+export interface StartedJobRun {
+  /** RunID is the decimal job run ID. */
+  "runId": string;
+}
+/** CancelJobRunInput selects a run to cancel. */
+export interface CancelJobRunInput {
+  /** RunID is the decimal run ID shown on the job's Runs page. */
+  "runId": string;
+}
+/** CancelledJobRun identifies the run whose cancellation request was accepted. */
+export interface CancelledJobRun {
+  /** RunID is the requested decimal run ID. */
+  "runId": string;
+}
+/** GetJobRunInput selects a job run by its non-secret Databricks ID. */
+export interface GetJobRunInput {
+  /** RunID is the ID shown in Databricks JobRuns or returned by the API. */
+  "runId": string;
+}
 
-/** Runtime validator for GetJobRunInput. */
-export const GetJobRunInputSchema = z.strictObject({
-  "runId": z.string(),
-}) satisfies z.ZodType<GetJobRunInput>;
+/** Runtime validator for CreateJobInput. */
+export const CreateJobInputSchema = z.strictObject({
+  "name": z.string(),
+  "notebookPath": z.string(),
+  "existingClusterId": z.string(),
+}) satisfies z.ZodType<CreateJobInput>;
+
+/** Runtime validator for JobSummary. */
+export const JobSummarySchema = z.strictObject({
+  "id": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<JobSummary>;
+
+/** Runtime validator for UpdateJobNameInput. */
+export const UpdateJobNameInputSchema = z.strictObject({
+  "jobId": z.string(),
+  "name": z.string(),
+}) satisfies z.ZodType<UpdateJobNameInput>;
+
+/** Runtime validator for DeleteJobInput. */
+export const DeleteJobInputSchema = z.strictObject({
+  "jobId": z.string(),
+}) satisfies z.ZodType<DeleteJobInput>;
+
+/** Runtime validator for DeletedJob. */
+export const DeletedJobSchema = z.strictObject({
+  "id": z.string(),
+}) satisfies z.ZodType<DeletedJob>;
+
+/** Runtime validator for ListJobsInput. */
+export const ListJobsInputSchema = z.strictObject({
+  "name": z.string().optional(),
+  "pageToken": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListJobsInput>;
+
+/** Runtime validator for JobPage. */
+export const JobPageSchema = z.strictObject({
+  "jobs": z.array(JobSummarySchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<JobPage>;
+
+/** Runtime validator for GetJobInput. */
+export const GetJobInputSchema = z.strictObject({
+  "jobId": z.string(),
+}) satisfies z.ZodType<GetJobInput>;
+
+/** Runtime validator for ListJobRunsInput. */
+export const ListJobRunsInputSchema = z.strictObject({
+  "jobId": z.string(),
+  "pageToken": z.string().optional(),
+  "limit": z.number().int().optional(),
+}) satisfies z.ZodType<ListJobRunsInput>;
 
 /** Runtime validator for JobRunStatus. */
 export const JobRunStatusSchema = z.strictObject({
@@ -90,3 +229,34 @@ export const JobRunStatusSchema = z.strictObject({
   "resultState": z.string(),
   "status": z.string(),
 }) satisfies z.ZodType<JobRunStatus>;
+
+/** Runtime validator for JobRunPage. */
+export const JobRunPageSchema = z.strictObject({
+  "runs": z.array(JobRunStatusSchema).nullable(),
+  "nextPageToken": z.string(),
+}) satisfies z.ZodType<JobRunPage>;
+
+/** Runtime validator for RunJobInput. */
+export const RunJobInputSchema = z.strictObject({
+  "jobId": z.string(),
+}) satisfies z.ZodType<RunJobInput>;
+
+/** Runtime validator for StartedJobRun. */
+export const StartedJobRunSchema = z.strictObject({
+  "runId": z.string(),
+}) satisfies z.ZodType<StartedJobRun>;
+
+/** Runtime validator for CancelJobRunInput. */
+export const CancelJobRunInputSchema = z.strictObject({
+  "runId": z.string(),
+}) satisfies z.ZodType<CancelJobRunInput>;
+
+/** Runtime validator for CancelledJobRun. */
+export const CancelledJobRunSchema = z.strictObject({
+  "runId": z.string(),
+}) satisfies z.ZodType<CancelledJobRun>;
+
+/** Runtime validator for GetJobRunInput. */
+export const GetJobRunInputSchema = z.strictObject({
+  "runId": z.string(),
+}) satisfies z.ZodType<GetJobRunInput>;

@@ -4,9 +4,439 @@
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-databricks",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
+    {
+      "name": "new_create_job_step",
+      "kind": "mutation",
+      "operationId": "createJob",
+      "inputType": "CreateJobInput",
+      "description": "Create a notebook job on an existing cluster.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateJobInput creates one notebook job on an existing cluster.",
+        "properties": {
+          "existingClusterId": {
+            "description": "ExistingClusterID is the cluster identifier copied from Compute in the workspace.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the visible job name, 1 to 255 Unicode characters.",
+            "type": "string"
+          },
+          "notebookPath": {
+            "description": "NotebookPath is the absolute workspace notebook path, starting with /.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "existingClusterId",
+          "name",
+          "notebookPath"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_job_name_step",
+      "kind": "mutation",
+      "operationId": "updateJobName",
+      "inputType": "UpdateJobNameInput",
+      "description": "Replace the name of one existing job without changing its tasks or schedule.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateJobNameInput replaces only a saved job's visible name.",
+        "properties": {
+          "jobId": {
+            "description": "JobID is the decimal ID of the saved job.",
+            "type": "string"
+          },
+          "name": {
+            "description": "Name is the complete replacement job name, 1 to 255 UTF-8 bytes.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId",
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_delete_job_step",
+      "kind": "mutation",
+      "operationId": "deleteJob",
+      "inputType": "DeleteJobInput",
+      "description": "Delete one saved job by immutable ID; active runs may stop asynchronously.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "DeleteJobInput selects a saved job by immutable ID.",
+        "properties": {
+          "jobId": {
+            "description": "JobID is the decimal ID of the saved job.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_jobs_step",
+      "kind": "query",
+      "operationId": "listJobs",
+      "inputType": "ListJobsInput",
+      "description": "List one page of jobs with bounded identity and name fields.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListJobsInput selects one page of jobs. Empty fields use the provider's first page and default size.",
+        "properties": {
+          "limit": {
+            "description": "Limit is a page size from 1 through 100. Zero uses the Databricks default of 20.",
+            "type": "integer"
+          },
+          "name": {
+            "description": "Name filters by exact job name, ignoring case. Blank includes all visible jobs.",
+            "type": "string"
+          },
+          "pageToken": {
+            "description": "PageToken is the opaque continuation returned by a prior page. Blank starts at the first page.",
+            "type": "string"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_get_job_step",
+      "kind": "query",
+      "operationId": "getJob",
+      "inputType": "GetJobInput",
+      "description": "Read a job identity and name without task settings.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "found",
+          "field": "found",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetJobInput identifies one job by its decimal ID.",
+        "properties": {
+          "jobId": {
+            "description": "JobID is the numeric ID shown under Jobs & Pipelines.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_list_job_runs_step",
+      "kind": "query",
+      "operationId": "listJobRuns",
+      "inputType": "ListJobRunsInput",
+      "description": "List one page of runs for a job without task details.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListJobRunsInput selects one page of runs for one job.",
+        "properties": {
+          "jobId": {
+            "description": "JobID identifies the job whose runs are listed.",
+            "type": "string"
+          },
+          "limit": {
+            "description": "Limit is a page size from 1 through 25; zero uses the provider default of 20.",
+            "type": "integer"
+          },
+          "pageToken": {
+            "description": "PageToken is a continuation returned by the previous page; blank starts at the first page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_run_job_step",
+      "kind": "mutation",
+      "operationId": "runJob",
+      "inputType": "RunJobInput",
+      "description": "Start a saved job once using a stable Databricks idempotency token.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "started",
+          "field": "started",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalid_response",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "RunJobInput identifies a saved job to start with its stored parameters.",
+        "properties": {
+          "jobId": {
+            "description": "JobID is the decimal job ID shown under Jobs & Pipelines.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "jobId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_cancel_job_run_step",
+      "kind": "mutation",
+      "operationId": "cancelJobRun",
+      "inputType": "CancelJobRunInput",
+      "description": "Request cancellation of a job run by ID.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "cancelled",
+          "field": "cancelled",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CancelJobRunInput selects a run to cancel.",
+        "properties": {
+          "runId": {
+            "description": "RunID is the decimal run ID shown on the job's Runs page.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "runId"
+        ],
+        "type": "object"
+      }
+    },
     {
       "name": "new_get_job_run_step",
       "kind": "query",

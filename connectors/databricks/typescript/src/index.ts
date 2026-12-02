@@ -6,4 +6,4 @@ export * from './generated/definitions.js';
 export * from './generated/steps.js';
 export { Connection, newConnection, newConnectionWithOperations } from './generated/connection.js';
 export { newProjectConnection } from './project.js';
-export { DatabricksClient, GetJobRunOperation, type DatabricksClientOptions } from './client.js';
+export { DatabricksClient, GetJobRunOperation, CreateJobOperation, UpdateJobNameOperation, DeleteJobOperation, ListJobsOperation, GetJobOperation, ListJobRunsOperation, RunJobOperation, CancelJobRunOperation, type DatabricksClientOptions } from './client.js';

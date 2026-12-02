@@ -2,12 +2,258 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import type { QueryDefinition } from '@superdurable/connectors-sdk';
+import type { MutationDefinition, QueryDefinition } from '@superdurable/connectors-sdk';
 
 /** Stable connector identity. */
 export const ConnectorID = "databricks";
 /** Provider identity for named connections. */
 export const ProviderID = "databricks";
+
+/** Branch IDs for createJob. */
+export const CreateJobBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Uncertain: "uncertain",
+  Defect: "defect",
+} as const;
+/** Databricks created the job and returned its ID. */
+export const CreateJobBranchCreated = CreateJobBranch.Created;
+/** Databricks definitively rejected job creation. */
+export const CreateJobBranchProviderRejected = CreateJobBranch.ProviderRejected;
+/** A job may have been created but no job ID was confirmed after bounded sends. */
+export const CreateJobBranchUncertain = CreateJobBranch.Uncertain;
+/** Local input or credentials are invalid. */
+export const CreateJobBranchDefect = CreateJobBranch.Defect;
+/** Manifest definition for createJob. */
+export const CreateJobDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createJob" },
+  branches: [
+    { id: "created", description: "Databricks created the job and returned its ID." },
+    { id: "providerRejected", description: "Databricks definitively rejected job creation.", optional: true },
+    { id: "uncertain", description: "A job may have been created but no job ID was confirmed after bounded sends.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createJob. */
+export const CreateJobMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateJobName. */
+export const UpdateJobNameBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Databricks accepted the name replacement. */
+export const UpdateJobNameBranchUpdated = UpdateJobNameBranch.Updated;
+/** Databricks found no accessible job with that ID. */
+export const UpdateJobNameBranchNotFound = UpdateJobNameBranch.NotFound;
+/** Databricks definitively rejected the update. */
+export const UpdateJobNameBranchProviderRejected = UpdateJobNameBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const UpdateJobNameBranchDefect = UpdateJobNameBranch.Defect;
+/** Manifest definition for updateJobName. */
+export const UpdateJobNameDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateJobName" },
+  branches: [
+    { id: "updated", description: "Databricks accepted the name replacement." },
+    { id: "notFound", description: "Databricks found no accessible job with that ID.", optional: true },
+    { id: "providerRejected", description: "Databricks definitively rejected the update.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for updateJobName. */
+export const UpdateJobNameMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for deleteJob. */
+export const DeleteJobBranch = {
+  Deleted: "deleted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Databricks removed the job. */
+export const DeleteJobBranchDeleted = DeleteJobBranch.Deleted;
+/** Databricks found no accessible job with that ID. */
+export const DeleteJobBranchNotFound = DeleteJobBranch.NotFound;
+/** Databricks definitively rejected deletion. */
+export const DeleteJobBranchProviderRejected = DeleteJobBranch.ProviderRejected;
+/** Local input or credentials are invalid. */
+export const DeleteJobBranchDefect = DeleteJobBranch.Defect;
+/** Manifest definition for deleteJob. */
+export const DeleteJobDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "deleteJob" },
+  branches: [
+    { id: "deleted", description: "Databricks removed the job." },
+    { id: "notFound", description: "Databricks found no accessible job with that ID.", optional: true },
+    { id: "providerRejected", description: "Databricks definitively rejected deletion.", optional: true },
+    { id: "defect", description: "Local input or credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for deleteJob. */
+export const DeleteJobMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for listJobs. */
+export const ListJobsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Databricks returned a job page. */
+export const ListJobsBranchListed = ListJobsBranch.Listed;
+/** Databricks rejected the list request. */
+export const ListJobsBranchProviderRejected = ListJobsBranch.ProviderRejected;
+/** Databricks returned malformed or oversized JSON. */
+export const ListJobsBranchInvalidResponse = ListJobsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListJobsBranchDefect = ListJobsBranch.Defect;
+/** Manifest definition for listJobs. */
+export const ListJobsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listJobs" },
+  branches: [
+    { id: "listed", description: "Databricks returned a job page." },
+    { id: "providerRejected", description: "Databricks rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Databricks returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listJobs. */
+export const ListJobsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for getJob. */
+export const GetJobBranch = {
+  Found: "found",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Databricks returned the job. */
+export const GetJobBranchFound = GetJobBranch.Found;
+/** Databricks did not expose the job. */
+export const GetJobBranchNotFound = GetJobBranch.NotFound;
+/** Databricks rejected the lookup. */
+export const GetJobBranchProviderRejected = GetJobBranch.ProviderRejected;
+/** Databricks returned malformed or oversized JSON. */
+export const GetJobBranchInvalidResponse = GetJobBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const GetJobBranchDefect = GetJobBranch.Defect;
+/** Manifest definition for getJob. */
+export const GetJobDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "getJob" },
+  branches: [
+    { id: "found", description: "Databricks returned the job." },
+    { id: "notFound", description: "Databricks did not expose the job.", optional: true },
+    { id: "providerRejected", description: "Databricks rejected the lookup.", optional: true },
+    { id: "invalidResponse", description: "Databricks returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for getJob. */
+export const GetJobMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for listJobRuns. */
+export const ListJobRunsBranch = {
+  Listed: "listed",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Databricks returned a run page. */
+export const ListJobRunsBranchListed = ListJobRunsBranch.Listed;
+/** Databricks rejected the list request. */
+export const ListJobRunsBranchProviderRejected = ListJobRunsBranch.ProviderRejected;
+/** Databricks returned malformed or oversized JSON. */
+export const ListJobRunsBranchInvalidResponse = ListJobRunsBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const ListJobRunsBranchDefect = ListJobRunsBranch.Defect;
+/** Manifest definition for listJobRuns. */
+export const ListJobRunsDefinition: QueryDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "listJobRuns" },
+  branches: [
+    { id: "listed", description: "Databricks returned a run page." },
+    { id: "providerRejected", description: "Databricks rejected the list request.", optional: true },
+    { id: "invalidResponse", description: "Databricks returned malformed or oversized JSON.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+};
+/** Manifest metadata for listJobRuns. */
+export const ListJobRunsMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
+
+/** Branch IDs for runJob. */
+export const RunJobBranch = {
+  Started: "started",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  InvalidResponse: "invalidResponse",
+  Defect: "defect",
+} as const;
+/** Databricks returned the started run ID. */
+export const RunJobBranchStarted = RunJobBranch.Started;
+/** Databricks did not expose the job. */
+export const RunJobBranchNotFound = RunJobBranch.NotFound;
+/** Databricks rejected the run request. */
+export const RunJobBranchProviderRejected = RunJobBranch.ProviderRejected;
+/** Databricks returned an invalid run ID. */
+export const RunJobBranchInvalidResponse = RunJobBranch.InvalidResponse;
+/** Local input or connection credentials are invalid. */
+export const RunJobBranchDefect = RunJobBranch.Defect;
+/** Manifest definition for runJob. */
+export const RunJobDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "runJob" },
+  branches: [
+    { id: "started", description: "Databricks returned the started run ID." },
+    { id: "notFound", description: "Databricks did not expose the job.", optional: true },
+    { id: "providerRejected", description: "Databricks rejected the run request.", optional: true },
+    { id: "invalidResponse", description: "Databricks returned an invalid run ID.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for runJob. */
+export const RunJobMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for cancelJobRun. */
+export const CancelJobRunBranch = {
+  Cancelled: "cancelled",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+} as const;
+/** Databricks accepted the cancellation request. */
+export const CancelJobRunBranchCancelled = CancelJobRunBranch.Cancelled;
+/** Databricks did not expose the run. */
+export const CancelJobRunBranchNotFound = CancelJobRunBranch.NotFound;
+/** Databricks rejected cancellation. */
+export const CancelJobRunBranchProviderRejected = CancelJobRunBranch.ProviderRejected;
+/** Local input or connection credentials are invalid. */
+export const CancelJobRunBranchDefect = CancelJobRunBranch.Defect;
+/** Manifest definition for cancelJobRun. */
+export const CancelJobRunDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "cancelJobRun" },
+  branches: [
+    { id: "cancelled", description: "Databricks accepted the cancellation request." },
+    { id: "notFound", description: "Databricks did not expose the run.", optional: true },
+    { id: "providerRejected", description: "Databricks rejected cancellation.", optional: true },
+    { id: "defect", description: "Local input or connection credentials are invalid.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "async" },
+  repeatOnUnknown: "safe",
+};
+/** Manifest metadata for cancelJobRun. */
+export const CancelJobRunMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for getJobRun. */
 export const GetJobRunBranch = {

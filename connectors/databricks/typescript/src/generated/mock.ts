@@ -2,16 +2,52 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetJobRunInput, JobRunStatus } from './models.js';
-import { GetJobRunInputSchema, JobRunStatusSchema } from './models.js';
-import { ProviderID, GetJobRunDefinition } from './definitions.js';
+import type { CreateJobInput, JobSummary, UpdateJobNameInput, DeleteJobInput, DeletedJob, ListJobsInput, JobPage, GetJobInput, ListJobRunsInput, JobRunStatus, JobRunPage, RunJobInput, StartedJobRun, CancelJobRunInput, CancelledJobRun, GetJobRunInput } from './models.js';
+import { CreateJobInputSchema, JobSummarySchema, UpdateJobNameInputSchema, DeleteJobInputSchema, DeletedJobSchema, ListJobsInputSchema, JobPageSchema, GetJobInputSchema, ListJobRunsInputSchema, JobRunStatusSchema, JobRunPageSchema, RunJobInputSchema, StartedJobRunSchema, CancelJobRunInputSchema, CancelledJobRunSchema, GetJobRunInputSchema } from './models.js';
+import { ProviderID, CreateJobDefinition, UpdateJobNameDefinition, DeleteJobDefinition, ListJobsDefinition, GetJobDefinition, ListJobRunsDefinition, RunJobDefinition, CancelJobRunDefinition, GetJobRunDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
-/** Go zero value for GetJobRunInput in scripted cases. */
-export const emptyGetJobRunInput: GetJobRunInput = GetJobRunInputSchema.parse({
-  "runId": '',
+/** Go zero value for CreateJobInput in scripted cases. */
+export const emptyCreateJobInput: CreateJobInput = CreateJobInputSchema.parse({
+  "name": '',
+  "notebookPath": '',
+  "existingClusterId": '',
+});
+/** Go zero value for JobSummary in scripted cases. */
+export const emptyJobSummary: JobSummary = JobSummarySchema.parse({
+  "id": '',
+  "name": '',
+});
+/** Go zero value for UpdateJobNameInput in scripted cases. */
+export const emptyUpdateJobNameInput: UpdateJobNameInput = UpdateJobNameInputSchema.parse({
+  "jobId": '',
+  "name": '',
+});
+/** Go zero value for DeleteJobInput in scripted cases. */
+export const emptyDeleteJobInput: DeleteJobInput = DeleteJobInputSchema.parse({
+  "jobId": '',
+});
+/** Go zero value for DeletedJob in scripted cases. */
+export const emptyDeletedJob: DeletedJob = DeletedJobSchema.parse({
+  "id": '',
+});
+/** Go zero value for ListJobsInput in scripted cases. */
+export const emptyListJobsInput: ListJobsInput = ListJobsInputSchema.parse({
+});
+/** Go zero value for JobPage in scripted cases. */
+export const emptyJobPage: JobPage = JobPageSchema.parse({
+  "jobs": [],
+  "nextPageToken": '',
+});
+/** Go zero value for GetJobInput in scripted cases. */
+export const emptyGetJobInput: GetJobInput = GetJobInputSchema.parse({
+  "jobId": '',
+});
+/** Go zero value for ListJobRunsInput in scripted cases. */
+export const emptyListJobRunsInput: ListJobRunsInput = ListJobRunsInputSchema.parse({
+  "jobId": '',
 });
 /** Go zero value for JobRunStatus in scripted cases. */
 export const emptyJobRunStatus: JobRunStatus = JobRunStatusSchema.parse({
@@ -19,6 +55,179 @@ export const emptyJobRunStatus: JobRunStatus = JobRunStatusSchema.parse({
   "resultState": '',
   "status": '',
 });
+/** Go zero value for JobRunPage in scripted cases. */
+export const emptyJobRunPage: JobRunPage = JobRunPageSchema.parse({
+  "runs": [],
+  "nextPageToken": '',
+});
+/** Go zero value for RunJobInput in scripted cases. */
+export const emptyRunJobInput: RunJobInput = RunJobInputSchema.parse({
+  "jobId": '',
+});
+/** Go zero value for StartedJobRun in scripted cases. */
+export const emptyStartedJobRun: StartedJobRun = StartedJobRunSchema.parse({
+  "runId": '',
+});
+/** Go zero value for CancelJobRunInput in scripted cases. */
+export const emptyCancelJobRunInput: CancelJobRunInput = CancelJobRunInputSchema.parse({
+  "runId": '',
+});
+/** Go zero value for CancelledJobRun in scripted cases. */
+export const emptyCancelledJobRun: CancelledJobRun = CancelledJobRunSchema.parse({
+  "runId": '',
+});
+/** Go zero value for GetJobRunInput in scripted cases. */
+export const emptyGetJobRunInput: GetJobRunInput = GetJobRunInputSchema.parse({
+  "runId": '',
+});
+
+/** Script the created branch. */
+export function createJobCreated(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createJobProviderRejected(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createJobDefect(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createJob. */
+export function createJobRetry(failure: Failure, retryAfterMs = 0): Case<JobSummary> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createJob attempt. */
+export function createJobUncertain(value: JobSummary, failure: Failure): Case<JobSummary> { return uncertainCase(value, failure); }
+/** Manifest scenario notebookJobCreated for createJob. */
+export function createJobNotebookJobCreated(): Case<JobSummary> {
+  const value = JobSummarySchema.parse({"id":"123","name":"Dex example job"});
+  return branchCase("created", value);
+}
+/** Default createJob scenario. */
+export function createJobDefault(): Case<JobSummary> { return createJobNotebookJobCreated(); }
+
+/** Script the updated branch. */
+export function updateJobNameUpdated(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateJobNameNotFound(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateJobNameProviderRejected(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateJobNameDefect(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateJobName. */
+export function updateJobNameRetry(failure: Failure, retryAfterMs = 0): Case<JobSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario jobRenamed for updateJobName. */
+export function updateJobNameJobRenamed(): Case<JobSummary> {
+  const value = JobSummarySchema.parse({"id":"123","name":"Dex renamed job"});
+  return branchCase("updated", value);
+}
+/** Default updateJobName scenario. */
+export function updateJobNameDefault(): Case<JobSummary> { return updateJobNameJobRenamed(); }
+
+/** Script the deleted branch. */
+export function deleteJobDeleted(value: DeletedJob, failure?: Failure): Case<DeletedJob> { return branchCase("deleted", value, failure); }
+/** Script the notFound branch. */
+export function deleteJobNotFound(value: DeletedJob, failure?: Failure): Case<DeletedJob> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function deleteJobProviderRejected(value: DeletedJob, failure?: Failure): Case<DeletedJob> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function deleteJobDefect(value: DeletedJob, failure?: Failure): Case<DeletedJob> { return branchCase("defect", value, failure); }
+/** Script a safe retry of deleteJob. */
+export function deleteJobRetry(failure: Failure, retryAfterMs = 0): Case<DeletedJob> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario jobDeleted for deleteJob. */
+export function deleteJobJobDeleted(): Case<DeletedJob> {
+  const value = DeletedJobSchema.parse({"id":"123"});
+  return branchCase("deleted", value);
+}
+/** Default deleteJob scenario. */
+export function deleteJobDefault(): Case<DeletedJob> { return deleteJobJobDeleted(); }
+
+/** Script the listed branch. */
+export function listJobsListed(value: JobPage, failure?: Failure): Case<JobPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listJobsProviderRejected(value: JobPage, failure?: Failure): Case<JobPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listJobsInvalidResponse(value: JobPage, failure?: Failure): Case<JobPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listJobsDefect(value: JobPage, failure?: Failure): Case<JobPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listJobs. */
+export function listJobsRetry(failure: Failure, retryAfterMs = 0): Case<JobPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listJobs. */
+export function listJobsListedDefault(): Case<JobPage> {
+  const value = JobPageSchema.parse({"jobs":[{"id":"11223344","name":"Example job"}],"nextPageToken":""});
+  return branchCase("listed", value);
+}
+/** Default listJobs scenario. */
+export function listJobsDefault(): Case<JobPage> { return listJobsListedDefault(); }
+
+/** Script the found branch. */
+export function getJobFound(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("found", value, failure); }
+/** Script the notFound branch. */
+export function getJobNotFound(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function getJobProviderRejected(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function getJobInvalidResponse(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function getJobDefect(value: JobSummary, failure?: Failure): Case<JobSummary> { return branchCase("defect", value, failure); }
+/** Script a safe retry of getJob. */
+export function getJobRetry(failure: Failure, retryAfterMs = 0): Case<JobSummary> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario foundDefault for getJob. */
+export function getJobFoundDefault(): Case<JobSummary> {
+  const value = JobSummarySchema.parse({"id":"11223344","name":"Example job"});
+  return branchCase("found", value);
+}
+/** Default getJob scenario. */
+export function getJobDefault(): Case<JobSummary> { return getJobFoundDefault(); }
+
+/** Script the listed branch. */
+export function listJobRunsListed(value: JobRunPage, failure?: Failure): Case<JobRunPage> { return branchCase("listed", value, failure); }
+/** Script the providerRejected branch. */
+export function listJobRunsProviderRejected(value: JobRunPage, failure?: Failure): Case<JobRunPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listJobRunsInvalidResponse(value: JobRunPage, failure?: Failure): Case<JobRunPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listJobRunsDefect(value: JobRunPage, failure?: Failure): Case<JobRunPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listJobRuns. */
+export function listJobRunsRetry(failure: Failure, retryAfterMs = 0): Case<JobRunPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario listedDefault for listJobRuns. */
+export function listJobRunsListedDefault(): Case<JobRunPage> {
+  const value = JobRunPageSchema.parse({"nextPageToken":"","runs":[{"id":"455644833","resultState":"","status":"RUNNING"}]});
+  return branchCase("listed", value);
+}
+/** Default listJobRuns scenario. */
+export function listJobRunsDefault(): Case<JobRunPage> { return listJobRunsListedDefault(); }
+
+/** Script the started branch. */
+export function runJobStarted(value: StartedJobRun, failure?: Failure): Case<StartedJobRun> { return branchCase("started", value, failure); }
+/** Script the notFound branch. */
+export function runJobNotFound(value: StartedJobRun, failure?: Failure): Case<StartedJobRun> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function runJobProviderRejected(value: StartedJobRun, failure?: Failure): Case<StartedJobRun> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function runJobInvalidResponse(value: StartedJobRun, failure?: Failure): Case<StartedJobRun> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function runJobDefect(value: StartedJobRun, failure?: Failure): Case<StartedJobRun> { return branchCase("defect", value, failure); }
+/** Script a safe retry of runJob. */
+export function runJobRetry(failure: Failure, retryAfterMs = 0): Case<StartedJobRun> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario startedDefault for runJob. */
+export function runJobStartedDefault(): Case<StartedJobRun> {
+  const value = StartedJobRunSchema.parse({"runId":"455644833"});
+  return branchCase("started", value);
+}
+/** Default runJob scenario. */
+export function runJobDefault(): Case<StartedJobRun> { return runJobStartedDefault(); }
+
+/** Script the cancelled branch. */
+export function cancelJobRunCancelled(value: CancelledJobRun, failure?: Failure): Case<CancelledJobRun> { return branchCase("cancelled", value, failure); }
+/** Script the notFound branch. */
+export function cancelJobRunNotFound(value: CancelledJobRun, failure?: Failure): Case<CancelledJobRun> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function cancelJobRunProviderRejected(value: CancelledJobRun, failure?: Failure): Case<CancelledJobRun> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function cancelJobRunDefect(value: CancelledJobRun, failure?: Failure): Case<CancelledJobRun> { return branchCase("defect", value, failure); }
+/** Script a safe retry of cancelJobRun. */
+export function cancelJobRunRetry(failure: Failure, retryAfterMs = 0): Case<CancelledJobRun> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario cancelledDefault for cancelJobRun. */
+export function cancelJobRunCancelledDefault(): Case<CancelledJobRun> {
+  const value = CancelledJobRunSchema.parse({"runId":"455644833"});
+  return branchCase("cancelled", value);
+}
+/** Default cancelJobRun scenario. */
+export function cancelJobRunDefault(): Case<CancelledJobRun> { return cancelJobRunCancelledDefault(); }
 
 /** Script the found branch. */
 export function getJobRunFound(value: JobRunStatus, failure?: Failure): Case<JobRunStatus> { return branchCase("found", value, failure); }
@@ -42,17 +251,49 @@ export function getJobRunDefault(): Case<JobRunStatus> { return getJobRunFoundDe
 
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
+  readonly #createJob: MockMutation<CreateJobInput, JobSummary>;
+  readonly #updateJobName: MockMutation<UpdateJobNameInput, JobSummary>;
+  readonly #deleteJob: MockMutation<DeleteJobInput, DeletedJob>;
+  readonly #listJobs: MockQuery<ListJobsInput, JobPage>;
+  readonly #getJob: MockQuery<GetJobInput, JobSummary>;
+  readonly #listJobRuns: MockQuery<ListJobRunsInput, JobRunPage>;
+  readonly #runJob: MockMutation<RunJobInput, StartedJobRun>;
+  readonly #cancelJobRun: MockMutation<CancelJobRunInput, CancelledJobRun>;
   readonly #getJobRun: MockQuery<GetJobRunInput, JobRunStatus>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
+    this.#createJob = newMutation<CreateJobInput, JobSummary>(CreateJobDefinition).default(createJobDefault());
+    this.#updateJobName = newMutation<UpdateJobNameInput, JobSummary>(UpdateJobNameDefinition).default(updateJobNameDefault());
+    this.#deleteJob = newMutation<DeleteJobInput, DeletedJob>(DeleteJobDefinition).default(deleteJobDefault());
+    this.#listJobs = newQuery<ListJobsInput, JobPage>(ListJobsDefinition).default(listJobsDefault());
+    this.#getJob = newQuery<GetJobInput, JobSummary>(GetJobDefinition).default(getJobDefault());
+    this.#listJobRuns = newQuery<ListJobRunsInput, JobRunPage>(ListJobRunsDefinition).default(listJobRunsDefault());
+    this.#runJob = newMutation<RunJobInput, StartedJobRun>(RunJobDefinition).default(runJobDefault());
+    this.#cancelJobRun = newMutation<CancelJobRunInput, CancelledJobRun>(CancelJobRunDefinition).default(cancelJobRunDefault());
     this.#getJobRun = newQuery<GetJobRunInput, JobRunStatus>(GetJobRunDefinition).default(getJobRunDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
   connection(): Connection { return this.#connection; }
+  createJob(): MockMutation<CreateJobInput, JobSummary> { return this.#createJob; }
+  updateJobName(): MockMutation<UpdateJobNameInput, JobSummary> { return this.#updateJobName; }
+  deleteJob(): MockMutation<DeleteJobInput, DeletedJob> { return this.#deleteJob; }
+  listJobs(): MockQuery<ListJobsInput, JobPage> { return this.#listJobs; }
+  getJob(): MockQuery<GetJobInput, JobSummary> { return this.#getJob; }
+  listJobRuns(): MockQuery<ListJobRunsInput, JobRunPage> { return this.#listJobRuns; }
+  runJob(): MockMutation<RunJobInput, StartedJobRun> { return this.#runJob; }
+  cancelJobRun(): MockMutation<CancelJobRunInput, CancelledJobRun> { return this.#cancelJobRun; }
   getJobRun(): MockQuery<GetJobRunInput, JobRunStatus> { return this.#getJobRun; }
   assertNoFailures(): void {
+    this.#createJob.assertNoFailures();
+    this.#updateJobName.assertNoFailures();
+    this.#deleteJob.assertNoFailures();
+    this.#listJobs.assertNoFailures();
+    this.#getJob.assertNoFailures();
+    this.#listJobRuns.assertNoFailures();
+    this.#runJob.assertNoFailures();
+    this.#cancelJobRun.assertNoFailures();
     this.#getJobRun.assertNoFailures();
   }
 }

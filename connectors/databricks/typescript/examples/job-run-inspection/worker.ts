@@ -7,12 +7,23 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, JobRunInspectionFlow } from './flow.js';
+import { CreateJobFlow, UpdateJobNameFlow, DeleteJobFlow, ListJobsFlow, GetJobFlow, ListJobRunsFlow, RunJobFlow, CancelJobRunFlow } from './operations.js';
 
 /** Serve the job_run inspection Flow with its static project connection. */
 export async function runDatabricksWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new JobRunInspectionFlow(connection)]);
+  const registry = new Registry([
+    new JobRunInspectionFlow(connection),
+    new CreateJobFlow(connection),
+    new UpdateJobNameFlow(connection),
+    new DeleteJobFlow(connection),
+    new ListJobsFlow(connection),
+    new GetJobFlow(connection),
+    new ListJobRunsFlow(connection),
+    new RunJobFlow(connection),
+    new CancelJobRunFlow(connection),
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-databricks-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {
