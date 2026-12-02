@@ -9,6 +9,7 @@ import json
 import re
 from dataclasses import dataclass
 from datetime import UTC, date, datetime
+from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 import httpx
@@ -44,6 +45,17 @@ _API_VERSION = re.compile(r"[0-9]{4}-[0-9]{2}-[0-9]{2}\Z")
 
 
 if TYPE_CHECKING:
+    from .limited import (
+        AcceptDisputeOperation,
+        CreateCustomerOperation,
+        CreateDisputeFileEvidenceOperation,
+        CreateDisputeTextEvidenceOperation,
+        FinalizeDisputeOperation,
+        UpdateCreditCardBillingAddressOperation,
+        UpdateCreditCardCardholderNameOperation,
+        UpdateCreditCardExpirationDateOperation,
+        VaultPaymentMethodOperation,
+    )
     from .mutations import (
         CaptureTransactionOperation,
         ChargePaymentMethodOperation,
@@ -169,7 +181,7 @@ def _decode_transaction(body: bytes, transaction_id: str) -> TransactionProfile 
 
 
 class Client:
-    """Resolve Braintree API keys per call and read transactions."""
+    """Resolve Braintree API keys per call for GraphQL reads and writes."""
 
     def __init__(
         self,
@@ -195,6 +207,9 @@ class Client:
         self.base_url = validate_base_url(config.base_url).rstrip("/")
         self.max_response_bytes = config.max_response_bytes
         self.credentials = credentials
+        self._evidence_directory = Path(config.evidence_directory) if config.evidence_directory else None
+        if self._evidence_directory is not None and not self._evidence_directory.is_absolute():
+            raise ValueError("Braintree evidence directory must be absolute")
         self.http_client = http_client or new_provider_http_client(config.timeout_seconds)
         self._owns_client = http_client is None
 
@@ -286,6 +301,60 @@ class Client:
 
         return DeleteCustomerOperation(self)
 
+    def accept_dispute(self) -> AcceptDisputeOperation:
+        """Bind the acceptDispute Mutation to this client."""
+        from .limited import AcceptDisputeOperation
+
+        return AcceptDisputeOperation(self)
+
+    def create_dispute_text_evidence(self) -> CreateDisputeTextEvidenceOperation:
+        """Bind the createDisputeTextEvidence Mutation to this client."""
+        from .limited import CreateDisputeTextEvidenceOperation
+
+        return CreateDisputeTextEvidenceOperation(self)
+
+    def create_dispute_file_evidence(self) -> CreateDisputeFileEvidenceOperation:
+        """Bind the createDisputeFileEvidence Mutation to this client."""
+        from .limited import CreateDisputeFileEvidenceOperation
+
+        return CreateDisputeFileEvidenceOperation(self)
+
+    def finalize_dispute(self) -> FinalizeDisputeOperation:
+        """Bind the finalizeDispute Mutation to this client."""
+        from .limited import FinalizeDisputeOperation
+
+        return FinalizeDisputeOperation(self)
+
+    def vault_payment_method(self) -> VaultPaymentMethodOperation:
+        """Bind the vaultPaymentMethod Mutation to this client."""
+        from .limited import VaultPaymentMethodOperation
+
+        return VaultPaymentMethodOperation(self)
+
+    def update_credit_card_cardholder_name(self) -> UpdateCreditCardCardholderNameOperation:
+        """Bind the updateCreditCardCardholderName Mutation to this client."""
+        from .limited import UpdateCreditCardCardholderNameOperation
+
+        return UpdateCreditCardCardholderNameOperation(self)
+
+    def update_credit_card_expiration_date(self) -> UpdateCreditCardExpirationDateOperation:
+        """Bind the updateCreditCardExpirationDate Mutation to this client."""
+        from .limited import UpdateCreditCardExpirationDateOperation
+
+        return UpdateCreditCardExpirationDateOperation(self)
+
+    def update_credit_card_billing_address(self) -> UpdateCreditCardBillingAddressOperation:
+        """Bind the updateCreditCardBillingAddress Mutation to this client."""
+        from .limited import UpdateCreditCardBillingAddressOperation
+
+        return UpdateCreditCardBillingAddressOperation(self)
+
+    def create_customer(self) -> CreateCustomerOperation:
+        """Bind the createCustomer Mutation to this client."""
+        from .limited import CreateCustomerOperation
+
+        return CreateCustomerOperation(self)
+
     async def aclose(self) -> None:
         """Close the HTTP client when this client created it."""
         if self._owns_client:
@@ -295,6 +364,9 @@ class Client:
         return await self._graphql(call, _GET_TRANSACTION_GRAPHQL, {"id": input.transaction_id})
 
     async def _graphql(self, call: Call, query: str, variables: dict[str, Any]) -> _Exchange:
+        return await self._post(call, {"query": query, "variables": variables}, None)
+
+    async def _post(self, call: Call, json_body: dict[str, Any] | None, files: Any) -> _Exchange:
         try:
             credential = await self.credentials.resolve(call)
             public_key = credential.public_key
@@ -314,11 +386,11 @@ class Client:
                 self.base_url + "/graphql",
                 headers={
                     "Accept": "application/json",
-                    "Content-Type": "application/json",
                     "Braintree-Version": self.api_version,
                     "Authorization": "Basic " + basic,
                 },
-                json={"query": query, "variables": variables},
+                json=json_body,
+                files=files,
             )
             response, _ = await send_traced(self.http_client, request)
         except (ProviderTransportError, httpx.HTTPError, ValueError):

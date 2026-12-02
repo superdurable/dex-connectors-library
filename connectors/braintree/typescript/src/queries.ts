@@ -189,8 +189,10 @@ export class SearchTransactionsOperation extends GraphQLQuery<models.SearchTrans
   }
 }
 
-const disputeStatuses = new Set(['ACCEPTED', 'AUTO_ACCEPTED', 'DISPUTED', 'EXPIRED', 'LOST', 'OPEN', 'UNDER_REVIEW', 'WON']);
-function dispute(node: Fields): models.DisputeProfile {
+/** Known Braintree dispute statuses. @internal */
+export const disputeStatuses = new Set(['ACCEPTED', 'AUTO_ACCEPTED', 'DISPUTED', 'EXPIRED', 'LOST', 'OPEN', 'UNDER_REVIEW', 'WON']);
+/** Project a Braintree dispute and its evidence. @internal */
+export function dispute(node: Fields): models.DisputeProfile {
   const evidence = arrayOrEmpty(node.evidence).map(value => {
     const entry = value === null ? {} : object(value);
     const id = string(entry.id), category = string(entry.category), content = string(entry.content);

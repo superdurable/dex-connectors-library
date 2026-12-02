@@ -75,6 +75,111 @@ export const SearchDisputesDefinition: QueryDefinition = {
 /** Manifest metadata for searchDisputes. */
 export const SearchDisputesMetadata = { kind: "query", idempotency: "none", authorization: "required" } as const;
 
+/** Branch IDs for acceptDispute. */
+export const AcceptDisputeBranch = {
+  Accepted: "accepted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Braintree returned the requested result. */
+export const AcceptDisputeBranchAccepted = AcceptDisputeBranch.Accepted;
+/** The dispute or evidence was not found. */
+export const AcceptDisputeBranchNotFound = AcceptDisputeBranch.NotFound;
+/** Braintree definitively rejected the request. */
+export const AcceptDisputeBranchProviderRejected = AcceptDisputeBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const AcceptDisputeBranchDefect = AcceptDisputeBranch.Defect;
+/** The outcome cannot be confirmed after the send cap. */
+export const AcceptDisputeBranchUncertain = AcceptDisputeBranch.Uncertain;
+/** Manifest definition for acceptDispute. */
+export const AcceptDisputeDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "acceptDispute" },
+  branches: [
+    { id: "accepted", description: "Braintree returned the requested result." },
+    { id: "notFound", description: "The dispute or evidence was not found.", optional: true },
+    { id: "providerRejected", description: "Braintree definitively rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The outcome cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for acceptDispute. */
+export const AcceptDisputeMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createDisputeTextEvidence. */
+export const CreateDisputeTextEvidenceBranch = {
+  Created: "created",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Braintree returned the requested result. */
+export const CreateDisputeTextEvidenceBranchCreated = CreateDisputeTextEvidenceBranch.Created;
+/** The dispute or evidence was not found. */
+export const CreateDisputeTextEvidenceBranchNotFound = CreateDisputeTextEvidenceBranch.NotFound;
+/** Braintree definitively rejected the request. */
+export const CreateDisputeTextEvidenceBranchProviderRejected = CreateDisputeTextEvidenceBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const CreateDisputeTextEvidenceBranchDefect = CreateDisputeTextEvidenceBranch.Defect;
+/** The outcome cannot be confirmed after the send cap. */
+export const CreateDisputeTextEvidenceBranchUncertain = CreateDisputeTextEvidenceBranch.Uncertain;
+/** Manifest definition for createDisputeTextEvidence. */
+export const CreateDisputeTextEvidenceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createDisputeTextEvidence" },
+  branches: [
+    { id: "created", description: "Braintree returned the requested result." },
+    { id: "notFound", description: "The dispute or evidence was not found.", optional: true },
+    { id: "providerRejected", description: "Braintree definitively rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The outcome cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createDisputeTextEvidence. */
+export const CreateDisputeTextEvidenceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createDisputeFileEvidence. */
+export const CreateDisputeFileEvidenceBranch = {
+  Created: "created",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Braintree returned the created evidence. */
+export const CreateDisputeFileEvidenceBranchCreated = CreateDisputeFileEvidenceBranch.Created;
+/** The dispute was not found. */
+export const CreateDisputeFileEvidenceBranchNotFound = CreateDisputeFileEvidenceBranch.NotFound;
+/** Braintree definitively rejected the file. */
+export const CreateDisputeFileEvidenceBranchProviderRejected = CreateDisputeFileEvidenceBranch.ProviderRejected;
+/** Invalid file or input or credentials. */
+export const CreateDisputeFileEvidenceBranchDefect = CreateDisputeFileEvidenceBranch.Defect;
+/** The outcome cannot be confirmed after the send cap. */
+export const CreateDisputeFileEvidenceBranchUncertain = CreateDisputeFileEvidenceBranch.Uncertain;
+/** Manifest definition for createDisputeFileEvidence. */
+export const CreateDisputeFileEvidenceDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createDisputeFileEvidence" },
+  branches: [
+    { id: "created", description: "Braintree returned the created evidence." },
+    { id: "notFound", description: "The dispute was not found.", optional: true },
+    { id: "providerRejected", description: "Braintree definitively rejected the file.", optional: true },
+    { id: "defect", description: "Invalid file or input or credentials.", optional: true },
+    { id: "uncertain", description: "The outcome cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createDisputeFileEvidence. */
+export const CreateDisputeFileEvidenceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for deleteDisputeEvidence. */
 export const DeleteDisputeEvidenceBranch = {
   Deleted: "deleted",
@@ -108,6 +213,41 @@ export const DeleteDisputeEvidenceDefinition: MutationDefinition = {
 };
 /** Manifest metadata for deleteDisputeEvidence. */
 export const DeleteDisputeEvidenceMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for finalizeDispute. */
+export const FinalizeDisputeBranch = {
+  Finalized: "finalized",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Braintree returned the requested result. */
+export const FinalizeDisputeBranchFinalized = FinalizeDisputeBranch.Finalized;
+/** The dispute or evidence was not found. */
+export const FinalizeDisputeBranchNotFound = FinalizeDisputeBranch.NotFound;
+/** Braintree definitively rejected the request. */
+export const FinalizeDisputeBranchProviderRejected = FinalizeDisputeBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const FinalizeDisputeBranchDefect = FinalizeDisputeBranch.Defect;
+/** The outcome cannot be confirmed after the send cap. */
+export const FinalizeDisputeBranchUncertain = FinalizeDisputeBranch.Uncertain;
+/** Manifest definition for finalizeDispute. */
+export const FinalizeDisputeDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "finalizeDispute" },
+  branches: [
+    { id: "finalized", description: "Braintree returned the requested result." },
+    { id: "notFound", description: "The dispute or evidence was not found.", optional: true },
+    { id: "providerRejected", description: "Braintree definitively rejected the request.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The outcome cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for finalizeDispute. */
+export const FinalizeDisputeMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for searchTransactions. */
 export const SearchTransactionsBranch = {
@@ -262,6 +402,146 @@ export const RefundTransactionDefinition: MutationDefinition = {
 /** Manifest metadata for refundTransaction. */
 export const RefundTransactionMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
+/** Branch IDs for vaultPaymentMethod. */
+export const VaultPaymentMethodBranch = {
+  Vaulted: "vaulted",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** A vaulted payment method was returned. */
+export const VaultPaymentMethodBranchVaulted = VaultPaymentMethodBranch.Vaulted;
+/** The selected payment method was not found. */
+export const VaultPaymentMethodBranchNotFound = VaultPaymentMethodBranch.NotFound;
+/** Braintree definitively rejected the mutation. */
+export const VaultPaymentMethodBranchProviderRejected = VaultPaymentMethodBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const VaultPaymentMethodBranchDefect = VaultPaymentMethodBranch.Defect;
+/** The outcome cannot be confirmed after the send cap. */
+export const VaultPaymentMethodBranchUncertain = VaultPaymentMethodBranch.Uncertain;
+/** Manifest definition for vaultPaymentMethod. */
+export const VaultPaymentMethodDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "vaultPaymentMethod" },
+  branches: [
+    { id: "vaulted", description: "A vaulted payment method was returned." },
+    { id: "notFound", description: "The selected payment method was not found.", optional: true },
+    { id: "providerRejected", description: "Braintree definitively rejected the mutation.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The outcome cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for vaultPaymentMethod. */
+export const VaultPaymentMethodMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCreditCardCardholderName. */
+export const UpdateCreditCardCardholderNameBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** The cardholder name was updated. */
+export const UpdateCreditCardCardholderNameBranchUpdated = UpdateCreditCardCardholderNameBranch.Updated;
+/** The selected payment method was not found. */
+export const UpdateCreditCardCardholderNameBranchNotFound = UpdateCreditCardCardholderNameBranch.NotFound;
+/** Braintree definitively rejected the mutation. */
+export const UpdateCreditCardCardholderNameBranchProviderRejected = UpdateCreditCardCardholderNameBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const UpdateCreditCardCardholderNameBranchDefect = UpdateCreditCardCardholderNameBranch.Defect;
+/** The outcome cannot be confirmed after the send cap. */
+export const UpdateCreditCardCardholderNameBranchUncertain = UpdateCreditCardCardholderNameBranch.Uncertain;
+/** Manifest definition for updateCreditCardCardholderName. */
+export const UpdateCreditCardCardholderNameDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCreditCardCardholderName" },
+  branches: [
+    { id: "updated", description: "The cardholder name was updated." },
+    { id: "notFound", description: "The selected payment method was not found.", optional: true },
+    { id: "providerRejected", description: "Braintree definitively rejected the mutation.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The outcome cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for updateCreditCardCardholderName. */
+export const UpdateCreditCardCardholderNameMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCreditCardExpirationDate. */
+export const UpdateCreditCardExpirationDateBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** The expiration date was updated. */
+export const UpdateCreditCardExpirationDateBranchUpdated = UpdateCreditCardExpirationDateBranch.Updated;
+/** The selected payment method was not found. */
+export const UpdateCreditCardExpirationDateBranchNotFound = UpdateCreditCardExpirationDateBranch.NotFound;
+/** Braintree definitively rejected the mutation. */
+export const UpdateCreditCardExpirationDateBranchProviderRejected = UpdateCreditCardExpirationDateBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const UpdateCreditCardExpirationDateBranchDefect = UpdateCreditCardExpirationDateBranch.Defect;
+/** The outcome cannot be confirmed after the send cap. */
+export const UpdateCreditCardExpirationDateBranchUncertain = UpdateCreditCardExpirationDateBranch.Uncertain;
+/** Manifest definition for updateCreditCardExpirationDate. */
+export const UpdateCreditCardExpirationDateDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCreditCardExpirationDate" },
+  branches: [
+    { id: "updated", description: "The expiration date was updated." },
+    { id: "notFound", description: "The selected payment method was not found.", optional: true },
+    { id: "providerRejected", description: "Braintree definitively rejected the mutation.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The outcome cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for updateCreditCardExpirationDate. */
+export const UpdateCreditCardExpirationDateMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for updateCreditCardBillingAddress. */
+export const UpdateCreditCardBillingAddressBranch = {
+  Updated: "updated",
+  NotFound: "notFound",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** The billing address was updated. */
+export const UpdateCreditCardBillingAddressBranchUpdated = UpdateCreditCardBillingAddressBranch.Updated;
+/** The selected payment method was not found. */
+export const UpdateCreditCardBillingAddressBranchNotFound = UpdateCreditCardBillingAddressBranch.NotFound;
+/** Braintree definitively rejected the mutation. */
+export const UpdateCreditCardBillingAddressBranchProviderRejected = UpdateCreditCardBillingAddressBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const UpdateCreditCardBillingAddressBranchDefect = UpdateCreditCardBillingAddressBranch.Defect;
+/** The outcome cannot be confirmed after the send cap. */
+export const UpdateCreditCardBillingAddressBranchUncertain = UpdateCreditCardBillingAddressBranch.Uncertain;
+/** Manifest definition for updateCreditCardBillingAddress. */
+export const UpdateCreditCardBillingAddressDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "updateCreditCardBillingAddress" },
+  branches: [
+    { id: "updated", description: "The billing address was updated." },
+    { id: "notFound", description: "The selected payment method was not found.", optional: true },
+    { id: "providerRejected", description: "Braintree definitively rejected the mutation.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The outcome cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for updateCreditCardBillingAddress. */
+export const UpdateCreditCardBillingAddressMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
 /** Branch IDs for deletePaymentMethodFromVault. */
 export const DeletePaymentMethodFromVaultBranch = {
   Deleted: "deleted",
@@ -295,6 +575,37 @@ export const DeletePaymentMethodFromVaultDefinition: MutationDefinition = {
 };
 /** Manifest metadata for deletePaymentMethodFromVault. */
 export const DeletePaymentMethodFromVaultMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
+
+/** Branch IDs for createCustomer. */
+export const CreateCustomerBranch = {
+  Created: "created",
+  ProviderRejected: "providerRejected",
+  Defect: "defect",
+  Uncertain: "uncertain",
+} as const;
+/** Braintree created the customer. */
+export const CreateCustomerBranchCreated = CreateCustomerBranch.Created;
+/** Braintree definitively rejected creation. */
+export const CreateCustomerBranchProviderRejected = CreateCustomerBranch.ProviderRejected;
+/** Input or credentials are invalid. */
+export const CreateCustomerBranchDefect = CreateCustomerBranch.Defect;
+/** The customer outcome cannot be confirmed after the send cap. */
+export const CreateCustomerBranchUncertain = CreateCustomerBranch.Uncertain;
+/** Manifest definition for createCustomer. */
+export const CreateCustomerDefinition: MutationDefinition = {
+  operation: { connectorId: ConnectorID, operationId: "createCustomer" },
+  branches: [
+    { id: "created", description: "Braintree created the customer." },
+    { id: "providerRejected", description: "Braintree definitively rejected creation.", optional: true },
+    { id: "defect", description: "Input or credentials are invalid.", optional: true },
+    { id: "uncertain", description: "The customer outcome cannot be confirmed after the send cap.", optional: true },
+  ],
+  stepDefaults: { executeMethodTimeoutMs: 30000, executeDurability: "sync" },
+  repeatOnUnknown: "limited",
+  maxSends: 3,
+};
+/** Manifest metadata for createCustomer. */
+export const CreateCustomerMetadata = { kind: "mutation", idempotency: "required", authorization: "required" } as const;
 
 /** Branch IDs for updateCustomer. */
 export const UpdateCustomerBranch = {

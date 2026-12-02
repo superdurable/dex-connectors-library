@@ -37,6 +37,7 @@ class _Mutation(Generic[_Input, _Output]):
     _empty: Callable[[], _Output]
     _success: ClassVar[str]
     _financial: ClassVar[bool] = False
+    _has_not_found_branch: ClassVar[bool] = True
 
     def __init__(self, client: Client) -> None:
         self._client = client
@@ -60,6 +61,14 @@ class _Mutation(Generic[_Input, _Output]):
             request["apiRequestKey"] = call.idempotency_key
         response = await self._client._graphql(call, self._query, {"input": request})
         has_prior = call.context is not None and call.context.attempt > 1
+        return self._complete(response, has_prior, decode)
+
+    def _complete(
+        self,
+        response: _Exchange,
+        has_prior: bool,
+        decode: Callable[[Any], _Output],
+    ) -> MutationAttempt[_Output]:
         failure = self._wire_failure(response, has_prior)
         if failure is not None:
             return failure
@@ -125,7 +134,7 @@ class _Mutation(Generic[_Input, _Output]):
             return self._retry(outcome, "Braintree reported a resource limit", delay)
         if outcome is FailureKind.AVAILABILITY:
             return self._retry(outcome, "Braintree reported a temporary failure", delay)
-        if not has_prior and outcome is FailureKind.NOT_FOUND:
+        if not has_prior and self._has_not_found_branch and outcome is FailureKind.NOT_FOUND:
             return self._branch("notFound", outcome, "Braintree did not find the resource")
         if not has_prior and outcome is FailureKind.PROVIDER_REJECTION:
             return self._branch("providerRejected", outcome, "Braintree rejected the mutation")

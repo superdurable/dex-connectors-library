@@ -1,6 +1,6 @@
 {
   "connectorId": "braintree",
-  "releaseTag": "connectors/braintree/go/v0.2.0",
+  "releaseTag": "connectors/braintree/go/v0.2.1",
   "package": {
     "ecosystem": "pypi",
     "name": "dex-connector-braintree",
@@ -125,6 +125,193 @@
       }
     },
     {
+      "name": "new_accept_dispute_step",
+      "kind": "mutation",
+      "operationId": "acceptDispute",
+      "inputType": "GetDisputeInput",
+      "description": "Accept an open dispute.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "accepted",
+          "field": "accepted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDisputeInput identifies one GraphQL dispute.",
+        "properties": {
+          "disputeId": {
+            "description": "DisputeID is the GraphQL ID, not the Control Panel case number.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "disputeId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_dispute_text_evidence_step",
+      "kind": "mutation",
+      "operationId": "createDisputeTextEvidence",
+      "inputType": "CreateDisputeTextEvidenceInput",
+      "description": "Add text evidence to an open dispute.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDisputeTextEvidenceInput attaches one text statement to an open dispute.",
+        "properties": {
+          "category": {
+            "description": "Category is a Braintree DisputeTextEvidenceCategory enum.",
+            "type": "string"
+          },
+          "content": {
+            "description": "Content is the statement; never put credentials in evidence.",
+            "type": "string"
+          },
+          "disputeId": {
+            "description": "DisputeID is the GraphQL dispute ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "content",
+          "disputeId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_dispute_file_evidence_step",
+      "kind": "mutation",
+      "operationId": "createDisputeFileEvidence",
+      "inputType": "CreateDisputeFileEvidenceInput",
+      "description": "Upload a worker-mounted file as dispute evidence.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateDisputeFileEvidenceInput references an immutable file on every Worker.",
+        "properties": {
+          "category": {
+            "description": "Category is a DisputeFileEvidenceCategory enum.",
+            "type": "string"
+          },
+          "disputeId": {
+            "description": "DisputeID is the GraphQL dispute ID.",
+            "type": "string"
+          },
+          "expectedSha256": {
+            "description": "ExpectedSHA256 is the lowercase hex digest of the complete file.",
+            "type": "string"
+          },
+          "fileName": {
+            "description": "FileName is a basename in the configured evidence directory.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "category",
+          "disputeId",
+          "expectedSha256",
+          "fileName"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_delete_dispute_evidence_step",
       "kind": "mutation",
       "operationId": "deleteDisputeEvidence",
@@ -179,6 +366,60 @@
         "required": [
           "disputeId",
           "evidenceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_finalize_dispute_step",
+      "kind": "mutation",
+      "operationId": "finalizeDispute",
+      "inputType": "GetDisputeInput",
+      "description": "Submit an open dispute and its evidence.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "finalized",
+          "field": "finalized",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "GetDisputeInput identifies one GraphQL dispute.",
+        "properties": {
+          "disputeId": {
+            "description": "DisputeID is the GraphQL ID, not the Control Panel case number.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "disputeId"
         ],
         "type": "object"
       }
@@ -468,6 +709,266 @@
       }
     },
     {
+      "name": "new_vault_payment_method_step",
+      "kind": "mutation",
+      "operationId": "vaultPaymentMethod",
+      "inputType": "VaultPaymentMethodInput",
+      "description": "Vault a single-use payment method for repeat use.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "vaulted",
+          "field": "vaulted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "VaultPaymentMethodInput identifies one client-tokenized single-use method.",
+        "properties": {
+          "customerId": {
+            "description": "CustomerID optionally associates the resulting multi-use method with a customer.",
+            "type": "string"
+          },
+          "paymentMethodId": {
+            "description": "PaymentMethodID is the single-use GraphQL ID, not raw card data.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "paymentMethodId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_credit_card_cardholder_name_step",
+      "kind": "mutation",
+      "operationId": "updateCreditCardCardholderName",
+      "inputType": "UpdateCreditCardCardholderNameInput",
+      "description": "Update a vaulted cardholder name with verification.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCreditCardCardholderNameInput selects a vaulted card and its replacement name.",
+        "properties": {
+          "cardholderName": {
+            "description": "CardholderName is the new non-blank name.",
+            "type": "string"
+          },
+          "paymentMethodId": {
+            "description": "PaymentMethodID is the vaulted multi-use GraphQL ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cardholderName",
+          "paymentMethodId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_credit_card_expiration_date_step",
+      "kind": "mutation",
+      "operationId": "updateCreditCardExpirationDate",
+      "inputType": "UpdateCreditCardExpirationDateInput",
+      "description": "Update a vaulted card expiration date with verification.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCreditCardExpirationDateInput selects a vaulted card and its replacement date.",
+        "properties": {
+          "expirationMonth": {
+            "description": "ExpirationMonth is a two-digit month.",
+            "type": "string"
+          },
+          "expirationYear": {
+            "description": "ExpirationYear is a four-digit year.",
+            "type": "string"
+          },
+          "paymentMethodId": {
+            "description": "PaymentMethodID is the vaulted multi-use GraphQL ID.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "expirationMonth",
+          "expirationYear",
+          "paymentMethodId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_update_credit_card_billing_address_step",
+      "kind": "mutation",
+      "operationId": "updateCreditCardBillingAddress",
+      "inputType": "UpdateCreditCardBillingAddressInput",
+      "description": "Update a vaulted card billing address with verification.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "not_found",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCreditCardBillingAddressInput selects a vaulted card and replacement billing address.",
+        "properties": {
+          "addressLine1": {
+            "description": "AddressLine1 is the street address.",
+            "type": "string"
+          },
+          "city": {
+            "description": "City is the locality.",
+            "type": "string"
+          },
+          "countryCode": {
+            "description": "CountryCode is a Braintree CountryCode value.",
+            "type": "string"
+          },
+          "paymentMethodId": {
+            "description": "PaymentMethodID is the vaulted multi-use GraphQL ID.",
+            "type": "string"
+          },
+          "postalCode": {
+            "description": "PostalCode is the postal or ZIP code.",
+            "type": "string"
+          },
+          "state": {
+            "description": "State is the state or province.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "addressLine1",
+          "city",
+          "countryCode",
+          "paymentMethodId",
+          "postalCode",
+          "state"
+        ],
+        "type": "object"
+      }
+    },
+    {
       "name": "new_delete_payment_method_from_vault_step",
       "kind": "mutation",
       "operationId": "deletePaymentMethodFromVault",
@@ -518,6 +1019,60 @@
         "required": [
           "paymentMethodId"
         ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "new_create_customer_step",
+      "kind": "mutation",
+      "operationId": "createCustomer",
+      "inputType": "CreateCustomerInput",
+      "description": "Create a customer with contact details.",
+      "fields": {
+        "stepType": "step_type",
+        "annotations": "annotations",
+        "connectionName": "connection_name",
+        "resultAttribute": "result_attribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "provider_rejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCustomerInput supplies non-secret customer contact fields.",
+        "properties": {
+          "email": {
+            "description": "Email is the optional contact address.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName is the optional given name.",
+            "type": "string"
+          },
+          "lastName": {
+            "description": "LastName is the optional family name.",
+            "type": "string"
+          }
+        },
         "type": "object"
       }
     },

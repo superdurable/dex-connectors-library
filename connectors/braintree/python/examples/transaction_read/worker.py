@@ -12,7 +12,7 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 
 from dex_connectors.braintree import new_project_connection
 
-from . import operations, write_flows
+from . import limited_flows, operations, write_flows
 from .flow import CONNECTION_NAME, TransactionReadFlow
 
 
@@ -32,6 +32,15 @@ async def run_worker() -> None:
                 operations.GetCustomerFlow(connection),
                 operations.GetPaymentMethodFlow(connection),
                 operations.GetRefundFlow(connection),
+                limited_flows.AcceptDisputeFlow(connection),
+                limited_flows.CreateDisputeTextEvidenceFlow(connection),
+                limited_flows.CreateDisputeFileEvidenceFlow(connection),
+                limited_flows.FinalizeDisputeFlow(connection),
+                limited_flows.VaultPaymentMethodFlow(connection),
+                limited_flows.UpdateCreditCardCardholderNameFlow(connection),
+                limited_flows.UpdateCreditCardExpirationDateFlow(connection),
+                limited_flows.UpdateCreditCardBillingAddressFlow(connection),
+                limited_flows.CreateCustomerFlow(connection),
                 write_flows.DeleteDisputeEvidenceFlow(connection),
                 write_flows.ChargePaymentMethodFlow(connection),
                 write_flows.CaptureTransactionFlow(connection),

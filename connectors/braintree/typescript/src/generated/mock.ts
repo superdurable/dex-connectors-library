@@ -2,11 +2,11 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-import { branchCase, retryCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
+import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetDisputeInput, DisputeEvidenceProfile, DisputeProfile, SearchDisputesInput, DisputesPage, DeleteDisputeEvidenceInput, DisputeEvidenceDeleteResult, SearchTransactionsInput, TransactionProfile, TransactionsPage, ChargePaymentMethodInput, CaptureTransactionInput, GetTransactionInput, RefundTransactionInput, RefundProfile, GetPaymentMethodInput, PaymentMethodDeleteResult, UpdateCustomerInput, CustomerProfile, GetCustomerInput, CustomerDeleteResult, PaymentMethodProfile, GetRefundInput } from './models.js';
-import { GetDisputeInputSchema, DisputeEvidenceProfileSchema, DisputeProfileSchema, SearchDisputesInputSchema, DisputesPageSchema, DeleteDisputeEvidenceInputSchema, DisputeEvidenceDeleteResultSchema, SearchTransactionsInputSchema, TransactionProfileSchema, TransactionsPageSchema, ChargePaymentMethodInputSchema, CaptureTransactionInputSchema, GetTransactionInputSchema, RefundTransactionInputSchema, RefundProfileSchema, GetPaymentMethodInputSchema, PaymentMethodDeleteResultSchema, UpdateCustomerInputSchema, CustomerProfileSchema, GetCustomerInputSchema, CustomerDeleteResultSchema, PaymentMethodProfileSchema, GetRefundInputSchema } from './models.js';
-import { ProviderID, GetDisputeDefinition, SearchDisputesDefinition, DeleteDisputeEvidenceDefinition, SearchTransactionsDefinition, ChargePaymentMethodDefinition, CaptureTransactionDefinition, VoidTransactionDefinition, RefundTransactionDefinition, DeletePaymentMethodFromVaultDefinition, UpdateCustomerDefinition, DeleteCustomerDefinition, GetCustomerDefinition, GetPaymentMethodDefinition, GetRefundDefinition, GetTransactionDefinition } from './definitions.js';
+import type { GetDisputeInput, DisputeEvidenceProfile, DisputeProfile, SearchDisputesInput, DisputesPage, CreateDisputeTextEvidenceInput, DisputeTextEvidenceProfile, CreateDisputeFileEvidenceInput, DeleteDisputeEvidenceInput, DisputeEvidenceDeleteResult, SearchTransactionsInput, TransactionProfile, TransactionsPage, ChargePaymentMethodInput, CaptureTransactionInput, GetTransactionInput, RefundTransactionInput, RefundProfile, VaultPaymentMethodInput, PaymentMethodProfile, UpdateCreditCardCardholderNameInput, UpdateCreditCardExpirationDateInput, UpdateCreditCardBillingAddressInput, GetPaymentMethodInput, PaymentMethodDeleteResult, CreateCustomerInput, CustomerProfile, UpdateCustomerInput, GetCustomerInput, CustomerDeleteResult, GetRefundInput } from './models.js';
+import { GetDisputeInputSchema, DisputeEvidenceProfileSchema, DisputeProfileSchema, SearchDisputesInputSchema, DisputesPageSchema, CreateDisputeTextEvidenceInputSchema, DisputeTextEvidenceProfileSchema, CreateDisputeFileEvidenceInputSchema, DeleteDisputeEvidenceInputSchema, DisputeEvidenceDeleteResultSchema, SearchTransactionsInputSchema, TransactionProfileSchema, TransactionsPageSchema, ChargePaymentMethodInputSchema, CaptureTransactionInputSchema, GetTransactionInputSchema, RefundTransactionInputSchema, RefundProfileSchema, VaultPaymentMethodInputSchema, PaymentMethodProfileSchema, UpdateCreditCardCardholderNameInputSchema, UpdateCreditCardExpirationDateInputSchema, UpdateCreditCardBillingAddressInputSchema, GetPaymentMethodInputSchema, PaymentMethodDeleteResultSchema, CreateCustomerInputSchema, CustomerProfileSchema, UpdateCustomerInputSchema, GetCustomerInputSchema, CustomerDeleteResultSchema, GetRefundInputSchema } from './models.js';
+import { ProviderID, GetDisputeDefinition, SearchDisputesDefinition, AcceptDisputeDefinition, CreateDisputeTextEvidenceDefinition, CreateDisputeFileEvidenceDefinition, DeleteDisputeEvidenceDefinition, FinalizeDisputeDefinition, SearchTransactionsDefinition, ChargePaymentMethodDefinition, CaptureTransactionDefinition, VoidTransactionDefinition, RefundTransactionDefinition, VaultPaymentMethodDefinition, UpdateCreditCardCardholderNameDefinition, UpdateCreditCardExpirationDateDefinition, UpdateCreditCardBillingAddressDefinition, DeletePaymentMethodFromVaultDefinition, CreateCustomerDefinition, UpdateCustomerDefinition, DeleteCustomerDefinition, GetCustomerDefinition, GetPaymentMethodDefinition, GetRefundDefinition, GetTransactionDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetDisputeInput in scripted cases. */
@@ -29,6 +29,23 @@ export const emptySearchDisputesInput: SearchDisputesInput = SearchDisputesInput
 export const emptyDisputesPage: DisputesPage = DisputesPageSchema.parse({
   "disputes": [],
   "hasNextPage": false,
+});
+/** Go zero value for CreateDisputeTextEvidenceInput in scripted cases. */
+export const emptyCreateDisputeTextEvidenceInput: CreateDisputeTextEvidenceInput = CreateDisputeTextEvidenceInputSchema.parse({
+  "disputeId": '',
+  "category": '',
+  "content": '',
+});
+/** Go zero value for DisputeTextEvidenceProfile in scripted cases. */
+export const emptyDisputeTextEvidenceProfile: DisputeTextEvidenceProfile = DisputeTextEvidenceProfileSchema.parse({
+  "id": '',
+});
+/** Go zero value for CreateDisputeFileEvidenceInput in scripted cases. */
+export const emptyCreateDisputeFileEvidenceInput: CreateDisputeFileEvidenceInput = CreateDisputeFileEvidenceInputSchema.parse({
+  "disputeId": '',
+  "category": '',
+  "fileName": '',
+  "expectedSha256": '',
 });
 /** Go zero value for DeleteDisputeEvidenceInput in scripted cases. */
 export const emptyDeleteDisputeEvidenceInput: DeleteDisputeEvidenceInput = DeleteDisputeEvidenceInputSchema.parse({
@@ -76,6 +93,35 @@ export const emptyRefundProfile: RefundProfile = RefundProfileSchema.parse({
   "id": '',
   "status": '',
 });
+/** Go zero value for VaultPaymentMethodInput in scripted cases. */
+export const emptyVaultPaymentMethodInput: VaultPaymentMethodInput = VaultPaymentMethodInputSchema.parse({
+  "paymentMethodId": '',
+});
+/** Go zero value for PaymentMethodProfile in scripted cases. */
+export const emptyPaymentMethodProfile: PaymentMethodProfile = PaymentMethodProfileSchema.parse({
+  "id": '',
+  "usage": '',
+});
+/** Go zero value for UpdateCreditCardCardholderNameInput in scripted cases. */
+export const emptyUpdateCreditCardCardholderNameInput: UpdateCreditCardCardholderNameInput = UpdateCreditCardCardholderNameInputSchema.parse({
+  "paymentMethodId": '',
+  "cardholderName": '',
+});
+/** Go zero value for UpdateCreditCardExpirationDateInput in scripted cases. */
+export const emptyUpdateCreditCardExpirationDateInput: UpdateCreditCardExpirationDateInput = UpdateCreditCardExpirationDateInputSchema.parse({
+  "paymentMethodId": '',
+  "expirationMonth": '',
+  "expirationYear": '',
+});
+/** Go zero value for UpdateCreditCardBillingAddressInput in scripted cases. */
+export const emptyUpdateCreditCardBillingAddressInput: UpdateCreditCardBillingAddressInput = UpdateCreditCardBillingAddressInputSchema.parse({
+  "paymentMethodId": '',
+  "addressLine1": '',
+  "city": '',
+  "state": '',
+  "postalCode": '',
+  "countryCode": '',
+});
 /** Go zero value for GetPaymentMethodInput in scripted cases. */
 export const emptyGetPaymentMethodInput: GetPaymentMethodInput = GetPaymentMethodInputSchema.parse({
   "paymentMethodId": '',
@@ -85,16 +131,19 @@ export const emptyPaymentMethodDeleteResult: PaymentMethodDeleteResult = Payment
   "paymentMethodId": '',
   "deleted": false,
 });
-/** Go zero value for UpdateCustomerInput in scripted cases. */
-export const emptyUpdateCustomerInput: UpdateCustomerInput = UpdateCustomerInputSchema.parse({
-  "customerId": '',
-  "firstName": '',
-  "lastName": '',
-  "email": '',
+/** Go zero value for CreateCustomerInput in scripted cases. */
+export const emptyCreateCustomerInput: CreateCustomerInput = CreateCustomerInputSchema.parse({
 });
 /** Go zero value for CustomerProfile in scripted cases. */
 export const emptyCustomerProfile: CustomerProfile = CustomerProfileSchema.parse({
   "id": '',
+  "firstName": '',
+  "lastName": '',
+  "email": '',
+});
+/** Go zero value for UpdateCustomerInput in scripted cases. */
+export const emptyUpdateCustomerInput: UpdateCustomerInput = UpdateCustomerInputSchema.parse({
+  "customerId": '',
   "firstName": '',
   "lastName": '',
   "email": '',
@@ -107,11 +156,6 @@ export const emptyGetCustomerInput: GetCustomerInput = GetCustomerInputSchema.pa
 export const emptyCustomerDeleteResult: CustomerDeleteResult = CustomerDeleteResultSchema.parse({
   "customerId": '',
   "deleted": false,
-});
-/** Go zero value for PaymentMethodProfile in scripted cases. */
-export const emptyPaymentMethodProfile: PaymentMethodProfile = PaymentMethodProfileSchema.parse({
-  "id": '',
-  "usage": '',
 });
 /** Go zero value for GetRefundInput in scripted cases. */
 export const emptyGetRefundInput: GetRefundInput = GetRefundInputSchema.parse({
@@ -158,6 +202,66 @@ export function searchDisputesSearchedDefault(): Case<DisputesPage> {
 /** Default searchDisputes scenario. */
 export function searchDisputesDefault(): Case<DisputesPage> { return searchDisputesSearchedDefault(); }
 
+/** Script the accepted branch. */
+export function acceptDisputeAccepted(value: DisputeProfile, failure?: Failure): Case<DisputeProfile> { return branchCase("accepted", value, failure); }
+/** Script the notFound branch. */
+export function acceptDisputeNotFound(value: DisputeProfile, failure?: Failure): Case<DisputeProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function acceptDisputeProviderRejected(value: DisputeProfile, failure?: Failure): Case<DisputeProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function acceptDisputeDefect(value: DisputeProfile, failure?: Failure): Case<DisputeProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of acceptDispute. */
+export function acceptDisputeRetry(failure: Failure, retryAfterMs = 0): Case<DisputeProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain acceptDispute attempt. */
+export function acceptDisputeUncertain(value: DisputeProfile, failure: Failure): Case<DisputeProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario acceptedDefault for acceptDispute. */
+export function acceptDisputeAcceptedDefault(): Case<DisputeProfile> {
+  const value = DisputeProfileSchema.parse({"id":"dispute-1","status":"ACCEPTED"});
+  return branchCase("accepted", value);
+}
+/** Default acceptDispute scenario. */
+export function acceptDisputeDefault(): Case<DisputeProfile> { return acceptDisputeAcceptedDefault(); }
+
+/** Script the created branch. */
+export function createDisputeTextEvidenceCreated(value: DisputeTextEvidenceProfile, failure?: Failure): Case<DisputeTextEvidenceProfile> { return branchCase("created", value, failure); }
+/** Script the notFound branch. */
+export function createDisputeTextEvidenceNotFound(value: DisputeTextEvidenceProfile, failure?: Failure): Case<DisputeTextEvidenceProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function createDisputeTextEvidenceProviderRejected(value: DisputeTextEvidenceProfile, failure?: Failure): Case<DisputeTextEvidenceProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createDisputeTextEvidenceDefect(value: DisputeTextEvidenceProfile, failure?: Failure): Case<DisputeTextEvidenceProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createDisputeTextEvidence. */
+export function createDisputeTextEvidenceRetry(failure: Failure, retryAfterMs = 0): Case<DisputeTextEvidenceProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createDisputeTextEvidence attempt. */
+export function createDisputeTextEvidenceUncertain(value: DisputeTextEvidenceProfile, failure: Failure): Case<DisputeTextEvidenceProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createDisputeTextEvidence. */
+export function createDisputeTextEvidenceCreatedDefault(): Case<DisputeTextEvidenceProfile> {
+  const value = DisputeTextEvidenceProfileSchema.parse({"category":"GENERAL","content":"Shipment proof","id":"evidence-1"});
+  return branchCase("created", value);
+}
+/** Default createDisputeTextEvidence scenario. */
+export function createDisputeTextEvidenceDefault(): Case<DisputeTextEvidenceProfile> { return createDisputeTextEvidenceCreatedDefault(); }
+
+/** Script the created branch. */
+export function createDisputeFileEvidenceCreated(value: DisputeEvidenceProfile, failure?: Failure): Case<DisputeEvidenceProfile> { return branchCase("created", value, failure); }
+/** Script the notFound branch. */
+export function createDisputeFileEvidenceNotFound(value: DisputeEvidenceProfile, failure?: Failure): Case<DisputeEvidenceProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function createDisputeFileEvidenceProviderRejected(value: DisputeEvidenceProfile, failure?: Failure): Case<DisputeEvidenceProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createDisputeFileEvidenceDefect(value: DisputeEvidenceProfile, failure?: Failure): Case<DisputeEvidenceProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createDisputeFileEvidence. */
+export function createDisputeFileEvidenceRetry(failure: Failure, retryAfterMs = 0): Case<DisputeEvidenceProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createDisputeFileEvidence attempt. */
+export function createDisputeFileEvidenceUncertain(value: DisputeEvidenceProfile, failure: Failure): Case<DisputeEvidenceProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createDisputeFileEvidence. */
+export function createDisputeFileEvidenceCreatedDefault(): Case<DisputeEvidenceProfile> {
+  const value = DisputeEvidenceProfileSchema.parse({"category":"GENERAL","id":"evidence-file-1"});
+  return branchCase("created", value);
+}
+/** Default createDisputeFileEvidence scenario. */
+export function createDisputeFileEvidenceDefault(): Case<DisputeEvidenceProfile> { return createDisputeFileEvidenceCreatedDefault(); }
+
 /** Script the deleted branch. */
 export function deleteDisputeEvidenceDeleted(value: DisputeEvidenceDeleteResult, failure?: Failure): Case<DisputeEvidenceDeleteResult> { return branchCase("deleted", value, failure); }
 /** Script the notFound branch. */
@@ -177,6 +281,26 @@ export function deleteDisputeEvidenceDeletedDefault(): Case<DisputeEvidenceDelet
 }
 /** Default deleteDisputeEvidence scenario. */
 export function deleteDisputeEvidenceDefault(): Case<DisputeEvidenceDeleteResult> { return deleteDisputeEvidenceDeletedDefault(); }
+
+/** Script the finalized branch. */
+export function finalizeDisputeFinalized(value: DisputeProfile, failure?: Failure): Case<DisputeProfile> { return branchCase("finalized", value, failure); }
+/** Script the notFound branch. */
+export function finalizeDisputeNotFound(value: DisputeProfile, failure?: Failure): Case<DisputeProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function finalizeDisputeProviderRejected(value: DisputeProfile, failure?: Failure): Case<DisputeProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function finalizeDisputeDefect(value: DisputeProfile, failure?: Failure): Case<DisputeProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of finalizeDispute. */
+export function finalizeDisputeRetry(failure: Failure, retryAfterMs = 0): Case<DisputeProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain finalizeDispute attempt. */
+export function finalizeDisputeUncertain(value: DisputeProfile, failure: Failure): Case<DisputeProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario finalizedDefault for finalizeDispute. */
+export function finalizeDisputeFinalizedDefault(): Case<DisputeProfile> {
+  const value = DisputeProfileSchema.parse({"id":"dispute-1","status":"DISPUTED"});
+  return branchCase("finalized", value);
+}
+/** Default finalizeDispute scenario. */
+export function finalizeDisputeDefault(): Case<DisputeProfile> { return finalizeDisputeFinalizedDefault(); }
 
 /** Script the searched branch. */
 export function searchTransactionsSearched(value: TransactionsPage, failure?: Failure): Case<TransactionsPage> { return branchCase("searched", value, failure); }
@@ -270,6 +394,86 @@ export function refundTransactionRefundedDefault(): Case<RefundProfile> {
 /** Default refundTransaction scenario. */
 export function refundTransactionDefault(): Case<RefundProfile> { return refundTransactionRefundedDefault(); }
 
+/** Script the vaulted branch. */
+export function vaultPaymentMethodVaulted(value: PaymentMethodProfile, failure?: Failure): Case<PaymentMethodProfile> { return branchCase("vaulted", value, failure); }
+/** Script the notFound branch. */
+export function vaultPaymentMethodNotFound(value: PaymentMethodProfile, failure?: Failure): Case<PaymentMethodProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function vaultPaymentMethodProviderRejected(value: PaymentMethodProfile, failure?: Failure): Case<PaymentMethodProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function vaultPaymentMethodDefect(value: PaymentMethodProfile, failure?: Failure): Case<PaymentMethodProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of vaultPaymentMethod. */
+export function vaultPaymentMethodRetry(failure: Failure, retryAfterMs = 0): Case<PaymentMethodProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain vaultPaymentMethod attempt. */
+export function vaultPaymentMethodUncertain(value: PaymentMethodProfile, failure: Failure): Case<PaymentMethodProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario vaultedDefault for vaultPaymentMethod. */
+export function vaultPaymentMethodVaultedDefault(): Case<PaymentMethodProfile> {
+  const value = PaymentMethodProfileSchema.parse({"id":"payment-method-1","usage":"MULTI_USE"});
+  return branchCase("vaulted", value);
+}
+/** Default vaultPaymentMethod scenario. */
+export function vaultPaymentMethodDefault(): Case<PaymentMethodProfile> { return vaultPaymentMethodVaultedDefault(); }
+
+/** Script the updated branch. */
+export function updateCreditCardCardholderNameUpdated(value: PaymentMethodProfile, failure?: Failure): Case<PaymentMethodProfile> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateCreditCardCardholderNameNotFound(value: PaymentMethodProfile, failure?: Failure): Case<PaymentMethodProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCreditCardCardholderNameProviderRejected(value: PaymentMethodProfile, failure?: Failure): Case<PaymentMethodProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateCreditCardCardholderNameDefect(value: PaymentMethodProfile, failure?: Failure): Case<PaymentMethodProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCreditCardCardholderName. */
+export function updateCreditCardCardholderNameRetry(failure: Failure, retryAfterMs = 0): Case<PaymentMethodProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain updateCreditCardCardholderName attempt. */
+export function updateCreditCardCardholderNameUncertain(value: PaymentMethodProfile, failure: Failure): Case<PaymentMethodProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario updatedDefault for updateCreditCardCardholderName. */
+export function updateCreditCardCardholderNameUpdatedDefault(): Case<PaymentMethodProfile> {
+  const value = PaymentMethodProfileSchema.parse({"id":"payment-method-1","usage":"MULTI_USE"});
+  return branchCase("updated", value);
+}
+/** Default updateCreditCardCardholderName scenario. */
+export function updateCreditCardCardholderNameDefault(): Case<PaymentMethodProfile> { return updateCreditCardCardholderNameUpdatedDefault(); }
+
+/** Script the updated branch. */
+export function updateCreditCardExpirationDateUpdated(value: PaymentMethodProfile, failure?: Failure): Case<PaymentMethodProfile> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateCreditCardExpirationDateNotFound(value: PaymentMethodProfile, failure?: Failure): Case<PaymentMethodProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCreditCardExpirationDateProviderRejected(value: PaymentMethodProfile, failure?: Failure): Case<PaymentMethodProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateCreditCardExpirationDateDefect(value: PaymentMethodProfile, failure?: Failure): Case<PaymentMethodProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCreditCardExpirationDate. */
+export function updateCreditCardExpirationDateRetry(failure: Failure, retryAfterMs = 0): Case<PaymentMethodProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain updateCreditCardExpirationDate attempt. */
+export function updateCreditCardExpirationDateUncertain(value: PaymentMethodProfile, failure: Failure): Case<PaymentMethodProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario updatedDefault for updateCreditCardExpirationDate. */
+export function updateCreditCardExpirationDateUpdatedDefault(): Case<PaymentMethodProfile> {
+  const value = PaymentMethodProfileSchema.parse({"id":"payment-method-1","usage":"MULTI_USE"});
+  return branchCase("updated", value);
+}
+/** Default updateCreditCardExpirationDate scenario. */
+export function updateCreditCardExpirationDateDefault(): Case<PaymentMethodProfile> { return updateCreditCardExpirationDateUpdatedDefault(); }
+
+/** Script the updated branch. */
+export function updateCreditCardBillingAddressUpdated(value: PaymentMethodProfile, failure?: Failure): Case<PaymentMethodProfile> { return branchCase("updated", value, failure); }
+/** Script the notFound branch. */
+export function updateCreditCardBillingAddressNotFound(value: PaymentMethodProfile, failure?: Failure): Case<PaymentMethodProfile> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function updateCreditCardBillingAddressProviderRejected(value: PaymentMethodProfile, failure?: Failure): Case<PaymentMethodProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function updateCreditCardBillingAddressDefect(value: PaymentMethodProfile, failure?: Failure): Case<PaymentMethodProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of updateCreditCardBillingAddress. */
+export function updateCreditCardBillingAddressRetry(failure: Failure, retryAfterMs = 0): Case<PaymentMethodProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain updateCreditCardBillingAddress attempt. */
+export function updateCreditCardBillingAddressUncertain(value: PaymentMethodProfile, failure: Failure): Case<PaymentMethodProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario updatedDefault for updateCreditCardBillingAddress. */
+export function updateCreditCardBillingAddressUpdatedDefault(): Case<PaymentMethodProfile> {
+  const value = PaymentMethodProfileSchema.parse({"id":"payment-method-1","usage":"MULTI_USE"});
+  return branchCase("updated", value);
+}
+/** Default updateCreditCardBillingAddress scenario. */
+export function updateCreditCardBillingAddressDefault(): Case<PaymentMethodProfile> { return updateCreditCardBillingAddressUpdatedDefault(); }
+
 /** Script the deleted branch. */
 export function deletePaymentMethodFromVaultDeleted(value: PaymentMethodDeleteResult, failure?: Failure): Case<PaymentMethodDeleteResult> { return branchCase("deleted", value, failure); }
 /** Script the notFound branch. */
@@ -289,6 +493,24 @@ export function deletePaymentMethodFromVaultDeletedDefault(): Case<PaymentMethod
 }
 /** Default deletePaymentMethodFromVault scenario. */
 export function deletePaymentMethodFromVaultDefault(): Case<PaymentMethodDeleteResult> { return deletePaymentMethodFromVaultDeletedDefault(); }
+
+/** Script the created branch. */
+export function createCustomerCreated(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("created", value, failure); }
+/** Script the providerRejected branch. */
+export function createCustomerProviderRejected(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function createCustomerDefect(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("defect", value, failure); }
+/** Script a safe retry of createCustomer. */
+export function createCustomerRetry(failure: Failure, retryAfterMs = 0): Case<CustomerProfile> { return retryCase(failure, retryAfterMs); }
+/** Script an uncertain createCustomer attempt. */
+export function createCustomerUncertain(value: CustomerProfile, failure: Failure): Case<CustomerProfile> { return uncertainCase(value, failure); }
+/** Manifest scenario createdDefault for createCustomer. */
+export function createCustomerCreatedDefault(): Case<CustomerProfile> {
+  const value = CustomerProfileSchema.parse({"email":"ada@example.com","firstName":"Ada","id":"customer-1","lastName":"Lovelace"});
+  return branchCase("created", value);
+}
+/** Default createCustomer scenario. */
+export function createCustomerDefault(): Case<CustomerProfile> { return createCustomerCreatedDefault(); }
 
 /** Script the updated branch. */
 export function updateCustomerUpdated(value: CustomerProfile, failure?: Failure): Case<CustomerProfile> { return branchCase("updated", value, failure); }
@@ -414,13 +636,22 @@ export function getTransactionDefault(): Case<TransactionProfile> { return getTr
 export class GeneratedMock implements Operations {
   readonly #getDispute: MockQuery<GetDisputeInput, DisputeProfile>;
   readonly #searchDisputes: MockQuery<SearchDisputesInput, DisputesPage>;
+  readonly #acceptDispute: MockMutation<GetDisputeInput, DisputeProfile>;
+  readonly #createDisputeTextEvidence: MockMutation<CreateDisputeTextEvidenceInput, DisputeTextEvidenceProfile>;
+  readonly #createDisputeFileEvidence: MockMutation<CreateDisputeFileEvidenceInput, DisputeEvidenceProfile>;
   readonly #deleteDisputeEvidence: MockMutation<DeleteDisputeEvidenceInput, DisputeEvidenceDeleteResult>;
+  readonly #finalizeDispute: MockMutation<GetDisputeInput, DisputeProfile>;
   readonly #searchTransactions: MockQuery<SearchTransactionsInput, TransactionsPage>;
   readonly #chargePaymentMethod: MockMutation<ChargePaymentMethodInput, TransactionProfile>;
   readonly #captureTransaction: MockMutation<CaptureTransactionInput, TransactionProfile>;
   readonly #voidTransaction: MockMutation<GetTransactionInput, TransactionProfile>;
   readonly #refundTransaction: MockMutation<RefundTransactionInput, RefundProfile>;
+  readonly #vaultPaymentMethod: MockMutation<VaultPaymentMethodInput, PaymentMethodProfile>;
+  readonly #updateCreditCardCardholderName: MockMutation<UpdateCreditCardCardholderNameInput, PaymentMethodProfile>;
+  readonly #updateCreditCardExpirationDate: MockMutation<UpdateCreditCardExpirationDateInput, PaymentMethodProfile>;
+  readonly #updateCreditCardBillingAddress: MockMutation<UpdateCreditCardBillingAddressInput, PaymentMethodProfile>;
   readonly #deletePaymentMethodFromVault: MockMutation<GetPaymentMethodInput, PaymentMethodDeleteResult>;
+  readonly #createCustomer: MockMutation<CreateCustomerInput, CustomerProfile>;
   readonly #updateCustomer: MockMutation<UpdateCustomerInput, CustomerProfile>;
   readonly #deleteCustomer: MockMutation<GetCustomerInput, CustomerDeleteResult>;
   readonly #getCustomer: MockQuery<GetCustomerInput, CustomerProfile>;
@@ -432,13 +663,22 @@ export class GeneratedMock implements Operations {
   constructor(connectionName: string) {
     this.#getDispute = newQuery<GetDisputeInput, DisputeProfile>(GetDisputeDefinition).default(getDisputeDefault());
     this.#searchDisputes = newQuery<SearchDisputesInput, DisputesPage>(SearchDisputesDefinition).default(searchDisputesDefault());
+    this.#acceptDispute = newMutation<GetDisputeInput, DisputeProfile>(AcceptDisputeDefinition).default(acceptDisputeDefault());
+    this.#createDisputeTextEvidence = newMutation<CreateDisputeTextEvidenceInput, DisputeTextEvidenceProfile>(CreateDisputeTextEvidenceDefinition).default(createDisputeTextEvidenceDefault());
+    this.#createDisputeFileEvidence = newMutation<CreateDisputeFileEvidenceInput, DisputeEvidenceProfile>(CreateDisputeFileEvidenceDefinition).default(createDisputeFileEvidenceDefault());
     this.#deleteDisputeEvidence = newMutation<DeleteDisputeEvidenceInput, DisputeEvidenceDeleteResult>(DeleteDisputeEvidenceDefinition).default(deleteDisputeEvidenceDefault());
+    this.#finalizeDispute = newMutation<GetDisputeInput, DisputeProfile>(FinalizeDisputeDefinition).default(finalizeDisputeDefault());
     this.#searchTransactions = newQuery<SearchTransactionsInput, TransactionsPage>(SearchTransactionsDefinition).default(searchTransactionsDefault());
     this.#chargePaymentMethod = newMutation<ChargePaymentMethodInput, TransactionProfile>(ChargePaymentMethodDefinition).default(chargePaymentMethodDefault());
     this.#captureTransaction = newMutation<CaptureTransactionInput, TransactionProfile>(CaptureTransactionDefinition).default(captureTransactionDefault());
     this.#voidTransaction = newMutation<GetTransactionInput, TransactionProfile>(VoidTransactionDefinition).default(voidTransactionDefault());
     this.#refundTransaction = newMutation<RefundTransactionInput, RefundProfile>(RefundTransactionDefinition).default(refundTransactionDefault());
+    this.#vaultPaymentMethod = newMutation<VaultPaymentMethodInput, PaymentMethodProfile>(VaultPaymentMethodDefinition).default(vaultPaymentMethodDefault());
+    this.#updateCreditCardCardholderName = newMutation<UpdateCreditCardCardholderNameInput, PaymentMethodProfile>(UpdateCreditCardCardholderNameDefinition).default(updateCreditCardCardholderNameDefault());
+    this.#updateCreditCardExpirationDate = newMutation<UpdateCreditCardExpirationDateInput, PaymentMethodProfile>(UpdateCreditCardExpirationDateDefinition).default(updateCreditCardExpirationDateDefault());
+    this.#updateCreditCardBillingAddress = newMutation<UpdateCreditCardBillingAddressInput, PaymentMethodProfile>(UpdateCreditCardBillingAddressDefinition).default(updateCreditCardBillingAddressDefault());
     this.#deletePaymentMethodFromVault = newMutation<GetPaymentMethodInput, PaymentMethodDeleteResult>(DeletePaymentMethodFromVaultDefinition).default(deletePaymentMethodFromVaultDefault());
+    this.#createCustomer = newMutation<CreateCustomerInput, CustomerProfile>(CreateCustomerDefinition).default(createCustomerDefault());
     this.#updateCustomer = newMutation<UpdateCustomerInput, CustomerProfile>(UpdateCustomerDefinition).default(updateCustomerDefault());
     this.#deleteCustomer = newMutation<GetCustomerInput, CustomerDeleteResult>(DeleteCustomerDefinition).default(deleteCustomerDefault());
     this.#getCustomer = newQuery<GetCustomerInput, CustomerProfile>(GetCustomerDefinition).default(getCustomerDefault());
@@ -451,13 +691,22 @@ export class GeneratedMock implements Operations {
   connection(): Connection { return this.#connection; }
   getDispute(): MockQuery<GetDisputeInput, DisputeProfile> { return this.#getDispute; }
   searchDisputes(): MockQuery<SearchDisputesInput, DisputesPage> { return this.#searchDisputes; }
+  acceptDispute(): MockMutation<GetDisputeInput, DisputeProfile> { return this.#acceptDispute; }
+  createDisputeTextEvidence(): MockMutation<CreateDisputeTextEvidenceInput, DisputeTextEvidenceProfile> { return this.#createDisputeTextEvidence; }
+  createDisputeFileEvidence(): MockMutation<CreateDisputeFileEvidenceInput, DisputeEvidenceProfile> { return this.#createDisputeFileEvidence; }
   deleteDisputeEvidence(): MockMutation<DeleteDisputeEvidenceInput, DisputeEvidenceDeleteResult> { return this.#deleteDisputeEvidence; }
+  finalizeDispute(): MockMutation<GetDisputeInput, DisputeProfile> { return this.#finalizeDispute; }
   searchTransactions(): MockQuery<SearchTransactionsInput, TransactionsPage> { return this.#searchTransactions; }
   chargePaymentMethod(): MockMutation<ChargePaymentMethodInput, TransactionProfile> { return this.#chargePaymentMethod; }
   captureTransaction(): MockMutation<CaptureTransactionInput, TransactionProfile> { return this.#captureTransaction; }
   voidTransaction(): MockMutation<GetTransactionInput, TransactionProfile> { return this.#voidTransaction; }
   refundTransaction(): MockMutation<RefundTransactionInput, RefundProfile> { return this.#refundTransaction; }
+  vaultPaymentMethod(): MockMutation<VaultPaymentMethodInput, PaymentMethodProfile> { return this.#vaultPaymentMethod; }
+  updateCreditCardCardholderName(): MockMutation<UpdateCreditCardCardholderNameInput, PaymentMethodProfile> { return this.#updateCreditCardCardholderName; }
+  updateCreditCardExpirationDate(): MockMutation<UpdateCreditCardExpirationDateInput, PaymentMethodProfile> { return this.#updateCreditCardExpirationDate; }
+  updateCreditCardBillingAddress(): MockMutation<UpdateCreditCardBillingAddressInput, PaymentMethodProfile> { return this.#updateCreditCardBillingAddress; }
   deletePaymentMethodFromVault(): MockMutation<GetPaymentMethodInput, PaymentMethodDeleteResult> { return this.#deletePaymentMethodFromVault; }
+  createCustomer(): MockMutation<CreateCustomerInput, CustomerProfile> { return this.#createCustomer; }
   updateCustomer(): MockMutation<UpdateCustomerInput, CustomerProfile> { return this.#updateCustomer; }
   deleteCustomer(): MockMutation<GetCustomerInput, CustomerDeleteResult> { return this.#deleteCustomer; }
   getCustomer(): MockQuery<GetCustomerInput, CustomerProfile> { return this.#getCustomer; }
@@ -467,13 +716,22 @@ export class GeneratedMock implements Operations {
   assertNoFailures(): void {
     this.#getDispute.assertNoFailures();
     this.#searchDisputes.assertNoFailures();
+    this.#acceptDispute.assertNoFailures();
+    this.#createDisputeTextEvidence.assertNoFailures();
+    this.#createDisputeFileEvidence.assertNoFailures();
     this.#deleteDisputeEvidence.assertNoFailures();
+    this.#finalizeDispute.assertNoFailures();
     this.#searchTransactions.assertNoFailures();
     this.#chargePaymentMethod.assertNoFailures();
     this.#captureTransaction.assertNoFailures();
     this.#voidTransaction.assertNoFailures();
     this.#refundTransaction.assertNoFailures();
+    this.#vaultPaymentMethod.assertNoFailures();
+    this.#updateCreditCardCardholderName.assertNoFailures();
+    this.#updateCreditCardExpirationDate.assertNoFailures();
+    this.#updateCreditCardBillingAddress.assertNoFailures();
     this.#deletePaymentMethodFromVault.assertNoFailures();
+    this.#createCustomer.assertNoFailures();
     this.#updateCustomer.assertNoFailures();
     this.#deleteCustomer.assertNoFailures();
     this.#getCustomer.assertNoFailures();

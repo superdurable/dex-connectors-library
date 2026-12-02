@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: MIT
 
 import { Buffer } from 'node:buffer';
+import { isAbsolute } from 'node:path';
 import { SecretString, newQueryBranch, newQueryRetry, type Call, type CredentialProvider, type Failure, type Query, type QueryAttempt, type QueryDefinition } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, ProviderTransportError, isHeaderSafeCredential, parseRetryAfter, sendProviderRequest, validateBaseURL, type ProviderRequest, type ProviderResponse } from '@superdurable/connectors-sdk/providerhttp';
 import { GetTransactionDefinition } from './generated/definitions.js';
@@ -10,6 +11,8 @@ import type { Config, Credentials, TransactionProfile, GetTransactionInput } fro
 import { GetDisputeOperation, SearchDisputesOperation, SearchTransactionsOperation, GetCustomerOperation, GetPaymentMethodOperation, GetRefundOperation } from './queries.js';
 
 import { DeleteDisputeEvidenceOperation, ChargePaymentMethodOperation, CaptureTransactionOperation, VoidTransactionOperation, RefundTransactionOperation, DeletePaymentMethodFromVaultOperation, UpdateCustomerOperation, DeleteCustomerOperation } from './mutations.js';
+
+import { AcceptDisputeOperation, CreateDisputeTextEvidenceOperation, CreateDisputeFileEvidenceOperation, FinalizeDisputeOperation, VaultPaymentMethodOperation, UpdateCreditCardCardholderNameOperation, UpdateCreditCardExpirationDateOperation, UpdateCreditCardBillingAddressOperation, CreateCustomerOperation } from './limited.js';
 
 const emptyTransaction = (): TransactionProfile => ({ id: '', status: '' });
 const getTransactionGraphQL = 'query GetTransaction($id: ID!) { node(id: $id) { __typename ... on Transaction { id status } } }';
@@ -32,6 +35,8 @@ export class BraintreeClient {
   private readonly timeoutMs: number;
   private readonly apiVersion: string;
   private readonly maxResponseBytes: number;
+  /** Absolute worker directory for dispute evidence. @internal */
+  readonly evidenceDirectory: string;
   private readonly send: (request: ProviderRequest) => Promise<ProviderResponse>;
 
   /** Validate provider configuration without contacting Braintree. */
@@ -45,6 +50,8 @@ export class BraintreeClient {
     if (!Number.isSafeInteger(this.timeoutMs) || this.timeoutMs <= 0 ||
       !Number.isSafeInteger(this.maxResponseBytes) || this.maxResponseBytes <= 0)
       throw new TypeError('Braintree request limits must be positive integers');
+    this.evidenceDirectory = config.evidenceDirectory ?? '';
+    if (this.evidenceDirectory && !isAbsolute(this.evidenceDirectory)) throw new TypeError('Braintree evidence directory must be absolute');
     this.send = options.send ?? sendProviderRequest;
   }
 
@@ -66,6 +73,16 @@ export class BraintreeClient {
   /** Bind the updateCustomer Mutation. */ updateCustomer(): UpdateCustomerOperation { return new UpdateCustomerOperation(this); }
   /** Bind the deleteCustomer Mutation. */ deleteCustomer(): DeleteCustomerOperation { return new DeleteCustomerOperation(this); }
 
+  /** Bind the acceptDispute Mutation. */ acceptDispute(): AcceptDisputeOperation { return new AcceptDisputeOperation(this); }
+  /** Bind the createDisputeTextEvidence Mutation. */ createDisputeTextEvidence(): CreateDisputeTextEvidenceOperation { return new CreateDisputeTextEvidenceOperation(this); }
+  /** Bind the createDisputeFileEvidence Mutation. */ createDisputeFileEvidence(): CreateDisputeFileEvidenceOperation { return new CreateDisputeFileEvidenceOperation(this); }
+  /** Bind the finalizeDispute Mutation. */ finalizeDispute(): FinalizeDisputeOperation { return new FinalizeDisputeOperation(this); }
+  /** Bind the vaultPaymentMethod Mutation. */ vaultPaymentMethod(): VaultPaymentMethodOperation { return new VaultPaymentMethodOperation(this); }
+  /** Bind the updateCreditCardCardholderName Mutation. */ updateCreditCardCardholderName(): UpdateCreditCardCardholderNameOperation { return new UpdateCreditCardCardholderNameOperation(this); }
+  /** Bind the updateCreditCardExpirationDate Mutation. */ updateCreditCardExpirationDate(): UpdateCreditCardExpirationDateOperation { return new UpdateCreditCardExpirationDateOperation(this); }
+  /** Bind the updateCreditCardBillingAddress Mutation. */ updateCreditCardBillingAddress(): UpdateCreditCardBillingAddressOperation { return new UpdateCreditCardBillingAddressOperation(this); }
+  /** Bind the createCustomer Mutation. */ createCustomer(): CreateCustomerOperation { return new CreateCustomerOperation(this); }
+
   /** Resolve credentials and send one bounded transaction lookup. */
   async get(call: Call, input: GetTransactionInput): Promise<Exchange> {
     return this.graphQL(call, getTransactionGraphQL, { id: input.transactionId });
@@ -73,6 +90,11 @@ export class BraintreeClient {
 
   /** Resolve credentials and send one bounded GraphQL request. @internal */
   async graphQL(call: Call, query: string, variables: Record<string, unknown>, signal = call.context.cancellationSignal): Promise<Exchange> {
+    return this.postGraphQL(call, Buffer.from(JSON.stringify({ query, variables })), 'application/json', signal);
+  }
+
+  /** Send one authenticated GraphQL body without processing redirects. @internal */
+  async postGraphQL(call: Call, body: Uint8Array, contentType: string, signal = call.context.cancellationSignal): Promise<Exchange> {
     let publicKey: string;
     let privateKey: string;
     try {
@@ -85,8 +107,8 @@ export class BraintreeClient {
     const url = new URL(`${this.baseURL}/graphql`);
     const request: ProviderRequest = {
       url: url.toString(), method: 'POST',
-      headers: { Accept: 'application/json', 'Content-Type': 'application/json', 'Braintree-Version': this.apiVersion, Authorization: authorization },
-      body: new TextEncoder().encode(JSON.stringify({ query, variables })),
+      headers: { Accept: 'application/json', 'Content-Type': contentType, 'Content-Length': String(body.byteLength), 'Braintree-Version': this.apiVersion, Authorization: authorization },
+      body,
       maxResponseBytes: this.maxResponseBytes, timeoutMs: this.timeoutMs,
       addressPolicy: this.baseURL.startsWith('https://') ? 'publicHTTPS' : 'privateNetworkHTTP',
       signal,

@@ -6,19 +6,19 @@ metadata:
   description: Read and manage Braintree customers, payment methods, transactions, and refunds.
   company: Braintree
   categories: [finance-payments]
-  version: v0.2.0
+  version: v0.2.1
 spec:
   provider: braintree
   languages:
     python:
       version: v0.2.0
       package: dex-connector-braintree
-      operations: [getDispute, searchDisputes, deleteDisputeEvidence, searchTransactions, chargePaymentMethod, captureTransaction, voidTransaction, refundTransaction, deletePaymentMethodFromVault, updateCustomer, deleteCustomer, getCustomer, getPaymentMethod, getRefund, getTransaction]
+      operations: [getDispute, searchDisputes, acceptDispute, createDisputeTextEvidence, createDisputeFileEvidence, deleteDisputeEvidence, finalizeDispute, searchTransactions, chargePaymentMethod, captureTransaction, voidTransaction, refundTransaction, vaultPaymentMethod, updateCreditCardCardholderName, updateCreditCardExpirationDate, updateCreditCardBillingAddress, deletePaymentMethodFromVault, createCustomer, updateCustomer, deleteCustomer, getCustomer, getPaymentMethod, getRefund, getTransaction]
       triggers: []
     typescript:
       version: v0.2.0
       package: '@superdurable/connector-braintree'
-      operations: [getDispute, searchDisputes, deleteDisputeEvidence, searchTransactions, chargePaymentMethod, captureTransaction, voidTransaction, refundTransaction, deletePaymentMethodFromVault, updateCustomer, deleteCustomer, getCustomer, getPaymentMethod, getRefund, getTransaction]
+      operations: [getDispute, searchDisputes, acceptDispute, createDisputeTextEvidence, createDisputeFileEvidence, deleteDisputeEvidence, finalizeDispute, searchTransactions, chargePaymentMethod, captureTransaction, voidTransaction, refundTransaction, vaultPaymentMethod, updateCreditCardCardholderName, updateCreditCardExpirationDate, updateCreditCardBillingAddress, deletePaymentMethodFromVault, createCustomer, updateCustomer, deleteCustomer, getCustomer, getPaymentMethod, getRefund, getTransaction]
       triggers: []
   codegen:
     go:
@@ -38,7 +38,7 @@ spec:
       - name: timeout
         goName: Timeout
         type: duration
-        description: Maximum duration of one transaction query as a positive Go duration. Blank uses the displayed default; increase only for slow responses.
+        description: Maximum duration of one Braintree HTTP request as a positive Go duration. Blank uses the displayed default; increase only for slow responses.
         default: 15s
       - name: maxResponseBytes
         goName: MaxResponseBytes

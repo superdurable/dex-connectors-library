@@ -13,12 +13,13 @@ export function newProjectConnection(project: LoadedProject, connectionName: str
   return generatedProjectConnection(project, connectionName, (loadedProject, name) => {
     const selected = loadedProject.configuration.connections.find(entry => entry.connectorId === 'braintree' && entry.connectionName === name);
     if (!selected) throw new TypeError('Braintree project connection is not configured');
-    const fields = z.strictObject({ baseUrl: z.string().optional(), apiVersion: z.string().optional(), timeout: z.union([z.string(), z.number().int()]).optional(), maxResponseBytes: z.number().int().optional() }).parse(selected.configuration);
+    const fields = z.strictObject({ baseUrl: z.string().optional(), apiVersion: z.string().optional(), timeout: z.union([z.string(), z.number().int()]).optional(), maxResponseBytes: z.number().int().optional(), evidenceDirectory: z.string().optional() }).parse(selected.configuration);
     const timeoutMs = typeof fields.timeout === 'number' ? Math.ceil(fields.timeout / 1_000_000) : fields.timeout ? parseDurationMilliseconds(fields.timeout) : undefined;
     const config: Config = {
       ...(fields.baseUrl ? { baseUrl: fields.baseUrl } : {}),
       ...(fields.apiVersion ? { apiVersion: fields.apiVersion } : {}),
       ...(timeoutMs !== undefined ? { timeoutMs } : {}),
+      ...(fields.evidenceDirectory !== undefined ? { evidenceDirectory: fields.evidenceDirectory } : {}),
       ...(fields.maxResponseBytes !== undefined ? { maxResponseBytes: fields.maxResponseBytes } : {}),
     };
     const credentials: CredentialProvider<Credentials> = {

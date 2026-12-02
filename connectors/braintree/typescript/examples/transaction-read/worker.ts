@@ -7,6 +7,7 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import * as operations from './operations.js';
+import * as limitedFlows from './limited-flows.js';
 import * as writeFlows from './write-flows.js';
 import { ConnectionName, TransactionReadFlow } from './flow.js';
 
@@ -22,6 +23,15 @@ export async function runBraintreeWorker(signal: AbortSignal): Promise<void> {
     new operations.GetCustomerFlow(connection),
     new operations.GetPaymentMethodFlow(connection),
     new operations.GetRefundFlow(connection),
+    new limitedFlows.AcceptDisputeFlow(connection),
+    new limitedFlows.CreateDisputeTextEvidenceFlow(connection),
+    new limitedFlows.CreateDisputeFileEvidenceFlow(connection),
+    new limitedFlows.FinalizeDisputeFlow(connection),
+    new limitedFlows.VaultPaymentMethodFlow(connection),
+    new limitedFlows.UpdateCreditCardCardholderNameFlow(connection),
+    new limitedFlows.UpdateCreditCardExpirationDateFlow(connection),
+    new limitedFlows.UpdateCreditCardBillingAddressFlow(connection),
+    new limitedFlows.CreateCustomerFlow(connection),
     new writeFlows.DeleteDisputeEvidenceFlow(connection),
     new writeFlows.ChargePaymentMethodFlow(connection),
     new writeFlows.CaptureTransactionFlow(connection),

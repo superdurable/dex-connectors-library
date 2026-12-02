@@ -88,6 +88,50 @@ DisputesPage.__dataclass_fields__['disputes'].type = tuple[DisputeProfile, ...] 
 setattr(DisputesPage, '__module__', 'dex_connectors.braintree.models')
 
 
+# CreateDisputeTextEvidenceInput attaches one text statement to an open dispute.
+@dataclass(frozen=True, slots=True)
+class CreateDisputeTextEvidenceInput:
+    # DisputeID is the GraphQL dispute ID.
+    dispute_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'disputeId'})
+    # Category is a Braintree DisputeTextEvidenceCategory enum.
+    category: str = ''
+    # Content is the statement; never put credentials in evidence.
+    content: str = ''
+
+
+setattr(CreateDisputeTextEvidenceInput, '__module__', 'dex_connectors.braintree.models')
+
+
+# DisputeTextEvidenceProfile is the newly attached text evidence.
+@dataclass(frozen=True, slots=True)
+class DisputeTextEvidenceProfile:
+    # ID is the GraphQL evidence ID.
+    id: str = ''
+    # Category is the provider evidence category.
+    category: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+    # Content is text evidence; file evidence does not expose content.
+    content: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
+
+
+setattr(DisputeTextEvidenceProfile, '__module__', 'dex_connectors.braintree.models')
+
+
+# CreateDisputeFileEvidenceInput references an immutable file on every Worker.
+@dataclass(frozen=True, slots=True)
+class CreateDisputeFileEvidenceInput:
+    # DisputeID is the GraphQL dispute ID.
+    dispute_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'disputeId'})
+    # Category is a DisputeFileEvidenceCategory enum.
+    category: str = ''
+    # FileName is a basename in the configured evidence directory.
+    file_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'fileName'})
+    # ExpectedSHA256 is the lowercase hex digest of the complete file.
+    expected_sha256: str = _dataclass_field(default='', metadata={'dex_json_name': 'expectedSha256'})
+
+
+setattr(CreateDisputeFileEvidenceInput, '__module__', 'dex_connectors.braintree.models')
+
+
 # DeleteDisputeEvidenceInput identifies one attached evidence item.
 @dataclass(frozen=True, slots=True)
 class DeleteDisputeEvidenceInput:
@@ -225,6 +269,76 @@ class RefundProfile:
 setattr(RefundProfile, '__module__', 'dex_connectors.braintree.models')
 
 
+# VaultPaymentMethodInput identifies one client-tokenized single-use method.
+@dataclass(frozen=True, slots=True)
+class VaultPaymentMethodInput:
+    # PaymentMethodID is the single-use GraphQL ID, not raw card data.
+    payment_method_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'paymentMethodId'})
+    # CustomerID optionally associates the resulting multi-use method with a customer.
+    customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId', 'dex_json_omit_default': True})
+
+
+setattr(VaultPaymentMethodInput, '__module__', 'dex_connectors.braintree.models')
+
+
+# PaymentMethodProfile contains a payment method's ID and usage.
+@dataclass(frozen=True, slots=True)
+class PaymentMethodProfile:
+    # ID is the GraphQL payment method ID.
+    id: str = ''
+    # Usage is SINGLE_USE or MULTI_USE when supplied.
+    usage: str = ''
+
+
+setattr(PaymentMethodProfile, '__module__', 'dex_connectors.braintree.models')
+
+
+# UpdateCreditCardCardholderNameInput selects a vaulted card and its replacement name.
+@dataclass(frozen=True, slots=True)
+class UpdateCreditCardCardholderNameInput:
+    # PaymentMethodID is the vaulted multi-use GraphQL ID.
+    payment_method_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'paymentMethodId'})
+    # CardholderName is the new non-blank name.
+    cardholder_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'cardholderName'})
+
+
+setattr(UpdateCreditCardCardholderNameInput, '__module__', 'dex_connectors.braintree.models')
+
+
+# UpdateCreditCardExpirationDateInput selects a vaulted card and its replacement date.
+@dataclass(frozen=True, slots=True)
+class UpdateCreditCardExpirationDateInput:
+    # PaymentMethodID is the vaulted multi-use GraphQL ID.
+    payment_method_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'paymentMethodId'})
+    # ExpirationMonth is a two-digit month.
+    expiration_month: str = _dataclass_field(default='', metadata={'dex_json_name': 'expirationMonth'})
+    # ExpirationYear is a four-digit year.
+    expiration_year: str = _dataclass_field(default='', metadata={'dex_json_name': 'expirationYear'})
+
+
+setattr(UpdateCreditCardExpirationDateInput, '__module__', 'dex_connectors.braintree.models')
+
+
+# UpdateCreditCardBillingAddressInput selects a vaulted card and replacement billing address.
+@dataclass(frozen=True, slots=True)
+class UpdateCreditCardBillingAddressInput:
+    # PaymentMethodID is the vaulted multi-use GraphQL ID.
+    payment_method_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'paymentMethodId'})
+    # AddressLine1 is the street address.
+    address_line1: str = _dataclass_field(default='', metadata={'dex_json_name': 'addressLine1'})
+    # City is the locality.
+    city: str = ''
+    # State is the state or province.
+    state: str = ''
+    # PostalCode is the postal or ZIP code.
+    postal_code: str = _dataclass_field(default='', metadata={'dex_json_name': 'postalCode'})
+    # CountryCode is a Braintree CountryCode value.
+    country_code: str = _dataclass_field(default='', metadata={'dex_json_name': 'countryCode'})
+
+
+setattr(UpdateCreditCardBillingAddressInput, '__module__', 'dex_connectors.braintree.models')
+
+
 # GetPaymentMethodInput identifies a payment method by its GraphQL ID.
 @dataclass(frozen=True, slots=True)
 class GetPaymentMethodInput:
@@ -247,20 +361,18 @@ class PaymentMethodDeleteResult:
 setattr(PaymentMethodDeleteResult, '__module__', 'dex_connectors.braintree.models')
 
 
-# UpdateCustomerInput replaces the selected contact fields.
+# CreateCustomerInput supplies non-secret customer contact fields.
 @dataclass(frozen=True, slots=True)
-class UpdateCustomerInput:
-    # CustomerID is the Braintree GraphQL customer ID.
-    customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId'})
-    # FirstName is the replacement given name; blank clears it.
-    first_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'firstName'})
-    # LastName is the replacement family name; blank clears it.
-    last_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'lastName'})
-    # Email is the replacement contact address; blank clears it.
-    email: str = ''
+class CreateCustomerInput:
+    # FirstName is the optional given name.
+    first_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'firstName', 'dex_json_omit_default': True})
+    # LastName is the optional family name.
+    last_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'lastName', 'dex_json_omit_default': True})
+    # Email is the optional contact address.
+    email: str = _dataclass_field(default='', metadata={'dex_json_omit_default': True})
 
 
-setattr(UpdateCustomerInput, '__module__', 'dex_connectors.braintree.models')
+setattr(CreateCustomerInput, '__module__', 'dex_connectors.braintree.models')
 
 
 # CustomerProfile contains a Braintree customer's contact identity.
@@ -277,6 +389,22 @@ class CustomerProfile:
 
 
 setattr(CustomerProfile, '__module__', 'dex_connectors.braintree.models')
+
+
+# UpdateCustomerInput replaces the selected contact fields.
+@dataclass(frozen=True, slots=True)
+class UpdateCustomerInput:
+    # CustomerID is the Braintree GraphQL customer ID.
+    customer_id: str = _dataclass_field(default='', metadata={'dex_json_name': 'customerId'})
+    # FirstName is the replacement given name; blank clears it.
+    first_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'firstName'})
+    # LastName is the replacement family name; blank clears it.
+    last_name: str = _dataclass_field(default='', metadata={'dex_json_name': 'lastName'})
+    # Email is the replacement contact address; blank clears it.
+    email: str = ''
+
+
+setattr(UpdateCustomerInput, '__module__', 'dex_connectors.braintree.models')
 
 
 # GetCustomerInput identifies a customer by its GraphQL ID.
@@ -299,18 +427,6 @@ class CustomerDeleteResult:
 
 
 setattr(CustomerDeleteResult, '__module__', 'dex_connectors.braintree.models')
-
-
-# PaymentMethodProfile contains a payment method's ID and usage.
-@dataclass(frozen=True, slots=True)
-class PaymentMethodProfile:
-    # ID is the GraphQL payment method ID.
-    id: str = ''
-    # Usage is SINGLE_USE or MULTI_USE when supplied.
-    usage: str = ''
-
-
-setattr(PaymentMethodProfile, '__module__', 'dex_connectors.braintree.models')
 
 
 # GetRefundInput identifies a refund by its GraphQL ID.

@@ -12,7 +12,7 @@ export interface Config {
   baseUrl?: string;
   /** Braintree GraphQL schema date in YYYY-MM-DD format. Blank uses the displayed date; override only to match an existing integration's schema version. */
   apiVersion?: string;
-  /** Maximum duration of one transaction query as a positive Go duration. Blank uses the displayed default; increase only for slow responses. Runtime value in milliseconds. */
+  /** Maximum duration of one Braintree HTTP request as a positive Go duration. Blank uses the displayed default; increase only for slow responses. Runtime value in milliseconds. */
   timeoutMs?: number;
   /** Maximum complete GraphQL JSON response in bytes as a positive integer. Blank uses the displayed default; increase only for large responses. */
   maxResponseBytes?: number;
@@ -120,6 +120,35 @@ export interface DisputesPage {
   /** EndCursor is used as After on the next request. */
   "endCursor"?: string | undefined;
 }
+/** CreateDisputeTextEvidenceInput attaches one text statement to an open dispute. */
+export interface CreateDisputeTextEvidenceInput {
+  /** DisputeID is the GraphQL dispute ID. */
+  "disputeId": string;
+  /** Category is a Braintree DisputeTextEvidenceCategory enum. */
+  "category": string;
+  /** Content is the statement; never put credentials in evidence. */
+  "content": string;
+}
+/** DisputeTextEvidenceProfile is the newly attached text evidence. */
+export interface DisputeTextEvidenceProfile {
+  /** ID is the GraphQL evidence ID. */
+  "id": string;
+  /** Category is the provider evidence category. */
+  "category"?: string | undefined;
+  /** Content is text evidence; file evidence does not expose content. */
+  "content"?: string | undefined;
+}
+/** CreateDisputeFileEvidenceInput references an immutable file on every Worker. */
+export interface CreateDisputeFileEvidenceInput {
+  /** DisputeID is the GraphQL dispute ID. */
+  "disputeId": string;
+  /** Category is a DisputeFileEvidenceCategory enum. */
+  "category": string;
+  /** FileName is a basename in the configured evidence directory. */
+  "fileName": string;
+  /** ExpectedSHA256 is the lowercase hex digest of the complete file. */
+  "expectedSha256": string;
+}
 /** DeleteDisputeEvidenceInput identifies one attached evidence item. */
 export interface DeleteDisputeEvidenceInput {
   /** DisputeID is the owning GraphQL dispute ID. */
@@ -202,6 +231,51 @@ export interface RefundProfile {
   /** Status is the current PaymentStatus when supplied. */
   "status": string;
 }
+/** VaultPaymentMethodInput identifies one client-tokenized single-use method. */
+export interface VaultPaymentMethodInput {
+  /** PaymentMethodID is the single-use GraphQL ID, not raw card data. */
+  "paymentMethodId": string;
+  /** CustomerID optionally associates the resulting multi-use method with a customer. */
+  "customerId"?: string | undefined;
+}
+/** PaymentMethodProfile contains a payment method's ID and usage. */
+export interface PaymentMethodProfile {
+  /** ID is the GraphQL payment method ID. */
+  "id": string;
+  /** Usage is SINGLE_USE or MULTI_USE when supplied. */
+  "usage": string;
+}
+/** UpdateCreditCardCardholderNameInput selects a vaulted card and its replacement name. */
+export interface UpdateCreditCardCardholderNameInput {
+  /** PaymentMethodID is the vaulted multi-use GraphQL ID. */
+  "paymentMethodId": string;
+  /** CardholderName is the new non-blank name. */
+  "cardholderName": string;
+}
+/** UpdateCreditCardExpirationDateInput selects a vaulted card and its replacement date. */
+export interface UpdateCreditCardExpirationDateInput {
+  /** PaymentMethodID is the vaulted multi-use GraphQL ID. */
+  "paymentMethodId": string;
+  /** ExpirationMonth is a two-digit month. */
+  "expirationMonth": string;
+  /** ExpirationYear is a four-digit year. */
+  "expirationYear": string;
+}
+/** UpdateCreditCardBillingAddressInput selects a vaulted card and replacement billing address. */
+export interface UpdateCreditCardBillingAddressInput {
+  /** PaymentMethodID is the vaulted multi-use GraphQL ID. */
+  "paymentMethodId": string;
+  /** AddressLine1 is the street address. */
+  "addressLine1": string;
+  /** City is the locality. */
+  "city": string;
+  /** State is the state or province. */
+  "state": string;
+  /** PostalCode is the postal or ZIP code. */
+  "postalCode": string;
+  /** CountryCode is a Braintree CountryCode value. */
+  "countryCode": string;
+}
 /** GetPaymentMethodInput identifies a payment method by its GraphQL ID. */
 export interface GetPaymentMethodInput {
   /** PaymentMethodID is a GraphQL ID, not a legacy SDK ID. */
@@ -214,16 +288,14 @@ export interface PaymentMethodDeleteResult {
   /** Deleted is true only after a successful mutation response. */
   "deleted": boolean;
 }
-/** UpdateCustomerInput replaces the selected contact fields. */
-export interface UpdateCustomerInput {
-  /** CustomerID is the Braintree GraphQL customer ID. */
-  "customerId": string;
-  /** FirstName is the replacement given name; blank clears it. */
-  "firstName": string;
-  /** LastName is the replacement family name; blank clears it. */
-  "lastName": string;
-  /** Email is the replacement contact address; blank clears it. */
-  "email": string;
+/** CreateCustomerInput supplies non-secret customer contact fields. */
+export interface CreateCustomerInput {
+  /** FirstName is the optional given name. */
+  "firstName"?: string | undefined;
+  /** LastName is the optional family name. */
+  "lastName"?: string | undefined;
+  /** Email is the optional contact address. */
+  "email"?: string | undefined;
 }
 /** CustomerProfile contains a Braintree customer's contact identity. */
 export interface CustomerProfile {
@@ -234,6 +306,17 @@ export interface CustomerProfile {
   /** LastName is the customer's family name, when supplied. */
   "lastName": string;
   /** Email is the customer's email, when supplied. */
+  "email": string;
+}
+/** UpdateCustomerInput replaces the selected contact fields. */
+export interface UpdateCustomerInput {
+  /** CustomerID is the Braintree GraphQL customer ID. */
+  "customerId": string;
+  /** FirstName is the replacement given name; blank clears it. */
+  "firstName": string;
+  /** LastName is the replacement family name; blank clears it. */
+  "lastName": string;
+  /** Email is the replacement contact address; blank clears it. */
   "email": string;
 }
 /** GetCustomerInput identifies a customer by its GraphQL ID. */
@@ -247,13 +330,6 @@ export interface CustomerDeleteResult {
   "customerId": string;
   /** Deleted is true only on a successful mutation response. */
   "deleted": boolean;
-}
-/** PaymentMethodProfile contains a payment method's ID and usage. */
-export interface PaymentMethodProfile {
-  /** ID is the GraphQL payment method ID. */
-  "id": string;
-  /** Usage is SINGLE_USE or MULTI_USE when supplied. */
-  "usage": string;
 }
 /** GetRefundInput identifies a refund by its GraphQL ID. */
 export interface GetRefundInput {
@@ -295,6 +371,28 @@ export const DisputesPageSchema = z.strictObject({
   "hasNextPage": z.boolean(),
   "endCursor": z.string().optional(),
 }) satisfies z.ZodType<DisputesPage>;
+
+/** Runtime validator for CreateDisputeTextEvidenceInput. */
+export const CreateDisputeTextEvidenceInputSchema = z.strictObject({
+  "disputeId": z.string(),
+  "category": z.string(),
+  "content": z.string(),
+}) satisfies z.ZodType<CreateDisputeTextEvidenceInput>;
+
+/** Runtime validator for DisputeTextEvidenceProfile. */
+export const DisputeTextEvidenceProfileSchema = z.strictObject({
+  "id": z.string(),
+  "category": z.string().optional(),
+  "content": z.string().optional(),
+}) satisfies z.ZodType<DisputeTextEvidenceProfile>;
+
+/** Runtime validator for CreateDisputeFileEvidenceInput. */
+export const CreateDisputeFileEvidenceInputSchema = z.strictObject({
+  "disputeId": z.string(),
+  "category": z.string(),
+  "fileName": z.string(),
+  "expectedSha256": z.string(),
+}) satisfies z.ZodType<CreateDisputeFileEvidenceInput>;
 
 /** Runtime validator for DeleteDisputeEvidenceInput. */
 export const DeleteDisputeEvidenceInputSchema = z.strictObject({
@@ -362,6 +460,41 @@ export const RefundProfileSchema = z.strictObject({
   "status": z.string(),
 }) satisfies z.ZodType<RefundProfile>;
 
+/** Runtime validator for VaultPaymentMethodInput. */
+export const VaultPaymentMethodInputSchema = z.strictObject({
+  "paymentMethodId": z.string(),
+  "customerId": z.string().optional(),
+}) satisfies z.ZodType<VaultPaymentMethodInput>;
+
+/** Runtime validator for PaymentMethodProfile. */
+export const PaymentMethodProfileSchema = z.strictObject({
+  "id": z.string(),
+  "usage": z.string(),
+}) satisfies z.ZodType<PaymentMethodProfile>;
+
+/** Runtime validator for UpdateCreditCardCardholderNameInput. */
+export const UpdateCreditCardCardholderNameInputSchema = z.strictObject({
+  "paymentMethodId": z.string(),
+  "cardholderName": z.string(),
+}) satisfies z.ZodType<UpdateCreditCardCardholderNameInput>;
+
+/** Runtime validator for UpdateCreditCardExpirationDateInput. */
+export const UpdateCreditCardExpirationDateInputSchema = z.strictObject({
+  "paymentMethodId": z.string(),
+  "expirationMonth": z.string(),
+  "expirationYear": z.string(),
+}) satisfies z.ZodType<UpdateCreditCardExpirationDateInput>;
+
+/** Runtime validator for UpdateCreditCardBillingAddressInput. */
+export const UpdateCreditCardBillingAddressInputSchema = z.strictObject({
+  "paymentMethodId": z.string(),
+  "addressLine1": z.string(),
+  "city": z.string(),
+  "state": z.string(),
+  "postalCode": z.string(),
+  "countryCode": z.string(),
+}) satisfies z.ZodType<UpdateCreditCardBillingAddressInput>;
+
 /** Runtime validator for GetPaymentMethodInput. */
 export const GetPaymentMethodInputSchema = z.strictObject({
   "paymentMethodId": z.string(),
@@ -373,13 +506,12 @@ export const PaymentMethodDeleteResultSchema = z.strictObject({
   "deleted": z.boolean(),
 }) satisfies z.ZodType<PaymentMethodDeleteResult>;
 
-/** Runtime validator for UpdateCustomerInput. */
-export const UpdateCustomerInputSchema = z.strictObject({
-  "customerId": z.string(),
-  "firstName": z.string(),
-  "lastName": z.string(),
-  "email": z.string(),
-}) satisfies z.ZodType<UpdateCustomerInput>;
+/** Runtime validator for CreateCustomerInput. */
+export const CreateCustomerInputSchema = z.strictObject({
+  "firstName": z.string().optional(),
+  "lastName": z.string().optional(),
+  "email": z.string().optional(),
+}) satisfies z.ZodType<CreateCustomerInput>;
 
 /** Runtime validator for CustomerProfile. */
 export const CustomerProfileSchema = z.strictObject({
@@ -388,6 +520,14 @@ export const CustomerProfileSchema = z.strictObject({
   "lastName": z.string(),
   "email": z.string(),
 }) satisfies z.ZodType<CustomerProfile>;
+
+/** Runtime validator for UpdateCustomerInput. */
+export const UpdateCustomerInputSchema = z.strictObject({
+  "customerId": z.string(),
+  "firstName": z.string(),
+  "lastName": z.string(),
+  "email": z.string(),
+}) satisfies z.ZodType<UpdateCustomerInput>;
 
 /** Runtime validator for GetCustomerInput. */
 export const GetCustomerInputSchema = z.strictObject({
@@ -399,12 +539,6 @@ export const CustomerDeleteResultSchema = z.strictObject({
   "customerId": z.string(),
   "deleted": z.boolean(),
 }) satisfies z.ZodType<CustomerDeleteResult>;
-
-/** Runtime validator for PaymentMethodProfile. */
-export const PaymentMethodProfileSchema = z.strictObject({
-  "id": z.string(),
-  "usage": z.string(),
-}) satisfies z.ZodType<PaymentMethodProfile>;
 
 /** Runtime validator for GetRefundInput. */
 export const GetRefundInputSchema = z.strictObject({

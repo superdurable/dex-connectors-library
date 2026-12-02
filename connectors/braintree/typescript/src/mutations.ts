@@ -10,11 +10,12 @@ import { arrayOrEmpty, isValidByteLength, isValidOrderID, object, string } from 
 
 type Fields = Record<string, unknown>;
 
-abstract class BraintreeMutation<Input, Output> {
+/** Shared Braintree mutation classification. @internal */
+export abstract class BraintreeMutation<Input, Output> {
   constructor(
     protected readonly client: BraintreeClient, protected readonly contract: MutationDefinition,
-    private readonly query: string, protected readonly empty: () => Output,
-    private readonly success: string, private readonly isFinancial = false,
+    protected readonly query: string, protected readonly empty: () => Output,
+    protected readonly success: string, private readonly isFinancial = false, private readonly hasNotFoundBranch = true,
   ) {}
 
   /** Return the manifest-generated mutation contract. */
@@ -27,6 +28,10 @@ abstract class BraintreeMutation<Input, Output> {
     const request = { clientMutationId: call.id, ...values, ...(this.isFinancial ? { apiRequestKey: call.idempotencyKey ?? '' } : {}) };
     const response = await this.client.graphQL(call, this.query, { input: request });
     const hasPrior = call.context.attempt > 1;
+    return this.complete(response, hasPrior, decode);
+  }
+
+  protected complete(response: Exchange, hasPrior: boolean, decode: (payload: unknown) => Output): MutationAttempt<Output> {
     const failure = this.wireFailure(response, hasPrior);
     if (failure) return failure;
     try {
@@ -72,7 +77,7 @@ abstract class BraintreeMutation<Input, Output> {
     const outcome = writeErrorOutcome(errors);
     if (outcome === 'RATE_LIMIT') return this.retry(outcome, 'Braintree reported a resource limit', delay);
     if (outcome === 'AVAILABILITY') return this.retry(outcome, 'Braintree reported a temporary failure', delay);
-    if (!hasPrior && outcome === 'NOT_FOUND') return this.branch('notFound', outcome, 'Braintree did not find the resource');
+    if (!hasPrior && this.hasNotFoundBranch && outcome === 'NOT_FOUND') return this.branch('notFound', outcome, 'Braintree did not find the resource');
     if (!hasPrior && outcome === 'PROVIDER_REJECTION') return this.branch('providerRejected', outcome, 'Braintree rejected the mutation');
     return this.isFinancial ? this.protocol() : this.retry('TRANSPORT', 'Braintree write outcome is unknown');
   }
@@ -254,7 +259,8 @@ function financialProfile(payload: unknown, resource: string, expectedID = ''): 
   return { id, status };
 }
 
-function customerProfile(payload: unknown, expectedID = ''): models.CustomerProfile {
+/** Shared Braintree mutation handling. @internal */
+export function customerProfile(payload: unknown, expectedID = ''): models.CustomerProfile {
   const customer = object(object(payload).customer);
   const id = string(customer.id);
   if (!isValidGraphQLID(id) || (expectedID && id !== expectedID)) throw new TypeError('invalid customer identity');
@@ -267,7 +273,8 @@ function isValidAmount(value: string): boolean {
 
 const emailWord = String.raw`[^\x00-\x20\x7f()<>\[\]:;@\\,."]+`;
 const emailAtom = new RegExp(`^${emailWord}(?:\\.${emailWord})*$`, 'u');
-function isValidCustomerEmail(value: string): boolean {
+/** Shared Braintree mutation handling. @internal */
+export function isValidCustomerEmail(value: string): boolean {
   if (value === '') return true;
   if (!isValidByteLength(value, 254) || /^\p{White_Space}|\p{White_Space}$/u.test(value)) return false;
   const separator = value.indexOf('@');
@@ -299,7 +306,8 @@ function writeErrorOutcome(errors: unknown[]): Failure['kind'] | undefined {
 function json(body: Uint8Array): unknown { return JSON.parse(Buffer.from(body).toString('utf8')) as unknown; }
 
 const refusalStatuses = new Set([400, 401, 403, 404, 411, 413, 414, 415, 422]);
-function isDefiniteRefusal(response: Exchange): boolean {
+/** Shared Braintree mutation handling. @internal */
+export function isDefiniteRefusal(response: Exchange): boolean {
   if (!refusalStatuses.has(response.status)) return false;
   let fields: Map<string, string>;
   try { fields = rawFields(Buffer.from(response.body).toString('utf8')); }

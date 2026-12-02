@@ -1848,6 +1848,122 @@
       "operation": "createCustomer"
     },
     {
+      "attempts": 2,
+      "callId": "3eb2adef-ead7-5e22-b1c4-c9b4f837bce7",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation CreateCustomer($input: CreateCustomerInput!) { createCustomer(input: $input) { customer { id firstName lastName email } } }",
+            "variables": {
+              "input": {
+                "clientMutationId": "3eb2adef-ead7-5e22-b1c4-c9b4f837bce7",
+                "customer": {
+                  "email": "ada@example.com",
+                  "firstName": "Ada",
+                  "lastName": "Lovelace"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 503
+        },
+        {
+          "body": "{\"data\":{\"createCustomer\":{\"customer\":{\"id\":\"customer-1\",\"firstName\":\"Ada\",\"lastName\":\"Lovelace\",\"email\":\"ada@example.com\"}}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation CreateCustomer($input: CreateCustomerInput!) { createCustomer(input: $input) { customer { id firstName lastName email } } }",
+            "variables": {
+              "input": {
+                "clientMutationId": "3eb2adef-ead7-5e22-b1c4-c9b4f837bce7",
+                "customer": {
+                  "email": "ada@example.com",
+                  "firstName": "Ada",
+                  "lastName": "Lovelace"
+                }
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "created",
+        "failureKind": "",
+        "heartbeat": {
+          "attempt": 2,
+          "callId": "3eb2adef-ead7-5e22-b1c4-c9b4f837bce7",
+          "sendCount": 1,
+          "state": "claimed"
+        },
+        "output": {
+          "email": "ada@example.com",
+          "firstName": "Ada",
+          "id": "customer-1",
+          "lastName": "Lovelace"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "3eb2adef-ead7-5e22-b1c4-c9b4f837bce7",
+      "input": {
+        "email": "ada@example.com",
+        "firstName": "Ada",
+        "lastName": "Lovelace"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "AVAILABILITY",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "3eb2adef-ead7-5e22-b1c4-c9b4f837bce7",
+            "state": "canResend"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "createCustomer-unavailableThenSuccess",
+      "operation": "createCustomer"
+    },
+    {
       "callId": "3eb2adef-ead7-5e22-b1c4-c9b4f837bce7",
       "exchanges": [
         {
@@ -9881,6 +9997,103 @@
       }
     },
     {
+      "attempts": 2,
+      "callId": "c28d09a4-6c5e-5032-a199-748242bd3c12",
+      "exchanges": [
+        {
+          "body": "{}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation AcceptDispute($input: AcceptDisputeInput!) { acceptDispute(input: $input) { dispute { id status replyByDate } } }",
+            "variables": {
+              "input": {
+                "clientMutationId": "c28d09a4-6c5e-5032-a199-748242bd3c12",
+                "disputeId": "dispute-1"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\":{\"node\":{\"__typename\":\"Dispute\",\"id\":\"dispute-1\",\"status\":\"ACCEPTED\",\"replyByDate\":\"2026-12-01\",\"evidence\":[]}}}",
+          "headers": {},
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query GetDispute($id: ID!) { node(id: $id) { __typename ... on Dispute { id status replyByDate evidence { id category ... on DisputeTextEvidence { content } } } } }",
+            "variables": {
+              "id": "dispute-1"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/json"
+            ],
+            "Authorization": [
+              "Basic c2FtcGxlLXB1YmxpYy1rZXk6c2FtcGxlLXByaXZhdGUta2V5"
+            ],
+            "Braintree-Version": [
+              "2019-01-01"
+            ],
+            "Content-Type": [
+              "application/json"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "accepted",
+        "failureKind": "",
+        "output": {
+          "id": "dispute-1",
+          "replyByDate": "2026-12-01",
+          "status": "ACCEPTED"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "c28d09a4-6c5e-5032-a199-748242bd3c12",
+      "input": {
+        "disputeId": "dispute-1"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 1,
+          "failureKind": "PROTOCOL",
+          "heartbeat": {
+            "attempt": 1,
+            "callId": "c28d09a4-6c5e-5032-a199-748242bd3c12",
+            "sendCount": 1,
+            "state": "claimed"
+          },
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "acceptDispute-unknownThenConfirmed",
+      "operation": "acceptDispute"
+    },
+    {
       "callId": "5928050b-f0e4-5686-8d9c-3f949a04e215",
       "exchanges": [
         {
@@ -12014,6 +12227,54 @@
         "fileName": "../sample.pdf"
       },
       "name": "createDisputeFileEvidence-defect",
+      "operation": "createDisputeFileEvidence"
+    },
+    {
+      "callId": "f116fdfd-f0f8-5a18-b678-417ed26561d3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f116fdfd-f0f8-5a18-b678-417ed26561d3",
+      "input": {
+        "category": "GENERAL",
+        "disputeId": "dispute-1",
+        "expectedSha256": "a580a4a92ef8d5c28ba07d43410bd8bdd0ea470461593dc7e5fbb354174098b9",
+        "fileName": "missing.pdf"
+      },
+      "name": "createDisputeFileEvidence-missingFile",
+      "operation": "createDisputeFileEvidence"
+    },
+    {
+      "callId": "f116fdfd-f0f8-5a18-b678-417ed26561d3",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "id": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "f116fdfd-f0f8-5a18-b678-417ed26561d3",
+      "input": {
+        "category": "GENERAL",
+        "disputeId": "dispute-1",
+        "expectedSha256": "0000000000000000000000000000000000000000000000000000000000000000",
+        "fileName": "sample.pdf"
+      },
+      "name": "createDisputeFileEvidence-digestMismatch",
       "operation": "createDisputeFileEvidence"
     },
     {
