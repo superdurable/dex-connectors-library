@@ -29,3 +29,5 @@ dexcli visualize flow.ts --language typescript --schema-version 2.0 --lint app -
 ```
 
 The generated FDG must report `valid: true` with no diagnostics.
+
+The Worker also registers [the subscriber and resource operation Flows](operations.ts). For example, start `KitListFormsTypeScript` with `{"perPage":20}` to list forms or `KitAddSubscriberToSequenceTypeScript` with the existing numeric `sequenceId` and `subscriberId`. The integration suite exercises every operation, an enrollment retry, and the send cap.

@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-kit",
-    "version": "0.1.0"
+    "version": "0.2.0"
   },
   "factories": [
     {
@@ -107,6 +107,898 @@
         },
         "required": [
           "subscriberId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpsertSubscriberStep",
+      "kind": "mutation",
+      "operationId": "upsertSubscriber",
+      "inputType": "UpsertSubscriberInput",
+      "description": "Create or update a subscriber by email address.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "upserted",
+          "field": "upserted",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpsertSubscriberInput identifies a subscriber by email and sets its first name.",
+        "properties": {
+          "emailAddress": {
+            "description": "EmailAddress is the subscriber's email identity.",
+            "type": "string"
+          },
+          "firstName": {
+            "description": "FirstName is the subscriber's replacement first name.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "emailAddress",
+          "firstName"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListTagsStep",
+      "kind": "query",
+      "operationId": "listTags",
+      "inputType": "ListTagsInput",
+      "description": "List one cursor page of tag IDs and names.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTagsInput selects a cursor page of tags.",
+        "properties": {
+          "after": {
+            "description": "After is the prior page's opaque end cursor.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage bounds the page size; zero uses 20.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateTagStep",
+      "kind": "mutation",
+      "operationId": "createTag",
+      "inputType": "CreateTagInput",
+      "description": "Create a tag, reusing a case-insensitive name match.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateTagInput names the tag to create or reuse.",
+        "properties": {
+          "name": {
+            "description": "Name is the nonempty case-insensitive tag identity.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newTagSubscriberStep",
+      "kind": "mutation",
+      "operationId": "tagSubscriber",
+      "inputType": "TagSubscriberInput",
+      "description": "Attach an existing tag to an existing subscriber.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "tagged",
+          "field": "tagged",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TagSubscriberInput identifies an existing tag and subscriber.",
+        "properties": {
+          "subscriberId": {
+            "description": "SubscriberID is the numeric subscriber ID from Kit.",
+            "type": "integer"
+          },
+          "tagId": {
+            "description": "TagID is the numeric tag ID from Kit.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "subscriberId",
+          "tagId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newRemoveTagFromSubscriberStep",
+      "kind": "mutation",
+      "operationId": "removeTagFromSubscriber",
+      "inputType": "TagSubscriberInput",
+      "description": "Remove one tag from a subscriber.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "removed",
+          "field": "removed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "TagSubscriberInput identifies an existing tag and subscriber.",
+        "properties": {
+          "subscriberId": {
+            "description": "SubscriberID is the numeric subscriber ID from Kit.",
+            "type": "integer"
+          },
+          "tagId": {
+            "description": "TagID is the numeric tag ID from Kit.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "subscriberId",
+          "tagId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListCustomFieldsStep",
+      "kind": "query",
+      "operationId": "listCustomFields",
+      "inputType": "ListCustomFieldsInput",
+      "description": "List one cursor page of subscriber custom fields.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListCustomFieldsInput selects one cursor page of custom fields.",
+        "properties": {
+          "after": {
+            "description": "After is the prior page's opaque end cursor.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage bounds the page size; zero uses 20.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newCreateCustomFieldStep",
+      "kind": "mutation",
+      "operationId": "createCustomField",
+      "inputType": "CreateCustomFieldInput",
+      "description": "Create or reuse a custom field by unique label.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "created",
+          "field": "created",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CreateCustomFieldInput names the field to create or reuse.",
+        "properties": {
+          "label": {
+            "description": "Label is the unique, non-empty field label.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newUpdateCustomFieldStep",
+      "kind": "mutation",
+      "operationId": "updateCustomField",
+      "inputType": "UpdateCustomFieldInput",
+      "description": "Replace a custom field's label.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "UpdateCustomFieldInput replaces a field's label.",
+        "properties": {
+          "customFieldId": {
+            "description": "CustomFieldID is Kit's numeric custom-field ID.",
+            "type": "integer"
+          },
+          "label": {
+            "description": "Label is the replacement non-empty field label.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "customFieldId",
+          "label"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newDeleteCustomFieldStep",
+      "kind": "mutation",
+      "operationId": "deleteCustomField",
+      "inputType": "CustomFieldIDInput",
+      "description": "Delete a custom field and its subscriber values.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "deleted",
+          "field": "deleted",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "CustomFieldIDInput identifies one custom field by numeric ID.",
+        "properties": {
+          "customFieldId": {
+            "description": "CustomFieldID is Kit's numeric custom-field ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "customFieldId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListFormsStep",
+      "kind": "query",
+      "operationId": "listForms",
+      "inputType": "ListFormsInput",
+      "description": "List one cursor page of Kit forms and landing pages.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListFormsInput selects a cursor page of Kit forms.",
+        "properties": {
+          "after": {
+            "description": "After is the prior page's opaque end cursor.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage bounds the page size; zero uses 20.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListFormSubscribersStep",
+      "kind": "query",
+      "operationId": "listFormSubscribers",
+      "inputType": "ListFormSubscribersInput",
+      "description": "List one cursor page of a form's subscribers.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListFormSubscribersInput selects a cursor page of one form's subscribers.",
+        "properties": {
+          "after": {
+            "description": "After is the prior page's opaque end cursor.",
+            "type": "string"
+          },
+          "formId": {
+            "description": "FormID is the numeric Kit form ID.",
+            "type": "integer"
+          },
+          "perPage": {
+            "description": "PerPage bounds the page size; zero uses 20.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "formId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newAddSubscriberToFormStep",
+      "kind": "mutation",
+      "operationId": "addSubscriberToForm",
+      "inputType": "AddSubscriberToFormInput",
+      "description": "Add an existing subscriber to a form with a referrer URL.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "added",
+          "field": "added",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "AddSubscriberToFormInput identifies a form, subscriber, and signup referrer.",
+        "properties": {
+          "formId": {
+            "description": "FormID is the numeric Kit form ID.",
+            "type": "integer"
+          },
+          "referrer": {
+            "description": "Referrer is the absolute HTTP(S) URL where the signup originated.",
+            "type": "string"
+          },
+          "subscriberId": {
+            "description": "SubscriberID is an existing subscriber's numeric ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "formId",
+          "referrer",
+          "subscriberId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSequencesStep",
+      "kind": "query",
+      "operationId": "listSequences",
+      "inputType": "ListSequencesInput",
+      "description": "List one cursor page of Kit email sequences.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSequencesInput selects a cursor page of Kit sequences.",
+        "properties": {
+          "after": {
+            "description": "After is the prior page's opaque end cursor.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage bounds the page size; zero uses 20.",
+            "type": "integer"
+          }
+        },
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListSequenceSubscribersStep",
+      "kind": "query",
+      "operationId": "listSequenceSubscribers",
+      "inputType": "ListSequenceSubscribersInput",
+      "description": "List one cursor page of a sequence's subscribers.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListSequenceSubscribersInput selects a cursor page of one sequence's subscribers.",
+        "properties": {
+          "after": {
+            "description": "After is the prior page's opaque end cursor.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage bounds the page size; zero uses 20.",
+            "type": "integer"
+          },
+          "sequenceId": {
+            "description": "SequenceID is the numeric Kit sequence ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sequenceId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newAddSubscriberToSequenceStep",
+      "kind": "mutation",
+      "operationId": "addSubscriberToSequence",
+      "inputType": "AddSubscriberToSequenceInput",
+      "description": "Add an existing subscriber to a sequence with bounded sends.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "added",
+          "field": "added",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "uncertain",
+          "field": "uncertain",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "AddSubscriberToSequenceInput identifies a sequence and existing subscriber.",
+        "properties": {
+          "sequenceId": {
+            "description": "SequenceID is the numeric Kit sequence ID.",
+            "type": "integer"
+          },
+          "subscriberId": {
+            "description": "SubscriberID is an existing subscriber's numeric ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sequenceId",
+          "subscriberId"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListTagSubscribersStep",
+      "kind": "query",
+      "operationId": "listTagSubscribers",
+      "inputType": "ListTagSubscribersInput",
+      "description": "List one cursor page of subscribers who have a tag.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListTagSubscribersInput selects a cursor page of subscribers with a tag.",
+        "properties": {
+          "after": {
+            "description": "After is the prior page's opaque end cursor.",
+            "type": "string"
+          },
+          "perPage": {
+            "description": "PerPage bounds the page size; zero uses 20.",
+            "type": "integer"
+          },
+          "tagId": {
+            "description": "TagID is the numeric Kit tag ID.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "tagId"
         ],
         "type": "object"
       }

@@ -2,7 +2,32 @@
 # SPDX-License-Identifier: MIT
 """Go-derived Kit input and output dataclasses."""
 
+from ._generated.models import AddSubscriberToFormInput as AddSubscriberToFormInput
+from ._generated.models import AddSubscriberToSequenceInput as AddSubscriberToSequenceInput
+from ._generated.models import CreateCustomFieldInput as CreateCustomFieldInput
+from ._generated.models import CreateTagInput as CreateTagInput
+from ._generated.models import CustomFieldDeletion as CustomFieldDeletion
+from ._generated.models import CustomFieldIDInput as CustomFieldIDInput
+from ._generated.models import CustomFieldMetadata as CustomFieldMetadata
+from ._generated.models import CustomFieldsPage as CustomFieldsPage
+from ._generated.models import FormMetadata as FormMetadata
+from ._generated.models import FormsPage as FormsPage
 from ._generated.models import GetSubscriberInput as GetSubscriberInput
+from ._generated.models import ListCustomFieldsInput as ListCustomFieldsInput
+from ._generated.models import ListFormsInput as ListFormsInput
+from ._generated.models import ListFormSubscribersInput as ListFormSubscribersInput
+from ._generated.models import ListSequencesInput as ListSequencesInput
+from ._generated.models import ListSequenceSubscribersInput as ListSequenceSubscribersInput
 from ._generated.models import ListSubscribersInput as ListSubscribersInput
+from ._generated.models import ListTagsInput as ListTagsInput
+from ._generated.models import ListTagSubscribersInput as ListTagSubscribersInput
+from ._generated.models import SequenceMetadata as SequenceMetadata
+from ._generated.models import SequencesPage as SequencesPage
 from ._generated.models import SubscriberMetadata as SubscriberMetadata
 from ._generated.models import SubscribersPage as SubscribersPage
+from ._generated.models import TagMetadata as TagMetadata
+from ._generated.models import TagRemoval as TagRemoval
+from ._generated.models import TagsPage as TagsPage
+from ._generated.models import TagSubscriberInput as TagSubscriberInput
+from ._generated.models import UpdateCustomFieldInput as UpdateCustomFieldInput
+from ._generated.models import UpsertSubscriberInput as UpsertSubscriberInput

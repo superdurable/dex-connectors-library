@@ -11,13 +11,14 @@ spec:
   provider: kit
   languages:
     python:
-      version: v0.1.0
-      operations: [listSubscribers, getSubscriber]
+      version: v0.2.0
+      operations: [listSubscribers, getSubscriber, upsertSubscriber, listTags, createTag, tagSubscriber, removeTagFromSubscriber, listCustomFields, createCustomField, updateCustomField, deleteCustomField, listForms, listFormSubscribers, addSubscriberToForm, listSequences, listSequenceSubscribers, addSubscriberToSequence, listTagSubscribers]
       triggers: []
     typescript:
-      version: v0.1.0
+      version: v0.2.0
       package: '@superdurable/connector-kit'
-      operations: [listSubscribers, getSubscriber]
+      exactIntegerModels: [GetSubscriberInput, SubscriberMetadata, TagMetadata, TagSubscriberInput, TagRemoval, ListTagSubscribersInput, CustomFieldMetadata, UpdateCustomFieldInput, CustomFieldIDInput, CustomFieldDeletion, FormMetadata, ListFormSubscribersInput, AddSubscriberToFormInput, SequenceMetadata, ListSequenceSubscribersInput, AddSubscriberToSequenceInput]
+      operations: [listSubscribers, getSubscriber, upsertSubscriber, listTags, createTag, tagSubscriber, removeTagFromSubscriber, listCustomFields, createCustomField, updateCustomField, deleteCustomField, listForms, listFormSubscribers, addSubscriberToForm, listSequences, listSequenceSubscribers, addSubscriberToSequence, listTagSubscribers]
       triggers: []
   codegen:
     go:

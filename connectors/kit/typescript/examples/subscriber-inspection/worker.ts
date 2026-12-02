@@ -7,12 +7,31 @@ import { Registry, Worker, openBlobCache } from '@superdurable/dex';
 import { loadFromEnvironment } from '@superdurable/connectors-sdk/projectconfig';
 import { newProjectConnection } from '../../src/index.js';
 import { ConnectionName, SubscriberInspectionFlow } from './flow.js';
+import { GetSubscriberFlow, UpsertSubscriberFlow, ListTagsFlow, CreateTagFlow, TagSubscriberFlow, RemoveTagFromSubscriberFlow, ListCustomFieldsFlow, CreateCustomFieldFlow, UpdateCustomFieldFlow, DeleteCustomFieldFlow, ListFormsFlow, ListFormSubscribersFlow, AddSubscriberToFormFlow, ListSequencesFlow, ListSequenceSubscribersFlow, AddSubscriberToSequenceFlow, ListTagSubscribersFlow } from './operations.js';
 
 /** Run the Kit example with its static project connection. */
 export async function runKitWorker(signal: AbortSignal): Promise<void> {
   const project = await loadFromEnvironment();
   const connection = newProjectConnection(project, ConnectionName);
-  const registry = new Registry([new SubscriberInspectionFlow(connection)]);
+  const registry = new Registry([new SubscriberInspectionFlow(connection),
+    new GetSubscriberFlow(connection),
+    new UpsertSubscriberFlow(connection),
+    new ListTagsFlow(connection),
+    new CreateTagFlow(connection),
+    new TagSubscriberFlow(connection),
+    new RemoveTagFromSubscriberFlow(connection),
+    new ListCustomFieldsFlow(connection),
+    new CreateCustomFieldFlow(connection),
+    new UpdateCustomFieldFlow(connection),
+    new DeleteCustomFieldFlow(connection),
+    new ListFormsFlow(connection),
+    new ListFormSubscribersFlow(connection),
+    new AddSubscriberToFormFlow(connection),
+    new ListSequencesFlow(connection),
+    new ListSequenceSubscribersFlow(connection),
+    new AddSubscriberToSequenceFlow(connection),
+    new ListTagSubscribersFlow(connection)
+  ]);
   const blobCache = openBlobCache({ directory: process.env.DEX_BLOB_CACHE_DIR || join(tmpdir(), 'dex-kit-ts-blobs'), maxBytes: 1 << 30 });
   const worker = new Worker(registry, blobCache, { serverAddress: process.env.DEX_FLOW_SERVICE_ADDRESS || '127.0.0.1:8801' });
   try {

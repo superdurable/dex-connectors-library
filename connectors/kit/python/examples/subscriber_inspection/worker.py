@@ -13,16 +13,57 @@ from dex_connectors.sdk.projectconfig import load_from_environment
 from dex_connectors.kit import new_project_connection
 
 from .flow import CONNECTION_NAME, SubscriberInspectionFlow
+from .operations import (
+    AddSubscriberToFormFlow,
+    AddSubscriberToSequenceFlow,
+    CreateCustomFieldFlow,
+    CreateTagFlow,
+    DeleteCustomFieldFlow,
+    GetSubscriberFlow,
+    ListCustomFieldsFlow,
+    ListFormsFlow,
+    ListFormSubscribersFlow,
+    ListSequencesFlow,
+    ListSequenceSubscribersFlow,
+    ListTagsFlow,
+    ListTagSubscribersFlow,
+    RemoveTagFromSubscriberFlow,
+    TagSubscriberFlow,
+    UpdateCustomFieldFlow,
+    UpsertSubscriberFlow,
+)
 
 
 async def run_worker() -> None:
-    """Load the named Dex Web connection and serve Kit reads."""
+    """Load the named Dex Web connection and serve Kit Flows."""
     project = await load_from_environment()
     connection = None
     cache = None
     try:
         connection = new_project_connection(project, CONNECTION_NAME)
-        registry = dex.Registry([SubscriberInspectionFlow(connection)], allow_async_handlers=True)
+        registry = dex.Registry(
+            [
+                SubscriberInspectionFlow(connection),
+                GetSubscriberFlow(connection),
+                UpsertSubscriberFlow(connection),
+                ListTagsFlow(connection),
+                CreateTagFlow(connection),
+                TagSubscriberFlow(connection),
+                RemoveTagFromSubscriberFlow(connection),
+                ListCustomFieldsFlow(connection),
+                CreateCustomFieldFlow(connection),
+                UpdateCustomFieldFlow(connection),
+                DeleteCustomFieldFlow(connection),
+                ListFormsFlow(connection),
+                ListFormSubscribersFlow(connection),
+                AddSubscriberToFormFlow(connection),
+                ListSequencesFlow(connection),
+                ListSequenceSubscribersFlow(connection),
+                AddSubscriberToSequenceFlow(connection),
+                ListTagSubscribersFlow(connection),
+            ],
+            allow_async_handlers=True,
+        )
         cache_directory = os.environ.get(
             "DEX_BLOB_CACHE_DIR",
             str(Path(tempfile.gettempdir()) / "dex-kit-subscriber-inspection-blobs"),
