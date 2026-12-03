@@ -493,13 +493,14 @@ class SDKReleaseHoldFinder:
                 read_source_file(lock_path), lock_path)
         except (OSError, ValueError, tomllib.TOMLDecodeError) as error:
             return SDK_REQUIREMENT_INVALID, f"its SDK requirement cannot be read: {error}"
-        sdk_release_state = self.read_sdk_release_state(sdk_tag, language)
-        if sdk_release_state is not None:
-            return sdk_release_state
+        # No SDK release can fix a tag's lockfile, so this rejection precedes every SDK wait.
         if lock_uses_path_sdk and is_tagged:
             return (RUST_TAGGED_PATH_LOCK,
                     f"{lock_path} at {language_tag} locks the SDK as a path source, so this tag can never publish; "
                     "commit a Cargo.lock that locks the crates.io SDK and release a new connector version")
+        sdk_release_state = self.read_sdk_release_state(sdk_tag, language)
+        if sdk_release_state is not None:
+            return sdk_release_state
         if lock_uses_path_sdk:
             return (RUST_REGISTRY_LOCK_PENDING,
                     f"{lock_path} still locks the SDK as a path source; regenerate it against {sdk_tag}")
@@ -730,6 +731,11 @@ def defer_beyond_matrix_limit(queues: list[list[dict[str, str]]], deferred: list
         remaining -= len(queue)
 
 
+def count_sdk_lookup_failures(selection: dict[str, object]) -> int:
+    """Count packages deferred because an SDK tag, GitHub, or registry lookup failed after its retries."""
+    return sum(1 for item in selection["deferred"] if item.get("defer_reason") == SDK_RELEASE_LOOKUP_FAILURE)
+
+
 def write_selection_outputs(output_path: Path, selection: dict[str, object],
                             go_selection: dict[str, list[dict[str, str]]]) -> None:
     built = selection["updates"] + selection["first"] + selection["github_first"]
@@ -745,6 +751,7 @@ def write_selection_outputs(output_path: Path, selection: dict[str, object],
         output.write(f"language_matrix={json.dumps({'include': built}, separators=(',', ':'))}\n")
         output.write(f"pending_count={selection['pending_count']}\n")
         output.write(f"rejected_count={len(selection.get('rejected', []))}\n")
+        output.write(f"sdk_lookup_failure_count={count_sdk_lookup_failures(selection)}\n")
 
 
 def write_pending_pypi_selection_outputs(output_path: Path, pending: list[dict[str, str]],

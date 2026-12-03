@@ -123,7 +123,11 @@ class DependencyReleaseLookup:
     def is_tag_reachable_from_main(self, tag: str) -> bool:
         if git("rev-parse", "--verify", "--quiet", f"{self.main_ref}^{{commit}}", check=False).returncode != 0:
             raise ValueError(f"main branch ref is missing: {self.main_ref}; fetch it or pass --main-ref")
-        return git("merge-base", "--is-ancestor", tag, self.main_ref, check=False).returncode == 0
+        result = git("merge-base", "--is-ancestor", tag, self.main_ref, check=False)
+        if result.returncode in (0, 1):
+            return result.returncode == 0
+        raise GitTagLookupError(f"cannot check whether {self.main_ref} reaches {tag}: "
+                                f"{result.stderr.strip() or f'exit status {result.returncode}'}")
 
     def release_asset_names(self, tag: str, allow_missing: bool = False) -> frozenset[str]:
         try:
@@ -1228,6 +1232,8 @@ def rust_lock_uses_path_sdk(lock_text: str, lock_name: str = "Cargo.lock") -> bo
         if package.get("name") != RUST_SDK_CRATE:
             continue
         source = package.get("source")
+        if source is not None and not isinstance(source, str):
+            raise ValueError(f"{lock_name}: package[{index}].source must be a string")
         if source is not None and source not in CRATES_IO_LOCK_SOURCES:
             raise ValueError(f"{lock_name}: package[{index}].source locks {RUST_SDK_CRATE} from {source!r}, "
                              "not crates.io or a path")

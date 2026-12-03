@@ -59,6 +59,7 @@ jobs:
       github_first_count: ${{ steps.matrix.outputs.github_first_count }}
       pending_count: ${{ steps.matrix.outputs.pending_count }}
       rejected_count: ${{ steps.matrix.outputs.rejected_count }}
+      sdk_lookup_failure_count: ${{ steps.matrix.outputs.sdk_lookup_failure_count }}
       connector_release_repair_matrix: ${{ steps.connector-release-repairs.outputs.connector_release_repair_matrix }}
       connector_release_repair_count: ${{ steps.connector-release-repairs.outputs.connector_release_repair_count }}
       dex_cli_tag: ${{ steps.dex-versions.outputs.cli_tag }}
@@ -123,7 +124,7 @@ jobs:
             exit 1
           fi
           if [ "${EVENT_NAME}" = workflow_dispatch ] && [ -z "${REPAIR_DIRECTORY}" ] && [ "${DRAIN_FIRST_PUBLISHES}" != true ]; then
-            printf 'matrix={"include":[]}\ncount=0\ngo_deferred_count=0\nlanguage_matrix={"include":[]}\nlanguage_count=0\nupdates_matrix={"include":[]}\nupdates_count=0\nfirst_matrix={"include":[]}\nfirst_count=0\ngithub_first_matrix={"include":[]}\ngithub_first_count=0\npending_count=0\nrejected_count=0\n' >> "${GITHUB_OUTPUT}"
+            printf 'matrix={"include":[]}\ncount=0\ngo_deferred_count=0\nlanguage_matrix={"include":[]}\nlanguage_count=0\nupdates_matrix={"include":[]}\nupdates_count=0\nfirst_matrix={"include":[]}\nfirst_count=0\ngithub_first_matrix={"include":[]}\ngithub_first_count=0\npending_count=0\nrejected_count=0\nsdk_lookup_failure_count=0\n' >> "${GITHUB_OUTPUT}"
             exit
           fi
           arguments=(--catalog catalog.yaml --github-output "${RUNNER_TEMP}/release-matrix-output")
@@ -1447,16 +1448,24 @@ jobs:
 
   check-rejected-language-releases:
     needs: [plan, summarize-language, build-language, deploy-catalog, repair-language-connector-release]
-    # Runs after every publication and the catalog deploy, so a rejected package turns the run red without blocking them.
-    if: "!cancelled() && needs.plan.result == 'success' && fromJSON(needs.plan.outputs.rejected_count || '0') > 0"
+    # Runs after every publication and the catalog deploy, so a rejected package or a failed SDK lookup turns the
+    # run red without blocking them.
+    if: "!cancelled() && needs.plan.result == 'success' && (fromJSON(needs.plan.outputs.rejected_count || '0') > 0 || fromJSON(needs.plan.outputs.sdk_lookup_failure_count || '0') > 0)"
     runs-on: ubuntu-latest
     permissions: {}
     steps:
-      - name: Fail when the plan rejected a language package
+      - name: Fail when the plan rejected a language package or could not check an SDK release
         env:
-          REJECTED_COUNT: ${{ needs.plan.outputs.rejected_count }}
+          REJECTED_COUNT: ${{ needs.plan.outputs.rejected_count || '0' }}
+          SDK_LOOKUP_FAILURE_COUNT: ${{ needs.plan.outputs.sdk_lookup_failure_count || '0' }}
         run: |
-          echo "::error::The plan rejected ${REJECTED_COUNT} language package(s) without building them; see the plan job log and the language release summary." >&2
+          details="See the plan job's 'Build pending or targeted repair matrix' step; a non-dry run also lists them in the language release summary."
+          if [ "${REJECTED_COUNT}" != 0 ]; then
+            echo "::error::The plan rejected ${REJECTED_COUNT} language package(s) without building them. ${details}" >&2
+          fi
+          if [ "${SDK_LOOKUP_FAILURE_COUNT}" != 0 ]; then
+            echo "::error::The plan deferred ${SDK_LOOKUP_FAILURE_COUNT} Java or Rust package(s) because an SDK release lookup failed. ${details}" >&2
+          fi
           exit 1
 
   reject-non-main:
