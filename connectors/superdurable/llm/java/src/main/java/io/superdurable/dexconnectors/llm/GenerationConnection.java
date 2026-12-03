@@ -24,7 +24,7 @@ public final class GenerationConnection {
         this(fields, null);
     }
 
-    /** A non-null transport replaces the provider HTTP client, as conformance replay requires. */
+    // A non-null transport replaces the provider HTTP client, as conformance replay requires.
     GenerationConnection(JsonNode fields, ProviderHttpTransport transport) {
         if (fields == null || !fields.isObject()) throw invalid();
         Set<String> allowed =

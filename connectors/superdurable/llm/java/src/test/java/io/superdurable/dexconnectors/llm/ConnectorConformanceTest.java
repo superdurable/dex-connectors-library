@@ -12,10 +12,16 @@ import io.superdurable.dexconnectors.sdk.*;
 import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpTransport;
 import io.superdurable.dexconnectors.sdk.textgen.TextGenerationRequest;
 import java.lang.reflect.Proxy;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 class ConnectorConformanceTest extends QueryScenarios {
     private static final String FIXTURE = "../../../../conformance/connectors/superdurable/llm/scenarios.json";
     private static final ObjectMapper JSON = new ObjectMapper();
+    private static final Set<String> OPENAI_SCENARIOS = new HashSet<>(Arrays.asList("generated", "truncated",
+            "blocked", "provider-rejected", "invalid-response", "defect-all-fields", "retry-429", "retry-503",
+            "transport-before-send"));
     // Set per scenario before invocation because named and gateway connections share request paths.
     private String scenarioRequestOrigin = "";
 
@@ -39,7 +45,7 @@ class ConnectorConformanceTest extends QueryScenarios {
         return query.invoke(stepCall, JSON.treeToValue(scenario.required("input"), TextGenerationRequest.class));
     }
 
-    /** Select the connection by scenario name, as the Go adapter does. */
+    // Select the connection by scenario name, as the Go adapter does.
     private static ObjectNode connectionConfiguration(String scenarioName) {
         ObjectNode configuration = JSON.createObjectNode();
         if (scenarioName.startsWith("anthropic-compatible-")) {
@@ -50,10 +56,13 @@ class ConnectorConformanceTest extends QueryScenarios {
             return configuration.put("provider", "openai-compatible").put("baseUrl", "https://gateway.example/v1")
                     .put("model", "gateway-model").put("openaiCompatibleApi", "responses");
         }
+        if (!OPENAI_SCENARIOS.contains(scenarioName)) {
+            throw new IllegalArgumentException(scenarioName + " has no known llm connection");
+        }
         return configuration.put("provider", "openai").put("model", "gpt-6-sol");
     }
 
-    /** The Query only requires a present Step Context; it never reads Context state. */
+    // The Query only requires a present Step Context; it never reads Context state.
     private static Context newStepContext() {
         return (Context) Proxy.newProxyInstance(Context.class.getClassLoader(), new Class<?>[] {Context.class},
                 (proxy, method, arguments) -> {
