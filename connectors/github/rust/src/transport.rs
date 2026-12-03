@@ -74,7 +74,7 @@ impl Client {
         if selected.provider != ID
             || !matches!(
                 selected.auth_method_id.as_str(),
-                "" | "github-oauth" | "github-oauth-repository"
+                "" | "github-oauth" | "github-oauth-repository" | "github-oauth-projects"
             )
         {
             return Err("GitHub connection identity differs".into());
@@ -522,6 +522,7 @@ impl Response {
         match auth_method {
             "" | "github-oauth" => self.public_scopes(receipt),
             "github-oauth-repository" => self.require_scopes(&["repo"], receipt),
+            "github-oauth-projects" => self.require_scopes(&["project", "repo"], receipt),
             _ => Err(RequestFailure::branch(
                 "insufficientScope",
                 FailureKind::Authorization,

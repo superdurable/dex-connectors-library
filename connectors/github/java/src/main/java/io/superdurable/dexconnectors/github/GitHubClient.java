@@ -61,12 +61,15 @@ public final class GitHubClient {
     static final String ID = "github";
     static final String PUBLIC_METHOD = "github-oauth";
     static final String REPOSITORY_METHOD = "github-oauth-repository";
+    static final String PROJECTS_METHOD = "github-oauth-projects";
     static final ObjectMapper JSON = new ObjectMapper().enable(DeserializationFeature.FAIL_ON_TRAILING_TOKENS);
     private static final JsonNode DEFINITIONS = resource("operation-definitions.json");
     private static final JsonNode AUTHORIZATION = resource("refresh-authorization.json");
     private static final Duration TOKEN_TIMEOUT = Duration.ofSeconds(15);
     private static final Set<String> PUBLIC_SCOPES = Collections.unmodifiableSet(
             new HashSet<>(Arrays.asList("read:user", "user:email")));
+    private static final Set<String> PROJECTS_SCOPES = Collections.unmodifiableSet(
+            new HashSet<>(Arrays.asList("project", "repo")));
 
     final GitHubConfig config;
     private final CredentialProvider<GitHubCredentials> credentials;
@@ -168,7 +171,7 @@ public final class GitHubClient {
 
     Session openForWrite(Call call) throws RequestFailure, InterruptedException {
         Session session = resolve(call);
-        if (!REPOSITORY_METHOD.equals(session.material.authMethod))
+        if (!canWriteIssues(session.material.authMethod))
             throw new RequestFailure("insufficientScope", FailureKind.AUTHORIZATION, Receipt.empty());
         return session;
     }
@@ -212,8 +215,10 @@ public final class GitHubClient {
             if (!isMethod(material.authMethod)) {
                 throw new RequestFailure("insufficientScope", FailureKind.AUTHORIZATION, receipt);
             }
-            response.requireScopes(REPOSITORY_METHOD.equals(material.authMethod)
-                    ? Collections.singleton("repo") : PUBLIC_SCOPES, receipt);
+            Set<String> expected = PUBLIC_SCOPES;
+            if (REPOSITORY_METHOD.equals(material.authMethod)) expected = Collections.singleton("repo");
+            if (PROJECTS_METHOD.equals(material.authMethod)) expected = PROJECTS_SCOPES;
+            response.requireScopes(expected, receipt);
         }
 
         Response get(String path, Map<String, List<String>> parameters) throws RequestFailure, InterruptedException {
@@ -377,7 +382,13 @@ public final class GitHubClient {
     }
 
     static boolean isMethod(String method) {
-        return method.isEmpty() || PUBLIC_METHOD.equals(method) || REPOSITORY_METHOD.equals(method);
+        return method.isEmpty() || PUBLIC_METHOD.equals(method) || REPOSITORY_METHOD.equals(method)
+                || PROJECTS_METHOD.equals(method);
+    }
+
+    /** Reports whether the method grants repo, which the issue writes require. */
+    static boolean canWriteIssues(String method) {
+        return REPOSITORY_METHOD.equals(method) || PROJECTS_METHOD.equals(method);
     }
 
     private static boolean valid(GitHubCredentials material) {

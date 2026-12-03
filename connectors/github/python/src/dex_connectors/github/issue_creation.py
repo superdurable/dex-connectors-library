@@ -37,6 +37,7 @@ from .client import (
     Client,
     Credentials,
     _access_token,
+    _can_write_issues,
     _CredentialState,
     _decode,
     _failure,
@@ -125,7 +126,7 @@ class _CreationOperation(ABC, Generic[_Input, _Output]):
                     operation_id, FailureKind.AUTHENTICATION, "GitHub credentials are temporarily unavailable"
                 )
             )
-        if credential is None or credential.value.auth_method_id != "github-oauth-repository":
+        if credential is None or not _can_write_issues(credential.value.auth_method_id):
             kind = FailureKind.AUTHENTICATION if credential is None else FailureKind.AUTHORIZATION
             failure = _failure(operation_id, kind, "GitHub repository authorization is unavailable")
             if earlier:

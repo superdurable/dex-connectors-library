@@ -48,13 +48,22 @@ const API_BASE: &str = "http://127.0.0.1:12345";
 fn replay_go_operations() {
     let checked = std::cell::Cell::new(0);
     http_query_operations::replay("github", API_BASE, |scenario| {
+        // The GitHub Projects operations are Go and TypeScript only.
+        if matches!(
+            scenario.operation_id,
+            "addProjectItem" | "setProjectItemField" | "listProjectItems"
+        ) {
+            return;
+        }
         let access_token = if scenario.name == "getAuthenticatedProfile-defect" {
             ""
         } else {
             "manifest-access-token"
         };
         let credentials = Credentials {
-            auth_method: if scenario.name.ends_with("-repository-method")
+            auth_method: if scenario.name.ends_with("-projects-method") {
+                "github-oauth-projects".into()
+            } else if scenario.name.ends_with("-repository-method")
                 || (matches!(
                     scenario.operation_id,
                     "setIssueState" | "replaceIssueLabels" | "createIssue" | "createIssueComment"
@@ -137,5 +146,5 @@ fn replay_go_operations() {
         }
         checked.set(checked.get() + 1);
     });
-    assert!(checked.into_inner() >= 206);
+    assert!(checked.into_inner() >= 208);
 }

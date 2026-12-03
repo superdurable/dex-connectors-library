@@ -114,7 +114,7 @@ impl Client {
         request: impl Serialize,
     ) -> Result<Response, RequestFailure> {
         let mut credentials = self.resolve_for_mutation(call)?;
-        if credentials.auth_method != "github-oauth-repository" {
+        if !crate::credentials::can_write_issues(&credentials.auth_method) {
             return Err(RequestFailure::branch(
                 "insufficientScope",
                 FailureKind::Authorization,

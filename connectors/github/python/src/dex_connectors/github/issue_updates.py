@@ -20,7 +20,7 @@ from dex_connectors.sdk import (
 from dex_connectors.sdk.providerhttp import ProviderTransportError
 
 from ._generated import definitions
-from .client import Client, _decode, _failure, _Oversized, _Response
+from .client import Client, _can_write_issues, _decode, _failure, _Oversized, _Response
 from .issues import _issue_fields, _names, _record
 from .models import ReplacedIssueLabels, ReplaceIssueLabelsInput, SetIssueStateInput, UpdatedIssueState
 from .operations import _repository_coordinates
@@ -62,7 +62,7 @@ class _IssueUpdate:
                 return MutationAttempt.retry(failure)
             return MutationAttempt.branch_result("defect", requested, Receipt(), failure)
         assert credential is not None
-        if credential.value.auth_method_id != "github-oauth-repository":
+        if not _can_write_issues(credential.value.auth_method_id):
             return MutationAttempt.branch_result(
                 "insufficientScope",
                 requested,

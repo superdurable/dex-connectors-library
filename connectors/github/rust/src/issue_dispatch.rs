@@ -247,7 +247,7 @@ fn complete<C: Creation>(
 }
 
 fn repository_credentials(credentials: Credentials) -> Result<Credentials, RequestFailure> {
-    if credentials.auth_method != "github-oauth-repository" {
+    if !crate::credentials::can_write_issues(&credentials.auth_method) {
         return Err(RequestFailure::branch(
             "insufficientScope",
             FailureKind::Authorization,

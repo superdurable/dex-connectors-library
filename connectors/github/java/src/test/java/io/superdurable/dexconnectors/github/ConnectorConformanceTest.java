@@ -94,10 +94,12 @@ final class ConnectorConformanceTest extends QueryScenarios {
     private static GitHubClient client(JsonNode scenario, CredentialProvider<SecretString> token,
             ProviderHttpTransport transport, boolean mutation) {
         String name = scenario.required("name").asText();
+        String method = name.endsWith("-repository-method") || mutation && !name.endsWith("-public-method")
+                ? GitHubClient.REPOSITORY_METHOD : GitHubClient.PUBLIC_METHOD;
+        if (name.endsWith("-projects-method")) method = GitHubClient.PROJECTS_METHOD;
+        String scenarioMethod = method;
         CredentialProvider<GitHubCredentials> provider = name.endsWith("-refresh-after-rejection")
-                ? new ReplacedCredentials(mutation ? GitHubClient.REPOSITORY_METHOD : GitHubClient.PUBLIC_METHOD) : request -> credentials(token.resolve(request),
-                        name.endsWith("-repository-method") || mutation && !name.endsWith("-public-method")
-                                ? GitHubClient.REPOSITORY_METHOD : GitHubClient.PUBLIC_METHOD);
+                ? new ReplacedCredentials(scenarioMethod) : request -> credentials(token.resolve(request), scenarioMethod);
         GitHubConfig config = new GitHubConfig(GitHubClient.JSON.createObjectNode().put("baseUrl", ORIGIN)
                 .put("maxResponseBytes", name.endsWith("-oversized") ? 100 : 2 << 20));
         return new GitHubClient(config, provider, transport, transport,

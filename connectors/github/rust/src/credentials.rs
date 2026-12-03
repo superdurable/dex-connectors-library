@@ -93,6 +93,11 @@ pub(crate) fn project_credentials(
     )
 }
 
+/// Reports whether the method grants repo, which the issue writes require.
+pub(crate) fn can_write_issues(auth_method: &str) -> bool {
+    matches!(auth_method, "github-oauth-repository" | "github-oauth-projects")
+}
+
 fn decode(fields: &JsonObject, method: &str) -> Result<Credentials, String> {
     if fields
         .keys()
@@ -111,7 +116,10 @@ fn decode(fields: &JsonObject, method: &str) -> Result<Credentials, String> {
         return Err("GitHub credential method differs from the connection".into());
     }
     let auth_method = if stored.is_empty() { method } else { stored };
-    if !matches!(auth_method, "" | "github-oauth" | "github-oauth-repository") {
+    if !matches!(
+        auth_method,
+        "" | "github-oauth" | "github-oauth-repository" | "github-oauth-projects"
+    ) {
         return Err("Unknown GitHub authorization method".into());
     }
     Ok(Credentials {

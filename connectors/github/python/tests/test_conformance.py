@@ -16,7 +16,17 @@ ROOT = Path(__file__).parents[4]
 sys.path.insert(0, str(ROOT / "conformance/runners/python"))
 from connector_scenarios import PythonOperationAdapter, load_scenarios, replay  # noqa: E402
 
-SCENARIOS = load_scenarios(ROOT / "conformance/connectors/github/scenarios.json")
+# The GitHub Projects operations are Go and TypeScript only; replay what this package implements.
+PYTHON_OPERATIONS = {
+    "getAuthenticatedProfile", "listPublicRepositories", "listMergedPullRequests", "listPullRequestFiles",
+    "listReleases", "listCommits", "listIssues", "createIssue", "setIssueState", "replaceIssueLabels",
+    "createIssueComment",
+}
+SCENARIOS = [
+    scenario
+    for scenario in load_scenarios(ROOT / "conformance/connectors/github/scenarios.json")
+    if scenario["operation"] in PYTHON_OPERATIONS
+]
 CONNECTION = sdk.ConnectionRef("github", "github")
 
 
@@ -40,11 +50,13 @@ def _client(http_client: object, recorder: object) -> github.Client:
         "replaceIssueLabels",
         "createIssueComment",
     )
-    repository_method = name.endswith("-repository-method") or (
-        is_write and not name.endswith("-public-method")
-    )
+    auth_method_id = "github-oauth"
+    if name.endswith("-repository-method") or (is_write and not name.endswith("-public-method")):
+        auth_method_id = "github-oauth-repository"
+    if name.endswith("-projects-method"):
+        auth_method_id = "github-oauth-projects"
     credentials = github.Credentials(
-        auth_method_id="github-oauth-repository" if repository_method else "github-oauth",
+        auth_method_id=auth_method_id,
         oauth_client_id="manifest-client-id",
         oauth_client_secret=sdk.SecretString("manifest-client-secret"),
         access_token=sdk.SecretString(token),

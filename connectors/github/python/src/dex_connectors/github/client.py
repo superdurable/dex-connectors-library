@@ -129,7 +129,14 @@ def _scopes_match(response: _Response, method: str = "github-oauth") -> bool:
     }
     if method == "github-oauth-repository":
         return scopes == {"repo"}
+    if method == "github-oauth-projects":
+        return scopes == {"project", "repo"}
     return method in ("", "github-oauth") and scopes == {"read:user", "user:email"}
+
+
+def _can_write_issues(method: str) -> bool:
+    """Report whether the connection's method grants repo, which the issue writes require."""
+    return method in ("github-oauth-repository", "github-oauth-projects")
 
 
 def _access_token(credential: Credentials) -> str:
