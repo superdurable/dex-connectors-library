@@ -138,6 +138,14 @@ export function decodeCredentials(value: unknown): Credentials {
     if (!fields["access_token"]) throw new CredentialMaterialError("credential access_token is required");
     if (fields["access_token"]) credentials.accessToken = new SecretString(fields["access_token"] as string);
     credentials.refreshToken = new SecretString((fields["refresh_token"] ?? '') as string);
+  } else if (method === "github-oauth-projects") {
+    if (!fields["oauth_client_id"]) throw new CredentialMaterialError("credential oauth_client_id is required");
+    if (fields["oauth_client_id"]) credentials.oauthClientId = fields["oauth_client_id"] as string;
+    if (!fields["oauth_client_secret"]) throw new CredentialMaterialError("credential oauth_client_secret is required");
+    if (fields["oauth_client_secret"]) credentials.oauthClientSecret = new SecretString(fields["oauth_client_secret"] as string);
+    if (!fields["access_token"]) throw new CredentialMaterialError("credential access_token is required");
+    if (fields["access_token"]) credentials.accessToken = new SecretString(fields["access_token"] as string);
+    credentials.refreshToken = new SecretString((fields["refresh_token"] ?? '') as string);
   } else {
     throw new CredentialMaterialError('credential auth_method is invalid');
   }
@@ -166,6 +174,13 @@ export function decodeSharedCredentials(value: unknown): Credentials {
     if (fields["access_token"]) credentials.accessToken = new SecretString(fields["access_token"] as string);
     credentials.refreshToken = new SecretString((fields["refresh_token"] ?? '') as string);
   } else if (method === "github-oauth-repository") {
+    if (!fields["oauth_client_id"]) throw new CredentialMaterialError("credential oauth_client_id is required");
+    if (fields["oauth_client_id"]) credentials.oauthClientId = fields["oauth_client_id"] as string;
+    if (fields["oauth_client_secret"]) credentials.oauthClientSecret = new SecretString(fields["oauth_client_secret"] as string);
+    if (!fields["access_token"]) throw new CredentialMaterialError("credential access_token is required");
+    if (fields["access_token"]) credentials.accessToken = new SecretString(fields["access_token"] as string);
+    credentials.refreshToken = new SecretString((fields["refresh_token"] ?? '') as string);
+  } else if (method === "github-oauth-projects") {
     if (!fields["oauth_client_id"]) throw new CredentialMaterialError("credential oauth_client_id is required");
     if (fields["oauth_client_id"]) credentials.oauthClientId = fields["oauth_client_id"] as string;
     if (fields["oauth_client_secret"]) credentials.oauthClientSecret = new SecretString(fields["oauth_client_secret"] as string);

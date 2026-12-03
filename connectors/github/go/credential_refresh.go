@@ -23,6 +23,10 @@ const (
 	// RepositoryAuthMethodID requests the repo scope that createIssue requires. The profile, public
 	// repository, change, and release queries select insufficientScope on a connection that uses it.
 	RepositoryAuthMethodID = "github-oauth-repository"
+	// ProjectsAuthMethodID requests the project and repo scopes that the GitHub Projects operations require.
+	// The issue operations also run on it; the profile, public repository, change, and release queries
+	// select insufficientScope.
+	ProjectsAuthMethodID = "github-oauth-projects"
 )
 
 var (
@@ -30,6 +34,8 @@ var (
 	githubPublicOAuthScopes = []string{"read:user", "user:email"}
 	// githubRepositoryOAuthScopes are the exact scopes a RepositoryAuthMethodID credential carries.
 	githubRepositoryOAuthScopes = []string{"repo"}
+	// githubProjectsOAuthScopes are the exact scopes a ProjectsAuthMethodID credential carries.
+	githubProjectsOAuthScopes = []string{"project", "repo"}
 	// githubTerminalRefreshErrorCodes are the GitHub token endpoint errors that no retry can recover.
 	githubTerminalRefreshErrorCodes = []string{"bad_refresh_token", "incorrect_client_credentials", "invalid_client", "invalid_grant"}
 )
@@ -41,6 +47,8 @@ func requiredOAuthScopes(authMethodID string) ([]string, bool) {
 		return githubPublicOAuthScopes, true
 	case RepositoryAuthMethodID:
 		return githubRepositoryOAuthScopes, true
+	case ProjectsAuthMethodID:
+		return githubProjectsOAuthScopes, true
 	}
 	return nil, false
 }

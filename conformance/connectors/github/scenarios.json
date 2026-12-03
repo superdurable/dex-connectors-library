@@ -11428,6 +11428,3663 @@
       },
       "name": "createIssueComment-defect",
       "operation": "createIssueComment"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}, \"resource\": {\"__typename\": \"Issue\", \"id\": \"I_kwDOAbCdEs6rdmCq\"}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $url: URI!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } resource(url: $url) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "number": 7,
+              "owner": "octo-org",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": {\"addProjectV2ItemById\": {\"item\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation($projectId: ID!, $contentId: ID!) { addProjectV2ItemById(input: {projectId: $projectId, contentId: $contentId}) { item { id } } }",
+            "variables": {
+              "contentId": "I_kwDOAbCdEs6rdmCq",
+              "projectId": "PVT_kwDOAbCdEs4AAAAB"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "added",
+        "failureKind": "",
+        "output": {
+          "contentNodeId": "I_kwDOAbCdEs6rdmCq",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+          "projectId": "PVT_kwDOAbCdEs4AAAAB"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentUrl": "https://github.com/octocat/hello-world/issues/42",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "addProjectItem-added",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}, \"node\": {\"__typename\": \"PullRequest\", \"id\": \"PR_kwDOAbCdEs5abcde\"}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $contentId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } node(id: $contentId) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "contentId": "PR_kwDOAbCdEs5abcde",
+              "number": 1,
+              "owner": "octocat"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": {\"addProjectV2ItemById\": {\"item\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation($projectId: ID!, $contentId: ID!) { addProjectV2ItemById(input: {projectId: $projectId, contentId: $contentId}) { item { id } } }",
+            "variables": {
+              "contentId": "PR_kwDOAbCdEs5abcde",
+              "projectId": "PVT_kwDOAbCdEs4AAAAB"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "added",
+        "failureKind": "",
+        "output": {
+          "contentNodeId": "PR_kwDOAbCdEs5abcde",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+          "projectId": "PVT_kwDOAbCdEs4AAAAB"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentNodeId": "PR_kwDOAbCdEs5abcde",
+        "owner": "octocat",
+        "projectNumber": 1
+      },
+      "name": "addProjectItem-added-node-id",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $url: URI!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } resource(url: $url) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "number": 7,
+              "owner": "octo-org",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentUrl": "https://github.com/octocat/hello-world/issues/42",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "addProjectItem-429",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $url: URI!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } resource(url: $url) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "number": 7,
+              "owner": "octo-org",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentUrl": "https://github.com/octocat/hello-world/issues/42",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "addProjectItem-502",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $url: URI!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } resource(url: $url) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "number": 7,
+              "owner": "octo-org",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "transportFailure": "before-send"
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentUrl": "https://github.com/octocat/hello-world/issues/42",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "addProjectItem-transport",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}, \"resource\": {\"__typename\": \"Issue\", \"id\": \"I_kwDOAbCdEs6rdmCq\"}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $url: URI!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } resource(url: $url) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "number": 7,
+              "owner": "octo-org",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation($projectId: ID!, $contentId: ID!) { addProjectV2ItemById(input: {projectId: $projectId, contentId: $contentId}) { item { id } } }",
+            "variables": {
+              "contentId": "I_kwDOAbCdEs6rdmCq",
+              "projectId": "PVT_kwDOAbCdEs4AAAAB"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "transportFailure": "after-send"
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentUrl": "https://github.com/octocat/hello-world/issues/42",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "addProjectItem-after-send-transport",
+      "operation": "addProjectItem"
+    },
+    {
+      "attempts": 2,
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}, \"resource\": {\"__typename\": \"Issue\", \"id\": \"I_kwDOAbCdEs6rdmCq\"}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $url: URI!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } resource(url: $url) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "number": 7,
+              "owner": "octo-org",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation($projectId: ID!, $contentId: ID!) { addProjectV2ItemById(input: {projectId: $projectId, contentId: $contentId}) { item { id } } }",
+            "variables": {
+              "contentId": "I_kwDOAbCdEs6rdmCq",
+              "projectId": "PVT_kwDOAbCdEs4AAAAB"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 502
+        },
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}, \"resource\": {\"__typename\": \"Issue\", \"id\": \"I_kwDOAbCdEs6rdmCq\"}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $url: URI!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } resource(url: $url) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "number": 7,
+              "owner": "octo-org",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": {\"addProjectV2ItemById\": {\"item\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation($projectId: ID!, $contentId: ID!) { addProjectV2ItemById(input: {projectId: $projectId, contentId: $contentId}) { item { id } } }",
+            "variables": {
+              "contentId": "I_kwDOAbCdEs6rdmCq",
+              "projectId": "PVT_kwDOAbCdEs4AAAAB"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "added",
+        "failureKind": "",
+        "output": {
+          "contentNodeId": "I_kwDOAbCdEs6rdmCq",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+          "projectId": "PVT_kwDOAbCdEs4AAAAB"
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentUrl": "https://github.com/octocat/hello-world/issues/42",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "addProjectItem-resend-after-502",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [
+        {
+          "body": "{\"errors\": [{\"type\": \"RATE_LIMITED\", \"message\": \"API rate limit already exceeded for user ID 1.\"}]}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo",
+            "X-RateLimit-Remaining": "0",
+            "X-RateLimit-Reset": "1767323135"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $url: URI!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } resource(url: $url) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "number": 7,
+              "owner": "octo-org",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 90000,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentUrl": "https://github.com/octocat/hello-world/issues/42",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "addProjectItem-graphql-rate-limit",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}, \"resource\": {\"__typename\": \"Issue\", \"id\": \"I_kwDOAbCdEs6rdmCq\"}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $url: URI!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } resource(url: $url) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "number": 7,
+              "owner": "octo-org",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": {\"addProjectV2ItemById\": null}, \"errors\": [{\"path\": [\"addProjectV2ItemById\"], \"locations\": [{\"line\": 1, \"column\": 3}], \"message\": \"Something went wrong while executing your query.\"}]}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation($projectId: ID!, $contentId: ID!) { addProjectV2ItemById(input: {projectId: $projectId, contentId: $contentId}) { item { id } } }",
+            "variables": {
+              "contentId": "I_kwDOAbCdEs6rdmCq",
+              "projectId": "PVT_kwDOAbCdEs4AAAAB"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentUrl": "https://github.com/octocat/hello-world/issues/42",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "addProjectItem-graphql-untyped-error-retry",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}, \"resource\": {\"__typename\": \"Issue\", \"id\": \"I_kwDOAbCdEs6rdmCq\"}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $url: URI!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } resource(url: $url) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "number": 7,
+              "owner": "octo-org",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": {\"addProjectV2ItemById\": null}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation($projectId: ID!, $contentId: ID!) { addProjectV2ItemById(input: {projectId: $projectId, contentId: $contentId}) { item { id } } }",
+            "variables": {
+              "contentId": "I_kwDOAbCdEs6rdmCq",
+              "projectId": "PVT_kwDOAbCdEs4AAAAB"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "PROTOCOL",
+        "requestCount": 2,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentUrl": "https://github.com/octocat/hello-world/issues/42",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "addProjectItem-unusable-answer-retry",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [],
+      "expected": {
+        "branch": "insufficientScope",
+        "failureKind": "AUTHORIZATION",
+        "output": {},
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentUrl": "https://github.com/octocat/hello-world/issues/42",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "addProjectItem-insufficient-scope-repository-method",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": null, \"resource\": null}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $url: URI!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } resource(url: $url) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "number": 7,
+              "owner": "octo-org",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "insufficientScope",
+        "failureKind": "AUTHORIZATION",
+        "output": {},
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentUrl": "https://github.com/octocat/hello-world/issues/42",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "addProjectItem-insufficient-scope",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [
+        {
+          "body": "{\"errors\": [{\"path\": [\"repositoryOwner\", \"projectV2\"], \"locations\": [{\"line\": 1, \"column\": 3}], \"message\": \"Your token has not been granted the required scopes to execute this query.\", \"type\": \"INSUFFICIENT_SCOPES\"}]}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $url: URI!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } resource(url: $url) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "number": 7,
+              "owner": "octo-org",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "insufficientScope",
+        "failureKind": "AUTHORIZATION",
+        "output": {},
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentUrl": "https://github.com/octocat/hello-world/issues/42",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "addProjectItem-insufficient-scopes-error",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [
+        {
+          "body": "{\"message\": \"Bad credentials\"}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $url: URI!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } resource(url: $url) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "number": 7,
+              "owner": "octo-org",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "authorizationRevoked",
+        "failureKind": "AUTHENTICATION",
+        "output": {},
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentUrl": "https://github.com/octocat/hello-world/issues/42",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "addProjectItem-authorization-revoked",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": null}, \"resource\": {\"__typename\": \"Issue\", \"id\": \"I_kwDOAbCdEs6rdmCq\"}}, \"errors\": [{\"path\": [\"repositoryOwner\", \"projectV2\"], \"locations\": [{\"line\": 1, \"column\": 3}], \"message\": \"Could not resolve to a ProjectV2 with the number 7.\", \"type\": \"NOT_FOUND\"}]}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $url: URI!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } resource(url: $url) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "number": 7,
+              "owner": "octo-org",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {},
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentUrl": "https://github.com/octocat/hello-world/issues/42",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "addProjectItem-not-found",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}, \"resource\": null}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $url: URI!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } resource(url: $url) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "number": 7,
+              "owner": "octo-org",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {},
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentUrl": "https://github.com/octocat/hello-world/issues/42",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "addProjectItem-not-found-content",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}, \"resource\": {\"__typename\": \"Issue\", \"id\": \"I_kwDOAbCdEs6rdmCq\"}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $url: URI!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id } } } resource(url: $url) { __typename ... on Issue { id } ... on PullRequest { id } } }",
+            "variables": {
+              "number": 7,
+              "owner": "octo-org",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": {\"addProjectV2ItemById\": null}, \"errors\": [{\"path\": [\"addProjectV2ItemById\"], \"locations\": [{\"line\": 1, \"column\": 3}], \"message\": \"The project is closed.\", \"type\": \"VALIDATION\"}]}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation($projectId: ID!, $contentId: ID!) { addProjectV2ItemById(input: {projectId: $projectId, contentId: $contentId}) { item { id } } }",
+            "variables": {
+              "contentId": "I_kwDOAbCdEs6rdmCq",
+              "projectId": "PVT_kwDOAbCdEs4AAAAB"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {},
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "contentUrl": "https://github.com/octocat/hello-world/issues/42",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "addProjectItem-provider-rejected",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {},
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "6bad0455-f487-5971-bfbd-2803fc3ed716",
+      "input": {
+        "owner": "octocat",
+        "projectNumber": 1
+      },
+      "name": "addProjectItem-defect",
+      "operation": "addProjectItem"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"fields\": {\"nodes\": [{\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\", \"dataType\": \"TITLE\"}, {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\", \"dataType\": \"SINGLE_SELECT\", \"options\": [{\"id\": \"f75ad846\", \"name\": \"Todo\"}, {\"id\": \"47fc9ee4\", \"name\": \"In progress\"}, {\"id\": \"98236657\", \"name\": \"Done\"}]}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAM\", \"name\": \"Target date\", \"dataType\": \"DATE\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAQ\", \"name\": \"Estimate\", \"dataType\": \"NUMBER\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAR\", \"name\": \"Notes\", \"dataType\": \"TEXT\"}, {\"id\": \"PVTIF_lADOAbCdEs4AAAABzgAAAAU\", \"name\": \"Iteration\", \"dataType\": \"ITERATION\"}]}}}, \"node\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"project\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": {\"updateProjectV2ItemFieldValue\": {\"projectV2Item\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $value: ProjectV2FieldValue!) { updateProjectV2ItemFieldValue(input: {projectId: $projectId, itemId: $itemId, fieldId: $fieldId, value: $value}) { projectV2Item { id } } }",
+            "variables": {
+              "fieldId": "PVTSSF_lADOAbCdEs4AAAABzgAAAAI",
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "projectId": "PVT_kwDOAbCdEs4AAAAB",
+              "value": {
+                "singleSelectOptionId": "47fc9ee4"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "cleared": false,
+          "fieldId": "PVTSSF_lADOAbCdEs4AAAABzgAAAAI",
+          "fieldKind": "singleSelect",
+          "fieldName": "Status",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+          "projectId": "PVT_kwDOAbCdEs4AAAAB",
+          "singleSelectOptionId": "47fc9ee4"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "fieldName": "Status",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7,
+        "singleSelectOptionName": "In progress"
+      },
+      "name": "setProjectItemField-updated-single-select",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"fields\": {\"nodes\": [{\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\", \"dataType\": \"TITLE\"}, {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\", \"dataType\": \"SINGLE_SELECT\", \"options\": [{\"id\": \"f75ad846\", \"name\": \"Todo\"}, {\"id\": \"47fc9ee4\", \"name\": \"In progress\"}, {\"id\": \"98236657\", \"name\": \"Done\"}]}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAM\", \"name\": \"Target date\", \"dataType\": \"DATE\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAQ\", \"name\": \"Estimate\", \"dataType\": \"NUMBER\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAR\", \"name\": \"Notes\", \"dataType\": \"TEXT\"}, {\"id\": \"PVTIF_lADOAbCdEs4AAAABzgAAAAU\", \"name\": \"Iteration\", \"dataType\": \"ITERATION\"}]}}}, \"node\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"project\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": {\"updateProjectV2ItemFieldValue\": {\"projectV2Item\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $value: ProjectV2FieldValue!) { updateProjectV2ItemFieldValue(input: {projectId: $projectId, itemId: $itemId, fieldId: $fieldId, value: $value}) { projectV2Item { id } } }",
+            "variables": {
+              "fieldId": "PVTF_lADOAbCdEs4AAAABzgAAAAR",
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "projectId": "PVT_kwDOAbCdEs4AAAAB",
+              "value": {
+                "text": "Needs a design review"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "cleared": false,
+          "fieldId": "PVTF_lADOAbCdEs4AAAABzgAAAAR",
+          "fieldKind": "text",
+          "fieldName": "Notes",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+          "projectId": "PVT_kwDOAbCdEs4AAAAB"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "fieldName": "Notes",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7,
+        "text": "Needs a design review"
+      },
+      "name": "setProjectItemField-updated-text",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"fields\": {\"nodes\": [{\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\", \"dataType\": \"TITLE\"}, {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\", \"dataType\": \"SINGLE_SELECT\", \"options\": [{\"id\": \"f75ad846\", \"name\": \"Todo\"}, {\"id\": \"47fc9ee4\", \"name\": \"In progress\"}, {\"id\": \"98236657\", \"name\": \"Done\"}]}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAM\", \"name\": \"Target date\", \"dataType\": \"DATE\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAQ\", \"name\": \"Estimate\", \"dataType\": \"NUMBER\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAR\", \"name\": \"Notes\", \"dataType\": \"TEXT\"}, {\"id\": \"PVTIF_lADOAbCdEs4AAAABzgAAAAU\", \"name\": \"Iteration\", \"dataType\": \"ITERATION\"}]}}}, \"node\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"project\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": {\"updateProjectV2ItemFieldValue\": {\"projectV2Item\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $value: ProjectV2FieldValue!) { updateProjectV2ItemFieldValue(input: {projectId: $projectId, itemId: $itemId, fieldId: $fieldId, value: $value}) { projectV2Item { id } } }",
+            "variables": {
+              "fieldId": "PVTF_lADOAbCdEs4AAAABzgAAAAQ",
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "projectId": "PVT_kwDOAbCdEs4AAAAB",
+              "value": {
+                "number": 3.5
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "cleared": false,
+          "fieldId": "PVTF_lADOAbCdEs4AAAABzgAAAAQ",
+          "fieldKind": "number",
+          "fieldName": "Estimate",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+          "projectId": "PVT_kwDOAbCdEs4AAAAB"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "fieldName": "Estimate",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "number": 3.5,
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "setProjectItemField-updated-number",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"fields\": {\"nodes\": [{\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\", \"dataType\": \"TITLE\"}, {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\", \"dataType\": \"SINGLE_SELECT\", \"options\": [{\"id\": \"f75ad846\", \"name\": \"Todo\"}, {\"id\": \"47fc9ee4\", \"name\": \"In progress\"}, {\"id\": \"98236657\", \"name\": \"Done\"}]}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAM\", \"name\": \"Target date\", \"dataType\": \"DATE\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAQ\", \"name\": \"Estimate\", \"dataType\": \"NUMBER\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAR\", \"name\": \"Notes\", \"dataType\": \"TEXT\"}, {\"id\": \"PVTIF_lADOAbCdEs4AAAABzgAAAAU\", \"name\": \"Iteration\", \"dataType\": \"ITERATION\"}]}}}, \"node\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"project\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": {\"updateProjectV2ItemFieldValue\": {\"projectV2Item\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $value: ProjectV2FieldValue!) { updateProjectV2ItemFieldValue(input: {projectId: $projectId, itemId: $itemId, fieldId: $fieldId, value: $value}) { projectV2Item { id } } }",
+            "variables": {
+              "fieldId": "PVTF_lADOAbCdEs4AAAABzgAAAAM",
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "projectId": "PVT_kwDOAbCdEs4AAAAB",
+              "value": {
+                "date": "2026-04-30"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "cleared": false,
+          "fieldId": "PVTF_lADOAbCdEs4AAAABzgAAAAM",
+          "fieldKind": "date",
+          "fieldName": "Target date",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+          "projectId": "PVT_kwDOAbCdEs4AAAAB"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "date": "2026-04-30",
+        "fieldName": "Target date",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "setProjectItemField-updated-date",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"fields\": {\"nodes\": [{\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\", \"dataType\": \"TITLE\"}, {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\", \"dataType\": \"SINGLE_SELECT\", \"options\": [{\"id\": \"f75ad846\", \"name\": \"Todo\"}, {\"id\": \"47fc9ee4\", \"name\": \"In progress\"}, {\"id\": \"98236657\", \"name\": \"Done\"}]}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAM\", \"name\": \"Target date\", \"dataType\": \"DATE\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAQ\", \"name\": \"Estimate\", \"dataType\": \"NUMBER\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAR\", \"name\": \"Notes\", \"dataType\": \"TEXT\"}, {\"id\": \"PVTIF_lADOAbCdEs4AAAABzgAAAAU\", \"name\": \"Iteration\", \"dataType\": \"ITERATION\"}]}}}, \"node\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"project\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": {\"clearProjectV2ItemFieldValue\": {\"projectV2Item\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!) { clearProjectV2ItemFieldValue(input: {projectId: $projectId, itemId: $itemId, fieldId: $fieldId}) { projectV2Item { id } } }",
+            "variables": {
+              "fieldId": "PVTF_lADOAbCdEs4AAAABzgAAAAM",
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "projectId": "PVT_kwDOAbCdEs4AAAAB"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "cleared": true,
+          "fieldId": "PVTF_lADOAbCdEs4AAAABzgAAAAM",
+          "fieldKind": "date",
+          "fieldName": "Target date",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+          "projectId": "PVT_kwDOAbCdEs4AAAAB"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "clear": true,
+        "fieldName": "Target date",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7
+      },
+      "name": "setProjectItemField-cleared",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"fields\": {\"nodes\": [{\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\", \"dataType\": \"TITLE\"}, {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\", \"dataType\": \"SINGLE_SELECT\", \"options\": [{\"id\": \"f75ad846\", \"name\": \"Todo\"}, {\"id\": \"47fc9ee4\", \"name\": \"In progress\"}, {\"id\": \"98236657\", \"name\": \"Done\"}]}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAM\", \"name\": \"Target date\", \"dataType\": \"DATE\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAQ\", \"name\": \"Estimate\", \"dataType\": \"NUMBER\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAR\", \"name\": \"Notes\", \"dataType\": \"TEXT\"}, {\"id\": \"PVTIF_lADOAbCdEs4AAAABzgAAAAU\", \"name\": \"Iteration\", \"dataType\": \"ITERATION\"}]}}}, \"node\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"project\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fieldNotFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "cleared": false,
+          "fieldName": "Stage",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "fieldName": "Stage",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7,
+        "singleSelectOptionName": "Done"
+      },
+      "name": "setProjectItemField-field-not-found",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"fields\": {\"nodes\": [{\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\", \"dataType\": \"TITLE\"}, {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\", \"dataType\": \"SINGLE_SELECT\", \"options\": [{\"id\": \"f75ad846\", \"name\": \"Todo\"}, {\"id\": \"47fc9ee4\", \"name\": \"In progress\"}, {\"id\": \"98236657\", \"name\": \"Done\"}]}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAM\", \"name\": \"Target date\", \"dataType\": \"DATE\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAQ\", \"name\": \"Estimate\", \"dataType\": \"NUMBER\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAR\", \"name\": \"Notes\", \"dataType\": \"TEXT\"}, {\"id\": \"PVTIF_lADOAbCdEs4AAAABzgAAAAU\", \"name\": \"Iteration\", \"dataType\": \"ITERATION\"}]}}}, \"node\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"project\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "optionNotFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "cleared": false,
+          "fieldName": "Status",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "fieldName": "Status",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7,
+        "singleSelectOptionName": "Blocked"
+      },
+      "name": "setProjectItemField-option-not-found",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"fields\": {\"nodes\": [{\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\", \"dataType\": \"TITLE\"}, {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\", \"dataType\": \"SINGLE_SELECT\", \"options\": [{\"id\": \"f75ad846\", \"name\": \"Todo\"}, {\"id\": \"47fc9ee4\", \"name\": \"In progress\"}, {\"id\": \"98236657\", \"name\": \"Done\"}]}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAM\", \"name\": \"Target date\", \"dataType\": \"DATE\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAQ\", \"name\": \"Estimate\", \"dataType\": \"NUMBER\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAR\", \"name\": \"Notes\", \"dataType\": \"TEXT\"}, {\"id\": \"PVTIF_lADOAbCdEs4AAAABzgAAAAU\", \"name\": \"Iteration\", \"dataType\": \"ITERATION\"}]}}}, \"node\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"project\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "fieldTypeMismatch",
+        "failureKind": "VALIDATION",
+        "output": {
+          "cleared": false,
+          "fieldName": "Estimate",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "fieldName": "Estimate",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7,
+        "text": "three"
+      },
+      "name": "setProjectItemField-field-type-mismatch",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "fieldName": "Status",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7,
+        "singleSelectOptionName": "In progress"
+      },
+      "name": "setProjectItemField-429",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "fieldName": "Status",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7,
+        "singleSelectOptionName": "In progress"
+      },
+      "name": "setProjectItemField-502",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "transportFailure": "before-send"
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "fieldName": "Status",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7,
+        "singleSelectOptionName": "In progress"
+      },
+      "name": "setProjectItemField-transport",
+      "operation": "setProjectItemField"
+    },
+    {
+      "attempts": 2,
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"fields\": {\"nodes\": [{\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\", \"dataType\": \"TITLE\"}, {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\", \"dataType\": \"SINGLE_SELECT\", \"options\": [{\"id\": \"f75ad846\", \"name\": \"Todo\"}, {\"id\": \"47fc9ee4\", \"name\": \"In progress\"}, {\"id\": \"98236657\", \"name\": \"Done\"}]}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAM\", \"name\": \"Target date\", \"dataType\": \"DATE\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAQ\", \"name\": \"Estimate\", \"dataType\": \"NUMBER\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAR\", \"name\": \"Notes\", \"dataType\": \"TEXT\"}, {\"id\": \"PVTIF_lADOAbCdEs4AAAABzgAAAAU\", \"name\": \"Iteration\", \"dataType\": \"ITERATION\"}]}}}, \"node\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"project\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $value: ProjectV2FieldValue!) { updateProjectV2ItemFieldValue(input: {projectId: $projectId, itemId: $itemId, fieldId: $fieldId, value: $value}) { projectV2Item { id } } }",
+            "variables": {
+              "fieldId": "PVTSSF_lADOAbCdEs4AAAABzgAAAAI",
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "projectId": "PVT_kwDOAbCdEs4AAAAB",
+              "value": {
+                "singleSelectOptionId": "47fc9ee4"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 502
+        },
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"fields\": {\"nodes\": [{\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\", \"dataType\": \"TITLE\"}, {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\", \"dataType\": \"SINGLE_SELECT\", \"options\": [{\"id\": \"f75ad846\", \"name\": \"Todo\"}, {\"id\": \"47fc9ee4\", \"name\": \"In progress\"}, {\"id\": \"98236657\", \"name\": \"Done\"}]}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAM\", \"name\": \"Target date\", \"dataType\": \"DATE\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAQ\", \"name\": \"Estimate\", \"dataType\": \"NUMBER\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAR\", \"name\": \"Notes\", \"dataType\": \"TEXT\"}, {\"id\": \"PVTIF_lADOAbCdEs4AAAABzgAAAAU\", \"name\": \"Iteration\", \"dataType\": \"ITERATION\"}]}}}, \"node\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"project\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": {\"updateProjectV2ItemFieldValue\": {\"projectV2Item\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $value: ProjectV2FieldValue!) { updateProjectV2ItemFieldValue(input: {projectId: $projectId, itemId: $itemId, fieldId: $fieldId, value: $value}) { projectV2Item { id } } }",
+            "variables": {
+              "fieldId": "PVTSSF_lADOAbCdEs4AAAABzgAAAAI",
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "projectId": "PVT_kwDOAbCdEs4AAAAB",
+              "value": {
+                "singleSelectOptionId": "47fc9ee4"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "updated",
+        "failureKind": "",
+        "output": {
+          "cleared": false,
+          "fieldId": "PVTSSF_lADOAbCdEs4AAAABzgAAAAI",
+          "fieldKind": "singleSelect",
+          "fieldName": "Status",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+          "projectId": "PVT_kwDOAbCdEs4AAAAB",
+          "singleSelectOptionId": "47fc9ee4"
+        },
+        "requestCount": 4,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "fieldName": "Status",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7,
+        "singleSelectOptionName": "In progress"
+      },
+      "intermediate": [
+        {
+          "exchangeCount": 2,
+          "failureKind": "AVAILABILITY",
+          "retryAfterMs": 0
+        }
+      ],
+      "name": "setProjectItemField-resend-after-502",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [],
+      "expected": {
+        "branch": "insufficientScope",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "cleared": false,
+          "fieldName": "Status",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE"
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "fieldName": "Status",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7,
+        "singleSelectOptionName": "In progress"
+      },
+      "name": "setProjectItemField-insufficient-scope-repository-method",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"fields\": {\"nodes\": [{\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\", \"dataType\": \"TITLE\"}, {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\", \"dataType\": \"SINGLE_SELECT\", \"options\": [{\"id\": \"f75ad846\", \"name\": \"Todo\"}, {\"id\": \"47fc9ee4\", \"name\": \"In progress\"}, {\"id\": \"98236657\", \"name\": \"Done\"}]}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAM\", \"name\": \"Target date\", \"dataType\": \"DATE\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAQ\", \"name\": \"Estimate\", \"dataType\": \"NUMBER\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAR\", \"name\": \"Notes\", \"dataType\": \"TEXT\"}, {\"id\": \"PVTIF_lADOAbCdEs4AAAABzgAAAAU\", \"name\": \"Iteration\", \"dataType\": \"ITERATION\"}]}}}, \"node\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"project\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "insufficientScope",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "cleared": false,
+          "fieldName": "Status",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "fieldName": "Status",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7,
+        "singleSelectOptionName": "In progress"
+      },
+      "name": "setProjectItemField-insufficient-scope",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "body": "{\"message\": \"Bad credentials\"}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "authorizationRevoked",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "cleared": false,
+          "fieldName": "Status",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "fieldName": "Status",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7,
+        "singleSelectOptionName": "In progress"
+      },
+      "name": "setProjectItemField-authorization-revoked",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": null}, \"node\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"project\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}}, \"errors\": [{\"path\": [\"repositoryOwner\", \"projectV2\"], \"locations\": [{\"line\": 1, \"column\": 3}], \"message\": \"Could not resolve to a ProjectV2 with the number 7.\", \"type\": \"NOT_FOUND\"}]}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "cleared": false,
+          "fieldName": "Status",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "fieldName": "Status",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7,
+        "singleSelectOptionName": "In progress"
+      },
+      "name": "setProjectItemField-not-found",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"fields\": {\"nodes\": [{\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\", \"dataType\": \"TITLE\"}, {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\", \"dataType\": \"SINGLE_SELECT\", \"options\": [{\"id\": \"f75ad846\", \"name\": \"Todo\"}, {\"id\": \"47fc9ee4\", \"name\": \"In progress\"}, {\"id\": \"98236657\", \"name\": \"Done\"}]}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAM\", \"name\": \"Target date\", \"dataType\": \"DATE\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAQ\", \"name\": \"Estimate\", \"dataType\": \"NUMBER\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAR\", \"name\": \"Notes\", \"dataType\": \"TEXT\"}, {\"id\": \"PVTIF_lADOAbCdEs4AAAABzgAAAAU\", \"name\": \"Iteration\", \"dataType\": \"ITERATION\"}]}}}, \"node\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"project\": {\"id\": \"PVT_kwDOAbCdEs4AAAAC\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "cleared": false,
+          "fieldName": "Status",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "fieldName": "Status",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7,
+        "singleSelectOptionName": "In progress"
+      },
+      "name": "setProjectItemField-not-found-other-project",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"fields\": {\"nodes\": [{\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\", \"dataType\": \"TITLE\"}, {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\", \"dataType\": \"SINGLE_SELECT\", \"options\": [{\"id\": \"f75ad846\", \"name\": \"Todo\"}, {\"id\": \"47fc9ee4\", \"name\": \"In progress\"}, {\"id\": \"98236657\", \"name\": \"Done\"}]}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAM\", \"name\": \"Target date\", \"dataType\": \"DATE\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAQ\", \"name\": \"Estimate\", \"dataType\": \"NUMBER\"}, {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAR\", \"name\": \"Notes\", \"dataType\": \"TEXT\"}, {\"id\": \"PVTIF_lADOAbCdEs4AAAABzgAAAAU\", \"name\": \"Iteration\", \"dataType\": \"ITERATION\"}]}}}, \"node\": {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"project\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\"}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $itemId: ID!) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id fields(first: 100) { nodes { ... on ProjectV2FieldCommon { id name dataType } ... on ProjectV2SingleSelectField { options { id name } } } } } } } node(id: $itemId) { ... on ProjectV2Item { id project { id } } } }",
+            "variables": {
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        },
+        {
+          "body": "{\"data\": {\"updateProjectV2ItemFieldValue\": null}, \"errors\": [{\"path\": [\"updateProjectV2ItemFieldValue\"], \"locations\": [{\"line\": 1, \"column\": 3}], \"message\": \"The single select option Id does not belong to the field\", \"type\": \"VALIDATION\"}]}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "mutation($projectId: ID!, $itemId: ID!, $fieldId: ID!, $value: ProjectV2FieldValue!) { updateProjectV2ItemFieldValue(input: {projectId: $projectId, itemId: $itemId, fieldId: $fieldId, value: $value}) { projectV2Item { id } } }",
+            "variables": {
+              "fieldId": "PVTSSF_lADOAbCdEs4AAAABzgAAAAI",
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "projectId": "PVT_kwDOAbCdEs4AAAAB",
+              "value": {
+                "singleSelectOptionId": "47fc9ee4"
+              }
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "cleared": false,
+          "fieldName": "Status",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE"
+        },
+        "requestCount": 2,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "fieldName": "Status",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7,
+        "singleSelectOptionName": "In progress"
+      },
+      "name": "setProjectItemField-provider-rejected",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "cleared": false,
+          "fieldName": "Status",
+          "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE"
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "idempotencyKey": "2e0aff56-6ac4-5209-8daf-fef9fc31c4ab",
+      "input": {
+        "clear": true,
+        "fieldName": "Status",
+        "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+        "owner": "octo-org",
+        "projectNumber": 7,
+        "singleSelectOptionName": "Done"
+      },
+      "name": "setProjectItemField-defect",
+      "operation": "setProjectItemField"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"items\": {\"pageInfo\": {\"hasNextPage\": true, \"endCursor\": \"Y3Vyc29yOnYyOpKqMDAwMDAwMDIuMM4AAAAF\"}, \"nodes\": [{\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"type\": \"ISSUE\", \"isArchived\": false, \"updatedAt\": \"2026-03-06T11:30:00Z\", \"content\": {\"__typename\": \"Issue\", \"id\": \"I_kwDOAbCdEs6rdmCq\", \"number\": 42, \"url\": \"https://github.com/octocat/hello-world/issues/42\", \"title\": \"Crash when saving an empty draft\", \"state\": \"OPEN\", \"repository\": {\"nameWithOwner\": \"octocat/hello-world\"}}, \"fieldValues\": {\"pageInfo\": {\"hasNextPage\": false}, \"nodes\": [{\"__typename\": \"ProjectV2ItemFieldRepositoryValue\"}, {\"__typename\": \"ProjectV2ItemFieldTextValue\", \"text\": \"Crash when saving an empty draft\", \"field\": {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\"}}, {\"__typename\": \"ProjectV2ItemFieldSingleSelectValue\", \"name\": \"In progress\", \"optionId\": \"47fc9ee4\", \"field\": {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\"}}, {\"__typename\": \"ProjectV2ItemFieldDateValue\", \"date\": \"2026-04-30\", \"field\": {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAM\", \"name\": \"Target date\"}}, {\"__typename\": \"ProjectV2ItemFieldNumberValue\", \"number\": 3.0, \"field\": {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAQ\", \"name\": \"Estimate\"}}, {\"__typename\": \"ProjectV2ItemFieldIterationValue\", \"title\": \"Iteration 3\", \"iterationId\": \"5c1a2b3d\", \"startDate\": \"2026-03-02\", \"field\": {\"id\": \"PVTIF_lADOAbCdEs4AAAABzgAAAAU\", \"name\": \"Iteration\"}}]}}, {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAF\", \"type\": \"PULL_REQUEST\", \"isArchived\": false, \"updatedAt\": \"2026-03-05T09:00:00Z\", \"content\": {\"__typename\": \"PullRequest\", \"id\": \"PR_kwDOAbCdEs5abcde\", \"number\": 43, \"url\": \"https://github.com/octocat/hello-world/pull/43\", \"title\": \"Fix saving an empty draft\", \"state\": \"MERGED\", \"repository\": {\"nameWithOwner\": \"octocat/hello-world\"}}, \"fieldValues\": {\"pageInfo\": {\"hasNextPage\": false}, \"nodes\": [{\"__typename\": \"ProjectV2ItemFieldTextValue\", \"text\": \"Fix saving an empty draft\", \"field\": {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\"}}, {\"__typename\": \"ProjectV2ItemFieldSingleSelectValue\", \"name\": \"Done\", \"optionId\": \"98236657\", \"field\": {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\"}}]}}]}}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $first: Int!, $after: String) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id items(first: $first, after: $after) { pageInfo { hasNextPage endCursor } nodes { id type isArchived updatedAt content { __typename ... on Issue { id number url title state repository { nameWithOwner } } ... on PullRequest { id number url title state repository { nameWithOwner } } ... on DraftIssue { id title } } fieldValues(first: 50) { pageInfo { hasNextPage } nodes { __typename ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldSingleSelectValue { name optionId field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldIterationValue { title iterationId startDate field { ... on ProjectV2FieldCommon { id name } } } } } } } } } } }",
+            "variables": {
+              "after": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+              "first": 2,
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [
+            {
+              "contentNodeId": "I_kwDOAbCdEs6rdmCq",
+              "contentType": "issue",
+              "fieldValues": [
+                {
+                  "fieldId": "PVTF_lADOAbCdEs4AAAABzgAAAAA",
+                  "fieldName": "Title",
+                  "kind": "text",
+                  "text": "Crash when saving an empty draft"
+                },
+                {
+                  "fieldId": "PVTSSF_lADOAbCdEs4AAAABzgAAAAI",
+                  "fieldName": "Status",
+                  "kind": "singleSelect",
+                  "singleSelectOptionId": "47fc9ee4",
+                  "singleSelectOptionName": "In progress"
+                },
+                {
+                  "date": "2026-04-30",
+                  "fieldId": "PVTF_lADOAbCdEs4AAAABzgAAAAM",
+                  "fieldName": "Target date",
+                  "kind": "date"
+                },
+                {
+                  "fieldId": "PVTF_lADOAbCdEs4AAAABzgAAAAQ",
+                  "fieldName": "Estimate",
+                  "kind": "number",
+                  "number": 3
+                },
+                {
+                  "fieldId": "PVTIF_lADOAbCdEs4AAAABzgAAAAU",
+                  "fieldName": "Iteration",
+                  "iterationId": "5c1a2b3d",
+                  "iterationStartDate": "2026-03-02",
+                  "iterationTitle": "Iteration 3",
+                  "kind": "iteration"
+                }
+              ],
+              "fieldValuesTruncated": false,
+              "isArchived": false,
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAE",
+              "number": 42,
+              "repository": "octocat/hello-world",
+              "state": "open",
+              "title": "Crash when saving an empty draft",
+              "updatedAt": "2026-03-06T11:30:00Z",
+              "url": "https://github.com/octocat/hello-world/issues/42"
+            },
+            {
+              "contentNodeId": "PR_kwDOAbCdEs5abcde",
+              "contentType": "pullRequest",
+              "fieldValues": [
+                {
+                  "fieldId": "PVTF_lADOAbCdEs4AAAABzgAAAAA",
+                  "fieldName": "Title",
+                  "kind": "text",
+                  "text": "Fix saving an empty draft"
+                },
+                {
+                  "fieldId": "PVTSSF_lADOAbCdEs4AAAABzgAAAAI",
+                  "fieldName": "Status",
+                  "kind": "singleSelect",
+                  "singleSelectOptionId": "98236657",
+                  "singleSelectOptionName": "Done"
+                }
+              ],
+              "fieldValuesTruncated": false,
+              "isArchived": false,
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAF",
+              "number": 43,
+              "repository": "octocat/hello-world",
+              "state": "merged",
+              "title": "Fix saving an empty draft",
+              "updatedAt": "2026-03-05T09:00:00Z",
+              "url": "https://github.com/octocat/hello-world/pull/43"
+            }
+          ],
+          "nextCursor": "Y3Vyc29yOnYyOpKqMDAwMDAwMDIuMM4AAAAF",
+          "projectId": "PVT_kwDOAbCdEs4AAAAB"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+        "owner": "octo-org",
+        "pageSize": 2,
+        "projectNumber": 7
+      },
+      "name": "listProjectItems-listed",
+      "operation": "listProjectItems"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"items\": {\"pageInfo\": {\"hasNextPage\": false, \"endCursor\": \"Y3Vyc29yOnYyOpKqMDAwMDAwMDQuMM4AAAAH\"}, \"nodes\": [{\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAG\", \"type\": \"DRAFT_ISSUE\", \"isArchived\": true, \"updatedAt\": \"2026-03-04T16:00:00Z\", \"content\": {\"__typename\": \"DraftIssue\", \"id\": \"DI_lADOAbCdEs4AAAABzgAAAAG\", \"title\": \"Plan the export format\"}, \"fieldValues\": {\"pageInfo\": {\"hasNextPage\": true}, \"nodes\": [{\"__typename\": \"ProjectV2ItemFieldTextValue\", \"text\": \"Plan the export format\", \"field\": {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\"}}]}}, {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAH\", \"type\": \"REDACTED\", \"isArchived\": false, \"updatedAt\": \"2026-02-12T12:00:00Z\", \"content\": null, \"fieldValues\": {\"pageInfo\": {\"hasNextPage\": false}, \"nodes\": []}}]}}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $first: Int!, $after: String) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id items(first: $first, after: $after) { pageInfo { hasNextPage endCursor } nodes { id type isArchived updatedAt content { __typename ... on Issue { id number url title state repository { nameWithOwner } } ... on PullRequest { id number url title state repository { nameWithOwner } } ... on DraftIssue { id title } } fieldValues(first: 50) { pageInfo { hasNextPage } nodes { __typename ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldSingleSelectValue { name optionId field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldIterationValue { title iterationId startDate field { ... on ProjectV2FieldCommon { id name } } } } } } } } } } }",
+            "variables": {
+              "first": 30,
+              "number": 1,
+              "owner": "octocat"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "listed",
+        "failureKind": "",
+        "output": {
+          "items": [
+            {
+              "contentNodeId": "DI_lADOAbCdEs4AAAABzgAAAAG",
+              "contentType": "draftIssue",
+              "fieldValues": [
+                {
+                  "fieldId": "PVTF_lADOAbCdEs4AAAABzgAAAAA",
+                  "fieldName": "Title",
+                  "kind": "text",
+                  "text": "Plan the export format"
+                }
+              ],
+              "fieldValuesTruncated": true,
+              "isArchived": true,
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAG",
+              "title": "Plan the export format",
+              "updatedAt": "2026-03-04T16:00:00Z"
+            },
+            {
+              "contentType": "redacted",
+              "fieldValues": [],
+              "fieldValuesTruncated": false,
+              "isArchived": false,
+              "itemId": "PVTI_lADOAbCdEs4AAAABzgAAAAH",
+              "updatedAt": "2026-02-12T12:00:00Z"
+            }
+          ],
+          "nextCursor": "",
+          "projectId": "PVT_kwDOAbCdEs4AAAAB"
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "owner": "octocat",
+        "projectNumber": 1
+      },
+      "name": "listProjectItems-listed-last-page",
+      "operation": "listProjectItems"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "Retry-After": "2"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $first: Int!, $after: String) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id items(first: $first, after: $after) { pageInfo { hasNextPage endCursor } nodes { id type isArchived updatedAt content { __typename ... on Issue { id number url title state repository { nameWithOwner } } ... on PullRequest { id number url title state repository { nameWithOwner } } ... on DraftIssue { id title } } fieldValues(first: 50) { pageInfo { hasNextPage } nodes { __typename ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldSingleSelectValue { name optionId field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldIterationValue { title iterationId startDate field { ... on ProjectV2FieldCommon { id name } } } } } } } } } } }",
+            "variables": {
+              "after": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+              "first": 2,
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 429
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 2000,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+        "owner": "octo-org",
+        "pageSize": 2,
+        "projectNumber": 7
+      },
+      "name": "listProjectItems-429",
+      "operation": "listProjectItems"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "body": "",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $first: Int!, $after: String) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id items(first: $first, after: $after) { pageInfo { hasNextPage endCursor } nodes { id type isArchived updatedAt content { __typename ... on Issue { id number url title state repository { nameWithOwner } } ... on PullRequest { id number url title state repository { nameWithOwner } } ... on DraftIssue { id title } } fieldValues(first: 50) { pageInfo { hasNextPage } nodes { __typename ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldSingleSelectValue { name optionId field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldIterationValue { title iterationId startDate field { ... on ProjectV2FieldCommon { id name } } } } } } } } } } }",
+            "variables": {
+              "after": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+              "first": 2,
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 502
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "AVAILABILITY",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+        "owner": "octo-org",
+        "pageSize": 2,
+        "projectNumber": 7
+      },
+      "name": "listProjectItems-502",
+      "operation": "listProjectItems"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $first: Int!, $after: String) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id items(first: $first, after: $after) { pageInfo { hasNextPage endCursor } nodes { id type isArchived updatedAt content { __typename ... on Issue { id number url title state repository { nameWithOwner } } ... on PullRequest { id number url title state repository { nameWithOwner } } ... on DraftIssue { id title } } fieldValues(first: 50) { pageInfo { hasNextPage } nodes { __typename ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldSingleSelectValue { name optionId field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldIterationValue { title iterationId startDate field { ... on ProjectV2FieldCommon { id name } } } } } } } } } } }",
+            "variables": {
+              "after": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+              "first": 2,
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "transportFailure": "before-send"
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "TRANSPORT",
+        "requestCount": 0,
+        "retry": true,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+        "owner": "octo-org",
+        "pageSize": 2,
+        "projectNumber": 7
+      },
+      "name": "listProjectItems-transport",
+      "operation": "listProjectItems"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "body": "{\"errors\": [{\"type\": \"RATE_LIMITED\", \"message\": \"API rate limit already exceeded for user ID 1.\"}]}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo",
+            "X-RateLimit-Remaining": "0",
+            "X-RateLimit-Reset": "1767323135"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $first: Int!, $after: String) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id items(first: $first, after: $after) { pageInfo { hasNextPage endCursor } nodes { id type isArchived updatedAt content { __typename ... on Issue { id number url title state repository { nameWithOwner } } ... on PullRequest { id number url title state repository { nameWithOwner } } ... on DraftIssue { id title } } fieldValues(first: 50) { pageInfo { hasNextPage } nodes { __typename ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldSingleSelectValue { name optionId field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldIterationValue { title iterationId startDate field { ... on ProjectV2FieldCommon { id name } } } } } } } } } } }",
+            "variables": {
+              "after": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+              "first": 2,
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "",
+        "failureKind": "RATE_LIMIT",
+        "requestCount": 1,
+        "retry": true,
+        "retryAfterMs": 90000,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+        "owner": "octo-org",
+        "pageSize": 2,
+        "projectNumber": 7
+      },
+      "name": "listProjectItems-graphql-rate-limit",
+      "operation": "listProjectItems"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [],
+      "expected": {
+        "branch": "insufficientScope",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "items": [],
+          "nextCursor": "",
+          "projectId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+        "owner": "octo-org",
+        "pageSize": 2,
+        "projectNumber": 7
+      },
+      "name": "listProjectItems-insufficient-scope-repository-method",
+      "operation": "listProjectItems"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"items\": {\"pageInfo\": {\"hasNextPage\": false, \"endCursor\": \"\"}, \"nodes\": []}}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "read:project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $first: Int!, $after: String) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id items(first: $first, after: $after) { pageInfo { hasNextPage endCursor } nodes { id type isArchived updatedAt content { __typename ... on Issue { id number url title state repository { nameWithOwner } } ... on PullRequest { id number url title state repository { nameWithOwner } } ... on DraftIssue { id title } } fieldValues(first: 50) { pageInfo { hasNextPage } nodes { __typename ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldSingleSelectValue { name optionId field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldIterationValue { title iterationId startDate field { ... on ProjectV2FieldCommon { id name } } } } } } } } } } }",
+            "variables": {
+              "after": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+              "first": 2,
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "insufficientScope",
+        "failureKind": "AUTHORIZATION",
+        "output": {
+          "items": [],
+          "nextCursor": "",
+          "projectId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+        "owner": "octo-org",
+        "pageSize": 2,
+        "projectNumber": 7
+      },
+      "name": "listProjectItems-insufficient-scope",
+      "operation": "listProjectItems"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "body": "{\"message\": \"Bad credentials\"}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $first: Int!, $after: String) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id items(first: $first, after: $after) { pageInfo { hasNextPage endCursor } nodes { id type isArchived updatedAt content { __typename ... on Issue { id number url title state repository { nameWithOwner } } ... on PullRequest { id number url title state repository { nameWithOwner } } ... on DraftIssue { id title } } fieldValues(first: 50) { pageInfo { hasNextPage } nodes { __typename ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldSingleSelectValue { name optionId field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldIterationValue { title iterationId startDate field { ... on ProjectV2FieldCommon { id name } } } } } } } } } } }",
+            "variables": {
+              "after": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+              "first": 2,
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 401
+        }
+      ],
+      "expected": {
+        "branch": "authorizationRevoked",
+        "failureKind": "AUTHENTICATION",
+        "output": {
+          "items": [],
+          "nextCursor": "",
+          "projectId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+        "owner": "octo-org",
+        "pageSize": 2,
+        "projectNumber": 7
+      },
+      "name": "listProjectItems-authorization-revoked",
+      "operation": "listProjectItems"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": null}}, \"errors\": [{\"path\": [\"repositoryOwner\", \"projectV2\"], \"locations\": [{\"line\": 1, \"column\": 3}], \"message\": \"Could not resolve to a ProjectV2 with the number 7.\", \"type\": \"NOT_FOUND\"}]}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $first: Int!, $after: String) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id items(first: $first, after: $after) { pageInfo { hasNextPage endCursor } nodes { id type isArchived updatedAt content { __typename ... on Issue { id number url title state repository { nameWithOwner } } ... on PullRequest { id number url title state repository { nameWithOwner } } ... on DraftIssue { id title } } fieldValues(first: 50) { pageInfo { hasNextPage } nodes { __typename ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldSingleSelectValue { name optionId field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldIterationValue { title iterationId startDate field { ... on ProjectV2FieldCommon { id name } } } } } } } } } } }",
+            "variables": {
+              "after": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+              "first": 2,
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "notFound",
+        "failureKind": "NOT_FOUND",
+        "output": {
+          "items": [],
+          "nextCursor": "",
+          "projectId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+        "owner": "octo-org",
+        "pageSize": 2,
+        "projectNumber": 7
+      },
+      "name": "listProjectItems-not-found",
+      "operation": "listProjectItems"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "body": "{\"errors\": [{\"path\": [\"query\"], \"extensions\": {\"code\": \"argumentLiteralsIncompatible\"}, \"locations\": [{\"line\": 1, \"column\": 3}], \"message\": \"Argument 'after' has an invalid value.\"}]}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $first: Int!, $after: String) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id items(first: $first, after: $after) { pageInfo { hasNextPage endCursor } nodes { id type isArchived updatedAt content { __typename ... on Issue { id number url title state repository { nameWithOwner } } ... on PullRequest { id number url title state repository { nameWithOwner } } ... on DraftIssue { id title } } fieldValues(first: 50) { pageInfo { hasNextPage } nodes { __typename ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldSingleSelectValue { name optionId field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldIterationValue { title iterationId startDate field { ... on ProjectV2FieldCommon { id name } } } } } } } } } } }",
+            "variables": {
+              "after": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+              "first": 2,
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "providerRejected",
+        "failureKind": "VALIDATION",
+        "output": {
+          "items": [],
+          "nextCursor": "",
+          "projectId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+        "owner": "octo-org",
+        "pageSize": 2,
+        "projectNumber": 7
+      },
+      "name": "listProjectItems-provider-rejected",
+      "operation": "listProjectItems"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"items\": {\"pageInfo\": {\"hasNextPage\": true, \"endCursor\": \"Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD\"}, \"nodes\": [{\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"type\": \"ISSUE\", \"isArchived\": false, \"updatedAt\": \"2026-03-06T11:30:00Z\", \"content\": {\"__typename\": \"Issue\", \"id\": \"I_kwDOAbCdEs6rdmCq\", \"number\": 42, \"url\": \"https://github.com/octocat/hello-world/issues/42\", \"title\": \"Crash when saving an empty draft\", \"state\": \"OPEN\", \"repository\": {\"nameWithOwner\": \"octocat/hello-world\"}}, \"fieldValues\": {\"pageInfo\": {\"hasNextPage\": false}, \"nodes\": [{\"__typename\": \"ProjectV2ItemFieldRepositoryValue\"}, {\"__typename\": \"ProjectV2ItemFieldTextValue\", \"text\": \"Crash when saving an empty draft\", \"field\": {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\"}}, {\"__typename\": \"ProjectV2ItemFieldSingleSelectValue\", \"name\": \"In progress\", \"optionId\": \"47fc9ee4\", \"field\": {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\"}}, {\"__typename\": \"ProjectV2ItemFieldDateValue\", \"date\": \"2026-04-30\", \"field\": {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAM\", \"name\": \"Target date\"}}, {\"__typename\": \"ProjectV2ItemFieldNumberValue\", \"number\": 3.0, \"field\": {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAQ\", \"name\": \"Estimate\"}}, {\"__typename\": \"ProjectV2ItemFieldIterationValue\", \"title\": \"Iteration 3\", \"iterationId\": \"5c1a2b3d\", \"startDate\": \"2026-03-02\", \"field\": {\"id\": \"PVTIF_lADOAbCdEs4AAAABzgAAAAU\", \"name\": \"Iteration\"}}]}}, {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAF\", \"type\": \"PULL_REQUEST\", \"isArchived\": false, \"updatedAt\": \"2026-03-05T09:00:00Z\", \"content\": {\"__typename\": \"PullRequest\", \"id\": \"PR_kwDOAbCdEs5abcde\", \"number\": 43, \"url\": \"https://github.com/octocat/hello-world/pull/43\", \"title\": \"Fix saving an empty draft\", \"state\": \"MERGED\", \"repository\": {\"nameWithOwner\": \"octocat/hello-world\"}}, \"fieldValues\": {\"pageInfo\": {\"hasNextPage\": false}, \"nodes\": [{\"__typename\": \"ProjectV2ItemFieldTextValue\", \"text\": \"Fix saving an empty draft\", \"field\": {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\"}}, {\"__typename\": \"ProjectV2ItemFieldSingleSelectValue\", \"name\": \"Done\", \"optionId\": \"98236657\", \"field\": {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\"}}]}}]}}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $first: Int!, $after: String) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id items(first: $first, after: $after) { pageInfo { hasNextPage endCursor } nodes { id type isArchived updatedAt content { __typename ... on Issue { id number url title state repository { nameWithOwner } } ... on PullRequest { id number url title state repository { nameWithOwner } } ... on DraftIssue { id title } } fieldValues(first: 50) { pageInfo { hasNextPage } nodes { __typename ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldSingleSelectValue { name optionId field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldIterationValue { title iterationId startDate field { ... on ProjectV2FieldCommon { id name } } } } } } } } } } }",
+            "variables": {
+              "after": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+              "first": 2,
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "PROTOCOL",
+        "output": {
+          "items": [],
+          "nextCursor": "",
+          "projectId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+        "owner": "octo-org",
+        "pageSize": 2,
+        "projectNumber": 7
+      },
+      "name": "listProjectItems-invalid-response",
+      "operation": "listProjectItems"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [
+        {
+          "body": "{\"data\": {\"repositoryOwner\": {\"projectV2\": {\"id\": \"PVT_kwDOAbCdEs4AAAAB\", \"items\": {\"pageInfo\": {\"hasNextPage\": true, \"endCursor\": \"Y3Vyc29yOnYyOpKqMDAwMDAwMDIuMM4AAAAF\"}, \"nodes\": [{\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAE\", \"type\": \"ISSUE\", \"isArchived\": false, \"updatedAt\": \"2026-03-06T11:30:00Z\", \"content\": {\"__typename\": \"Issue\", \"id\": \"I_kwDOAbCdEs6rdmCq\", \"number\": 42, \"url\": \"https://github.com/octocat/hello-world/issues/42\", \"title\": \"Crash when saving an empty draft\", \"state\": \"OPEN\", \"repository\": {\"nameWithOwner\": \"octocat/hello-world\"}}, \"fieldValues\": {\"pageInfo\": {\"hasNextPage\": false}, \"nodes\": [{\"__typename\": \"ProjectV2ItemFieldRepositoryValue\"}, {\"__typename\": \"ProjectV2ItemFieldTextValue\", \"text\": \"Crash when saving an empty draft\", \"field\": {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\"}}, {\"__typename\": \"ProjectV2ItemFieldSingleSelectValue\", \"name\": \"In progress\", \"optionId\": \"47fc9ee4\", \"field\": {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\"}}, {\"__typename\": \"ProjectV2ItemFieldDateValue\", \"date\": \"2026-04-30\", \"field\": {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAM\", \"name\": \"Target date\"}}, {\"__typename\": \"ProjectV2ItemFieldNumberValue\", \"number\": 3.0, \"field\": {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAQ\", \"name\": \"Estimate\"}}, {\"__typename\": \"ProjectV2ItemFieldIterationValue\", \"title\": \"Iteration 3\", \"iterationId\": \"5c1a2b3d\", \"startDate\": \"2026-03-02\", \"field\": {\"id\": \"PVTIF_lADOAbCdEs4AAAABzgAAAAU\", \"name\": \"Iteration\"}}]}}, {\"id\": \"PVTI_lADOAbCdEs4AAAABzgAAAAF\", \"type\": \"PULL_REQUEST\", \"isArchived\": false, \"updatedAt\": \"2026-03-05T09:00:00Z\", \"content\": {\"__typename\": \"PullRequest\", \"id\": \"PR_kwDOAbCdEs5abcde\", \"number\": 43, \"url\": \"https://github.com/octocat/hello-world/pull/43\", \"title\": \"Fix saving an empty draft\", \"state\": \"MERGED\", \"repository\": {\"nameWithOwner\": \"octocat/hello-world\"}}, \"fieldValues\": {\"pageInfo\": {\"hasNextPage\": false}, \"nodes\": [{\"__typename\": \"ProjectV2ItemFieldTextValue\", \"text\": \"Fix saving an empty draft\", \"field\": {\"id\": \"PVTF_lADOAbCdEs4AAAABzgAAAAA\", \"name\": \"Title\"}}, {\"__typename\": \"ProjectV2ItemFieldSingleSelectValue\", \"name\": \"Done\", \"optionId\": \"98236657\", \"field\": {\"id\": \"PVTSSF_lADOAbCdEs4AAAABzgAAAAI\", \"name\": \"Status\"}}]}}]}}}}}",
+          "headers": {
+            "X-GitHub-Request-Id": "request-1",
+            "X-OAuth-Scopes": "project, repo"
+          },
+          "keyMode": "absent",
+          "method": "POST",
+          "path": "/graphql",
+          "requestBody": {
+            "query": "query($owner: String!, $number: Int!, $first: Int!, $after: String) { repositoryOwner(login: $owner) { ... on ProjectV2Owner { projectV2(number: $number) { id items(first: $first, after: $after) { pageInfo { hasNextPage endCursor } nodes { id type isArchived updatedAt content { __typename ... on Issue { id number url title state repository { nameWithOwner } } ... on PullRequest { id number url title state repository { nameWithOwner } } ... on DraftIssue { id title } } fieldValues(first: 50) { pageInfo { hasNextPage } nodes { __typename ... on ProjectV2ItemFieldTextValue { text field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldNumberValue { number field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldDateValue { date field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldSingleSelectValue { name optionId field { ... on ProjectV2FieldCommon { id name } } } ... on ProjectV2ItemFieldIterationValue { title iterationId startDate field { ... on ProjectV2FieldCommon { id name } } } } } } } } } } }",
+            "variables": {
+              "after": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+              "first": 2,
+              "number": 7,
+              "owner": "octo-org"
+            }
+          },
+          "requestHeaders": {
+            "Accept": [
+              "application/vnd.github+json"
+            ],
+            "Authorization": [
+              "Bearer manifest-access-token"
+            ],
+            "Content-Type": [
+              "application/json"
+            ],
+            "User-Agent": [
+              "superdurable-dex-github-connector/0.1"
+            ],
+            "X-Github-Api-Version": [
+              "2026-03-10"
+            ]
+          },
+          "status": 200
+        }
+      ],
+      "expected": {
+        "branch": "invalidResponse",
+        "failureKind": "RESPONSE_TOO_LARGE",
+        "output": {
+          "items": [],
+          "nextCursor": "",
+          "projectId": ""
+        },
+        "requestCount": 1,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "cursor": "Y3Vyc29yOnYyOpKqMDAwMDAwMDAuMM4AAAAD",
+        "owner": "octo-org",
+        "pageSize": 2,
+        "projectNumber": 7
+      },
+      "name": "listProjectItems-oversized",
+      "operation": "listProjectItems"
+    },
+    {
+      "callId": "78f13f6b-bec6-5462-ae1f-db6ab7998b46",
+      "exchanges": [],
+      "expected": {
+        "branch": "defect",
+        "failureKind": "VALIDATION",
+        "output": {
+          "items": [],
+          "nextCursor": "",
+          "projectId": ""
+        },
+        "requestCount": 0,
+        "retry": false,
+        "retryAfterMs": 0,
+        "uncertain": false
+      },
+      "input": {
+        "owner": "octocat",
+        "pageSize": 101,
+        "projectNumber": 1
+      },
+      "name": "listProjectItems-defect",
+      "operation": "listProjectItems"
     }
   ],
   "schemaVersion": 1

@@ -277,7 +277,7 @@ export interface CreateIssueStepConfig<StepInput, OperationInput = CreateIssueIn
   connectionName: string;
   /** GitHub created the issue, or an earlier attempt of this Step already had and read-back found it. */
   created: StepTarget<MutationResult<OperationOutput>>;
-  /** The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created. */
+  /** The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created. */
   insufficientScope?: StepTarget<MutationResult<OperationOutput>>;
   /** The OAuth grant is invalid or revoked; nothing was created. */
   authorizationRevoked?: StepTarget<MutationResult<OperationOutput>>;
@@ -314,7 +314,7 @@ export interface SetIssueStateStepConfig<StepInput, OperationInput = SetIssueSta
   connectionName: string;
   /** GitHub set the issue to the requested state, or it already had that state and reason. */
   updated: StepTarget<MutationResult<OperationOutput>>;
-  /** The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged. */
+  /** The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged. */
   insufficientScope?: StepTarget<MutationResult<OperationOutput>>;
   /** The OAuth grant is invalid or revoked; the issue is unchanged. */
   authorizationRevoked?: StepTarget<MutationResult<OperationOutput>>;
@@ -354,7 +354,7 @@ export interface ReplaceIssueLabelsStepConfig<StepInput, OperationInput = Replac
   connectionName: string;
   /** The issue now carries exactly the requested labels, as GitHub reported them. */
   replaced: StepTarget<MutationResult<OperationOutput>>;
-  /** The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged. */
+  /** The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged. */
   insufficientScope?: StepTarget<MutationResult<OperationOutput>>;
   /** The OAuth grant is invalid or revoked; the labels are unchanged. */
   authorizationRevoked?: StepTarget<MutationResult<OperationOutput>>;
@@ -394,7 +394,7 @@ export interface CreateIssueCommentStepConfig<StepInput, OperationInput = Create
   connectionName: string;
   /** GitHub created the comment, or an earlier attempt of this Step already had and read-back found it. */
   created: StepTarget<MutationResult<OperationOutput>>;
-  /** The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created. */
+  /** The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created. */
   insufficientScope?: StepTarget<MutationResult<OperationOutput>>;
   /** The OAuth grant is invalid or revoked; nothing was created. */
   authorizationRevoked?: StepTarget<MutationResult<OperationOutput>>;

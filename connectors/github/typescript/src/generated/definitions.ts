@@ -312,7 +312,7 @@ export const CreateIssueBranch = {
 } as const;
 /** GitHub created the issue, or an earlier attempt of this Step already had and read-back found it. */
 export const CreateIssueBranchCreated = CreateIssueBranch.Created;
-/** The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created. */
+/** The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created. */
 export const CreateIssueBranchInsufficientScope = CreateIssueBranch.InsufficientScope;
 /** The OAuth grant is invalid or revoked; nothing was created. */
 export const CreateIssueBranchAuthorizationRevoked = CreateIssueBranch.AuthorizationRevoked;
@@ -329,7 +329,7 @@ export const CreateIssueDefinition: MutationDefinition = {
   operation: { connectorId: ConnectorID, operationId: "createIssue" },
   branches: [
     { id: "created", description: "GitHub created the issue, or an earlier attempt of this Step already had and read-back found it." },
-    { id: "insufficientScope", description: "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.", optional: true },
+    { id: "insufficientScope", description: "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.", optional: true },
     { id: "authorizationRevoked", description: "The OAuth grant is invalid or revoked; nothing was created.", optional: true },
     { id: "notFound", description: "The repository was not found or the connection cannot reach it; nothing was created.", optional: true },
     { id: "providerRejected", description: "GitHub conclusively rejected the issue, such as a repository with issues disabled or an invalid assignee; nothing was created.", optional: true },
@@ -355,7 +355,7 @@ export const SetIssueStateBranch = {
 } as const;
 /** GitHub set the issue to the requested state, or it already had that state and reason. */
 export const SetIssueStateBranchUpdated = SetIssueStateBranch.Updated;
-/** The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged. */
+/** The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged. */
 export const SetIssueStateBranchInsufficientScope = SetIssueStateBranch.InsufficientScope;
 /** The OAuth grant is invalid or revoked; the issue is unchanged. */
 export const SetIssueStateBranchAuthorizationRevoked = SetIssueStateBranch.AuthorizationRevoked;
@@ -372,7 +372,7 @@ export const SetIssueStateDefinition: MutationDefinition = {
   operation: { connectorId: ConnectorID, operationId: "setIssueState" },
   branches: [
     { id: "updated", description: "GitHub set the issue to the requested state, or it already had that state and reason." },
-    { id: "insufficientScope", description: "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged.", optional: true },
+    { id: "insufficientScope", description: "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged.", optional: true },
     { id: "authorizationRevoked", description: "The OAuth grant is invalid or revoked; the issue is unchanged.", optional: true },
     { id: "notFound", description: "The repository or issue was not found, or the connection cannot reach it; nothing was changed.", optional: true },
     { id: "providerRejected", description: "GitHub conclusively rejected the update, such as an issue that was deleted, a repository with issues disabled, or a state reason GitHub refuses; the issue is unchanged.", optional: true },
@@ -397,7 +397,7 @@ export const ReplaceIssueLabelsBranch = {
 } as const;
 /** The issue now carries exactly the requested labels, as GitHub reported them. */
 export const ReplaceIssueLabelsBranchReplaced = ReplaceIssueLabelsBranch.Replaced;
-/** The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged. */
+/** The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged. */
 export const ReplaceIssueLabelsBranchInsufficientScope = ReplaceIssueLabelsBranch.InsufficientScope;
 /** The OAuth grant is invalid or revoked; the labels are unchanged. */
 export const ReplaceIssueLabelsBranchAuthorizationRevoked = ReplaceIssueLabelsBranch.AuthorizationRevoked;
@@ -414,7 +414,7 @@ export const ReplaceIssueLabelsDefinition: MutationDefinition = {
   operation: { connectorId: ConnectorID, operationId: "replaceIssueLabels" },
   branches: [
     { id: "replaced", description: "The issue now carries exactly the requested labels, as GitHub reported them." },
-    { id: "insufficientScope", description: "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged.", optional: true },
+    { id: "insufficientScope", description: "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged.", optional: true },
     { id: "authorizationRevoked", description: "The OAuth grant is invalid or revoked; the labels are unchanged.", optional: true },
     { id: "notFound", description: "The repository or issue was not found, or the connection cannot reach it; nothing was changed.", optional: true },
     { id: "providerRejected", description: "GitHub conclusively rejected the labels, such as an issue that was deleted or an invalid label name; the labels are unchanged.", optional: true },
@@ -439,7 +439,7 @@ export const CreateIssueCommentBranch = {
 } as const;
 /** GitHub created the comment, or an earlier attempt of this Step already had and read-back found it. */
 export const CreateIssueCommentBranchCreated = CreateIssueCommentBranch.Created;
-/** The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created. */
+/** The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created. */
 export const CreateIssueCommentBranchInsufficientScope = CreateIssueCommentBranch.InsufficientScope;
 /** The OAuth grant is invalid or revoked; nothing was created. */
 export const CreateIssueCommentBranchAuthorizationRevoked = CreateIssueCommentBranch.AuthorizationRevoked;
@@ -456,7 +456,7 @@ export const CreateIssueCommentDefinition: MutationDefinition = {
   operation: { connectorId: ConnectorID, operationId: "createIssueComment" },
   branches: [
     { id: "created", description: "GitHub created the comment, or an earlier attempt of this Step already had and read-back found it." },
-    { id: "insufficientScope", description: "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.", optional: true },
+    { id: "insufficientScope", description: "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.", optional: true },
     { id: "authorizationRevoked", description: "The OAuth grant is invalid or revoked; nothing was created.", optional: true },
     { id: "notFound", description: "The repository or issue was not found or the connection cannot reach it; nothing was created.", optional: true },
     { id: "providerRejected", description: "GitHub conclusively rejected the comment, such as an issue that was deleted or a body GitHub refuses; nothing was created.", optional: true },

@@ -29,6 +29,9 @@ type Mock struct {
 	setIssueState           *connectormock.Mutation[github.SetIssueStateInput, github.UpdatedIssueState]
 	replaceIssueLabels      *connectormock.Mutation[github.ReplaceIssueLabelsInput, github.ReplacedIssueLabels]
 	createIssueComment      *connectormock.Mutation[github.CreateIssueCommentInput, github.CreatedIssueComment]
+	addProjectItem          *connectormock.Mutation[github.AddProjectItemInput, github.AddedProjectItem]
+	setProjectItemField     *connectormock.Mutation[github.SetProjectItemFieldInput, github.UpdatedProjectItemField]
+	listProjectItems        *connectormock.Query[github.ListProjectItemsInput, github.ProjectItemPage]
 }
 
 // New returns a mock connection named connectionName. Unscripted Query and Mutation calls use
@@ -47,6 +50,9 @@ func New(t testing.TB, connectionName string) *Mock {
 		setIssueState:           connectormock.NewMutation[github.SetIssueStateInput, github.UpdatedIssueState](t, github.SetIssueStateDefinition),
 		replaceIssueLabels:      connectormock.NewMutation[github.ReplaceIssueLabelsInput, github.ReplacedIssueLabels](t, github.ReplaceIssueLabelsDefinition),
 		createIssueComment:      connectormock.NewMutation[github.CreateIssueCommentInput, github.CreatedIssueComment](t, github.CreateIssueCommentDefinition),
+		addProjectItem:          connectormock.NewMutation[github.AddProjectItemInput, github.AddedProjectItem](t, github.AddProjectItemDefinition),
+		setProjectItemField:     connectormock.NewMutation[github.SetProjectItemFieldInput, github.UpdatedProjectItemField](t, github.SetProjectItemFieldDefinition),
+		listProjectItems:        connectormock.NewQuery[github.ListProjectItemsInput, github.ProjectItemPage](t, github.ListProjectItemsDefinition),
 	}
 	mock.getAuthenticatedProfile.Default(GetAuthenticatedProfileDefault())
 	mock.listPublicRepositories.Default(ListPublicRepositoriesDefault())
@@ -59,6 +65,9 @@ func New(t testing.TB, connectionName string) *Mock {
 	mock.setIssueState.Default(SetIssueStateDefault())
 	mock.replaceIssueLabels.Default(ReplaceIssueLabelsDefault())
 	mock.createIssueComment.Default(CreateIssueCommentDefault())
+	mock.addProjectItem.Default(AddProjectItemDefault())
+	mock.setProjectItemField.Default(SetProjectItemFieldDefault())
+	mock.listProjectItems.Default(ListProjectItemsDefault())
 	connection, err := github.NewConnectionWithOperations(mockOperations{mock: mock}, sdkgo.ConnectionRef{Provider: "github", Name: connectionName})
 	if err != nil {
 		t.Fatalf("github mock connection: %v", err)
@@ -125,6 +134,21 @@ func (mock *Mock) CreateIssueComment() *connectormock.Mutation[github.CreateIssu
 	return mock.createIssueComment
 }
 
+// AddProjectItem returns the addProjectItem script.
+func (mock *Mock) AddProjectItem() *connectormock.Mutation[github.AddProjectItemInput, github.AddedProjectItem] {
+	return mock.addProjectItem
+}
+
+// SetProjectItemField returns the setProjectItemField script.
+func (mock *Mock) SetProjectItemField() *connectormock.Mutation[github.SetProjectItemFieldInput, github.UpdatedProjectItemField] {
+	return mock.setProjectItemField
+}
+
+// ListProjectItems returns the listProjectItems script.
+func (mock *Mock) ListProjectItems() *connectormock.Query[github.ListProjectItemsInput, github.ProjectItemPage] {
+	return mock.listProjectItems
+}
+
 type mockOperations struct{ mock *Mock }
 
 func (operations mockOperations) GetAuthenticatedProfile() sdkgo.Query[github.GetAuthenticatedProfileInput, github.AuthenticatedProfile] {
@@ -159,6 +183,15 @@ func (operations mockOperations) ReplaceIssueLabels() sdkgo.Mutation[github.Repl
 }
 func (operations mockOperations) CreateIssueComment() sdkgo.Mutation[github.CreateIssueCommentInput, github.CreatedIssueComment] {
 	return operations.mock.createIssueComment
+}
+func (operations mockOperations) AddProjectItem() sdkgo.Mutation[github.AddProjectItemInput, github.AddedProjectItem] {
+	return operations.mock.addProjectItem
+}
+func (operations mockOperations) SetProjectItemField() sdkgo.Mutation[github.SetProjectItemFieldInput, github.UpdatedProjectItemField] {
+	return operations.mock.setProjectItemField
+}
+func (operations mockOperations) ListProjectItems() sdkgo.Query[github.ListProjectItemsInput, github.ProjectItemPage] {
+	return operations.mock.listProjectItems
 }
 
 // GetAuthenticatedProfileProfileLoaded selects the profileLoaded branch: The authenticated profile and primary verified email were loaded.
@@ -882,7 +915,7 @@ func CreateIssueCreated(value github.CreatedIssue, failure *sdkgo.Failure) conne
 	return connectormock.Branch(github.CreateIssueBranchCreated, value, failure)
 }
 
-// CreateIssueInsufficientScope selects the insufficientScope branch: The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.
+// CreateIssueInsufficientScope selects the insufficientScope branch: The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.
 func CreateIssueInsufficientScope(value github.CreatedIssue, failure *sdkgo.Failure) connectormock.Case[github.CreatedIssue] {
 	return connectormock.Branch(github.CreateIssueBranchInsufficientScope, value, failure)
 }
@@ -974,7 +1007,7 @@ func SetIssueStateUpdated(value github.UpdatedIssueState, failure *sdkgo.Failure
 	return connectormock.Branch(github.SetIssueStateBranchUpdated, value, failure)
 }
 
-// SetIssueStateInsufficientScope selects the insufficientScope branch: The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged.
+// SetIssueStateInsufficientScope selects the insufficientScope branch: The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged.
 func SetIssueStateInsufficientScope(value github.UpdatedIssueState, failure *sdkgo.Failure) connectormock.Case[github.UpdatedIssueState] {
 	return connectormock.Branch(github.SetIssueStateBranchInsufficientScope, value, failure)
 }
@@ -1072,7 +1105,7 @@ func ReplaceIssueLabelsReplaced(value github.ReplacedIssueLabels, failure *sdkgo
 	return connectormock.Branch(github.ReplaceIssueLabelsBranchReplaced, value, failure)
 }
 
-// ReplaceIssueLabelsInsufficientScope selects the insufficientScope branch: The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged.
+// ReplaceIssueLabelsInsufficientScope selects the insufficientScope branch: The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged.
 func ReplaceIssueLabelsInsufficientScope(value github.ReplacedIssueLabels, failure *sdkgo.Failure) connectormock.Case[github.ReplacedIssueLabels] {
 	return connectormock.Branch(github.ReplaceIssueLabelsBranchInsufficientScope, value, failure)
 }
@@ -1170,7 +1203,7 @@ func CreateIssueCommentCreated(value github.CreatedIssueComment, failure *sdkgo.
 	return connectormock.Branch(github.CreateIssueCommentBranchCreated, value, failure)
 }
 
-// CreateIssueCommentInsufficientScope selects the insufficientScope branch: The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.
+// CreateIssueCommentInsufficientScope selects the insufficientScope branch: The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.
 func CreateIssueCommentInsufficientScope(value github.CreatedIssueComment, failure *sdkgo.Failure) connectormock.Case[github.CreatedIssueComment] {
 	return connectormock.Branch(github.CreateIssueCommentBranchInsufficientScope, value, failure)
 }
@@ -1255,4 +1288,290 @@ func CreateIssueCommentDefectFailure() connectormock.Case[github.CreatedIssueCom
 // CreateIssueCommentDefault is the manifest default, triageNoteCreated, which New installs.
 func CreateIssueCommentDefault() connectormock.Case[github.CreatedIssueComment] {
 	return CreateIssueCommentTriageNoteCreated()
+}
+
+// AddProjectItemAdded selects the added branch: The content is on the project: GitHub added it, or it was already there and GitHub returned the existing item.
+func AddProjectItemAdded(value github.AddedProjectItem, failure *sdkgo.Failure) connectormock.Case[github.AddedProjectItem] {
+	return connectormock.Branch(github.AddProjectItemBranchAdded, value, failure)
+}
+
+// AddProjectItemInsufficientScope selects the insufficientScope branch: The connection does not use the github-oauth-projects method, its grant lacks the project and repo scopes, or GitHub forbade the write, such as an organization's OAuth App restriction; nothing was added.
+func AddProjectItemInsufficientScope(value github.AddedProjectItem, failure *sdkgo.Failure) connectormock.Case[github.AddedProjectItem] {
+	return connectormock.Branch(github.AddProjectItemBranchInsufficientScope, value, failure)
+}
+
+// AddProjectItemAuthorizationRevoked selects the authorizationRevoked branch: The OAuth grant is invalid or revoked; nothing was added.
+func AddProjectItemAuthorizationRevoked(value github.AddedProjectItem, failure *sdkgo.Failure) connectormock.Case[github.AddedProjectItem] {
+	return connectormock.Branch(github.AddProjectItemBranchAuthorizationRevoked, value, failure)
+}
+
+// AddProjectItemNotFound selects the notFound branch: The owner, the project number, or the issue or pull request was not found, or the connection cannot reach it; nothing was added.
+func AddProjectItemNotFound(value github.AddedProjectItem, failure *sdkgo.Failure) connectormock.Case[github.AddedProjectItem] {
+	return connectormock.Branch(github.AddProjectItemBranchNotFound, value, failure)
+}
+
+// AddProjectItemProviderRejected selects the providerRejected branch: GitHub conclusively rejected the addition, such as a project that is closed or full; nothing was added.
+func AddProjectItemProviderRejected(value github.AddedProjectItem, failure *sdkgo.Failure) connectormock.Case[github.AddedProjectItem] {
+	return connectormock.Branch(github.AddProjectItemBranchProviderRejected, value, failure)
+}
+
+// AddProjectItemDefect selects the defect branch: Local input, connection configuration, or connector definition is invalid.
+func AddProjectItemDefect(value github.AddedProjectItem, failure *sdkgo.Failure) connectormock.Case[github.AddedProjectItem] {
+	return connectormock.Branch(github.AddProjectItemBranchDefect, value, failure)
+}
+
+// AddProjectItemRetry asks Dex to retry the addProjectItem Step, after the delay when it is positive.
+func AddProjectItemRetry(failure sdkgo.Failure, after time.Duration) connectormock.Case[github.AddedProjectItem] {
+	return connectormock.Retry[github.AddedProjectItem](failure, after)
+}
+
+// AddProjectItemIssueAdded is the manifest mock issueAdded: GitHub adds an issue to the project and returns its project item.
+func AddProjectItemIssueAdded() connectormock.Case[github.AddedProjectItem] {
+	value := connectormock.MustDecodeOutput[github.AddedProjectItem](`{"projectId":"PVT_kwDOAbCdEs4AAAAB","itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","contentNodeId":"I_kwDOAbCdEs6rdmCq"}`)
+	return connectormock.Branch(github.AddProjectItemBranchAdded, value, nil)
+}
+
+// AddProjectItemRateLimited is the manifest mock rateLimited: GitHub's rate limit refuses the addition once, so it is sent again after the delay.
+func AddProjectItemRateLimited() connectormock.Case[github.AddedProjectItem] {
+	return connectormock.Retry[github.AddedProjectItem](sdkgo.Failure{Kind: sdkgo.FailureRateLimit, Message: "GitHub rate limit was reached."}, time.Duration(1000000000))
+}
+
+// AddProjectItemInsufficientScopeFailure is the manifest mock insufficientScopeFailure: The connection does not use the github-oauth-projects method.
+func AddProjectItemInsufficientScopeFailure() connectormock.Case[github.AddedProjectItem] {
+	var value github.AddedProjectItem
+	return connectormock.Branch(github.AddProjectItemBranchInsufficientScope, value, &sdkgo.Failure{Kind: sdkgo.FailureAuthorization, Message: "The connection does not use the github-oauth-projects method."})
+}
+
+// AddProjectItemAuthorizationRevokedFailure is the manifest mock authorizationRevokedFailure: The OAuth grant is invalid or revoked.
+func AddProjectItemAuthorizationRevokedFailure() connectormock.Case[github.AddedProjectItem] {
+	var value github.AddedProjectItem
+	return connectormock.Branch(github.AddProjectItemBranchAuthorizationRevoked, value, &sdkgo.Failure{Kind: sdkgo.FailureAuthentication, Message: "The OAuth grant is invalid or revoked."})
+}
+
+// AddProjectItemNotFoundFailure is the manifest mock notFoundFailure: The project or the issue was not found or the connection cannot reach it.
+func AddProjectItemNotFoundFailure() connectormock.Case[github.AddedProjectItem] {
+	var value github.AddedProjectItem
+	return connectormock.Branch(github.AddProjectItemBranchNotFound, value, &sdkgo.Failure{Kind: sdkgo.FailureNotFound, Message: "The project or the issue was not found or the connection cannot reach it."})
+}
+
+// AddProjectItemProviderRejectedFailure is the manifest mock providerRejectedFailure: GitHub rejects the addition.
+func AddProjectItemProviderRejectedFailure() connectormock.Case[github.AddedProjectItem] {
+	var value github.AddedProjectItem
+	return connectormock.Branch(github.AddProjectItemBranchProviderRejected, value, &sdkgo.Failure{Kind: sdkgo.FailureValidation, Message: "GitHub rejected the project item addition."})
+}
+
+// AddProjectItemDefault is the manifest default, issueAdded, which New installs.
+func AddProjectItemDefault() connectormock.Case[github.AddedProjectItem] {
+	return AddProjectItemIssueAdded()
+}
+
+// SetProjectItemFieldUpdated selects the updated branch: The field now holds the requested value, or it was cleared.
+func SetProjectItemFieldUpdated(value github.UpdatedProjectItemField, failure *sdkgo.Failure) connectormock.Case[github.UpdatedProjectItemField] {
+	return connectormock.Branch(github.SetProjectItemFieldBranchUpdated, value, failure)
+}
+
+// SetProjectItemFieldFieldNotFound selects the fieldNotFound branch: The project has no field with the requested name; the item is unchanged.
+func SetProjectItemFieldFieldNotFound(value github.UpdatedProjectItemField, failure *sdkgo.Failure) connectormock.Case[github.UpdatedProjectItemField] {
+	return connectormock.Branch(github.SetProjectItemFieldBranchFieldNotFound, value, failure)
+}
+
+// SetProjectItemFieldOptionNotFound selects the optionNotFound branch: The single select field has no option with the requested name; the item is unchanged.
+func SetProjectItemFieldOptionNotFound(value github.UpdatedProjectItemField, failure *sdkgo.Failure) connectormock.Case[github.UpdatedProjectItemField] {
+	return connectormock.Branch(github.SetProjectItemFieldBranchOptionNotFound, value, failure)
+}
+
+// SetProjectItemFieldFieldTypeMismatch selects the fieldTypeMismatch branch: The field's type does not accept the requested value, such as text for a number field or a value for a field the connector cannot set; the item is unchanged.
+func SetProjectItemFieldFieldTypeMismatch(value github.UpdatedProjectItemField, failure *sdkgo.Failure) connectormock.Case[github.UpdatedProjectItemField] {
+	return connectormock.Branch(github.SetProjectItemFieldBranchFieldTypeMismatch, value, failure)
+}
+
+// SetProjectItemFieldInsufficientScope selects the insufficientScope branch: The connection does not use the github-oauth-projects method, its grant lacks the project and repo scopes, or GitHub forbade the write; the item is unchanged.
+func SetProjectItemFieldInsufficientScope(value github.UpdatedProjectItemField, failure *sdkgo.Failure) connectormock.Case[github.UpdatedProjectItemField] {
+	return connectormock.Branch(github.SetProjectItemFieldBranchInsufficientScope, value, failure)
+}
+
+// SetProjectItemFieldAuthorizationRevoked selects the authorizationRevoked branch: The OAuth grant is invalid or revoked; the item is unchanged.
+func SetProjectItemFieldAuthorizationRevoked(value github.UpdatedProjectItemField, failure *sdkgo.Failure) connectormock.Case[github.UpdatedProjectItemField] {
+	return connectormock.Branch(github.SetProjectItemFieldBranchAuthorizationRevoked, value, failure)
+}
+
+// SetProjectItemFieldNotFound selects the notFound branch: The owner, the project number, or the item was not found, the item belongs to another project, or the connection cannot reach them; nothing was changed.
+func SetProjectItemFieldNotFound(value github.UpdatedProjectItemField, failure *sdkgo.Failure) connectormock.Case[github.UpdatedProjectItemField] {
+	return connectormock.Branch(github.SetProjectItemFieldBranchNotFound, value, failure)
+}
+
+// SetProjectItemFieldProviderRejected selects the providerRejected branch: GitHub conclusively rejected the update, such as a value outside the field's limits; the item is unchanged.
+func SetProjectItemFieldProviderRejected(value github.UpdatedProjectItemField, failure *sdkgo.Failure) connectormock.Case[github.UpdatedProjectItemField] {
+	return connectormock.Branch(github.SetProjectItemFieldBranchProviderRejected, value, failure)
+}
+
+// SetProjectItemFieldDefect selects the defect branch: Local input, connection configuration, or connector definition is invalid.
+func SetProjectItemFieldDefect(value github.UpdatedProjectItemField, failure *sdkgo.Failure) connectormock.Case[github.UpdatedProjectItemField] {
+	return connectormock.Branch(github.SetProjectItemFieldBranchDefect, value, failure)
+}
+
+// SetProjectItemFieldRetry asks Dex to retry the setProjectItemField Step, after the delay when it is positive.
+func SetProjectItemFieldRetry(failure sdkgo.Failure, after time.Duration) connectormock.Case[github.UpdatedProjectItemField] {
+	return connectormock.Retry[github.UpdatedProjectItemField](failure, after)
+}
+
+// SetProjectItemFieldStatusSet is the manifest mock statusSet: GitHub sets the item's Status single select field to In progress.
+func SetProjectItemFieldStatusSet() connectormock.Case[github.UpdatedProjectItemField] {
+	value := connectormock.MustDecodeOutput[github.UpdatedProjectItemField](`{"projectId":"PVT_kwDOAbCdEs4AAAAB","itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldId":"PVTSSF_lADOAbCdEs4AAAABzgAAAAI","fieldName":"Status","fieldKind":"singleSelect","singleSelectOptionId":"47fc9ee4","cleared":false}`)
+	return connectormock.Branch(github.SetProjectItemFieldBranchUpdated, value, nil)
+}
+
+// SetProjectItemFieldTargetDateCleared is the manifest mock targetDateCleared: GitHub clears the item's Target date field.
+func SetProjectItemFieldTargetDateCleared() connectormock.Case[github.UpdatedProjectItemField] {
+	value := connectormock.MustDecodeOutput[github.UpdatedProjectItemField](`{"projectId":"PVT_kwDOAbCdEs4AAAAB","itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAM","fieldName":"Target date","fieldKind":"date","cleared":true}`)
+	return connectormock.Branch(github.SetProjectItemFieldBranchUpdated, value, nil)
+}
+
+// SetProjectItemFieldRateLimited is the manifest mock rateLimited: GitHub's rate limit refuses the update once, so it is sent again after the delay.
+func SetProjectItemFieldRateLimited() connectormock.Case[github.UpdatedProjectItemField] {
+	return connectormock.Retry[github.UpdatedProjectItemField](sdkgo.Failure{Kind: sdkgo.FailureRateLimit, Message: "GitHub rate limit was reached."}, time.Duration(1000000000))
+}
+
+// SetProjectItemFieldFieldNotFoundFailure is the manifest mock fieldNotFoundFailure: The project has no field with the requested name.
+func SetProjectItemFieldFieldNotFoundFailure() connectormock.Case[github.UpdatedProjectItemField] {
+	value := connectormock.MustDecodeOutput[github.UpdatedProjectItemField](`{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldName":"Stage"}`)
+	return connectormock.Branch(github.SetProjectItemFieldBranchFieldNotFound, value, &sdkgo.Failure{Kind: sdkgo.FailureNotFound, Message: "The GitHub project has no field named Stage."})
+}
+
+// SetProjectItemFieldOptionNotFoundFailure is the manifest mock optionNotFoundFailure: The single select field has no option with the requested name.
+func SetProjectItemFieldOptionNotFoundFailure() connectormock.Case[github.UpdatedProjectItemField] {
+	value := connectormock.MustDecodeOutput[github.UpdatedProjectItemField](`{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldName":"Status"}`)
+	return connectormock.Branch(github.SetProjectItemFieldBranchOptionNotFound, value, &sdkgo.Failure{Kind: sdkgo.FailureNotFound, Message: "The GitHub project field Status has no option with the requested name."})
+}
+
+// SetProjectItemFieldFieldTypeMismatchFailure is the manifest mock fieldTypeMismatchFailure: The field's type does not accept the requested value.
+func SetProjectItemFieldFieldTypeMismatchFailure() connectormock.Case[github.UpdatedProjectItemField] {
+	value := connectormock.MustDecodeOutput[github.UpdatedProjectItemField](`{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldName":"Estimate"}`)
+	return connectormock.Branch(github.SetProjectItemFieldBranchFieldTypeMismatch, value, &sdkgo.Failure{Kind: sdkgo.FailureValidation, Message: "The GitHub project field Estimate does not accept a text value."})
+}
+
+// SetProjectItemFieldInsufficientScopeFailure is the manifest mock insufficientScopeFailure: The connection does not use the github-oauth-projects method.
+func SetProjectItemFieldInsufficientScopeFailure() connectormock.Case[github.UpdatedProjectItemField] {
+	value := connectormock.MustDecodeOutput[github.UpdatedProjectItemField](`{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldName":"Status"}`)
+	return connectormock.Branch(github.SetProjectItemFieldBranchInsufficientScope, value, &sdkgo.Failure{Kind: sdkgo.FailureAuthorization, Message: "The connection does not use the github-oauth-projects method."})
+}
+
+// SetProjectItemFieldAuthorizationRevokedFailure is the manifest mock authorizationRevokedFailure: The OAuth grant is invalid or revoked.
+func SetProjectItemFieldAuthorizationRevokedFailure() connectormock.Case[github.UpdatedProjectItemField] {
+	value := connectormock.MustDecodeOutput[github.UpdatedProjectItemField](`{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldName":"Status"}`)
+	return connectormock.Branch(github.SetProjectItemFieldBranchAuthorizationRevoked, value, &sdkgo.Failure{Kind: sdkgo.FailureAuthentication, Message: "The OAuth grant is invalid or revoked."})
+}
+
+// SetProjectItemFieldNotFoundFailure is the manifest mock notFoundFailure: The project or the item was not found or the connection cannot reach it.
+func SetProjectItemFieldNotFoundFailure() connectormock.Case[github.UpdatedProjectItemField] {
+	value := connectormock.MustDecodeOutput[github.UpdatedProjectItemField](`{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldName":"Status"}`)
+	return connectormock.Branch(github.SetProjectItemFieldBranchNotFound, value, &sdkgo.Failure{Kind: sdkgo.FailureNotFound, Message: "The project or the item was not found or the connection cannot reach it."})
+}
+
+// SetProjectItemFieldProviderRejectedFailure is the manifest mock providerRejectedFailure: GitHub rejects the update.
+func SetProjectItemFieldProviderRejectedFailure() connectormock.Case[github.UpdatedProjectItemField] {
+	value := connectormock.MustDecodeOutput[github.UpdatedProjectItemField](`{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldName":"Status"}`)
+	return connectormock.Branch(github.SetProjectItemFieldBranchProviderRejected, value, &sdkgo.Failure{Kind: sdkgo.FailureValidation, Message: "GitHub rejected the project field update."})
+}
+
+// SetProjectItemFieldDefault is the manifest default, statusSet, which New installs.
+func SetProjectItemFieldDefault() connectormock.Case[github.UpdatedProjectItemField] {
+	return SetProjectItemFieldStatusSet()
+}
+
+// ListProjectItemsListed selects the listed branch: One page of project items was loaded, possibly empty.
+func ListProjectItemsListed(value github.ProjectItemPage, failure *sdkgo.Failure) connectormock.Case[github.ProjectItemPage] {
+	return connectormock.Branch(github.ListProjectItemsBranchListed, value, failure)
+}
+
+// ListProjectItemsInsufficientScope selects the insufficientScope branch: The connection does not use the github-oauth-projects method or its grant lacks the project and repo scopes.
+func ListProjectItemsInsufficientScope(value github.ProjectItemPage, failure *sdkgo.Failure) connectormock.Case[github.ProjectItemPage] {
+	return connectormock.Branch(github.ListProjectItemsBranchInsufficientScope, value, failure)
+}
+
+// ListProjectItemsAuthorizationRevoked selects the authorizationRevoked branch: The OAuth grant is invalid or revoked.
+func ListProjectItemsAuthorizationRevoked(value github.ProjectItemPage, failure *sdkgo.Failure) connectormock.Case[github.ProjectItemPage] {
+	return connectormock.Branch(github.ListProjectItemsBranchAuthorizationRevoked, value, failure)
+}
+
+// ListProjectItemsNotFound selects the notFound branch: The owner or the project number was not found, or the connection cannot read the project.
+func ListProjectItemsNotFound(value github.ProjectItemPage, failure *sdkgo.Failure) connectormock.Case[github.ProjectItemPage] {
+	return connectormock.Branch(github.ListProjectItemsBranchNotFound, value, failure)
+}
+
+// ListProjectItemsProviderRejected selects the providerRejected branch: GitHub conclusively rejected the query, such as an expired cursor.
+func ListProjectItemsProviderRejected(value github.ProjectItemPage, failure *sdkgo.Failure) connectormock.Case[github.ProjectItemPage] {
+	return connectormock.Branch(github.ListProjectItemsBranchProviderRejected, value, failure)
+}
+
+// ListProjectItemsInvalidResponse selects the invalidResponse branch: GitHub returned an invalid or oversized project item page.
+func ListProjectItemsInvalidResponse(value github.ProjectItemPage, failure *sdkgo.Failure) connectormock.Case[github.ProjectItemPage] {
+	return connectormock.Branch(github.ListProjectItemsBranchInvalidResponse, value, failure)
+}
+
+// ListProjectItemsDefect selects the defect branch: Local input, connection configuration, or connector definition is invalid.
+func ListProjectItemsDefect(value github.ProjectItemPage, failure *sdkgo.Failure) connectormock.Case[github.ProjectItemPage] {
+	return connectormock.Branch(github.ListProjectItemsBranchDefect, value, failure)
+}
+
+// ListProjectItemsRetry asks Dex to retry the listProjectItems Step, after the delay when it is positive.
+func ListProjectItemsRetry(failure sdkgo.Failure, after time.Duration) connectormock.Case[github.ProjectItemPage] {
+	return connectormock.Retry[github.ProjectItemPage](failure, after)
+}
+
+// ListProjectItemsThreePagesInProjectOrder is the manifest mock threePagesInProjectOrder: Three pages in project order with an issue, a merged pull request, a draft, an archived item, and an item repeated across a page boundary as an item moves; values cover every field kind, and one item has no Status.
+func ListProjectItemsThreePagesInProjectOrder() connectormock.Case[github.ProjectItemPage] {
+	pages := []github.ProjectItemPage{
+		connectormock.MustDecodeOutput[github.ProjectItemPage](`{"projectId":"PVT_kwDOAbCdEs4AAAAB","items":[{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","contentType":"issue","isArchived":false,"updatedAt":"2026-03-06T11:30:00Z","contentNodeId":"I_kwDOAbCdEs6rdmCq","number":42,"url":"https://github.com/octocat/hello-world/issues/42","title":"Crash when saving an empty draft","state":"open","repository":"octocat/hello-world","fieldValues":[{"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAA","fieldName":"Title","kind":"text","text":"Crash when saving an empty draft"},{"fieldId":"PVTSSF_lADOAbCdEs4AAAABzgAAAAI","fieldName":"Status","kind":"singleSelect","singleSelectOptionName":"In progress","singleSelectOptionId":"47fc9ee4"},{"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAM","fieldName":"Target date","kind":"date","date":"2026-04-30"},{"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAQ","fieldName":"Estimate","kind":"number","number":3}],"fieldValuesTruncated":false},{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAF","contentType":"pullRequest","isArchived":false,"updatedAt":"2026-03-05T09:00:00Z","contentNodeId":"PR_kwDOAbCdEs5abcde","number":43,"url":"https://github.com/octocat/hello-world/pull/43","title":"Fix saving an empty draft","state":"merged","repository":"octocat/hello-world","fieldValues":[{"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAA","fieldName":"Title","kind":"text","text":"Fix saving an empty draft"},{"fieldId":"PVTSSF_lADOAbCdEs4AAAABzgAAAAI","fieldName":"Status","kind":"singleSelect","singleSelectOptionName":"Done","singleSelectOptionId":"98236657"},{"fieldId":"PVTIF_lADOAbCdEs4AAAABzgAAAAU","fieldName":"Iteration","kind":"iteration","iterationTitle":"Iteration 3","iterationId":"5c1a2b3d","iterationStartDate":"2026-03-02"}],"fieldValuesTruncated":false}],"nextCursor":"Y3Vyc29yOnYyOpKqMDAwMDAwMDIuMM4AAAAF"}`),
+		connectormock.MustDecodeOutput[github.ProjectItemPage](`{"projectId":"PVT_kwDOAbCdEs4AAAAB","items":[{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAF","contentType":"pullRequest","isArchived":false,"updatedAt":"2026-03-05T09:00:00Z","contentNodeId":"PR_kwDOAbCdEs5abcde","number":43,"url":"https://github.com/octocat/hello-world/pull/43","title":"Fix saving an empty draft","state":"merged","repository":"octocat/hello-world","fieldValues":[{"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAA","fieldName":"Title","kind":"text","text":"Fix saving an empty draft"},{"fieldId":"PVTSSF_lADOAbCdEs4AAAABzgAAAAI","fieldName":"Status","kind":"singleSelect","singleSelectOptionName":"Done","singleSelectOptionId":"98236657"}],"fieldValuesTruncated":false},{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAG","contentType":"draftIssue","isArchived":false,"updatedAt":"2026-03-04T16:00:00Z","contentNodeId":"DI_lADOAbCdEs4AAAABzgAAAAG","title":"Plan the export format","fieldValues":[{"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAA","fieldName":"Title","kind":"text","text":"Plan the export format"},{"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAR","fieldName":"Notes","kind":"text","text":"Needs a design review"}],"fieldValuesTruncated":false}],"nextCursor":"Y3Vyc29yOnYyOpKqMDAwMDAwMDQuMM4AAAAH"}`),
+		connectormock.MustDecodeOutput[github.ProjectItemPage](`{"projectId":"PVT_kwDOAbCdEs4AAAAB","items":[{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAH","contentType":"issue","isArchived":true,"updatedAt":"2026-02-12T12:00:00Z","contentNodeId":"I_kwDOAbCdEs4AAAAD","number":3,"url":"https://github.com/octocat/hello-world/issues/3","title":"Add a dark theme","state":"closed","repository":"octocat/hello-world","fieldValues":[{"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAA","fieldName":"Title","kind":"text","text":"Add a dark theme"},{"fieldId":"PVTSSF_lADOAbCdEs4AAAABzgAAAAI","fieldName":"Status","kind":"singleSelect","singleSelectOptionName":"Done","singleSelectOptionId":"98236657"}],"fieldValuesTruncated":false}],"nextCursor":""}`),
+	}
+	pageNumber := connectormock.CursorPageNumber[github.ListProjectItemsInput]("cursor", "nextCursor", pages)
+	return connectormock.Paged(github.ListProjectItemsBranchListed, pageNumber, pages...)
+}
+
+// ListProjectItemsEmptyProject is the manifest mock emptyProject: The project has no items.
+func ListProjectItemsEmptyProject() connectormock.Case[github.ProjectItemPage] {
+	value := connectormock.MustDecodeOutput[github.ProjectItemPage](`{"projectId":"PVT_kwDOAbCdEs4AAAAB","items":[],"nextCursor":""}`)
+	return connectormock.Branch(github.ListProjectItemsBranchListed, value, nil)
+}
+
+// ListProjectItemsRateLimited is the manifest mock rateLimited: GitHub's rate limit throttles the listing once.
+func ListProjectItemsRateLimited() connectormock.Case[github.ProjectItemPage] {
+	return connectormock.Retry[github.ProjectItemPage](sdkgo.Failure{Kind: sdkgo.FailureRateLimit, Message: "GitHub rate limit was reached."}, time.Duration(1000000000))
+}
+
+// ListProjectItemsInsufficientScopeFailure is the manifest mock insufficientScopeFailure: The connection does not use the github-oauth-projects method.
+func ListProjectItemsInsufficientScopeFailure() connectormock.Case[github.ProjectItemPage] {
+	var value github.ProjectItemPage
+	return connectormock.Branch(github.ListProjectItemsBranchInsufficientScope, value, &sdkgo.Failure{Kind: sdkgo.FailureAuthorization, Message: "The connection does not use the github-oauth-projects method."})
+}
+
+// ListProjectItemsAuthorizationRevokedFailure is the manifest mock authorizationRevokedFailure: The OAuth grant is invalid or revoked.
+func ListProjectItemsAuthorizationRevokedFailure() connectormock.Case[github.ProjectItemPage] {
+	var value github.ProjectItemPage
+	return connectormock.Branch(github.ListProjectItemsBranchAuthorizationRevoked, value, &sdkgo.Failure{Kind: sdkgo.FailureAuthentication, Message: "The OAuth grant is invalid or revoked."})
+}
+
+// ListProjectItemsNotFoundFailure is the manifest mock notFoundFailure: The owner or the project number was not found.
+func ListProjectItemsNotFoundFailure() connectormock.Case[github.ProjectItemPage] {
+	var value github.ProjectItemPage
+	return connectormock.Branch(github.ListProjectItemsBranchNotFound, value, &sdkgo.Failure{Kind: sdkgo.FailureNotFound, Message: "The owner or the project number was not found."})
+}
+
+// ListProjectItemsProviderRejectedFailure is the manifest mock providerRejectedFailure: GitHub rejects the query.
+func ListProjectItemsProviderRejectedFailure() connectormock.Case[github.ProjectItemPage] {
+	var value github.ProjectItemPage
+	return connectormock.Branch(github.ListProjectItemsBranchProviderRejected, value, &sdkgo.Failure{Kind: sdkgo.FailureProviderRejection, Message: "GitHub rejected the project item query."})
+}
+
+// ListProjectItemsInvalidResponseFailure is the manifest mock invalidResponseFailure: GitHub returned an invalid or oversized project item page.
+func ListProjectItemsInvalidResponseFailure() connectormock.Case[github.ProjectItemPage] {
+	var value github.ProjectItemPage
+	return connectormock.Branch(github.ListProjectItemsBranchInvalidResponse, value, &sdkgo.Failure{Kind: sdkgo.FailureProtocol, Message: "GitHub returned an invalid or oversized project item page."})
+}
+
+// ListProjectItemsDefault is the manifest default, threePagesInProjectOrder, which New installs.
+func ListProjectItemsDefault() connectormock.Case[github.ProjectItemPage] {
+	return ListProjectItemsThreePagesInProjectOrder()
 }

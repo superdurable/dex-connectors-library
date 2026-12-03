@@ -175,6 +175,20 @@ def decode_credentials(material: dict[str, Any], *, shared: bool = False) -> Cre
         if access_token:
             values["access_token"] = SecretString(access_token)
         values["refresh_token"] = SecretString(refresh_token or '')
+    elif method == "github-oauth-projects":
+        if not oauth_client_id:
+            raise CredentialMaterialError("GitHub credential oauth_client_id is required")
+        if oauth_client_id:
+            values["oauth_client_id"] = oauth_client_id
+        if not oauth_client_secret and not is_shared:
+            raise CredentialMaterialError("GitHub credential oauth_client_secret is required")
+        if oauth_client_secret:
+            values["oauth_client_secret"] = SecretString(oauth_client_secret)
+        if not access_token:
+            raise CredentialMaterialError("GitHub credential access_token is required")
+        if access_token:
+            values["access_token"] = SecretString(access_token)
+        values["refresh_token"] = SecretString(refresh_token or '')
     else:
         raise CredentialMaterialError("GitHub credential auth_method is invalid")
     return Credentials(**values)
@@ -198,6 +212,15 @@ def encode_credentials(credentials: Credentials) -> dict[str, Any]:
         if (credentials.refresh_token.reveal() if credentials.refresh_token is not None else ''):
             material["refresh_token"] = (credentials.refresh_token.reveal() if credentials.refresh_token is not None else '')
     elif method == "github-oauth-repository":
+        if credentials.oauth_client_id:
+            material["oauth_client_id"] = credentials.oauth_client_id
+        if (credentials.oauth_client_secret.reveal() if credentials.oauth_client_secret is not None else ''):
+            material["oauth_client_secret"] = (credentials.oauth_client_secret.reveal() if credentials.oauth_client_secret is not None else '')
+        if (credentials.access_token.reveal() if credentials.access_token is not None else ''):
+            material["access_token"] = (credentials.access_token.reveal() if credentials.access_token is not None else '')
+        if (credentials.refresh_token.reveal() if credentials.refresh_token is not None else ''):
+            material["refresh_token"] = (credentials.refresh_token.reveal() if credentials.refresh_token is not None else '')
+    elif method == "github-oauth-projects":
         if credentials.oauth_client_id:
             material["oauth_client_id"] = credentials.oauth_client_id
         if (credentials.oauth_client_secret.reveal() if credentials.oauth_client_secret is not None else ''):
