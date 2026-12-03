@@ -683,11 +683,16 @@ async def replay(
     scenario: dict[str, Any],
     invoke: Callable[[dict[str, Any], ExchangeRecorder, HeartbeatContext], Awaitable[object]],
     path_prefix: str = "",
+    context: HeartbeatContext | None = None,
 ) -> None:
-    """Replay all attempts, then check transport mismatches and the final decision."""
+    """Replay all attempts, then check transport mismatches and the final decision.
+
+    A caller passes context only to adjust it, such as a shorter deadline; it must be built from this scenario.
+    """
     recorder = ExchangeRecorder(scenario, scenario["callId"], path_prefix)
-    context = HeartbeatContext(scenario.get("priorHeartbeat"), scenario.get("fixedClock"), scenario["name"],
-                               scenario["callId"])
+    if context is None:
+        context = HeartbeatContext(scenario.get("priorHeartbeat"), scenario.get("fixedClock"), scenario["name"],
+                                   scenario["callId"])
     for intermediate in scenario.get("intermediate", []):
         context.has_written_heartbeat = False
         attempt = await invoke(scenario, recorder, context)
