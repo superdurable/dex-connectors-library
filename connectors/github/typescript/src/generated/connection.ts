@@ -5,7 +5,7 @@
 import { ConnectionRefSchema, type ConnectionRef, type Mutation, type Query } from '@superdurable/connectors-sdk';
 import type { LoadedProject } from '@superdurable/connectors-sdk/projectconfig';
 import { newRefreshingCredentialProvider, type CredentialDecoder, type CredentialEncoder, type SharedCredentialDecoder } from '@superdurable/connectors-sdk/projectconfig';
-import type { GetAuthenticatedProfileInput, AuthenticatedProfile, ListPublicRepositoriesInput, PublicRepositories, ListMergedPullRequestsInput, MergedPullRequestPage, ListPullRequestFilesInput, PullRequestFilePage, ListReleasesInput, ReleasePage, ListCommitsInput, CommitPage, ListIssuesInput, IssuePage, CreateIssueInput, CreatedIssue, SetIssueStateInput, UpdatedIssueState, ReplaceIssueLabelsInput, ReplacedIssueLabels, CreateIssueCommentInput, CreatedIssueComment } from './models.js';
+import type { GetAuthenticatedProfileInput, AuthenticatedProfile, ListPublicRepositoriesInput, PublicRepositories, ListMergedPullRequestsInput, MergedPullRequestPage, ListPullRequestFilesInput, PullRequestFilePage, ListReleasesInput, ReleasePage, ListCommitsInput, CommitPage, ListIssuesInput, IssuePage, CreateIssueInput, CreatedIssue, SetIssueStateInput, UpdatedIssueState, ReplaceIssueLabelsInput, ReplacedIssueLabels, CreateIssueCommentInput, CreatedIssueComment, AddProjectItemInput, AddedProjectItem, SetProjectItemFieldInput, UpdatedProjectItemField, ListProjectItemsInput, ProjectItemPage } from './models.js';
 import { ConnectorID, ProviderID } from './definitions.js';
 
 /** Typed operations supplied by a client or mock. */
@@ -32,6 +32,12 @@ export interface Operations {
   replaceIssueLabels(): Mutation<ReplaceIssueLabelsInput, ReplacedIssueLabels>;
   /** Invoke createIssueComment through this connection. */
   createIssueComment(): Mutation<CreateIssueCommentInput, CreatedIssueComment>;
+  /** Invoke addProjectItem through this connection. */
+  addProjectItem(): Mutation<AddProjectItemInput, AddedProjectItem>;
+  /** Invoke setProjectItemField through this connection. */
+  setProjectItemField(): Mutation<SetProjectItemFieldInput, UpdatedProjectItemField>;
+  /** Invoke listProjectItems through this connection. */
+  listProjectItems(): Query<ListProjectItemsInput, ProjectItemPage>;
 }
 
 /** Named connector connection kept outside Flow state. */

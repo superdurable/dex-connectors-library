@@ -5,14 +5,10 @@ import { it } from 'vitest';
 import { RetryError, runMutation, SecretString, StaticCredentialProvider, type Call, type Mutation } from '@superdurable/connectors-sdk';
 import { BodyTooLargeError, ProviderTransportError, type ProviderRequest } from '@superdurable/connectors-sdk/providerhttp';
 import { answerRecordedRequest, ExchangeRecorder, invokeProductionMutation, loadScenarios, replay, scenarioCall, type HeartbeatContext, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
-import { GitHubClient, PublicAuthMethodID, RepositoryAuthMethodID } from '../src/client.js';
-import { CreateIssueCommentInputSchema, CreateIssueInputSchema, ReplaceIssueLabelsInputSchema, SetIssueStateInputSchema, type Credentials, type GetAuthenticatedProfileInput, type ListPublicRepositoriesInput, type ListMergedPullRequestsInput, type ListPullRequestFilesInput, type ListReleasesInput, type ListCommitsInput, type ListIssuesInput } from '../src/generated/models.js';
+import { GitHubClient, ProjectsAuthMethodID, PublicAuthMethodID, RepositoryAuthMethodID } from '../src/client.js';
+import { AddProjectItemInputSchema, CreateIssueCommentInputSchema, CreateIssueInputSchema, SetProjectItemFieldInputSchema, ReplaceIssueLabelsInputSchema, SetIssueStateInputSchema, type Credentials, type GetAuthenticatedProfileInput, type ListPublicRepositoriesInput, type ListMergedPullRequestsInput, type ListPullRequestFilesInput, type ListReleasesInput, type ListCommitsInput, type ListIssuesInput, type ListProjectItemsInput } from '../src/generated/models.js';
 
-// The GitHub Projects operations are Go only; replay just the operations this package implements.
-const typescriptOperations = new Set(['getAuthenticatedProfile', 'listPublicRepositories', 'listMergedPullRequests', 'listPullRequestFiles',
-  'listReleases', 'listCommits', 'listIssues', 'createIssue', 'setIssueState', 'replaceIssueLabels', 'createIssueComment']);
-const scenarios = loadScenarios(new URL('../../../../conformance/connectors/github/scenarios.json', import.meta.url))
-  .filter(scenario => typescriptOperations.has(scenario.operation));
+const scenarios = loadScenarios(new URL('../../../../conformance/connectors/github/scenarios.json', import.meta.url));
 const connection = { provider: 'github', name: 'signup' };
 
 it.each(scenarios)('matches Go conformance: $name', scenario => replay(scenario, invokeGitHub));
@@ -29,10 +25,7 @@ async function invokeGitHub(scenario: Scenario, recorder: ExchangeRecorder, cont
     return response;
   };
   const accessToken = scenario.name === 'getAuthenticatedProfile-defect' ? '' : scenario.name === 'getAuthenticatedProfile-refresh-after-rejection' ? 'rejected-token' : 'manifest-access-token';
-  // The Go adapter selects the repository method for the issue writes and for listIssues scenarios named after it.
-  const isIssueWrite = ['createIssue', 'setIssueState', 'replaceIssueLabels', 'createIssueComment'].includes(scenario.operation);
-  const isRepositoryMethod = isIssueWrite && !scenario.name.endsWith('-public-method') || scenario.name.endsWith('-repository-method');
-  const initialCredentials: Credentials = { authMethodId: isRepositoryMethod ? RepositoryAuthMethodID : PublicAuthMethodID, accessToken: new SecretString(accessToken), oauthClientId: 'client-id', oauthClientSecret: new SecretString('client-secret') };
+  const initialCredentials: Credentials = { authMethodId: conformanceAuthMethodId(scenario), accessToken: new SecretString(accessToken), oauthClientId: 'client-id', oauthClientSecret: new SecretString('client-secret') };
   const credentials = new StaticCredentialProvider([[connection, initialCredentials]]);
   const credentialSource = scenario.name === 'getAuthenticatedProfile-refresh-after-rejection'
     ? { resolve: (call: Call) => credentials.resolve(call), resolveWithRefresh: (call: Call) => credentials.resolveWithRefresh(call),
@@ -69,6 +62,26 @@ async function invokeGitHub(scenario: Scenario, recorder: ExchangeRecorder, cont
       const fencedCall = scenarioCall(scenario, connection, 'github', context) as Call;
       return productionMutation(client.createIssueComment(), fencedCall, CreateIssueCommentInputSchema.parse(scenario.input), scenario.idempotencyKey!);
     }
+    case 'addProjectItem': {
+      const mutationCall = scenarioCall(scenario, connection, 'github', context) as Call;
+      return productionMutation(client.addProjectItem(), mutationCall, AddProjectItemInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+    }
+    case 'setProjectItemField': {
+      const mutationCall = scenarioCall(scenario, connection, 'github', context) as Call;
+      return productionMutation(client.setProjectItemField(), mutationCall, SetProjectItemFieldInputSchema.parse(scenario.input), scenario.idempotencyKey!);
+    }
+    case 'listProjectItems': return client.listProjectItems().invoke(call, scenario.input as unknown as ListProjectItemsInput);
     default: throw new TypeError(`unknown GitHub operation ${scenario.operation}`);
   }
+}
+
+// Mirrors the Go adapter: a name suffix selects a method, the Projects operations default to the projects
+// method, and the issue writes to the repository method.
+function conformanceAuthMethodId(scenario: Scenario): string {
+  const isIssueWrite = ['createIssue', 'setIssueState', 'replaceIssueLabels', 'createIssueComment'].includes(scenario.operation);
+  const isProjectOperation = ['addProjectItem', 'setProjectItemField', 'listProjectItems'].includes(scenario.operation);
+  if (scenario.name.endsWith('-public-method')) return PublicAuthMethodID;
+  if (scenario.name.endsWith('-repository-method')) return RepositoryAuthMethodID;
+  if (scenario.name.endsWith('-projects-method') || isProjectOperation) return ProjectsAuthMethodID;
+  return isIssueWrite ? RepositoryAuthMethodID : PublicAuthMethodID;
 }

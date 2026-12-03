@@ -4,7 +4,7 @@
   "package": {
     "ecosystem": "npm",
     "name": "@superdurable/connector-github",
-    "version": "0.2.1"
+    "version": "0.3.0"
   },
   "factories": [
     {
@@ -924,6 +924,264 @@
           "issueNumber",
           "owner",
           "repository"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newAddProjectItemStep",
+      "kind": "mutation",
+      "operationId": "addProjectItem",
+      "inputType": "AddProjectItemInput",
+      "description": "Add one issue or pull request, named by its GitHub URL or node ID, to a GitHub Project owned by a user or an organization, on a github-oauth-projects connection. GitHub returns the existing item when the content is already on the project, so adding is safe to repeat and an unknown outcome sends the same request again.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "added",
+          "field": "added",
+          "optional": false
+        },
+        {
+          "id": "insufficientScope",
+          "field": "insufficientScope",
+          "optional": true
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "AddProjectItemInput names a GitHub Project and the issue or pull request to add to it. Set exactly one of ContentURL and ContentNodeID.",
+        "properties": {
+          "contentNodeId": {
+            "description": "ContentNodeID is GitHub's global node ID of the issue or pull request, such as CreatedIssue.NodeID.",
+            "type": "string"
+          },
+          "contentUrl": {
+            "description": "ContentURL is the GitHub web URL of the issue or pull request, such as https://github.com/octocat/hello-world/issues/42.",
+            "type": "string"
+          },
+          "owner": {
+            "description": "Owner is the login of the user or organization that owns the project, as in https://github.com/orgs/OWNER/projects/NUMBER or https://github.com/users/OWNER/projects/NUMBER. Surrounding whitespace is ignored.",
+            "type": "string"
+          },
+          "projectNumber": {
+            "description": "ProjectNumber is the positive project number shown in the project's URL.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "owner",
+          "projectNumber"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newSetProjectItemFieldStep",
+      "kind": "mutation",
+      "operationId": "setProjectItemField",
+      "inputType": "SetProjectItemFieldInput",
+      "description": "Set or clear one field of a GitHub Project item, naming the field and any single select option by name, on a github-oauth-projects connection. The value is text, a number, a YYYY-MM-DD date, or a single select option name. Setting an absolute value is safe to repeat, so an unknown outcome sends the same update again.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "updated",
+          "field": "updated",
+          "optional": false
+        },
+        {
+          "id": "fieldNotFound",
+          "field": "fieldNotFound",
+          "optional": true
+        },
+        {
+          "id": "optionNotFound",
+          "field": "optionNotFound",
+          "optional": true
+        },
+        {
+          "id": "fieldTypeMismatch",
+          "field": "fieldTypeMismatch",
+          "optional": true
+        },
+        {
+          "id": "insufficientScope",
+          "field": "insufficientScope",
+          "optional": true
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "SetProjectItemFieldInput names one project item field and its new value. Set exactly one of Text, Number, Date, SingleSelectOptionName, and Clear.",
+        "properties": {
+          "clear": {
+            "description": "Clear removes the value of a text, number, date, single select, or iteration field.",
+            "type": "boolean"
+          },
+          "date": {
+            "description": "Date sets a date field to a YYYY-MM-DD day.",
+            "type": "string"
+          },
+          "fieldName": {
+            "description": "FieldName is the field's name as the project shows it, such as Status, matched exactly after surrounding whitespace is trimmed.",
+            "type": "string"
+          },
+          "itemId": {
+            "description": "ItemID is GitHub's node ID of the project item, such as AddedProjectItem.ItemID or ProjectItem.ItemID.",
+            "type": "string"
+          },
+          "number": {
+            "description": "Number sets a number field to a finite number.",
+            "type": "number"
+          },
+          "owner": {
+            "description": "Owner is the login of the user or organization that owns the project. Surrounding whitespace is ignored.",
+            "type": "string"
+          },
+          "projectNumber": {
+            "description": "ProjectNumber is the positive project number shown in the project's URL.",
+            "type": "integer"
+          },
+          "singleSelectOptionName": {
+            "description": "SingleSelectOptionName sets a single select field to the option with this name, matched exactly after surrounding whitespace is trimmed.",
+            "type": "string"
+          },
+          "text": {
+            "description": "Text sets a text field to at most 1024 characters; an empty text removes the value.",
+            "type": "string"
+          }
+        },
+        "required": [
+          "fieldName",
+          "itemId",
+          "owner",
+          "projectNumber"
+        ],
+        "type": "object"
+      }
+    },
+    {
+      "name": "newListProjectItemsStep",
+      "kind": "query",
+      "operationId": "listProjectItems",
+      "inputType": "ListProjectItemsInput",
+      "description": "List one page of a GitHub Project's items in project order, each with its issue, pull request, or draft content and its text, number, date, single select, and iteration field values by field name, on a github-oauth-projects connection. Follow nextCursor to read every item, for example to find values edited by hand.",
+      "fields": {
+        "stepType": "stepType",
+        "annotations": "annotations",
+        "connectionName": "connectionName",
+        "resultAttribute": "resultAttribute"
+      },
+      "branches": [
+        {
+          "id": "listed",
+          "field": "listed",
+          "optional": false
+        },
+        {
+          "id": "insufficientScope",
+          "field": "insufficientScope",
+          "optional": true
+        },
+        {
+          "id": "authorizationRevoked",
+          "field": "authorizationRevoked",
+          "optional": true
+        },
+        {
+          "id": "notFound",
+          "field": "notFound",
+          "optional": true
+        },
+        {
+          "id": "providerRejected",
+          "field": "providerRejected",
+          "optional": true
+        },
+        {
+          "id": "invalidResponse",
+          "field": "invalidResponse",
+          "optional": true
+        },
+        {
+          "id": "defect",
+          "field": "defect",
+          "optional": true
+        }
+      ],
+      "inputSchema": {
+        "additionalProperties": false,
+        "description": "ListProjectItemsInput selects one page of a GitHub Project's items in project order.",
+        "properties": {
+          "cursor": {
+            "description": "Cursor is the NextCursor of the previous page. Empty reads the first page.",
+            "type": "string"
+          },
+          "owner": {
+            "description": "Owner is the login of the user or organization that owns the project. Surrounding whitespace is ignored.",
+            "type": "string"
+          },
+          "pageSize": {
+            "description": "PageSize is 1 through 100. Zero selects 30.",
+            "type": "integer"
+          },
+          "projectNumber": {
+            "description": "ProjectNumber is the positive project number shown in the project's URL.",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "owner",
+          "projectNumber"
         ],
         "type": "object"
       }

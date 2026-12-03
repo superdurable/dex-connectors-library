@@ -5,7 +5,7 @@
 import { goToBranch, newMutationStep, type Mutation, type MutationResult, type MutationStep, type MutationStepConfig, newQueryStep, type Query, type QueryResult, type QueryStep, type QueryStepConfig } from '@superdurable/connectors-sdk';
 import type { StepTarget } from '@superdurable/dex';
 import type { Connection } from './connection.js';
-import type { GetAuthenticatedProfileInput, AuthenticatedProfile, ListPublicRepositoriesInput, PublicRepositories, ListMergedPullRequestsInput, MergedPullRequestPage, ListPullRequestFilesInput, PullRequestFilePage, ListReleasesInput, ReleasePage, ListCommitsInput, CommitPage, ListIssuesInput, IssuePage, CreateIssueInput, CreatedIssue, SetIssueStateInput, UpdatedIssueState, ReplaceIssueLabelsInput, ReplacedIssueLabels, CreateIssueCommentInput, CreatedIssueComment } from './models.js';
+import type { GetAuthenticatedProfileInput, AuthenticatedProfile, ListPublicRepositoriesInput, PublicRepositories, ListMergedPullRequestsInput, MergedPullRequestPage, ListPullRequestFilesInput, PullRequestFilePage, ListReleasesInput, ReleasePage, ListCommitsInput, CommitPage, ListIssuesInput, IssuePage, CreateIssueInput, CreatedIssue, SetIssueStateInput, UpdatedIssueState, ReplaceIssueLabelsInput, ReplacedIssueLabels, CreateIssueCommentInput, CreatedIssueComment, AddProjectItemInput, AddedProjectItem, SetProjectItemFieldInput, UpdatedProjectItemField, ListProjectItemsInput, ProjectItemPage } from './models.js';
 
 /** Configuration for the getAuthenticatedProfile connector Step. */
 export interface GetAuthenticatedProfileStepConfig<StepInput, OperationInput = GetAuthenticatedProfileInput, OperationOutput = AuthenticatedProfile> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
@@ -419,6 +419,126 @@ export function newCreateIssueCommentStep<StepInput, OperationInput = CreateIssu
     ...(notFound ? [goToBranch("notFound", notFound)] : []),
     ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
     ...(uncertain ? [goToBranch("uncertain", uncertain)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the addProjectItem connector Step. */
+export interface AddProjectItemStepConfig<StepInput, OperationInput = AddProjectItemInput, OperationOutput = AddedProjectItem> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ addProjectItem(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The content is on the project: GitHub added it, or it was already there and GitHub returned the existing item. */
+  added: StepTarget<MutationResult<OperationOutput>>;
+  /** The connection does not use the github-oauth-projects method, its grant lacks the project and repo scopes, or GitHub forbade the write, such as an organization's OAuth App restriction; nothing was added. */
+  insufficientScope?: StepTarget<MutationResult<OperationOutput>>;
+  /** The OAuth grant is invalid or revoked; nothing was added. */
+  authorizationRevoked?: StepTarget<MutationResult<OperationOutput>>;
+  /** The owner, the project number, or the issue or pull request was not found, or the connection cannot reach it; nothing was added. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** GitHub conclusively rejected the addition, such as a project that is closed or full; nothing was added. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input, connection configuration, or connector definition is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the addProjectItem Step from a named connection. */
+export function newAddProjectItemStep<StepInput, OperationInput = AddProjectItemInput, OperationOutput = AddedProjectItem>(configuration: AddProjectItemStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, added, insufficientScope, authorizationRevoked, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.addProjectItem(), connection: connection.reference, branches: [
+    goToBranch("added", added),
+    ...(insufficientScope ? [goToBranch("insufficientScope", insufficientScope)] : []),
+    ...(authorizationRevoked ? [goToBranch("authorizationRevoked", authorizationRevoked)] : []),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the setProjectItemField connector Step. */
+export interface SetProjectItemFieldStepConfig<StepInput, OperationInput = SetProjectItemFieldInput, OperationOutput = UpdatedProjectItemField> extends Omit<MutationStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ setProjectItemField(): Mutation<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** The field now holds the requested value, or it was cleared. */
+  updated: StepTarget<MutationResult<OperationOutput>>;
+  /** The project has no field with the requested name; the item is unchanged. */
+  fieldNotFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** The single select field has no option with the requested name; the item is unchanged. */
+  optionNotFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** The field's type does not accept the requested value, such as text for a number field or a value for a field the connector cannot set; the item is unchanged. */
+  fieldTypeMismatch?: StepTarget<MutationResult<OperationOutput>>;
+  /** The connection does not use the github-oauth-projects method, its grant lacks the project and repo scopes, or GitHub forbade the write; the item is unchanged. */
+  insufficientScope?: StepTarget<MutationResult<OperationOutput>>;
+  /** The OAuth grant is invalid or revoked; the item is unchanged. */
+  authorizationRevoked?: StepTarget<MutationResult<OperationOutput>>;
+  /** The owner, the project number, or the item was not found, the item belongs to another project, or the connection cannot reach them; nothing was changed. */
+  notFound?: StepTarget<MutationResult<OperationOutput>>;
+  /** GitHub conclusively rejected the update, such as a value outside the field's limits; the item is unchanged. */
+  providerRejected?: StepTarget<MutationResult<OperationOutput>>;
+  /** Local input, connection configuration, or connector definition is invalid. */
+  defect?: StepTarget<MutationResult<OperationOutput>>;
+  /** Accepted for compatibility; ignored because the operation is safe to repeat. */
+  maxSends?: number;
+}
+
+/** Build the setProjectItemField Step from a named connection. */
+export function newSetProjectItemFieldStep<StepInput, OperationInput = SetProjectItemFieldInput, OperationOutput = UpdatedProjectItemField>(configuration: SetProjectItemFieldStepConfig<StepInput, OperationInput, OperationOutput>): MutationStep<StepInput, OperationInput, OperationOutput> {
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars -- a safe operation drops maxSends, which the SDK rejects.
+  const { connection, connectionName, updated, fieldNotFound, optionNotFound, fieldTypeMismatch, insufficientScope, authorizationRevoked, notFound, providerRejected, defect, maxSends, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newMutationStep({ ...stepConfiguration, operation: connection.operations.setProjectItemField(), connection: connection.reference, branches: [
+    goToBranch("updated", updated),
+    ...(fieldNotFound ? [goToBranch("fieldNotFound", fieldNotFound)] : []),
+    ...(optionNotFound ? [goToBranch("optionNotFound", optionNotFound)] : []),
+    ...(fieldTypeMismatch ? [goToBranch("fieldTypeMismatch", fieldTypeMismatch)] : []),
+    ...(insufficientScope ? [goToBranch("insufficientScope", insufficientScope)] : []),
+    ...(authorizationRevoked ? [goToBranch("authorizationRevoked", authorizationRevoked)] : []),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(defect ? [goToBranch("defect", defect)] : []),
+  ] });
+}
+
+/** Configuration for the listProjectItems connector Step. */
+export interface ListProjectItemsStepConfig<StepInput, OperationInput = ListProjectItemsInput, OperationOutput = ProjectItemPage> extends Omit<QueryStepConfig<StepInput, OperationInput, OperationOutput>, 'operation' | 'connection' | 'branches'> {
+  /** Named connection supplying this operation. */
+  connection: Connection<{ listProjectItems(): Query<OperationInput, OperationOutput> }>;
+  /** Name matching the bound connection. */
+  connectionName: string;
+  /** One page of project items was loaded, possibly empty. */
+  listed: StepTarget<QueryResult<OperationOutput>>;
+  /** The connection does not use the github-oauth-projects method or its grant lacks the project and repo scopes. */
+  insufficientScope?: StepTarget<QueryResult<OperationOutput>>;
+  /** The OAuth grant is invalid or revoked. */
+  authorizationRevoked?: StepTarget<QueryResult<OperationOutput>>;
+  /** The owner or the project number was not found, or the connection cannot read the project. */
+  notFound?: StepTarget<QueryResult<OperationOutput>>;
+  /** GitHub conclusively rejected the query, such as an expired cursor. */
+  providerRejected?: StepTarget<QueryResult<OperationOutput>>;
+  /** GitHub returned an invalid or oversized project item page. */
+  invalidResponse?: StepTarget<QueryResult<OperationOutput>>;
+  /** Local input, connection configuration, or connector definition is invalid. */
+  defect?: StepTarget<QueryResult<OperationOutput>>;
+}
+
+/** Build the listProjectItems Step from a named connection. */
+export function newListProjectItemsStep<StepInput, OperationInput = ListProjectItemsInput, OperationOutput = ProjectItemPage>(configuration: ListProjectItemsStepConfig<StepInput, OperationInput, OperationOutput>): QueryStep<StepInput, OperationInput, OperationOutput> {
+  const { connection, connectionName, listed, insufficientScope, authorizationRevoked, notFound, providerRejected, invalidResponse, defect, ...stepConfiguration } = configuration;
+  if (!connection || connection.reference.name !== connectionName) throw new TypeError('Step connection name differs from the bound connection');
+  return newQueryStep({ ...stepConfiguration, operation: connection.operations.listProjectItems(), connection: connection.reference, branches: [
+    goToBranch("listed", listed),
+    ...(insufficientScope ? [goToBranch("insufficientScope", insufficientScope)] : []),
+    ...(authorizationRevoked ? [goToBranch("authorizationRevoked", authorizationRevoked)] : []),
+    ...(notFound ? [goToBranch("notFound", notFound)] : []),
+    ...(providerRejected ? [goToBranch("providerRejected", providerRejected)] : []),
+    ...(invalidResponse ? [goToBranch("invalidResponse", invalidResponse)] : []),
     ...(defect ? [goToBranch("defect", defect)] : []),
   ] });
 }

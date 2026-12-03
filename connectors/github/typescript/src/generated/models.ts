@@ -650,6 +650,147 @@ export interface CreatedIssueComment {
   /** CreatedAt is the creation time in UTC. */
   "createdAt"?: string | null | undefined;
 }
+/** AddProjectItemInput names a GitHub Project and the issue or pull request to add to it. Set exactly one of
+   * ContentURL and ContentNodeID. */
+export interface AddProjectItemInput {
+  /** Owner is the login of the user or organization that owns the project, as in
+   * https://github.com/orgs/OWNER/projects/NUMBER or https://github.com/users/OWNER/projects/NUMBER.
+   * Surrounding whitespace is ignored. */
+  "owner": string;
+  /** ProjectNumber is the positive project number shown in the project's URL. */
+  "projectNumber": number;
+  /** ContentURL is the GitHub web URL of the issue or pull request, such as
+   * https://github.com/octocat/hello-world/issues/42. */
+  "contentUrl"?: string | undefined;
+  /** ContentNodeID is GitHub's global node ID of the issue or pull request, such as CreatedIssue.NodeID. */
+  "contentNodeId"?: string | undefined;
+}
+/** AddedProjectItem identifies the project item that holds the content. Every other branch leaves it empty. */
+export interface AddedProjectItem {
+  /** ProjectID is GitHub's node ID of the project. */
+  "projectId"?: string | undefined;
+  /** ItemID is GitHub's node ID of the project item, which setProjectItemField takes. */
+  "itemId"?: string | undefined;
+  /** ContentNodeID is GitHub's node ID of the issue or pull request on the item. */
+  "contentNodeId"?: string | undefined;
+}
+/** SetProjectItemFieldInput names one project item field and its new value. Set exactly one of Text, Number,
+   * Date, SingleSelectOptionName, and Clear. */
+export interface SetProjectItemFieldInput {
+  /** Owner is the login of the user or organization that owns the project. Surrounding whitespace is
+   * ignored. */
+  "owner": string;
+  /** ProjectNumber is the positive project number shown in the project's URL. */
+  "projectNumber": number;
+  /** ItemID is GitHub's node ID of the project item, such as AddedProjectItem.ItemID or ProjectItem.ItemID. */
+  "itemId": string;
+  /** FieldName is the field's name as the project shows it, such as Status, matched exactly after
+   * surrounding whitespace is trimmed. */
+  "fieldName": string;
+  /** Text sets a text field to at most 1024 characters; an empty text removes the value. */
+  "text"?: string | undefined;
+  /** Number sets a number field to a finite number. */
+  "number"?: number | undefined;
+  /** Date sets a date field to a YYYY-MM-DD day. */
+  "date"?: string | undefined;
+  /** SingleSelectOptionName sets a single select field to the option with this name, matched exactly after
+   * surrounding whitespace is trimmed. */
+  "singleSelectOptionName"?: string | undefined;
+  /** Clear removes the value of a text, number, date, single select, or iteration field. */
+  "clear"?: boolean | undefined;
+}
+/** UpdatedProjectItemField describes the field after the update. On every other branch only ItemID and
+   * FieldName are set, echoing the request. */
+export interface UpdatedProjectItemField {
+  /** ItemID echoes the requested project item node ID. */
+  "itemId": string;
+  /** FieldName echoes the requested field name, trimmed. */
+  "fieldName": string;
+  /** ProjectID is GitHub's node ID of the project. */
+  "projectId"?: string | undefined;
+  /** FieldID is GitHub's node ID of the field. */
+  "fieldId"?: string | undefined;
+  /** FieldKind is the field's kind: text, number, date, singleSelect, or iteration. */
+  "fieldKind"?: string | undefined;
+  /** SingleSelectOptionID is GitHub's ID of the option set on a single select field. */
+  "singleSelectOptionId"?: string | undefined;
+  /** Cleared reports that the field's value was removed. */
+  "cleared": boolean;
+}
+/** ListProjectItemsInput selects one page of a GitHub Project's items in project order. */
+export interface ListProjectItemsInput {
+  /** Owner is the login of the user or organization that owns the project. Surrounding whitespace is
+   * ignored. */
+  "owner": string;
+  /** ProjectNumber is the positive project number shown in the project's URL. */
+  "projectNumber": number;
+  /** PageSize is 1 through 100. Zero selects 30. */
+  "pageSize"?: number | undefined;
+  /** Cursor is the NextCursor of the previous page. Empty reads the first page. */
+  "cursor"?: string | undefined;
+}
+/** ProjectItemFieldValue is one field's value on a project item. Kind selects the fields that are set. */
+export interface ProjectItemFieldValue {
+  /** FieldID is GitHub's node ID of the field. */
+  "fieldId": string;
+  /** FieldName is the field's name. */
+  "fieldName": string;
+  /** Kind is text, number, date, singleSelect, or iteration. */
+  "kind": string;
+  /** Text is a text value, bounded to 4096 bytes. The Title field reads as text. */
+  "text"?: string | undefined;
+  /** Number is a number value. */
+  "number"?: number | undefined;
+  /** Date is a date value as YYYY-MM-DD. */
+  "date"?: string | undefined;
+  /** SingleSelectOptionName is the selected option's name. */
+  "singleSelectOptionName"?: string | undefined;
+  /** SingleSelectOptionID is the selected option's ID. */
+  "singleSelectOptionId"?: string | undefined;
+  /** IterationTitle is the selected iteration's title. */
+  "iterationTitle"?: string | undefined;
+  /** IterationID is the selected iteration's ID. */
+  "iterationId"?: string | undefined;
+  /** IterationStartDate is the selected iteration's first day as YYYY-MM-DD. */
+  "iterationStartDate"?: string | undefined;
+}
+/** ProjectItem is one project item with its content and field values. */
+export interface ProjectItem {
+  /** ItemID is GitHub's node ID of the project item. */
+  "itemId": string;
+  /** ContentType is issue, pullRequest, draftIssue, or redacted for content the connection cannot read. */
+  "contentType": string;
+  /** IsArchived reports an archived item. */
+  "isArchived": boolean;
+  /** UpdatedAt is the item's last update time in UTC, including field value changes. */
+  "updatedAt": string;
+  /** ContentNodeID is GitHub's node ID of the issue, pull request, or draft issue. */
+  "contentNodeId"?: string | undefined;
+  /** Number is the issue or pull request number within its repository. */
+  "number"?: number | undefined;
+  /** URL is the issue or pull request web URL. */
+  "url"?: string | undefined;
+  /** Title is the content's title, bounded to 1024 bytes. */
+  "title"?: string | undefined;
+  /** State is open or closed for an issue, and open, closed, or merged for a pull request. */
+  "state"?: string | undefined;
+  /** Repository is the owner/name of the issue's or pull request's repository. */
+  "repository"?: string | undefined;
+  /** FieldValues holds the item's text, number, date, single select, and iteration values, one per field that
+   * has a value. Other field kinds, such as labels and assignees, are left out. */
+  "fieldValues": Array<ProjectItemFieldValue> | null;
+  /** FieldValuesTruncated reports that the item has more than 50 field values and FieldValues omits some. */
+  "fieldValuesTruncated": boolean;
+}
+/** ProjectItemPage is one page of project items. NextCursor is empty when no page follows. */
+export interface ProjectItemPage {
+  /** ProjectID is GitHub's node ID of the project. */
+  "projectId": string;
+  /** Items holds this page's items in project order, archived items included. */
+  "items": Array<ProjectItem> | null;
+  /** NextCursor reads the page that follows, or is empty when this is the last page. */
+  "nextCursor": string;
+}
 
 /** Runtime validator for GetAuthenticatedProfileInput. */
 export const GetAuthenticatedProfileInputSchema = z.strictObject({
@@ -935,3 +1076,88 @@ export const CreatedIssueCommentSchema = z.strictObject({
   "url": z.string().optional(),
   "createdAt": GoTimeJSONSchema.nullable().optional(),
 }) satisfies z.ZodType<CreatedIssueComment>;
+
+/** Runtime validator for AddProjectItemInput. */
+export const AddProjectItemInputSchema = z.strictObject({
+  "owner": z.string(),
+  "projectNumber": z.number().int(),
+  "contentUrl": z.string().optional(),
+  "contentNodeId": z.string().optional(),
+}) satisfies z.ZodType<AddProjectItemInput>;
+
+/** Runtime validator for AddedProjectItem. */
+export const AddedProjectItemSchema = z.strictObject({
+  "projectId": z.string().optional(),
+  "itemId": z.string().optional(),
+  "contentNodeId": z.string().optional(),
+}) satisfies z.ZodType<AddedProjectItem>;
+
+/** Runtime validator for SetProjectItemFieldInput. */
+export const SetProjectItemFieldInputSchema = z.strictObject({
+  "owner": z.string(),
+  "projectNumber": z.number().int(),
+  "itemId": z.string(),
+  "fieldName": z.string(),
+  "text": z.string().optional(),
+  "number": z.number().optional(),
+  "date": z.string().optional(),
+  "singleSelectOptionName": z.string().optional(),
+  "clear": z.boolean().optional(),
+}) satisfies z.ZodType<SetProjectItemFieldInput>;
+
+/** Runtime validator for UpdatedProjectItemField. */
+export const UpdatedProjectItemFieldSchema = z.strictObject({
+  "itemId": z.string(),
+  "fieldName": z.string(),
+  "projectId": z.string().optional(),
+  "fieldId": z.string().optional(),
+  "fieldKind": z.string().optional(),
+  "singleSelectOptionId": z.string().optional(),
+  "cleared": z.boolean(),
+}) satisfies z.ZodType<UpdatedProjectItemField>;
+
+/** Runtime validator for ListProjectItemsInput. */
+export const ListProjectItemsInputSchema = z.strictObject({
+  "owner": z.string(),
+  "projectNumber": z.number().int(),
+  "pageSize": z.number().int().optional(),
+  "cursor": z.string().optional(),
+}) satisfies z.ZodType<ListProjectItemsInput>;
+
+/** Runtime validator for ProjectItemFieldValue. */
+export const ProjectItemFieldValueSchema = z.strictObject({
+  "fieldId": z.string(),
+  "fieldName": z.string(),
+  "kind": z.string(),
+  "text": z.string().optional(),
+  "number": z.number().optional(),
+  "date": z.string().optional(),
+  "singleSelectOptionName": z.string().optional(),
+  "singleSelectOptionId": z.string().optional(),
+  "iterationTitle": z.string().optional(),
+  "iterationId": z.string().optional(),
+  "iterationStartDate": z.string().optional(),
+}) satisfies z.ZodType<ProjectItemFieldValue>;
+
+/** Runtime validator for ProjectItem. */
+export const ProjectItemSchema = z.strictObject({
+  "itemId": z.string(),
+  "contentType": z.string(),
+  "isArchived": z.boolean(),
+  "updatedAt": GoTimeJSONSchema,
+  "contentNodeId": z.string().optional(),
+  "number": z.number().int().optional(),
+  "url": z.string().optional(),
+  "title": z.string().optional(),
+  "state": z.string().optional(),
+  "repository": z.string().optional(),
+  "fieldValues": z.array(ProjectItemFieldValueSchema).nullable(),
+  "fieldValuesTruncated": z.boolean(),
+}) satisfies z.ZodType<ProjectItem>;
+
+/** Runtime validator for ProjectItemPage. */
+export const ProjectItemPageSchema = z.strictObject({
+  "projectId": z.string(),
+  "items": z.array(ProjectItemSchema).nullable(),
+  "nextCursor": z.string(),
+}) satisfies z.ZodType<ProjectItemPage>;
