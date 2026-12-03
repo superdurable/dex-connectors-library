@@ -140,7 +140,7 @@ export interface CancelPaymentStepConfig<StepInput, OperationInput = CancelPayme
   connection: Connection<{ cancelPayment(): Mutation<OperationInput, OperationOutput> }>;
   /** Name matching the bound connection. */
   connectionName: string;
-  /** Square canceled the payment. */
+  /** The payment is CANCELED, whether this call or an earlier change voided it. */
   canceled: StepTarget<MutationResult<OperationOutput>>;
   /** The payment was not found. */
   notFound?: StepTarget<MutationResult<OperationOutput>>;
@@ -174,7 +174,7 @@ export interface CompletePaymentStepConfig<StepInput, OperationInput = CompleteP
   connection: Connection<{ completePayment(): Mutation<OperationInput, OperationOutput> }>;
   /** Name matching the bound connection. */
   connectionName: string;
-  /** Square completed the payment. */
+  /** The payment is COMPLETED, whether this call or an earlier change captured it. */
   completed: StepTarget<MutationResult<OperationOutput>>;
   /** The payment was not found. */
   notFound?: StepTarget<MutationResult<OperationOutput>>;

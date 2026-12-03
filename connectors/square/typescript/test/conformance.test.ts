@@ -4,7 +4,7 @@
 import { it } from 'vitest';
 import { RetryError, SecretString, runMutation, type Call, type Mutation } from '@superdurable/connectors-sdk';
 import { ProviderTransportError, type ProviderRequest } from '@superdurable/connectors-sdk/providerhttp';
-import { answerRecordedRequest, ExchangeRecorder, invokeProductionMutation, loadScenarios, replay, scenarioCall, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
+import { answerRecordedRequest, ExchangeRecorder, invokeProductionMutation, loadScenarios, replay, scenarioCall, type HeartbeatContext, type Scenario } from '../../../../conformance/runners/typescript/connector_scenarios.js';
 import { Client } from '../src/client.js';
 import * as models from '../src/generated/models.js';
 
@@ -25,14 +25,13 @@ function productionMutation<Input, Output>(operation: Mutation<Input, Output>, c
     recording => runMutation(recording as Mutation<Input, Output>, call, input), error => error instanceof RetryError);
 }
 
-async function invokeSquare(scenario: Scenario, recorder: ExchangeRecorder) {
+async function invokeSquare(scenario: Scenario, recorder: ExchangeRecorder, context: HeartbeatContext) {
   const send = (request: ProviderRequest) => answerRecordedRequest(recorder, request, before => new ProviderTransportError(before));
   const client = new Client({ baseUrl: 'http://127.0.0.1:12345' }, {
     resolve: async () => ({ accessToken: new SecretString(missingCredentialCases.has(scenario.name) ? '' : 'test-token') }),
   }, { send });
-  const call = scenarioCall(scenario, connection, 'square', {
-    flowId: 'square-conformance', cancellationSignal: new AbortController().signal,
-  }, { reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false }) as Call;
+  const call = scenarioCall(scenario, connection, 'square', context,
+    { reportProgress() {}, writeText() {}, hasProgressStream: () => false, hasTextStream: () => false }) as Call;
   if (scenario.operation === 'listPayments') return client.listPayments().invoke(call, models.ListPaymentsInputSchema.parse(scenario.input));
   if (scenario.operation === 'getPayment') return client.getPayment().invoke(call, models.GetPaymentInputSchema.parse(scenario.input));
   if (scenario.operation === 'listRefunds') return client.listRefunds().invoke(call, models.ListRefundsInputSchema.parse(scenario.input));

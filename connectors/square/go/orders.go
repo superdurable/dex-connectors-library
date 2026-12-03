@@ -193,7 +193,7 @@ func (operation UpdateOrderOperation) Invoke(call sdkgo.Call, input UpdateOrderI
 		body:          map[string]any{"idempotency_key": call.IdempotencyKey, "order": order},
 		successBranch: UpdateOrderBranchUpdated, rejectedBranch: UpdateOrderBranchProviderRejected,
 		invalidBranch: UpdateOrderBranchInvalidResponse, defectBranch: UpdateOrderBranchDefect,
-		orderID: input.OrderID, referenceID: input.ReferenceID, notFoundBranch: UpdateOrderBranchNotFound,
+		orderID: input.OrderID, referenceID: input.ReferenceID, requestedVersion: input.Version, notFoundBranch: UpdateOrderBranchNotFound,
 	})
 }
 
@@ -251,6 +251,8 @@ type orderWriteRequest struct {
 	defectBranch   sdkgo.BranchID
 	orderID        string
 	referenceID    string
+	// requestedVersion is the order version an update starts from; a confirmation must be newer.
+	requestedVersion int64
 }
 
 func orderMutationDefect(operation string, branch sdkgo.BranchID) sdkgo.MutationAttempt[Order] {
@@ -300,7 +302,11 @@ func executeOrderMutation(client *Client, call sdkgo.Call, write orderWriteReque
 	if err != nil {
 		return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureAvailability, "provider order response was interrupted"), 0)
 	}
-	order, err := decodeOrder(responseBody)
+	decode := decodeOrder
+	if write.orderID != "" {
+		decode = decodeConfirmationOrder
+	}
+	order, err := decode(responseBody)
 	if err != nil {
 		return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureProtocol, "provider response did not confirm the requested order"), 0)
 	}
@@ -310,8 +316,7 @@ func executeOrderMutation(client *Client, call sdkgo.Call, write orderWriteReque
 	return sdkgo.NewMutationBranch(write.successBranch, order, nil, sdkgo.Receipt{})
 }
 
-// confirmOrderWrite reads the order because Square replays the stored response
-// for a reused idempotency key, so resending cannot correct it.
+// confirmOrderWrite reads the order when a 200 may not reflect this update.
 func confirmOrderWrite(client *Client, call sdkgo.Call, write orderWriteRequest) sdkgo.MutationAttempt[Order] {
 	if confirmed, order := readOrderWriteConfirmation(client, call, write); confirmed {
 		return sdkgo.NewMutationBranch(write.successBranch, order, nil, sdkgo.Receipt{})
@@ -341,13 +346,29 @@ func readOrderWriteConfirmation(client *Client, call sdkgo.Call, write orderWrit
 	if err != nil {
 		return false, Order{}
 	}
-	order, err := decodeOrder(body)
+	order, err := decodeConfirmationOrder(body)
 	if err != nil || !write.confirmsOrder(order) {
 		return false, Order{}
 	}
 	return true, order
 }
 
+// confirmsOrder requires the requested reference at a version committed after the requested one.
 func (write orderWriteRequest) confirmsOrder(order Order) bool {
-	return order.ID == write.orderID && order.ReferenceID == write.referenceID
+	return order.ID == write.orderID && order.ReferenceID == write.referenceID && order.Version > write.requestedVersion
+}
+
+// decodeConfirmationOrder accepts only an error-free envelope with an identified order.
+func decodeConfirmationOrder(body []byte) (Order, error) {
+	var envelope struct {
+		Errors json.RawMessage `json:"errors"`
+		Order  Order           `json:"order"`
+	}
+	if err := json.Unmarshal(body, &envelope); err != nil {
+		return Order{}, err
+	}
+	if hasSquareResponseErrors(envelope.Errors) || envelope.Order.ID == "" {
+		return Order{}, errors.New("order confirmation is not usable")
+	}
+	return envelope.Order, nil
 }

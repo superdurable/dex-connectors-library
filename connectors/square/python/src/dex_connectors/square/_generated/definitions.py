@@ -136,7 +136,7 @@ UPDATE_PAYMENT_DEFINITION = MutationDefinition(
 CANCEL_PAYMENT_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, CANCEL_PAYMENT_OPERATION_ID),
     (
-        BranchDefinition(CANCELED, "Square canceled the payment.", False),
+        BranchDefinition(CANCELED, "The payment is CANCELED, whether this call or an earlier change voided it.", False),
         BranchDefinition(NOT_FOUND, "The payment was not found.", True),
         BranchDefinition(PROVIDER_REJECTED, "Square conclusively rejected the cancellation.", True),
         BranchDefinition(INVALID_RESPONSE, "Square returned malformed or oversized JSON.", True),
@@ -153,7 +153,7 @@ CANCEL_PAYMENT_DEFINITION = MutationDefinition(
 COMPLETE_PAYMENT_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, COMPLETE_PAYMENT_OPERATION_ID),
     (
-        BranchDefinition(COMPLETED, "Square completed the payment.", False),
+        BranchDefinition(COMPLETED, "The payment is COMPLETED, whether this call or an earlier change captured it.", False),
         BranchDefinition(NOT_FOUND, "The payment was not found.", True),
         BranchDefinition(PROVIDER_REJECTED, "Square conclusively rejected the capture.", True),
         BranchDefinition(INVALID_RESPONSE, "Square returned malformed or oversized JSON.", True),

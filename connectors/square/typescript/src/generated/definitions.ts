@@ -147,7 +147,7 @@ export const CancelPaymentBranch = {
   InvalidResponse: "invalidResponse",
   Defect: "defect",
 } as const;
-/** Square canceled the payment. */
+/** The payment is CANCELED, whether this call or an earlier change voided it. */
 export const CancelPaymentBranchCanceled = CancelPaymentBranch.Canceled;
 /** The payment was not found. */
 export const CancelPaymentBranchNotFound = CancelPaymentBranch.NotFound;
@@ -161,7 +161,7 @@ export const CancelPaymentBranchDefect = CancelPaymentBranch.Defect;
 export const CancelPaymentDefinition: MutationDefinition = {
   operation: { connectorId: ConnectorID, operationId: "cancelPayment" },
   branches: [
-    { id: "canceled", description: "Square canceled the payment." },
+    { id: "canceled", description: "The payment is CANCELED, whether this call or an earlier change voided it." },
     { id: "notFound", description: "The payment was not found.", optional: true },
     { id: "providerRejected", description: "Square conclusively rejected the cancellation.", optional: true },
     { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },
@@ -181,7 +181,7 @@ export const CompletePaymentBranch = {
   InvalidResponse: "invalidResponse",
   Defect: "defect",
 } as const;
-/** Square completed the payment. */
+/** The payment is COMPLETED, whether this call or an earlier change captured it. */
 export const CompletePaymentBranchCompleted = CompletePaymentBranch.Completed;
 /** The payment was not found. */
 export const CompletePaymentBranchNotFound = CompletePaymentBranch.NotFound;
@@ -195,7 +195,7 @@ export const CompletePaymentBranchDefect = CompletePaymentBranch.Defect;
 export const CompletePaymentDefinition: MutationDefinition = {
   operation: { connectorId: ConnectorID, operationId: "completePayment" },
   branches: [
-    { id: "completed", description: "Square completed the payment." },
+    { id: "completed", description: "The payment is COMPLETED, whether this call or an earlier change captured it." },
     { id: "notFound", description: "The payment was not found.", optional: true },
     { id: "providerRejected", description: "Square conclusively rejected the capture.", optional: true },
     { id: "invalidResponse", description: "Square returned malformed or oversized JSON.", optional: true },

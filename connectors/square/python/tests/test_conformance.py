@@ -39,6 +39,7 @@ ADAPTER = conformance.PythonOperationAdapter(
         ),
         http_client,
     ),
+    with_context=True,
     decode_input_with_dex=True,
 )
 

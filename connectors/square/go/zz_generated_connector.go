@@ -633,7 +633,7 @@ const CancelPaymentBranchDefect sdkgo.BranchID = sdkgo.DefectBranchID
 var CancelPaymentDefinition = sdkgo.MutationDefinition{
 	Operation: sdkgo.OperationRef{ConnectorID: ConnectorID, OperationID: "cancelPayment"},
 	Branches: []sdkgo.BranchDefinition{
-		{ID: CancelPaymentBranchCanceled, Description: "Square canceled the payment."},
+		{ID: CancelPaymentBranchCanceled, Description: "The payment is CANCELED, whether this call or an earlier change voided it."},
 		{ID: CancelPaymentBranchNotFound, Description: "The payment was not found.", Optional: true},
 		{ID: CancelPaymentBranchProviderRejected, Description: "Square conclusively rejected the cancellation.", Optional: true},
 		{ID: CancelPaymentBranchInvalidResponse, Description: "Square returned malformed or oversized JSON.", Optional: true},
@@ -710,7 +710,7 @@ const CompletePaymentBranchDefect sdkgo.BranchID = sdkgo.DefectBranchID
 var CompletePaymentDefinition = sdkgo.MutationDefinition{
 	Operation: sdkgo.OperationRef{ConnectorID: ConnectorID, OperationID: "completePayment"},
 	Branches: []sdkgo.BranchDefinition{
-		{ID: CompletePaymentBranchCompleted, Description: "Square completed the payment."},
+		{ID: CompletePaymentBranchCompleted, Description: "The payment is COMPLETED, whether this call or an earlier change captured it."},
 		{ID: CompletePaymentBranchNotFound, Description: "The payment was not found.", Optional: true},
 		{ID: CompletePaymentBranchProviderRejected, Description: "Square conclusively rejected the capture.", Optional: true},
 		{ID: CompletePaymentBranchInvalidResponse, Description: "Square returned malformed or oversized JSON.", Optional: true},

@@ -10,7 +10,7 @@ import re
 from collections.abc import Awaitable, Callable
 from datetime import date
 from hashlib import sha256
-from typing import Generic, Literal, TypeVar
+from typing import Any, Generic, TypeVar
 
 from dex_connectors.sdk import (
     Call,
@@ -28,6 +28,7 @@ from .client import (
     _REFUSAL_STATUSES,
     Client,
     _decode_payment_envelope,
+    _object,
     _reject_json_constant,
     is_valid_path_segment,
 )
@@ -35,7 +36,6 @@ from .queries import _customer, _identified, _inventory_counts, _order, _path, _
 
 _Input = TypeVar("_Input")
 _Output = TypeVar("_Output")
-_ReadBackOutcome = Literal["confirmed", "contradicted", "unavailable"]
 
 
 class _UnconfirmedWriteResponse(ValueError):
@@ -78,11 +78,17 @@ class _SquareMutation(Generic[_Input, _Output]):
         honor_server_delay: bool = True,
         response_errors_are_protocol: bool = False,
         confirm: Callable[[], Awaitable[_Output | None]] | None = None,
-        read_back_refusal: Callable[[], Awaitable[tuple[_ReadBackOutcome, _Output | None]]] | None = None,
+        refuse: Callable[[str, FailureKind, bool], Awaitable[MutationAttempt[_Output]]] | None = None,
+        has_possible_earlier_send: bool = False,
         confirm_unmatched: Callable[[], Awaitable[_Output | None]] | None = None,
     ) -> MutationAttempt[_Output]:
         response = await self._client._write_exchange(call, method, path, payload)
         if response.error == "credential":
+            if has_possible_earlier_send:
+                return self._retry(
+                    FailureKind.AUTHENTICATION,
+                    "credentials are unavailable after an earlier attempt may have applied the write",
+                )
             return self._terminal("defect", FailureKind.AUTHENTICATION, "Square credentials are unavailable")
         if response.error == "construction":
             return self._invalid("Square request could not be encoded")
@@ -97,21 +103,16 @@ class _SquareMutation(Generic[_Input, _Output]):
             if response.error or not _is_definite_refusal(status, response.body):
                 return self._retry(FailureKind.AVAILABILITY, "Square write outcome is unknown")
             if status == 404 and self._has_not_found:
+                if refuse is not None:
+                    return await refuse("notFound", FailureKind.NOT_FOUND, False)
                 return self._terminal("notFound", FailureKind.NOT_FOUND, "Square resource was not found")
-            if read_back_refusal is not None and status not in (401, 403):
-                # Square refuses a repeated transition that an earlier attempt already applied.
-                outcome, confirmed = await read_back_refusal()
-                if outcome == "confirmed" and confirmed is not None:
-                    return MutationAttempt.branch_result(self._success, confirmed, Receipt())
-                if outcome == "unavailable":
-                    return self._retry(
-                        FailureKind.AVAILABILITY, "Square refusal could not be checked against the resource"
-                    )
             kind = FailureKind.PROVIDER_REJECTION
             if auth_failures and status == 401:
                 kind = FailureKind.AUTHENTICATION
             elif auth_failures and status == 403:
                 kind = FailureKind.AUTHORIZATION
+            if refuse is not None:
+                return await refuse("providerRejected", kind, kind == FailureKind.PROVIDER_REJECTION)
             return self._terminal("providerRejected", kind, "Square rejected the write")
         if response.error and response_errors_are_protocol:
             return self._retry(FailureKind.PROTOCOL, "Square response could not confirm the write")
@@ -164,43 +165,107 @@ class _PaymentMutation(_SquareMutation[_Input, models.Payment]):
         *,
         payload: dict[str, object] | None = None,
         payment_id: str = "",
-        confirmation_status: str = "",
     ) -> MutationAttempt[models.Payment]:
-        def matches(payment: models.Payment) -> bool:
-            return (not payment_id or payment.id == payment_id) and (
-                not confirmation_status or payment.status == confirmation_status
-            )
-
         def decode(body: bytes, _status: int) -> models.Payment:
             payment = _decode_payment_envelope(json.loads(body, parse_constant=_reject_json_constant))
-            if not matches(payment):
-                raise ValueError("Square returned a different payment or payment status")
+            if payment_id and payment.id != payment_id:
+                raise ValueError("Square returned a different payment")
             return payment
 
-        async def read_back() -> tuple[_ReadBackOutcome, models.Payment | None]:
-            outcome = await self._client.get_payment().invoke(call, models.GetPaymentInput(payment_id))
-            payment = outcome.value
-            if outcome.branch != "found" or payment is None or payment.id != payment_id:
-                return "unavailable", None
-            if not matches(payment):
-                return "contradicted", None
-            return "confirmed", payment
-
-        async def confirm() -> models.Payment | None:
-            outcome, payment = await read_back()
-            return payment if outcome == "confirmed" else None
-
         return await self._send(
-            call,
-            method,
+            call, method, path, decode, payload=payload, auth_failures=True, honor_server_delay=False
+        )
+
+
+class _PaymentTransition:
+    """One capture or void that confirms its target status by reading the payment."""
+
+    def __init__(
+        self, mutation: _PaymentMutation[Any], call: Call, payment_id: str, target_status: str
+    ) -> None:
+        self._mutation = mutation
+        self._call = call
+        self._payment_id = payment_id
+        self._target_status = target_status
+
+    async def send(self, path: str, payload: dict[str, object] | None) -> MutationAttempt[models.Payment]:
+        """Send the transition; refusals after a possible earlier send never select a branch."""
+        return await self._mutation._send(
+            self._call,
+            "POST",
             path,
-            decode,
+            self._decode_response,
             payload=payload,
             auth_failures=True,
             honor_server_delay=False,
-            confirm=confirm if confirmation_status else None,
-            read_back_refusal=read_back if confirmation_status else None,
+            confirm=self.read_confirmed_payment,
+            refuse=self.refuse,
+            has_possible_earlier_send=self.has_possible_earlier_send(),
         )
+
+    def has_possible_earlier_send(self) -> bool:
+        """Return whether an earlier attempt may have sent it; async durability rules out the Fence."""
+        context = self._call.context
+        return context is not None and context.attempt > 1
+
+    async def refuse(
+        self, branch: str, kind: FailureKind, is_target_state_checkable: bool
+    ) -> MutationAttempt[models.Payment]:
+        """Select a definite refusal only when it cannot hide an earlier capture or void."""
+        if self.has_possible_earlier_send():
+            return await self._mutation._unavailable(self.read_confirmed_payment)
+        if is_target_state_checkable:
+            payment = await self.read_confirmed_payment()
+            if payment is not None:
+                return MutationAttempt.branch_result(self._mutation._success, payment, Receipt())
+        return self._mutation._terminal(branch, kind, "Square rejected the write")
+
+    async def read_confirmed_payment(self) -> models.Payment | None:
+        """Return the payment when Square reports it in the target status."""
+        response = await self._mutation._client._write_exchange(
+            self._call, "GET", "/payments/" + _path(self._payment_id), None
+        )
+        if response.error or response.status != 200:
+            return None
+        try:
+            payment = _confirmation_payment(response.body)
+        except (ValueError, TypeError, OverflowError):
+            return None
+        return payment if self._confirms(payment) else None
+
+    def _decode_response(self, body: bytes, _status: int) -> models.Payment:
+        payment = _confirmation_payment(body)
+        if not self._confirms(payment):
+            raise ValueError("Square returned a different payment or payment status")
+        return payment
+
+    def _confirms(self, payment: models.Payment) -> bool:
+        return payment.id == self._payment_id and payment.status == self._target_status
+
+
+_SQUARE_PAYMENT_STATUSES = frozenset({"APPROVED", "PENDING", "COMPLETED", "CANCELED", "FAILED"})
+
+
+def _has_response_errors(envelope: dict[str, Any]) -> bool:
+    errors = envelope.get("errors")
+    return errors is not None and errors != []
+
+
+def _confirmation_payment(body: bytes) -> models.Payment:
+    envelope = _object(json.loads(body, parse_constant=_reject_json_constant))
+    if _has_response_errors(envelope):
+        raise ValueError("Square reported errors beside the payment")
+    payment = _decode_payment_envelope(envelope)
+    if payment.status not in _SQUARE_PAYMENT_STATUSES:
+        raise ValueError("Square returned an undocumented payment status")
+    return payment
+
+
+def _confirmation_order(body: bytes) -> models.Order:
+    envelope = _object(json.loads(body, parse_constant=_reject_json_constant))
+    if _has_response_errors(envelope):
+        raise ValueError("Square reported errors beside the order")
+    return _typed_resource(envelope, "order", _order)
 
 
 def _is_definite_refusal(status: int, body: bytes) -> bool:
@@ -293,13 +358,8 @@ class CancelPaymentOperation(_PaymentMutation[models.CancelPaymentInput]):
         """Void one payment and confirm a lost response by reading its status."""
         if not is_valid_path_segment(input.payment_id):
             return self._invalid("a Square payment ID is required")
-        return await self._send_payment(
-            call,
-            "POST",
-            "/payments/" + _path(input.payment_id) + "/cancel",
-            payment_id=input.payment_id,
-            confirmation_status="CANCELED",
-        )
+        transition = _PaymentTransition(self, call, input.payment_id, "CANCELED")
+        return await transition.send("/payments/" + _path(input.payment_id) + "/cancel", None)
 
 
 class CompletePaymentOperation(_PaymentMutation[models.CompletePaymentInput]):
@@ -313,14 +373,8 @@ class CompletePaymentOperation(_PaymentMutation[models.CompletePaymentInput]):
         """Capture one payment and confirm a lost response by reading its status."""
         if not is_valid_path_segment(input.payment_id):
             return self._invalid("a Square payment ID is required")
-        return await self._send_payment(
-            call,
-            "POST",
-            "/payments/" + _path(input.payment_id) + "/complete",
-            payload={},
-            payment_id=input.payment_id,
-            confirmation_status="COMPLETED",
-        )
+        transition = _PaymentTransition(self, call, input.payment_id, "COMPLETED")
+        return await transition.send("/payments/" + _path(input.payment_id) + "/complete", {})
 
 
 class RefundPaymentOperation(_SquareMutation[models.RefundPaymentInput, models.Refund]):
@@ -565,22 +619,7 @@ class UpdateOrderOperation(_SquareMutation[models.UpdateOrderInput, models.Order
             or not input.reference_id
         ):
             return self._invalid("an order ID, positive version, and reference are required")
-
-        def confirms(order: models.Order) -> bool:
-            return order.id == input.order_id and order.reference_id == input.reference_id
-
-        def decode(body: bytes, status: int) -> models.Order:
-            order = _order_document(body, status)
-            if not confirms(order):
-                raise _UnconfirmedWriteResponse("Square did not confirm the requested order reference")
-            return order
-
-        async def confirm_unmatched() -> models.Order | None:
-            # Square replays a reused idempotency key's stored response, so read the order instead.
-            outcome = await self._client.get_order().invoke(call, models.GetOrderInput(input.order_id))
-            order = outcome.value
-            return order if outcome.branch == "found" and order is not None and confirms(order) else None
-
+        confirmation = _OrderUpdateConfirmation(self._client, call, input)
         payload: dict[str, object] = {
             "order": {"version": input.version, "reference_id": input.reference_id},
             "idempotency_key": call.idempotency_key,
@@ -589,9 +628,45 @@ class UpdateOrderOperation(_SquareMutation[models.UpdateOrderInput, models.Order
             call,
             "PUT",
             "/orders/" + _path(input.order_id),
-            decode,
+            confirmation.decode_response,
             payload=payload,
-            confirm_unmatched=confirm_unmatched,
+            confirm_unmatched=confirmation.read_confirmed_order,
+        )
+
+
+class _OrderUpdateConfirmation:
+    """Confirms an order update by its reference at a version newer than the requested one."""
+
+    def __init__(self, client: Client, call: Call, input: models.UpdateOrderInput) -> None:
+        self._client = client
+        self._call = call
+        self._input = input
+
+    def decode_response(self, body: bytes, _status: int) -> models.Order:
+        """Decode the update response, flagging a 200 that may not reflect this update."""
+        order = _confirmation_order(body)
+        if not self._confirms(order):
+            raise _UnconfirmedWriteResponse("Square did not confirm the requested order reference")
+        return order
+
+    async def read_confirmed_order(self) -> models.Order | None:
+        """Read the order, since a 200 for a reused idempotency key may not reflect this update."""
+        response = await self._client._write_exchange(
+            self._call, "GET", "/orders/" + _path(self._input.order_id), None
+        )
+        if response.error or response.status != 200:
+            return None
+        try:
+            order = _confirmation_order(response.body)
+        except (ValueError, TypeError, OverflowError):
+            return None
+        return order if self._confirms(order) else None
+
+    def _confirms(self, order: models.Order) -> bool:
+        return (
+            order.id == self._input.order_id
+            and order.reference_id == self._input.reference_id
+            and order.version > self._input.version
         )
 
 
