@@ -467,6 +467,9 @@ impl<'attempt> Call<'attempt> {
     /// call it in a Step whose single-dispatch `Fence` owns the heartbeat. A later
     /// attempt then sees no checkpoint from [`Self::last_heartbeat_value`].
     ///
+    /// Success means only that the heartbeat was handed to the Worker's output queue,
+    /// not that Dex persisted the clear, so a retry can still see the earlier checkpoint.
+    ///
     /// # Errors
     ///
     /// Returns an error for a Call without a Step attempt or when the Worker cannot
