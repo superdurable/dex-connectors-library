@@ -248,6 +248,7 @@ name = "dex-connector-superdurable-llm"
 version = "0.1.0"
 dependencies = [
  "dex-connectors-sdk",
+ "form_urlencoded",
  "mime",
  "regex",
  "serde",
