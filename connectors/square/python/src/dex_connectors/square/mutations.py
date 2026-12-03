@@ -78,7 +78,7 @@ class _SquareMutation(Generic[_Input, _Output]):
         honor_server_delay: bool = True,
         response_errors_are_protocol: bool = False,
         confirm: Callable[[], Awaitable[_Output | None]] | None = None,
-        refuse: Callable[[str, FailureKind, bool], Awaitable[MutationAttempt[_Output]]] | None = None,
+        refuse: Callable[[str, FailureKind], Awaitable[MutationAttempt[_Output]]] | None = None,
         has_possible_earlier_send: bool = False,
         confirm_unmatched: Callable[[], Awaitable[_Output | None]] | None = None,
     ) -> MutationAttempt[_Output]:
@@ -104,7 +104,7 @@ class _SquareMutation(Generic[_Input, _Output]):
                 return self._retry(FailureKind.AVAILABILITY, "Square write outcome is unknown")
             if status == 404 and self._has_not_found:
                 if refuse is not None:
-                    return await refuse("notFound", FailureKind.NOT_FOUND, False)
+                    return await refuse("notFound", FailureKind.NOT_FOUND)
                 return self._terminal("notFound", FailureKind.NOT_FOUND, "Square resource was not found")
             kind = FailureKind.PROVIDER_REJECTION
             if auth_failures and status == 401:
@@ -112,7 +112,7 @@ class _SquareMutation(Generic[_Input, _Output]):
             elif auth_failures and status == 403:
                 kind = FailureKind.AUTHORIZATION
             if refuse is not None:
-                return await refuse("providerRejected", kind, kind == FailureKind.PROVIDER_REJECTION)
+                return await refuse("providerRejected", kind)
             return self._terminal("providerRejected", kind, "Square rejected the write")
         if response.error and response_errors_are_protocol:
             return self._retry(FailureKind.PROTOCOL, "Square response could not confirm the write")
@@ -200,24 +200,13 @@ class _PaymentTransition:
             honor_server_delay=False,
             confirm=self.read_confirmed_payment,
             refuse=self.refuse,
-            has_possible_earlier_send=self.has_possible_earlier_send(),
+            has_possible_earlier_send=_has_possible_earlier_send(self._call),
         )
 
-    def has_possible_earlier_send(self) -> bool:
-        """Return whether an earlier attempt may have sent it; async durability rules out the Fence."""
-        context = self._call.context
-        return context is not None and context.attempt > 1
-
-    async def refuse(
-        self, branch: str, kind: FailureKind, is_target_state_checkable: bool
-    ) -> MutationAttempt[models.Payment]:
+    async def refuse(self, branch: str, kind: FailureKind) -> MutationAttempt[models.Payment]:
         """Select a definite refusal only when it cannot hide an earlier capture or void."""
-        if self.has_possible_earlier_send():
+        if _has_possible_earlier_send(self._call):
             return await self._mutation._unavailable(self.read_confirmed_payment)
-        if is_target_state_checkable:
-            payment = await self.read_confirmed_payment()
-            if payment is not None:
-                return MutationAttempt.branch_result(self._mutation._success, payment, Receipt())
         return self._mutation._terminal(branch, kind, "Square rejected the write")
 
     async def read_confirmed_payment(self) -> models.Payment | None:
@@ -241,6 +230,12 @@ class _PaymentTransition:
 
     def _confirms(self, payment: models.Payment) -> bool:
         return payment.id == self._payment_id and payment.status == self._target_status
+
+
+def _has_possible_earlier_send(call: Call) -> bool:
+    """Return whether an earlier attempt may have sent the write; async durability rules out the Fence."""
+    context = call.context
+    return context is not None and context.attempt > 1
 
 
 _SQUARE_PAYMENT_STATUSES = frozenset({"APPROVED", "PENDING", "COMPLETED", "CANCELED", "FAILED"})
@@ -619,7 +614,7 @@ class UpdateOrderOperation(_SquareMutation[models.UpdateOrderInput, models.Order
             or not input.reference_id
         ):
             return self._invalid("an order ID, positive version, and reference are required")
-        confirmation = _OrderUpdateConfirmation(self._client, call, input)
+        confirmation = _OrderUpdateConfirmation(self, call, input)
         payload: dict[str, object] = {
             "order": {"version": input.version, "reference_id": input.reference_id},
             "idempotency_key": call.idempotency_key,
@@ -630,6 +625,8 @@ class UpdateOrderOperation(_SquareMutation[models.UpdateOrderInput, models.Order
             "/orders/" + _path(input.order_id),
             confirmation.decode_response,
             payload=payload,
+            refuse=confirmation.refuse,
+            has_possible_earlier_send=_has_possible_earlier_send(call),
             confirm_unmatched=confirmation.read_confirmed_order,
         )
 
@@ -637,10 +634,17 @@ class UpdateOrderOperation(_SquareMutation[models.UpdateOrderInput, models.Order
 class _OrderUpdateConfirmation:
     """Confirms an order update by its reference at a version newer than the requested one."""
 
-    def __init__(self, client: Client, call: Call, input: models.UpdateOrderInput) -> None:
-        self._client = client
+    def __init__(self, mutation: UpdateOrderOperation, call: Call, input: models.UpdateOrderInput) -> None:
+        self._mutation = mutation
+        self._client = mutation._client
         self._call = call
         self._input = input
+
+    async def refuse(self, branch: str, kind: FailureKind) -> MutationAttempt[models.Order]:
+        """Select a definite refusal only when it cannot hide an earlier order update."""
+        if _has_possible_earlier_send(self._call):
+            return await self._mutation._unavailable(self.read_confirmed_order)
+        return self._mutation._terminal(branch, kind, "Square rejected the write")
 
     def decode_response(self, body: bytes, _status: int) -> models.Order:
         """Decode the update response, flagging a 200 that may not reflect this update."""

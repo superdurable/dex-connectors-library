@@ -2,18 +2,23 @@
 # SPDX-License-Identifier: MIT
 """Provider parity scenarios for the Square payment Queries."""
 
+from collections.abc import Awaitable, Callable
+from typing import Any, cast
 from uuid import uuid4
 
 import httpx
 import pytest
+from dex import AsyncContext
 from dex_connectors.sdk import (
     Call,
     CallID,
     ConnectionRef,
     FailureKind,
+    MutationResult,
     RetryError,
     SecretString,
     StaticCredentialProvider,
+    run_mutation,
     run_query,
 )
 
@@ -27,12 +32,15 @@ from dex_connectors.square import (
     NOT_FOUND,
     PROVIDER_REJECTED,
     SQUARE_VERSION,
+    CancelPaymentInput,
     Client,
+    CompletePaymentInput,
     Config,
     Credentials,
     GetPaymentInput,
     ListPaymentsInput,
     Money,
+    UpdateOrderInput,
 )
 
 CONNECTION = ConnectionRef("square", "square")
@@ -155,4 +163,51 @@ async def test_blank_token_is_defect_without_request() -> None:
     )
     assert result.branch == DEFECT
     assert result.failure is not None and result.failure.kind == FailureKind.AUTHENTICATION
+    assert requests == []
+
+
+GUARDED_WRITES: dict[str, Callable[[Client, Call], Awaitable[MutationResult[Any]]]] = {
+    "completePayment": lambda client, call: run_mutation(
+        client.complete_payment(), call, CompletePaymentInput("pay_101")
+    ),
+    "cancelPayment": lambda client, call: run_mutation(
+        client.cancel_payment(), call, CancelPaymentInput("pay_101")
+    ),
+    "updateOrder": lambda client, call: run_mutation(
+        client.update_order(), call, UpdateOrderInput("order_101", 1, "web_102")
+    ),
+}
+
+
+class AttemptContext:
+    """Expose only the Step attempt number the guarded writes read."""
+
+    def __init__(self, attempt: int) -> None:
+        self.attempt = attempt
+
+
+def attempt_call(client: Client, operation: str, attempt: int) -> Call:
+    definitions = {
+        "completePayment": client.complete_payment().definition(),
+        "cancelPayment": client.cancel_payment().definition(),
+        "updateOrder": client.update_order().definition(),
+    }
+    return Call(
+        CallID(str(uuid4())),
+        CONNECTION,
+        definitions[operation].operation,
+        context=cast(AsyncContext, AttemptContext(attempt)),
+    )
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("operation", sorted(GUARDED_WRITES))
+async def test_blank_token_selects_defect_only_before_any_possible_send(operation: str) -> None:
+    requests: list[httpx.Request] = []
+    client = make_client(httpx.Response(500), requests, token="")
+    first = await GUARDED_WRITES[operation](client, attempt_call(client, operation, 1))
+    assert first.branch == DEFECT
+    with pytest.raises(RetryError) as retry:
+        await GUARDED_WRITES[operation](client, attempt_call(client, operation, 2))
+    assert retry.value.failure.kind == FailureKind.AUTHENTICATION
     assert requests == []

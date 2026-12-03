@@ -272,6 +272,9 @@ func executeOrderMutation(client *Client, call sdkgo.Call, write orderWriteReque
 	request.Header.Set("Content-Type", "application/json")
 	authorization := client.authorize(call, write.operation, request, write.defectBranch, write.rejectedBranch, write.invalidBranch)
 	if authorization.failure != nil {
+		if write.hasPossibleEarlierSend(call) {
+			return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, authorization.failure.Kind, "credentials are unavailable after an earlier attempt may have applied the order update"), 0)
+		}
 		return sdkgo.NewMutationBranch(authorization.branch, Order{}, authorization.failure, sdkgo.Receipt{})
 	}
 	response, err := client.httpClient.Do(request)
@@ -286,12 +289,12 @@ func executeOrderMutation(client *Client, call sdkgo.Call, write orderWriteReque
 		return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureAvailability, "provider order write is temporarily unavailable"), providerhttp.ParseRetryAfter(response.Header.Get("Retry-After"), time.Now()))
 	case response.StatusCode == http.StatusNotFound && write.notFoundBranch != "":
 		if isDefiniteSquareWriteRefusal(response, client.maxResponseBytes) {
-			return sdkgo.NewMutationBranch(write.notFoundBranch, Order{}, failureFor(write.operation, sdkgo.FailureNotFound, "order was not found"), sdkgo.Receipt{})
+			return refuseOrderWrite(client, call, write, write.notFoundBranch, failureFor(write.operation, sdkgo.FailureNotFound, "order was not found"))
 		}
 		return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureAvailability, "provider write outcome is unknown"), 0)
 	case response.StatusCode < 200 || response.StatusCode >= 300:
 		if isDefiniteSquareWriteRefusal(response, client.maxResponseBytes) {
-			return sdkgo.NewMutationBranch(write.rejectedBranch, Order{}, failureFor(write.operation, sdkgo.FailureProviderRejection, "provider rejected order write with HTTP "+strconv.Itoa(response.StatusCode)), sdkgo.Receipt{})
+			return refuseOrderWrite(client, call, write, write.rejectedBranch, failureFor(write.operation, sdkgo.FailureProviderRejection, "provider rejected order write with HTTP "+strconv.Itoa(response.StatusCode)))
 		}
 		return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureAvailability, "provider write outcome is unknown"), 0)
 	}
@@ -317,6 +320,22 @@ func executeOrderMutation(client *Client, call sdkgo.Call, write orderWriteReque
 }
 
 // confirmOrderWrite reads the order when a 200 may not reflect this update.
+// hasPossibleEarlierSend counts every later update attempt, since async durability rules out the Fence.
+func (write orderWriteRequest) hasPossibleEarlierSend(call sdkgo.Call) bool {
+	return write.orderID != "" && call.Context != nil && call.Context.Attempt() > 1
+}
+
+// refuseOrderWrite never lets a refusal hide an earlier update; a first-attempt refusal is final.
+func refuseOrderWrite(client *Client, call sdkgo.Call, write orderWriteRequest, branch sdkgo.BranchID, failure *sdkgo.Failure) sdkgo.MutationAttempt[Order] {
+	if !write.hasPossibleEarlierSend(call) {
+		return sdkgo.NewMutationBranch(branch, Order{}, failure, sdkgo.Receipt{})
+	}
+	if confirmed, order := readOrderWriteConfirmation(client, call, write); confirmed {
+		return sdkgo.NewMutationBranch(write.successBranch, order, nil, sdkgo.Receipt{})
+	}
+	return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureAvailability, "an earlier attempt may have applied the order update, so the refusal is not final"), 0)
+}
+
 func confirmOrderWrite(client *Client, call sdkgo.Call, write orderWriteRequest) sdkgo.MutationAttempt[Order] {
 	if confirmed, order := readOrderWriteConfirmation(client, call, write); confirmed {
 		return sdkgo.NewMutationBranch(write.successBranch, order, nil, sdkgo.Receipt{})

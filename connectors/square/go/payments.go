@@ -244,22 +244,22 @@ func executePaymentWrite(client *Client, call sdkgo.Call, write paymentWriteRequ
 		return confirmPaymentWrite(client, call, write, "provider write outcome is unavailable")
 	case response.StatusCode == http.StatusNotFound && write.notFoundBranch != "":
 		if isDefiniteSquareWriteRefusal(response, client.maxResponseBytes) {
-			return refusePaymentWrite(client, call, write, write.notFoundBranch, failureFor(write.operation, sdkgo.FailureNotFound, "payment was not found"), false)
+			return refusePaymentWrite(client, call, write, write.notFoundBranch, failureFor(write.operation, sdkgo.FailureNotFound, "payment was not found"))
 		}
 		return sdkgo.NewMutationRetry[Payment](*failureFor(write.operation, sdkgo.FailureAvailability, "provider write outcome is unknown"), 0)
 	case response.StatusCode == http.StatusUnauthorized:
 		if isDefiniteSquareWriteRefusal(response, client.maxResponseBytes) {
-			return refusePaymentWrite(client, call, write, write.rejectedBranch, failureFor(write.operation, sdkgo.FailureAuthentication, "provider rejected credentials"), false)
+			return refusePaymentWrite(client, call, write, write.rejectedBranch, failureFor(write.operation, sdkgo.FailureAuthentication, "provider rejected credentials"))
 		}
 		return sdkgo.NewMutationRetry[Payment](*failureFor(write.operation, sdkgo.FailureAvailability, "provider write outcome is unknown"), 0)
 	case response.StatusCode == http.StatusForbidden:
 		if isDefiniteSquareWriteRefusal(response, client.maxResponseBytes) {
-			return refusePaymentWrite(client, call, write, write.rejectedBranch, failureFor(write.operation, sdkgo.FailureAuthorization, "provider denied access"), false)
+			return refusePaymentWrite(client, call, write, write.rejectedBranch, failureFor(write.operation, sdkgo.FailureAuthorization, "provider denied access"))
 		}
 		return sdkgo.NewMutationRetry[Payment](*failureFor(write.operation, sdkgo.FailureAvailability, "provider write outcome is unknown"), 0)
 	case response.StatusCode < 200 || response.StatusCode >= 300:
 		if isDefiniteSquareWriteRefusal(response, client.maxResponseBytes) {
-			return refusePaymentWrite(client, call, write, write.rejectedBranch, failureFor(write.operation, sdkgo.FailureProviderRejection, "provider rejected write with HTTP "+strconv.Itoa(response.StatusCode)), true)
+			return refusePaymentWrite(client, call, write, write.rejectedBranch, failureFor(write.operation, sdkgo.FailureProviderRejection, "provider rejected write with HTTP "+strconv.Itoa(response.StatusCode)))
 		}
 		return sdkgo.NewMutationRetry[Payment](*failureFor(write.operation, sdkgo.FailureAvailability, "provider write outcome is unknown"), 0)
 	}
@@ -295,15 +295,10 @@ func confirmPaymentWrite(client *Client, call sdkgo.Call, write paymentWriteRequ
 	return sdkgo.NewMutationRetry[Payment](*failureFor(write.operation, sdkgo.FailureAvailability, message), 0)
 }
 
-// refusePaymentWrite never lets a refusal hide an earlier send; a first refusal accepts the target status.
-func refusePaymentWrite(client *Client, call sdkgo.Call, write paymentWriteRequest, branch sdkgo.BranchID, failure *sdkgo.Failure, isTargetStateCheckable bool) sdkgo.MutationAttempt[Payment] {
+// refusePaymentWrite never lets a refusal hide an earlier send; a first-attempt refusal is final.
+func refusePaymentWrite(client *Client, call sdkgo.Call, write paymentWriteRequest, branch sdkgo.BranchID, failure *sdkgo.Failure) sdkgo.MutationAttempt[Payment] {
 	if write.hasPossibleEarlierSend(call) {
 		return confirmPaymentWrite(client, call, write, "an earlier attempt may have applied the write, so the refusal is not final")
-	}
-	if write.confirmationStatus != "" && isTargetStateCheckable {
-		if isConfirmed, payment := readPaymentWriteConfirmation(client, call, write); isConfirmed {
-			return sdkgo.NewMutationBranch(write.successBranch, payment, nil, sdkgo.Receipt{})
-		}
 	}
 	return sdkgo.NewMutationBranch(branch, Payment{}, failure, sdkgo.Receipt{})
 }

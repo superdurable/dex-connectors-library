@@ -35,4 +35,27 @@ describe('Square client', () => {
     expect(result.kind).toBe('retry');
     if (result.kind === 'retry') expect(result.failure.kind).toBe('RATE_LIMIT');
   });
+  it('selects defect for missing credentials only before any possible earlier send', async () => {
+    const requests: string[] = [];
+    const client = new Client({ baseUrl: 'http://127.0.0.1:28710/v2' }, { resolve: async () => ({ accessToken: new SecretString('') }) }, {
+      send: async request => { requests.push(request.url); return { status: 500, headers: {}, body: Buffer.from('{}') }; },
+    });
+    const guardedWrites = {
+      completePayment: (attemptCall: Call) => client.completePayment().invoke(attemptCall, { paymentId: 'pay_101' }),
+      cancelPayment: (attemptCall: Call) => client.cancelPayment().invoke(attemptCall, { paymentId: 'pay_101' }),
+      updateOrder: (attemptCall: Call) => client.updateOrder().invoke(attemptCall, { orderId: 'order_101', version: 1, referenceId: 'web_102' }),
+    };
+    for (const [operation, write] of Object.entries(guardedWrites)) {
+      const first = await write(attemptCall(1));
+      expect(first.kind === 'branch' ? first.branch : first.kind, operation).toBe('defect');
+      const later = await write(attemptCall(2));
+      expect(later.kind, operation).toBe('retry');
+      if (later.kind === 'retry') expect(later.failure.kind, operation).toBe('AUTHENTICATION');
+    }
+    expect(requests).toEqual([]);
+  });
 });
+
+function attemptCall(attempt: number): Call {
+  return { context: { cancellationSignal: new AbortController().signal, attempt }, id: 'test-call', idempotencyKey: 'dex-test-key' } as unknown as Call;
+}

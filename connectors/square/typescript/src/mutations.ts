@@ -16,7 +16,7 @@ interface WriteOptions<Output> {
   honorServerDelay?: boolean;
   responseErrorsAreProtocol?: boolean;
   confirm?: () => Promise<Output | undefined>;
-  refuse?: (branch: string, kind: Failure['kind'], isTargetStateCheckable: boolean) => Promise<MutationAttempt<Output>>;
+  refuse?: (branch: string, kind: Failure['kind']) => Promise<MutationAttempt<Output>>;
   hasPossibleEarlierSend?: boolean;
   confirmUnmatched?: () => Promise<Output | undefined>;
 }
@@ -61,11 +61,11 @@ abstract class SquareMutation<Input, Output> implements Mutation<Input, Output> 
     if (status < 200 || status >= 300) {
       if (error || !isDefiniteRefusal(status, body)) return this.retry('AVAILABILITY', 'Square write outcome is unknown');
       if (status === 404 && this.contract.branches.some(branch => branch.id === 'notFound')) {
-        if (refuse) return refuse('notFound', 'NOT_FOUND', false);
+        if (refuse) return refuse('notFound', 'NOT_FOUND');
         return this.terminal('notFound', 'NOT_FOUND', 'Square resource was not found');
       }
       const kind = authFailures && status === 401 ? 'AUTHENTICATION' : authFailures && status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION';
-      if (refuse) return refuse('providerRejected', kind, kind === 'PROVIDER_REJECTION');
+      if (refuse) return refuse('providerRejected', kind);
       return this.terminal('providerRejected', kind, 'Square rejected the write');
     }
     if (error && responseErrorsAreProtocol) return this.retry('PROTOCOL', 'Square response could not confirm the write');
@@ -140,19 +140,14 @@ abstract class PaymentMutation<Input> extends SquareMutation<Input, models.Payme
     return this.send(transition.call, 'POST', path, body => this.decodeTransitionResponse(transition, body), {
       authFailures: true, honorServerDelay: false, ...(payload === undefined ? {} : { payload }),
       confirm: () => this.readConfirmedPayment(transition),
-      refuse: (branch, kind, isTargetStateCheckable) => this.refuseTransition(transition, branch, kind, isTargetStateCheckable),
+      refuse: (branch, kind) => this.refuseTransition(transition, branch, kind),
       hasPossibleEarlierSend: hasPossibleEarlierSend(transition.call),
     });
   }
 
   /** Select a definite refusal only when it cannot hide an earlier capture or void. */
-  private async refuseTransition(transition: PaymentTransition, branch: string, kind: Failure['kind'],
-    isTargetStateCheckable: boolean): Promise<MutationAttempt<models.Payment>> {
+  private async refuseTransition(transition: PaymentTransition, branch: string, kind: Failure['kind']): Promise<MutationAttempt<models.Payment>> {
     if (hasPossibleEarlierSend(transition.call)) return this.unavailable(() => this.readConfirmedPayment(transition));
-    if (isTargetStateCheckable) {
-      const payment = await this.readConfirmedPayment(transition);
-      if (payment !== undefined) return this.success(payment);
-    }
     return this.terminal(branch, kind, 'Square rejected the write');
   }
 
@@ -475,7 +470,14 @@ export class UpdateOrderOperation extends SquareMutation<models.UpdateOrderInput
       return Promise.resolve(this.invalid('an order ID, positive version, and reference are required'));
     const payload = { order: { version: input.version, reference_id: input.referenceId }, idempotency_key: call.idempotencyKey ?? '' };
     return this.send(call, 'PUT', `/orders/${escapePathSegment(input.orderId)}`, body => this.decodeUpdateResponse(input, body),
-      { payload, confirmUnmatched: () => this.readConfirmedOrder(call, input) });
+      { payload, confirmUnmatched: () => this.readConfirmedOrder(call, input),
+        refuse: (branch, kind) => this.refuseUpdate(call, input, branch, kind), hasPossibleEarlierSend: hasPossibleEarlierSend(call) });
+  }
+
+  /** Select a definite refusal only when it cannot hide an earlier order update. */
+  private async refuseUpdate(call: Call, input: models.UpdateOrderInput, branch: string, kind: Failure['kind']): Promise<MutationAttempt<models.Order>> {
+    if (hasPossibleEarlierSend(call)) return this.unavailable(() => this.readConfirmedOrder(call, input));
+    return this.terminal(branch, kind, 'Square rejected the write');
   }
 
   /** Decode the update response, flagging a 200 that may not reflect this update. */

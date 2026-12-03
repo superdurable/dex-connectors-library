@@ -576,7 +576,7 @@ func UpdatePaymentDefaultAnswer() connectormock.Case[square.Payment] {
 // UpdatePaymentDefault is the manifest default, defaultAnswer, which New installs.
 func UpdatePaymentDefault() connectormock.Case[square.Payment] { return UpdatePaymentDefaultAnswer() }
 
-// CancelPaymentCanceled selects the canceled branch: The payment is CANCELED, whether this call or an earlier change voided it.
+// CancelPaymentCanceled selects the canceled branch: Square canceled the payment.
 func CancelPaymentCanceled(value square.Payment, failure *sdkgo.Failure) connectormock.Case[square.Payment] {
 	return connectormock.Branch(square.CancelPaymentBranchCanceled, value, failure)
 }
@@ -615,7 +615,7 @@ func CancelPaymentDefaultAnswer() connectormock.Case[square.Payment] {
 // CancelPaymentDefault is the manifest default, defaultAnswer, which New installs.
 func CancelPaymentDefault() connectormock.Case[square.Payment] { return CancelPaymentDefaultAnswer() }
 
-// CompletePaymentCompleted selects the completed branch: The payment is COMPLETED, whether this call or an earlier change captured it.
+// CompletePaymentCompleted selects the completed branch: Square completed the payment.
 func CompletePaymentCompleted(value square.Payment, failure *sdkgo.Failure) connectormock.Case[square.Payment] {
 	return connectormock.Branch(square.CompletePaymentBranchCompleted, value, failure)
 }

@@ -24,7 +24,7 @@ import (
 	"github.com/superdurable/dex/sdk-go/dex"
 )
 
-// captureProviderFake answers one capture whose first outcome is unknown and whose retry Square refuses.
+// captureProviderFake answers one capture whose first outcome is unknown and whose retries Square refuses.
 type captureProviderFake struct {
 	mu       sync.Mutex
 	requests []string
@@ -41,9 +41,12 @@ func (fake *captureProviderFake) ServeHTTP(writer http.ResponseWriter, request *
 		// The capture and its read-back both fail, so the first attempt cannot learn the outcome.
 		writer.WriteHeader(http.StatusInternalServerError)
 		_, _ = writer.Write([]byte(`{}`))
-	case 3:
+	case 3, 5:
 		writer.WriteHeader(http.StatusBadRequest)
 		_, _ = writer.Write([]byte(`{"errors":[{"category":"INVALID_REQUEST_ERROR","code":"BAD_REQUEST"}]}`))
+	case 4:
+		// The second attempt's refusal is not final while the payment is still APPROVED.
+		_, _ = writer.Write([]byte(`{"payment":{"id":"pay_101","status":"APPROVED","amount_money":{"amount":2900,"currency":"USD"}}}`))
 	default:
 		_, _ = writer.Write([]byte(`{"payment":{"id":"pay_101","status":"COMPLETED","amount_money":{"amount":2900,"currency":"USD"}}}`))
 	}
@@ -103,6 +106,7 @@ func TestCaptureConvergesAfterUnknownOutcomeWithRealDex(t *testing.T) {
 	require.NoError(t, result.DecodeSingleOutput(&outcome))
 	require.Equal(t, square.Payment{ID: "pay_101", Status: "COMPLETED", AmountMoney: square.Money{Amount: 2900, Currency: "USD"}}, outcome.CapturedPayment)
 	require.Equal(t, []string{
+		"POST /payments/pay_101/complete", "GET /payments/pay_101",
 		"POST /payments/pay_101/complete", "GET /payments/pay_101",
 		"POST /payments/pay_101/complete", "GET /payments/pay_101",
 	}, provider.recordedRequests())

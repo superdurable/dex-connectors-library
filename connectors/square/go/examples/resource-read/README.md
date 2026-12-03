@@ -4,7 +4,7 @@ This Flow uses the static `square` connection. By default, `square.NewListPaymen
 
 ## Generate strict FDG 2.0
 
-From `connectors/square`:
+From `connectors/square/go`:
 
 ```sh
 mkdir -p build
@@ -56,4 +56,4 @@ To create a draft invoice, enable `INVOICES_WRITE` and `ORDERS_WRITE`, find an o
 
 To discover location IDs, enable `MERCHANT_PROFILE_READ` and start with `{"listLocations":true}`. The result includes active and inactive Square locations. Select an active ID for new orders, invoices, and inventory changes.
 
-The deterministic unit test checks input mapping and Flow identity. `workflow_mock_integration_test.go` runs read, cash write, refund, customer create, order create, catalog create, inventory reconciliation, invoice creation, and location discovery paths through a real Dex Worker using manifest mocks. `workflow_capture_retry_integration_test.go` runs the capture path through a real Dex Worker against a local Square fake: the first attempt's capture and read-back fail, the retried capture is refused, and the read-back shows `COMPLETED`, so the Flow completes. Run both against `dexcli dev -open=false` with `DEX_FLOW_SERVICE_ADDRESS` set to its gRPC address and `go test -tags integration ./examples/resource-read/flow/`.
+The deterministic unit test checks input mapping and Flow identity. `workflow_mock_integration_test.go` runs read, cash write, refund, customer create, order create, catalog create, inventory reconciliation, invoice creation, and location discovery paths through a real Dex Worker using manifest mocks. `workflow_capture_retry_integration_test.go` runs the capture path through a real Dex Worker against a local Square fake: the first attempt's capture and read-back fail, each retried capture is refused, the second attempt's read-back still shows `APPROVED` so it retries, and the third attempt's read-back shows `COMPLETED`, so the Flow completes after six provider requests. Run both against `dexcli dev -open=false` with `DEX_FLOW_SERVICE_ADDRESS` set to its gRPC address and, from `connectors/square/go`, `GOWORK=off go test -tags integration ./examples/resource-read/flow/`.
