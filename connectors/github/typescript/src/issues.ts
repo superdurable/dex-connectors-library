@@ -6,7 +6,7 @@ import { definitionMaxSends, newMutationBranch, newMutationRetry, newMutationUnc
 import { CheckpointError, InsufficientTimeError, newFence, type Fence } from '@superdurable/connectors-sdk/singledispatch';
 import { CreateIssueCommentDefinition, CreateIssueDefinition, ListIssuesDefinition, ReplaceIssueLabelsDefinition, SetIssueStateDefinition } from './generated/definitions.js';
 import type { CreateIssueCommentInput, CreateIssueInput, CreatedIssue, CreatedIssueComment, Issue, IssuePage, ListIssuesInput, ReplaceIssueLabelsInput, ReplacedIssueLabels, SetIssueStateInput, UpdatedIssueState } from './generated/models.js';
-import { failure, hasAuthMethodScopes, pathEscape, rateLimitDelayMs, requestReceipt, RepositoryAuthMethodID, type GitHubAccess, type GitHubClient, type GitHubExchange } from './client.js';
+import { canWriteIssues, failure, hasAuthMethodScopes, pathEscape, rateLimitDelayMs, requestReceipt, type GitHubAccess, type GitHubClient, type GitHubExchange } from './client.js';
 import { bounded, decode, integerField, invalid, invalidResponse, loginPattern, nextPage, page, providerTime, record, repositoryPattern, safeURL, stringField, timestamp, truncateCharacters } from './operations.js';
 
 /** Statuses that prove GitHub refused a write; any other failure leaves the write unknown. */
@@ -135,8 +135,8 @@ export class CreateIssueOperation implements Mutation<CreateIssueInput, CreatedI
     if (decision.kind === 'failClosed') return newMutationRetry(failure(createIssueOperationId, 'AVAILABILITY', 'GitHub dispatch checkpoint could not be read; nothing was sent'));
     const access = await this.client.resolveAccess(call, createIssueOperationId);
     let accessFailure = 'failure' in access ? access.failure : undefined;
-    if (!accessFailure && 'token' in access && access.authMethodId !== RepositoryAuthMethodID) {
-      accessFailure = failure(createIssueOperationId, 'AUTHORIZATION', 'createIssue requires a connection authorized with the github-oauth-repository method');
+    if (!accessFailure && 'token' in access && !canWriteIssues(access.authMethodId)) {
+      accessFailure = failure(createIssueOperationId, 'AUTHORIZATION', 'createIssue requires a connection authorized with the github-oauth-repository or github-oauth-projects method');
     }
     const hasPossibleEarlierSend = decision.kind !== 'sendAllowed' || (decision.priorSendUpperBound ?? 0) > 0;
     if ('failure' in access && access.isTransientCredentialFailure) {
@@ -346,8 +346,8 @@ export class SetIssueStateOperation implements Mutation<SetIssueStateInput, Upda
     const access = await this.client.resolveAccess(call, operation);
     if ('failure' in access && access.isTransientCredentialFailure) return newMutationRetry(access.failure);
     if ('failure' in access) return newMutationBranch('defect', requested, access.receipt, access.failure);
-    if (access.authMethodId !== RepositoryAuthMethodID) {
-      return newMutationBranch('insufficientScope', requested, {}, failure(operation, 'AUTHORIZATION', 'setIssueState requires a connection authorized with the github-oauth-repository method'));
+    if (!canWriteIssues(access.authMethodId)) {
+      return newMutationBranch('insufficientScope', requested, {}, failure(operation, 'AUTHORIZATION', 'setIssueState requires a connection authorized with the github-oauth-repository or github-oauth-projects method'));
     }
     const payload = encoder.encode(JSON.stringify(request.body));
     const exchange = await this.client.sendRequest(call, operation, 'PATCH', `${issuesPath(request.owner, request.repository)}/${input.issueNumber}`, {}, payload);
@@ -411,8 +411,8 @@ export class ReplaceIssueLabelsOperation implements Mutation<ReplaceIssueLabelsI
     const access = await this.client.resolveAccess(call, operation);
     if ('failure' in access && access.isTransientCredentialFailure) return newMutationRetry(access.failure);
     if ('failure' in access) return newMutationBranch('defect', requested, access.receipt, access.failure);
-    if (access.authMethodId !== RepositoryAuthMethodID) {
-      return newMutationBranch('insufficientScope', requested, {}, failure(operation, 'AUTHORIZATION', 'replaceIssueLabels requires a connection authorized with the github-oauth-repository method'));
+    if (!canWriteIssues(access.authMethodId)) {
+      return newMutationBranch('insufficientScope', requested, {}, failure(operation, 'AUTHORIZATION', 'replaceIssueLabels requires a connection authorized with the github-oauth-repository or github-oauth-projects method'));
     }
     const payload = encoder.encode(JSON.stringify(request.body));
     const exchange = await this.client.sendRequest(call, operation, 'PUT', `${issuesPath(request.owner, request.repository)}/${input.issueNumber}/labels`, {}, payload);
@@ -490,8 +490,8 @@ export class CreateIssueCommentOperation implements Mutation<CreateIssueCommentI
     if (decision.kind === 'failClosed') return newMutationRetry(failure(createIssueCommentOperationId, 'AVAILABILITY', 'GitHub dispatch checkpoint could not be read; nothing was sent'));
     const access = await this.client.resolveAccess(call, createIssueCommentOperationId);
     let accessFailure = 'failure' in access ? access.failure : undefined;
-    if (!accessFailure && 'token' in access && access.authMethodId !== RepositoryAuthMethodID) {
-      accessFailure = failure(createIssueCommentOperationId, 'AUTHORIZATION', 'createIssueComment requires a connection authorized with the github-oauth-repository method');
+    if (!accessFailure && 'token' in access && !canWriteIssues(access.authMethodId)) {
+      accessFailure = failure(createIssueCommentOperationId, 'AUTHORIZATION', 'createIssueComment requires a connection authorized with the github-oauth-repository or github-oauth-projects method');
     }
     const hasPossibleEarlierSend = decision.kind !== 'sendAllowed' || (decision.priorSendUpperBound ?? 0) > 0;
     if ('failure' in access && access.isTransientCredentialFailure) {

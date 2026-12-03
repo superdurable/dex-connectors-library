@@ -61,6 +61,9 @@ type Operations interface {
 	SetIssueState() sdkgo.Mutation[SetIssueStateInput, UpdatedIssueState]
 	ReplaceIssueLabels() sdkgo.Mutation[ReplaceIssueLabelsInput, ReplacedIssueLabels]
 	CreateIssueComment() sdkgo.Mutation[CreateIssueCommentInput, CreatedIssueComment]
+	AddProjectItem() sdkgo.Mutation[AddProjectItemInput, AddedProjectItem]
+	SetProjectItemField() sdkgo.Mutation[SetProjectItemFieldInput, UpdatedProjectItemField]
+	ListProjectItems() sdkgo.Query[ListProjectItemsInput, ProjectItemPage]
 }
 
 type clientOperations struct{ client *Client }
@@ -97,6 +100,15 @@ func (operations clientOperations) ReplaceIssueLabels() sdkgo.Mutation[ReplaceIs
 }
 func (operations clientOperations) CreateIssueComment() sdkgo.Mutation[CreateIssueCommentInput, CreatedIssueComment] {
 	return operations.client.CreateIssueComment()
+}
+func (operations clientOperations) AddProjectItem() sdkgo.Mutation[AddProjectItemInput, AddedProjectItem] {
+	return operations.client.AddProjectItem()
+}
+func (operations clientOperations) SetProjectItemField() sdkgo.Mutation[SetProjectItemFieldInput, UpdatedProjectItemField] {
+	return operations.client.SetProjectItemField()
+}
+func (operations clientOperations) ListProjectItems() sdkgo.Query[ListProjectItemsInput, ProjectItemPage] {
+	return operations.client.ListProjectItems()
 }
 
 // NewConnection wraps a client built with New, such as a test client with a static credential provider.
@@ -341,6 +353,16 @@ func (credentials Credentials) Validate() error {
 		if credentials.AccessToken.Reveal() == "" {
 			return fmt.Errorf("credential access_token is required")
 		}
+	case "github-oauth-projects":
+		if credentials.OAuthClientID == "" {
+			return fmt.Errorf("credential oauth_client_id is required")
+		}
+		if credentials.OAuthClientSecret.Reveal() == "" {
+			return fmt.Errorf("credential oauth_client_secret is required")
+		}
+		if credentials.AccessToken.Reveal() == "" {
+			return fmt.Errorf("credential access_token is required")
+		}
 	default:
 		return fmt.Errorf("credential auth_method is invalid")
 	}
@@ -358,6 +380,13 @@ func (credentials Credentials) validateSharedCredential() error {
 			return fmt.Errorf("credential access_token is required")
 		}
 	case "github-oauth-repository":
+		if credentials.OAuthClientID == "" {
+			return fmt.Errorf("credential oauth_client_id is required")
+		}
+		if credentials.AccessToken.Reveal() == "" {
+			return fmt.Errorf("credential access_token is required")
+		}
+	case "github-oauth-projects":
 		if credentials.OAuthClientID == "" {
 			return fmt.Errorf("credential oauth_client_id is required")
 		}
@@ -1011,7 +1040,7 @@ var CreateIssueDefinition = sdkgo.MutationDefinition{
 	Operation: sdkgo.OperationRef{ConnectorID: ConnectorID, OperationID: "createIssue"},
 	Branches: []sdkgo.BranchDefinition{
 		{ID: CreateIssueBranchCreated, Description: "GitHub created the issue, or an earlier attempt of this Step already had and read-back found it."},
-		{ID: CreateIssueBranchInsufficientScope, Description: "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.", Optional: true},
+		{ID: CreateIssueBranchInsufficientScope, Description: "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.", Optional: true},
 		{ID: CreateIssueBranchAuthorizationRevoked, Description: "The OAuth grant is invalid or revoked; nothing was created.", Optional: true},
 		{ID: CreateIssueBranchNotFound, Description: "The repository was not found or the connection cannot reach it; nothing was created.", Optional: true},
 		{ID: CreateIssueBranchProviderRejected, Description: "GitHub conclusively rejected the issue, such as a repository with issues disabled or an invalid assignee; nothing was created.", Optional: true},
@@ -1105,7 +1134,7 @@ var SetIssueStateDefinition = sdkgo.MutationDefinition{
 	Operation: sdkgo.OperationRef{ConnectorID: ConnectorID, OperationID: "setIssueState"},
 	Branches: []sdkgo.BranchDefinition{
 		{ID: SetIssueStateBranchUpdated, Description: "GitHub set the issue to the requested state, or it already had that state and reason."},
-		{ID: SetIssueStateBranchInsufficientScope, Description: "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged.", Optional: true},
+		{ID: SetIssueStateBranchInsufficientScope, Description: "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged.", Optional: true},
 		{ID: SetIssueStateBranchAuthorizationRevoked, Description: "The OAuth grant is invalid or revoked; the issue is unchanged.", Optional: true},
 		{ID: SetIssueStateBranchNotFound, Description: "The repository or issue was not found, or the connection cannot reach it; nothing was changed.", Optional: true},
 		{ID: SetIssueStateBranchProviderRejected, Description: "GitHub conclusively rejected the update, such as an issue that was deleted, a repository with issues disabled, or a state reason GitHub refuses; the issue is unchanged.", Optional: true},
@@ -1197,7 +1226,7 @@ var ReplaceIssueLabelsDefinition = sdkgo.MutationDefinition{
 	Operation: sdkgo.OperationRef{ConnectorID: ConnectorID, OperationID: "replaceIssueLabels"},
 	Branches: []sdkgo.BranchDefinition{
 		{ID: ReplaceIssueLabelsBranchReplaced, Description: "The issue now carries exactly the requested labels, as GitHub reported them."},
-		{ID: ReplaceIssueLabelsBranchInsufficientScope, Description: "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged.", Optional: true},
+		{ID: ReplaceIssueLabelsBranchInsufficientScope, Description: "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged.", Optional: true},
 		{ID: ReplaceIssueLabelsBranchAuthorizationRevoked, Description: "The OAuth grant is invalid or revoked; the labels are unchanged.", Optional: true},
 		{ID: ReplaceIssueLabelsBranchNotFound, Description: "The repository or issue was not found, or the connection cannot reach it; nothing was changed.", Optional: true},
 		{ID: ReplaceIssueLabelsBranchProviderRejected, Description: "GitHub conclusively rejected the labels, such as an issue that was deleted or an invalid label name; the labels are unchanged.", Optional: true},
@@ -1289,7 +1318,7 @@ var CreateIssueCommentDefinition = sdkgo.MutationDefinition{
 	Operation: sdkgo.OperationRef{ConnectorID: ConnectorID, OperationID: "createIssueComment"},
 	Branches: []sdkgo.BranchDefinition{
 		{ID: CreateIssueCommentBranchCreated, Description: "GitHub created the comment, or an earlier attempt of this Step already had and read-back found it."},
-		{ID: CreateIssueCommentBranchInsufficientScope, Description: "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.", Optional: true},
+		{ID: CreateIssueCommentBranchInsufficientScope, Description: "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.", Optional: true},
 		{ID: CreateIssueCommentBranchAuthorizationRevoked, Description: "The OAuth grant is invalid or revoked; nothing was created.", Optional: true},
 		{ID: CreateIssueCommentBranchNotFound, Description: "The repository or issue was not found or the connection cannot reach it; nothing was created.", Optional: true},
 		{ID: CreateIssueCommentBranchProviderRejected, Description: "GitHub conclusively rejected the comment, such as an issue that was deleted or a body GitHub refuses; nothing was created.", Optional: true},
@@ -1368,5 +1397,284 @@ func NewCreateIssueCommentStep[IN any](config CreateIssueCommentStepConfig[IN]) 
 		ResultAttribute:     config.ResultAttribute,
 		StepOptionsOverride: config.StepOptionsOverride,
 		MaxSends:            config.MaxSends,
+	})
+}
+
+const AddProjectItemBranchAdded sdkgo.BranchID = "added"
+const AddProjectItemBranchInsufficientScope sdkgo.BranchID = "insufficientScope"
+const AddProjectItemBranchAuthorizationRevoked sdkgo.BranchID = "authorizationRevoked"
+const AddProjectItemBranchNotFound sdkgo.BranchID = "notFound"
+const AddProjectItemBranchProviderRejected sdkgo.BranchID = "providerRejected"
+const AddProjectItemBranchDefect sdkgo.BranchID = sdkgo.DefectBranchID
+
+var AddProjectItemDefinition = sdkgo.MutationDefinition{
+	Operation: sdkgo.OperationRef{ConnectorID: ConnectorID, OperationID: "addProjectItem"},
+	Branches: []sdkgo.BranchDefinition{
+		{ID: AddProjectItemBranchAdded, Description: "The content is on the project: GitHub added it, or it was already there and GitHub returned the existing item."},
+		{ID: AddProjectItemBranchInsufficientScope, Description: "The connection does not use the github-oauth-projects method, its grant lacks the project and repo scopes, or GitHub forbade the write, such as an organization's OAuth App restriction; nothing was added.", Optional: true},
+		{ID: AddProjectItemBranchAuthorizationRevoked, Description: "The OAuth grant is invalid or revoked; nothing was added.", Optional: true},
+		{ID: AddProjectItemBranchNotFound, Description: "The owner, the project number, or the issue or pull request was not found, or the connection cannot reach it; nothing was added.", Optional: true},
+		{ID: AddProjectItemBranchProviderRejected, Description: "GitHub conclusively rejected the addition, such as a project that is closed or full; nothing was added.", Optional: true},
+		{ID: AddProjectItemBranchDefect, Description: "Local input, connection configuration, or connector definition is invalid.", Optional: true},
+	},
+	StepDefaults: sdkgo.StepDefaults{
+		ExecuteMethodTimeout: time.Duration(30000000000), HeartbeatTimeout: time.Duration(0),
+		ExecuteRetry:      &dex.RetryPolicy{InitialInterval: time.Duration(1000000000), BackoffCoefficient: 2, MaximumInterval: time.Duration(30000000000), MaximumAttempts: 0, TotalDuration: time.Duration(3900000000000)},
+		ExecuteDurability: dex.StepDurabilityAsync,
+	},
+	RepeatOnUnknown: sdkgo.RepeatOnUnknownSafe,
+}
+
+type AddProjectItemResult = sdkgo.MutationResult[AddedProjectItem]
+
+type AddProjectItemStepConfig[IN any] struct {
+	sdkgo.MutationFactoryConfigMarker `connector:"factory=mutation"`
+	connectorID                       struct{}                                               `connector:"connectorId=github"`
+	operationID                       struct{}                                               `connector:"operationId=addProjectItem"`
+	StepType                          string                                                 `connector:"stepType"`
+	Annotations                       sdkgo.StepAnnotations                                  `connector:"annotations"`
+	Connection                        Connection                                             `connector:"connection"`
+	ConnectionName                    string                                                 `connector:"connectionName"`
+	MapToOperationInput               func(IN) AddProjectItemInput                           `connector:"mapToOperationInput"`
+	Added                             sdkgo.Target[AddProjectItemResult]                     `connector:"branch=added"`
+	InsufficientScope                 sdkgo.Target[AddProjectItemResult]                     `connector:"branch=insufficientScope,optional"`
+	AuthorizationRevoked              sdkgo.Target[AddProjectItemResult]                     `connector:"branch=authorizationRevoked,optional"`
+	NotFound                          sdkgo.Target[AddProjectItemResult]                     `connector:"branch=notFound,optional"`
+	ProviderRejected                  sdkgo.Target[AddProjectItemResult]                     `connector:"branch=providerRejected,optional"`
+	Defect                            sdkgo.Target[AddProjectItemResult]                     `connector:"branch=defect,optional"`
+	ResultAttribute                   *dex.Attribute[sdkgo.MutationResult[AddedProjectItem]] `connector:"resultAttribute"`
+	StepOptionsOverride               *dex.StepOptions                                       `connector:"stepOptionsOverride"`
+	// MaxSends is accepted for compatibility; ignored because the operation is safe to repeat.
+	MaxSends int32 `connector:"maxSends"`
+}
+
+func NewAddProjectItemStep[IN any](config AddProjectItemStepConfig[IN]) sdkgo.MutationStep[IN, AddProjectItemInput, AddedProjectItem] {
+	if err := config.Connection.validateOperations(); err != nil {
+		panic(err)
+	}
+	if config.ConnectionName != config.Connection.reference.Name {
+		panic(fmt.Errorf("github connector Step ConnectionName %q must equal its connection's name %q", config.ConnectionName, config.Connection.reference.Name))
+	}
+	return sdkgo.MustNewMutationStep(sdkgo.MutationStepConfig[IN, AddProjectItemInput, AddedProjectItem]{
+		StepType: config.StepType, Annotations: config.Annotations,
+		Operation: config.Connection.operations.AddProjectItem(), Connection: config.Connection.reference,
+		MapToOperationInput: config.MapToOperationInput,
+		Branches: func() []sdkgo.BranchTarget[AddProjectItemResult] {
+			branches := make([]sdkgo.BranchTarget[AddProjectItemResult], 0, 6)
+			if config.Added.HasStep() {
+				branches = append(branches, config.Added.BranchTarget(AddProjectItemBranchAdded))
+			}
+			if config.InsufficientScope.HasStep() {
+				branches = append(branches, config.InsufficientScope.BranchTarget(AddProjectItemBranchInsufficientScope))
+			}
+			if config.AuthorizationRevoked.HasStep() {
+				branches = append(branches, config.AuthorizationRevoked.BranchTarget(AddProjectItemBranchAuthorizationRevoked))
+			}
+			if config.NotFound.HasStep() {
+				branches = append(branches, config.NotFound.BranchTarget(AddProjectItemBranchNotFound))
+			}
+			if config.ProviderRejected.HasStep() {
+				branches = append(branches, config.ProviderRejected.BranchTarget(AddProjectItemBranchProviderRejected))
+			}
+			if config.Defect.HasStep() {
+				branches = append(branches, config.Defect.BranchTarget(AddProjectItemBranchDefect))
+			}
+			return branches
+		}(),
+		ResultAttribute:     config.ResultAttribute,
+		StepOptionsOverride: config.StepOptionsOverride,
+	})
+}
+
+const SetProjectItemFieldBranchUpdated sdkgo.BranchID = "updated"
+const SetProjectItemFieldBranchFieldNotFound sdkgo.BranchID = "fieldNotFound"
+const SetProjectItemFieldBranchOptionNotFound sdkgo.BranchID = "optionNotFound"
+const SetProjectItemFieldBranchFieldTypeMismatch sdkgo.BranchID = "fieldTypeMismatch"
+const SetProjectItemFieldBranchInsufficientScope sdkgo.BranchID = "insufficientScope"
+const SetProjectItemFieldBranchAuthorizationRevoked sdkgo.BranchID = "authorizationRevoked"
+const SetProjectItemFieldBranchNotFound sdkgo.BranchID = "notFound"
+const SetProjectItemFieldBranchProviderRejected sdkgo.BranchID = "providerRejected"
+const SetProjectItemFieldBranchDefect sdkgo.BranchID = sdkgo.DefectBranchID
+
+var SetProjectItemFieldDefinition = sdkgo.MutationDefinition{
+	Operation: sdkgo.OperationRef{ConnectorID: ConnectorID, OperationID: "setProjectItemField"},
+	Branches: []sdkgo.BranchDefinition{
+		{ID: SetProjectItemFieldBranchUpdated, Description: "The field now holds the requested value, or it was cleared."},
+		{ID: SetProjectItemFieldBranchFieldNotFound, Description: "The project has no field with the requested name; the item is unchanged.", Optional: true},
+		{ID: SetProjectItemFieldBranchOptionNotFound, Description: "The single select field has no option with the requested name; the item is unchanged.", Optional: true},
+		{ID: SetProjectItemFieldBranchFieldTypeMismatch, Description: "The field's type does not accept the requested value, such as text for a number field or a value for a field the connector cannot set; the item is unchanged.", Optional: true},
+		{ID: SetProjectItemFieldBranchInsufficientScope, Description: "The connection does not use the github-oauth-projects method, its grant lacks the project and repo scopes, or GitHub forbade the write; the item is unchanged.", Optional: true},
+		{ID: SetProjectItemFieldBranchAuthorizationRevoked, Description: "The OAuth grant is invalid or revoked; the item is unchanged.", Optional: true},
+		{ID: SetProjectItemFieldBranchNotFound, Description: "The owner, the project number, or the item was not found, the item belongs to another project, or the connection cannot reach them; nothing was changed.", Optional: true},
+		{ID: SetProjectItemFieldBranchProviderRejected, Description: "GitHub conclusively rejected the update, such as a value outside the field's limits; the item is unchanged.", Optional: true},
+		{ID: SetProjectItemFieldBranchDefect, Description: "Local input, connection configuration, or connector definition is invalid.", Optional: true},
+	},
+	StepDefaults: sdkgo.StepDefaults{
+		ExecuteMethodTimeout: time.Duration(30000000000), HeartbeatTimeout: time.Duration(0),
+		ExecuteRetry:      &dex.RetryPolicy{InitialInterval: time.Duration(1000000000), BackoffCoefficient: 2, MaximumInterval: time.Duration(30000000000), MaximumAttempts: 0, TotalDuration: time.Duration(3900000000000)},
+		ExecuteDurability: dex.StepDurabilityAsync,
+	},
+	RepeatOnUnknown: sdkgo.RepeatOnUnknownSafe,
+}
+
+type SetProjectItemFieldResult = sdkgo.MutationResult[UpdatedProjectItemField]
+
+type SetProjectItemFieldStepConfig[IN any] struct {
+	sdkgo.MutationFactoryConfigMarker `connector:"factory=mutation"`
+	connectorID                       struct{}                                                      `connector:"connectorId=github"`
+	operationID                       struct{}                                                      `connector:"operationId=setProjectItemField"`
+	StepType                          string                                                        `connector:"stepType"`
+	Annotations                       sdkgo.StepAnnotations                                         `connector:"annotations"`
+	Connection                        Connection                                                    `connector:"connection"`
+	ConnectionName                    string                                                        `connector:"connectionName"`
+	MapToOperationInput               func(IN) SetProjectItemFieldInput                             `connector:"mapToOperationInput"`
+	Updated                           sdkgo.Target[SetProjectItemFieldResult]                       `connector:"branch=updated"`
+	FieldNotFound                     sdkgo.Target[SetProjectItemFieldResult]                       `connector:"branch=fieldNotFound,optional"`
+	OptionNotFound                    sdkgo.Target[SetProjectItemFieldResult]                       `connector:"branch=optionNotFound,optional"`
+	FieldTypeMismatch                 sdkgo.Target[SetProjectItemFieldResult]                       `connector:"branch=fieldTypeMismatch,optional"`
+	InsufficientScope                 sdkgo.Target[SetProjectItemFieldResult]                       `connector:"branch=insufficientScope,optional"`
+	AuthorizationRevoked              sdkgo.Target[SetProjectItemFieldResult]                       `connector:"branch=authorizationRevoked,optional"`
+	NotFound                          sdkgo.Target[SetProjectItemFieldResult]                       `connector:"branch=notFound,optional"`
+	ProviderRejected                  sdkgo.Target[SetProjectItemFieldResult]                       `connector:"branch=providerRejected,optional"`
+	Defect                            sdkgo.Target[SetProjectItemFieldResult]                       `connector:"branch=defect,optional"`
+	ResultAttribute                   *dex.Attribute[sdkgo.MutationResult[UpdatedProjectItemField]] `connector:"resultAttribute"`
+	StepOptionsOverride               *dex.StepOptions                                              `connector:"stepOptionsOverride"`
+	// MaxSends is accepted for compatibility; ignored because the operation is safe to repeat.
+	MaxSends int32 `connector:"maxSends"`
+}
+
+func NewSetProjectItemFieldStep[IN any](config SetProjectItemFieldStepConfig[IN]) sdkgo.MutationStep[IN, SetProjectItemFieldInput, UpdatedProjectItemField] {
+	if err := config.Connection.validateOperations(); err != nil {
+		panic(err)
+	}
+	if config.ConnectionName != config.Connection.reference.Name {
+		panic(fmt.Errorf("github connector Step ConnectionName %q must equal its connection's name %q", config.ConnectionName, config.Connection.reference.Name))
+	}
+	return sdkgo.MustNewMutationStep(sdkgo.MutationStepConfig[IN, SetProjectItemFieldInput, UpdatedProjectItemField]{
+		StepType: config.StepType, Annotations: config.Annotations,
+		Operation: config.Connection.operations.SetProjectItemField(), Connection: config.Connection.reference,
+		MapToOperationInput: config.MapToOperationInput,
+		Branches: func() []sdkgo.BranchTarget[SetProjectItemFieldResult] {
+			branches := make([]sdkgo.BranchTarget[SetProjectItemFieldResult], 0, 9)
+			if config.Updated.HasStep() {
+				branches = append(branches, config.Updated.BranchTarget(SetProjectItemFieldBranchUpdated))
+			}
+			if config.FieldNotFound.HasStep() {
+				branches = append(branches, config.FieldNotFound.BranchTarget(SetProjectItemFieldBranchFieldNotFound))
+			}
+			if config.OptionNotFound.HasStep() {
+				branches = append(branches, config.OptionNotFound.BranchTarget(SetProjectItemFieldBranchOptionNotFound))
+			}
+			if config.FieldTypeMismatch.HasStep() {
+				branches = append(branches, config.FieldTypeMismatch.BranchTarget(SetProjectItemFieldBranchFieldTypeMismatch))
+			}
+			if config.InsufficientScope.HasStep() {
+				branches = append(branches, config.InsufficientScope.BranchTarget(SetProjectItemFieldBranchInsufficientScope))
+			}
+			if config.AuthorizationRevoked.HasStep() {
+				branches = append(branches, config.AuthorizationRevoked.BranchTarget(SetProjectItemFieldBranchAuthorizationRevoked))
+			}
+			if config.NotFound.HasStep() {
+				branches = append(branches, config.NotFound.BranchTarget(SetProjectItemFieldBranchNotFound))
+			}
+			if config.ProviderRejected.HasStep() {
+				branches = append(branches, config.ProviderRejected.BranchTarget(SetProjectItemFieldBranchProviderRejected))
+			}
+			if config.Defect.HasStep() {
+				branches = append(branches, config.Defect.BranchTarget(SetProjectItemFieldBranchDefect))
+			}
+			return branches
+		}(),
+		ResultAttribute:     config.ResultAttribute,
+		StepOptionsOverride: config.StepOptionsOverride,
+	})
+}
+
+const ListProjectItemsBranchListed sdkgo.BranchID = "listed"
+const ListProjectItemsBranchInsufficientScope sdkgo.BranchID = "insufficientScope"
+const ListProjectItemsBranchAuthorizationRevoked sdkgo.BranchID = "authorizationRevoked"
+const ListProjectItemsBranchNotFound sdkgo.BranchID = "notFound"
+const ListProjectItemsBranchProviderRejected sdkgo.BranchID = "providerRejected"
+const ListProjectItemsBranchInvalidResponse sdkgo.BranchID = "invalidResponse"
+const ListProjectItemsBranchDefect sdkgo.BranchID = sdkgo.DefectBranchID
+
+var ListProjectItemsDefinition = sdkgo.QueryDefinition{
+	Operation: sdkgo.OperationRef{ConnectorID: ConnectorID, OperationID: "listProjectItems"},
+	Branches: []sdkgo.BranchDefinition{
+		{ID: ListProjectItemsBranchListed, Description: "One page of project items was loaded, possibly empty."},
+		{ID: ListProjectItemsBranchInsufficientScope, Description: "The connection does not use the github-oauth-projects method or its grant lacks the project and repo scopes.", Optional: true},
+		{ID: ListProjectItemsBranchAuthorizationRevoked, Description: "The OAuth grant is invalid or revoked.", Optional: true},
+		{ID: ListProjectItemsBranchNotFound, Description: "The owner or the project number was not found, or the connection cannot read the project.", Optional: true},
+		{ID: ListProjectItemsBranchProviderRejected, Description: "GitHub conclusively rejected the query, such as an expired cursor.", Optional: true},
+		{ID: ListProjectItemsBranchInvalidResponse, Description: "GitHub returned an invalid or oversized project item page.", Optional: true},
+		{ID: ListProjectItemsBranchDefect, Description: "Local input, connection configuration, or connector definition is invalid.", Optional: true},
+	},
+	StepDefaults: sdkgo.StepDefaults{
+		ExecuteMethodTimeout: time.Duration(30000000000), HeartbeatTimeout: time.Duration(0),
+		ExecuteRetry:      &dex.RetryPolicy{InitialInterval: time.Duration(1000000000), BackoffCoefficient: 2, MaximumInterval: time.Duration(30000000000), MaximumAttempts: 0, TotalDuration: time.Duration(3900000000000)},
+		ExecuteDurability: dex.StepDurabilityAsync,
+	},
+}
+
+type ListProjectItemsResult = sdkgo.QueryResult[ProjectItemPage]
+
+type ListProjectItemsStepConfig[IN any] struct {
+	sdkgo.QueryFactoryConfigMarker `connector:"factory=query"`
+	connectorID                    struct{}                                           `connector:"connectorId=github"`
+	operationID                    struct{}                                           `connector:"operationId=listProjectItems"`
+	StepType                       string                                             `connector:"stepType"`
+	Annotations                    sdkgo.StepAnnotations                              `connector:"annotations"`
+	Connection                     Connection                                         `connector:"connection"`
+	ConnectionName                 string                                             `connector:"connectionName"`
+	MapToOperationInput            func(IN) ListProjectItemsInput                     `connector:"mapToOperationInput"`
+	Listed                         sdkgo.Target[ListProjectItemsResult]               `connector:"branch=listed"`
+	InsufficientScope              sdkgo.Target[ListProjectItemsResult]               `connector:"branch=insufficientScope,optional"`
+	AuthorizationRevoked           sdkgo.Target[ListProjectItemsResult]               `connector:"branch=authorizationRevoked,optional"`
+	NotFound                       sdkgo.Target[ListProjectItemsResult]               `connector:"branch=notFound,optional"`
+	ProviderRejected               sdkgo.Target[ListProjectItemsResult]               `connector:"branch=providerRejected,optional"`
+	InvalidResponse                sdkgo.Target[ListProjectItemsResult]               `connector:"branch=invalidResponse,optional"`
+	Defect                         sdkgo.Target[ListProjectItemsResult]               `connector:"branch=defect,optional"`
+	ResultAttribute                *dex.Attribute[sdkgo.QueryResult[ProjectItemPage]] `connector:"resultAttribute"`
+	StepOptionsOverride            *dex.StepOptions                                   `connector:"stepOptionsOverride"`
+}
+
+func NewListProjectItemsStep[IN any](config ListProjectItemsStepConfig[IN]) sdkgo.QueryStep[IN, ListProjectItemsInput, ProjectItemPage] {
+	if err := config.Connection.validateOperations(); err != nil {
+		panic(err)
+	}
+	if config.ConnectionName != config.Connection.reference.Name {
+		panic(fmt.Errorf("github connector Step ConnectionName %q must equal its connection's name %q", config.ConnectionName, config.Connection.reference.Name))
+	}
+	return sdkgo.MustNewQueryStep(sdkgo.QueryStepConfig[IN, ListProjectItemsInput, ProjectItemPage]{
+		StepType: config.StepType, Annotations: config.Annotations,
+		Operation: config.Connection.operations.ListProjectItems(), Connection: config.Connection.reference,
+		MapToOperationInput: config.MapToOperationInput,
+		Branches: func() []sdkgo.BranchTarget[ListProjectItemsResult] {
+			branches := make([]sdkgo.BranchTarget[ListProjectItemsResult], 0, 7)
+			if config.Listed.HasStep() {
+				branches = append(branches, config.Listed.BranchTarget(ListProjectItemsBranchListed))
+			}
+			if config.InsufficientScope.HasStep() {
+				branches = append(branches, config.InsufficientScope.BranchTarget(ListProjectItemsBranchInsufficientScope))
+			}
+			if config.AuthorizationRevoked.HasStep() {
+				branches = append(branches, config.AuthorizationRevoked.BranchTarget(ListProjectItemsBranchAuthorizationRevoked))
+			}
+			if config.NotFound.HasStep() {
+				branches = append(branches, config.NotFound.BranchTarget(ListProjectItemsBranchNotFound))
+			}
+			if config.ProviderRejected.HasStep() {
+				branches = append(branches, config.ProviderRejected.BranchTarget(ListProjectItemsBranchProviderRejected))
+			}
+			if config.InvalidResponse.HasStep() {
+				branches = append(branches, config.InvalidResponse.BranchTarget(ListProjectItemsBranchInvalidResponse))
+			}
+			if config.Defect.HasStep() {
+				branches = append(branches, config.Defect.BranchTarget(ListProjectItemsBranchDefect))
+			}
+			return branches
+		}(),
+		ResultAttribute:     config.ResultAttribute,
+		StepOptionsOverride: config.StepOptionsOverride,
 	})
 }

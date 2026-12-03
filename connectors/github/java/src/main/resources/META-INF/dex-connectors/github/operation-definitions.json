@@ -7,7 +7,7 @@
         "optional": false
       },
       {
-        "description": "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.",
+        "description": "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.",
         "id": "insufficientScope",
         "optional": true
       },
@@ -64,7 +64,7 @@
         "optional": false
       },
       {
-        "description": "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.",
+        "description": "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.",
         "id": "insufficientScope",
         "optional": true
       },
@@ -511,7 +511,7 @@
         "optional": false
       },
       {
-        "description": "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged.",
+        "description": "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged.",
         "id": "insufficientScope",
         "optional": true
       },
@@ -568,7 +568,7 @@
         "optional": false
       },
       {
-        "description": "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged.",
+        "description": "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged.",
         "id": "insufficientScope",
         "optional": true
       },

@@ -174,7 +174,7 @@ CREATE_ISSUE_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, CREATE_ISSUE_OPERATION_ID),
     (
         BranchDefinition(CREATED, "GitHub created the issue, or an earlier attempt of this Step already had and read-back found it.", False),
-        BranchDefinition(INSUFFICIENT_SCOPE, "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.", True),
+        BranchDefinition(INSUFFICIENT_SCOPE, "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.", True),
         BranchDefinition(AUTHORIZATION_REVOKED, "The OAuth grant is invalid or revoked; nothing was created.", True),
         BranchDefinition(NOT_FOUND, "The repository was not found or the connection cannot reach it; nothing was created.", True),
         BranchDefinition(PROVIDER_REJECTED, "GitHub conclusively rejected the issue, such as a repository with issues disabled or an invalid assignee; nothing was created.", True),
@@ -194,7 +194,7 @@ SET_ISSUE_STATE_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, SET_ISSUE_STATE_OPERATION_ID),
     (
         BranchDefinition(UPDATED, "GitHub set the issue to the requested state, or it already had that state and reason.", False),
-        BranchDefinition(INSUFFICIENT_SCOPE, "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged.", True),
+        BranchDefinition(INSUFFICIENT_SCOPE, "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged.", True),
         BranchDefinition(AUTHORIZATION_REVOKED, "The OAuth grant is invalid or revoked; the issue is unchanged.", True),
         BranchDefinition(NOT_FOUND, "The repository or issue was not found, or the connection cannot reach it; nothing was changed.", True),
         BranchDefinition(PROVIDER_REJECTED, "GitHub conclusively rejected the update, such as an issue that was deleted, a repository with issues disabled, or a state reason GitHub refuses; the issue is unchanged.", True),
@@ -213,7 +213,7 @@ REPLACE_ISSUE_LABELS_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, REPLACE_ISSUE_LABELS_OPERATION_ID),
     (
         BranchDefinition(REPLACED, "The issue now carries exactly the requested labels, as GitHub reported them.", False),
-        BranchDefinition(INSUFFICIENT_SCOPE, "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged.", True),
+        BranchDefinition(INSUFFICIENT_SCOPE, "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged.", True),
         BranchDefinition(AUTHORIZATION_REVOKED, "The OAuth grant is invalid or revoked; the labels are unchanged.", True),
         BranchDefinition(NOT_FOUND, "The repository or issue was not found, or the connection cannot reach it; nothing was changed.", True),
         BranchDefinition(PROVIDER_REJECTED, "GitHub conclusively rejected the labels, such as an issue that was deleted or an invalid label name; the labels are unchanged.", True),
@@ -232,7 +232,7 @@ CREATE_ISSUE_COMMENT_DEFINITION = MutationDefinition(
     OperationRef(CONNECTOR_ID, CREATE_ISSUE_COMMENT_OPERATION_ID),
     (
         BranchDefinition(CREATED, "GitHub created the comment, or an earlier attempt of this Step already had and read-back found it.", False),
-        BranchDefinition(INSUFFICIENT_SCOPE, "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.", True),
+        BranchDefinition(INSUFFICIENT_SCOPE, "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.", True),
         BranchDefinition(AUTHORIZATION_REVOKED, "The OAuth grant is invalid or revoked; nothing was created.", True),
         BranchDefinition(NOT_FOUND, "The repository or issue was not found or the connection cannot reach it; nothing was created.", True),
         BranchDefinition(PROVIDER_REJECTED, "GitHub conclusively rejected the comment, such as an issue that was deleted or a body GitHub refuses; nothing was created.", True),

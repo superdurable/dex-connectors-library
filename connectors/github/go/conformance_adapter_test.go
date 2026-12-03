@@ -36,10 +36,18 @@ func (source *conformanceRejectedCredentialSource) ResolveAfterRejection(context
 
 func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint string, transport *http.Client) conformanceInvoker {
 	connection := sdkgo.ConnectionRef{Provider: "github", Name: "github"}
-	authMethodID := PublicAuthMethodID
 	isIssueWrite := scenario.Operation == "createIssue" || scenario.Operation == "setIssueState" ||
 		scenario.Operation == "replaceIssueLabels" || scenario.Operation == "createIssueComment"
-	if isIssueWrite && !strings.HasSuffix(scenario.Name, "-public-method") || strings.HasSuffix(scenario.Name, "-repository-method") {
+	isProjectOperation := scenario.Operation == "addProjectItem" || scenario.Operation == "setProjectItemField" ||
+		scenario.Operation == "listProjectItems"
+	authMethodID := PublicAuthMethodID
+	switch {
+	case strings.HasSuffix(scenario.Name, "-public-method"):
+	case strings.HasSuffix(scenario.Name, "-repository-method"):
+		authMethodID = RepositoryAuthMethodID
+	case strings.HasSuffix(scenario.Name, "-projects-method"), isProjectOperation:
+		authMethodID = ProjectsAuthMethodID
+	case isIssueWrite:
 		authMethodID = RepositoryAuthMethodID
 	}
 	credentials := sdkgo.StaticCredentialProvider[Credentials]{
@@ -85,5 +93,8 @@ func newConformanceInvoker(t *testing.T, scenario conformanceScenario, endpoint 
 		"setIssueState":           newConformanceMutationInvocation(t, scenario.Input, context, client.SetIssueState(), connection, scenario.CallID),
 		"replaceIssueLabels":      newConformanceMutationInvocation(t, scenario.Input, context, client.ReplaceIssueLabels(), connection, scenario.CallID),
 		"createIssueComment":      newConformanceMutationInvocation(t, scenario.Input, fenceContext, client.CreateIssueComment(), connection, scenario.CallID),
+		"addProjectItem":          newConformanceMutationInvocation(t, scenario.Input, context, client.AddProjectItem(), connection, scenario.CallID),
+		"setProjectItemField":     newConformanceMutationInvocation(t, scenario.Input, context, client.SetProjectItemField(), connection, scenario.CallID),
+		"listProjectItems":        newConformanceQueryInvocation(t, scenario.Input, context, client.ListProjectItems(), connection),
 	}}
 }

@@ -187,7 +187,7 @@ impl CreateIssue {
             operation: sdk::OperationRef::new(r"github", r"createIssue"),
             branches: Some(vec![
                 sdk::BranchDefinition::new(r"created", r"GitHub created the issue, or an earlier attempt of this Step already had and read-back found it.", false),
-                sdk::BranchDefinition::new(r"insufficientScope", r"The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.", true),
+                sdk::BranchDefinition::new(r"insufficientScope", r"The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.", true),
                 sdk::BranchDefinition::new(r"authorizationRevoked", r"The OAuth grant is invalid or revoked; nothing was created.", true),
                 sdk::BranchDefinition::new(r"notFound", r"The repository was not found or the connection cannot reach it; nothing was created.", true),
                 sdk::BranchDefinition::new(r"providerRejected", r"GitHub conclusively rejected the issue, such as a repository with issues disabled or an invalid assignee; nothing was created.", true),
@@ -214,7 +214,7 @@ impl SetIssueState {
             operation: sdk::OperationRef::new(r"github", r"setIssueState"),
             branches: Some(vec![
                 sdk::BranchDefinition::new(r"updated", r"GitHub set the issue to the requested state, or it already had that state and reason.", false),
-                sdk::BranchDefinition::new(r"insufficientScope", r"The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged.", true),
+                sdk::BranchDefinition::new(r"insufficientScope", r"The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged.", true),
                 sdk::BranchDefinition::new(r"authorizationRevoked", r"The OAuth grant is invalid or revoked; the issue is unchanged.", true),
                 sdk::BranchDefinition::new(r"notFound", r"The repository or issue was not found, or the connection cannot reach it; nothing was changed.", true),
                 sdk::BranchDefinition::new(r"providerRejected", r"GitHub conclusively rejected the update, such as an issue that was deleted, a repository with issues disabled, or a state reason GitHub refuses; the issue is unchanged.", true),
@@ -241,7 +241,7 @@ impl ReplaceIssueLabels {
             operation: sdk::OperationRef::new(r"github", r"replaceIssueLabels"),
             branches: Some(vec![
                 sdk::BranchDefinition::new(r"replaced", r"The issue now carries exactly the requested labels, as GitHub reported them.", false),
-                sdk::BranchDefinition::new(r"insufficientScope", r"The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged.", true),
+                sdk::BranchDefinition::new(r"insufficientScope", r"The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged.", true),
                 sdk::BranchDefinition::new(r"authorizationRevoked", r"The OAuth grant is invalid or revoked; the labels are unchanged.", true),
                 sdk::BranchDefinition::new(r"notFound", r"The repository or issue was not found, or the connection cannot reach it; nothing was changed.", true),
                 sdk::BranchDefinition::new(r"providerRejected", r"GitHub conclusively rejected the labels, such as an issue that was deleted or an invalid label name; the labels are unchanged.", true),
@@ -268,7 +268,7 @@ impl CreateIssueComment {
             operation: sdk::OperationRef::new(r"github", r"createIssueComment"),
             branches: Some(vec![
                 sdk::BranchDefinition::new(r"created", r"GitHub created the comment, or an earlier attempt of this Step already had and read-back found it.", false),
-                sdk::BranchDefinition::new(r"insufficientScope", r"The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.", true),
+                sdk::BranchDefinition::new(r"insufficientScope", r"The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.", true),
                 sdk::BranchDefinition::new(r"authorizationRevoked", r"The OAuth grant is invalid or revoked; nothing was created.", true),
                 sdk::BranchDefinition::new(r"notFound", r"The repository or issue was not found or the connection cannot reach it; nothing was created.", true),
                 sdk::BranchDefinition::new(r"providerRejected", r"GitHub conclusively rejected the comment, such as an issue that was deleted or a body GitHub refuses; nothing was created.", true),

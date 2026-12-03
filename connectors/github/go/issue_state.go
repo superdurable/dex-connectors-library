@@ -94,9 +94,9 @@ func (operation SetIssueStateOperation) Invoke(call sdkgo.Call, input SetIssueSt
 	if failure != nil {
 		return sdkgo.NewMutationBranch(SetIssueStateBranchDefect, requested, failure, sdkgo.Receipt{})
 	}
-	if credential.AuthMethodID != RepositoryAuthMethodID {
+	if !canWriteIssues(credential.AuthMethodID) {
 		return issueStateBranch(SetIssueStateBranchInsufficientScope, requested, sdkgo.FailureAuthorization,
-			"setIssueState requires a connection authorized with the github-oauth-repository method", sdkgo.Receipt{})
+			"setIssueState requires a connection authorized with the github-oauth-repository or github-oauth-projects method", sdkgo.Receipt{})
 	}
 	payload, err := json.Marshal(request)
 	if err != nil {

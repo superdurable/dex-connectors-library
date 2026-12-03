@@ -1,7 +1,8 @@
 // Copyright (c) 2026 Super Durable
 // SPDX-License-Identifier: MIT
 
-// Package github provides bounded, authenticated GitHub profile, public repository, and issue operations.
+// Package github provides bounded, authenticated GitHub profile, public repository, issue, and GitHub Projects
+// operations.
 package github
 
 import (
@@ -342,6 +343,21 @@ func (client *Client) CreateIssueComment() CreateIssueCommentOperation {
 	return CreateIssueCommentOperation{client: client}
 }
 
+// AddProjectItem returns the GitHub Projects item addition Mutation bound to this client.
+func (client *Client) AddProjectItem() AddProjectItemOperation {
+	return AddProjectItemOperation{client: client}
+}
+
+// SetProjectItemField returns the GitHub Projects item field update Mutation bound to this client.
+func (client *Client) SetProjectItemField() SetProjectItemFieldOperation {
+	return SetProjectItemFieldOperation{client: client}
+}
+
+// ListProjectItems returns the GitHub Projects item page Query bound to this client.
+func (client *Client) ListProjectItems() ListProjectItemsOperation {
+	return ListProjectItemsOperation{client: client}
+}
+
 // Definition returns the immutable connector operation definition.
 func (GetAuthenticatedProfileOperation) Definition() sdkgo.QueryDefinition {
 	return GetAuthenticatedProfileDefinition
@@ -531,8 +547,14 @@ func (client *Client) get(call sdkgo.Call, credential *Credentials, path string,
 // sendRequest sends one request and repeats it once with a refreshed token after a 401. Only reads and
 // repeat-safe writes use it.
 func (client *Client) sendRequest(call sdkgo.Call, credential *Credentials, method string, path string, query url.Values, payload []byte) (providerResponse, error) {
+	return client.sendRequestToEndpointPath(call, credential, method, strings.TrimRight(client.baseURL.Path, "/")+path, query, payload)
+}
+
+// sendRequestToEndpointPath is sendRequest for an absolute path on the base URL's host, such as the GraphQL
+// endpoint, which is not below a GitHub Enterprise Server /api/v3 base path.
+func (client *Client) sendRequestToEndpointPath(call sdkgo.Call, credential *Credentials, method string, endpointPath string, query url.Values, payload []byte) (providerResponse, error) {
 	target := *client.baseURL
-	target.Path = strings.TrimRight(target.Path, "/") + path
+	target.Path = endpointPath
 	target.RawPath = ""
 	target.RawQuery = query.Encode()
 	for attempt := 0; attempt < 2; attempt++ {

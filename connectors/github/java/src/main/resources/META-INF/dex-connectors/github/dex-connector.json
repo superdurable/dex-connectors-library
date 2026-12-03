@@ -1,6 +1,6 @@
 {
   "connectorId": "github",
-  "releaseTag": "connectors/github/go/v0.25.1",
+  "releaseTag": "connectors/github/go/v0.26.0",
   "package": {
     "ecosystem": "maven",
     "name": "io.superdurable:dex-connector-github",
@@ -594,7 +594,7 @@
       "kind": "mutation",
       "operationId": "createIssue",
       "inputType": "CreateIssueInput",
-      "description": "Create one issue in a public or private repository with a title, Markdown body, labels, and assignees, on a github-oauth-repository connection. GitHub has no idempotency key, so the body carries a hidden marker derived from the Call ID; after an unknown outcome a retry lists the repository's newest issues by the connection's account and returns the marked issue instead of creating another, and resends only while the send cap allows.",
+      "description": "Create one issue in a public or private repository with a title, Markdown body, labels, and assignees, on a github-oauth-repository or github-oauth-projects connection. GitHub has no idempotency key, so the body carries a hidden marker derived from the Call ID; after an unknown outcome a retry lists the repository's newest issues by the connection's account and returns the marked issue instead of creating another, and resends only while the send cap allows.",
       "fields": {
         "stepType": "stepType",
         "annotations": "annotations",
@@ -686,7 +686,7 @@
       "kind": "mutation",
       "operationId": "setIssueState",
       "inputType": "SetIssueStateInput",
-      "description": "Close or reopen one existing issue in a public or private repository, with an optional state reason, on a github-oauth-repository connection. Setting an absolute state is safe to repeat, so an unknown outcome sends the same update again.",
+      "description": "Close or reopen one existing issue in a public or private repository, with an optional state reason, on a github-oauth-repository or github-oauth-projects connection. Setting an absolute state is safe to repeat, so an unknown outcome sends the same update again.",
       "fields": {
         "stepType": "stepType",
         "annotations": "annotations",
@@ -769,7 +769,7 @@
       "kind": "mutation",
       "operationId": "replaceIssueLabels",
       "inputType": "ReplaceIssueLabelsInput",
-      "description": "Replace every label on one existing issue with the given label names, on a github-oauth-repository connection; an empty list removes all labels. Replacing the full set is safe to repeat, so an unknown outcome sends the same set again.",
+      "description": "Replace every label on one existing issue with the given label names, on a github-oauth-repository or github-oauth-projects connection; an empty list removes all labels. Replacing the full set is safe to repeat, so an unknown outcome sends the same set again.",
       "fields": {
         "stepType": "stepType",
         "annotations": "annotations",
@@ -854,7 +854,7 @@
       "kind": "mutation",
       "operationId": "createIssueComment",
       "inputType": "CreateIssueCommentInput",
-      "description": "Add one Markdown comment to an existing issue in a public or private repository, on a github-oauth-repository connection. GitHub has no idempotency key, so the body carries a hidden marker derived from the Call ID; after an unknown outcome a retry reads the issue's newest comments by the connection's account and returns the marked comment instead of posting another, and resends only while the send cap allows.",
+      "description": "Add one Markdown comment to an existing issue in a public or private repository, on a github-oauth-repository or github-oauth-projects connection. GitHub has no idempotency key, so the body carries a hidden marker derived from the Call ID; after an unknown outcome a retry reads the issue's newest comments by the connection's account and returns the marked comment instead of posting another, and resends only while the send cap allows.",
       "fields": {
         "stepType": "stepType",
         "annotations": "annotations",
