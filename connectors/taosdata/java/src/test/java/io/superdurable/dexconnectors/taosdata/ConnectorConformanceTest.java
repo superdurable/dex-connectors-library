@@ -26,6 +26,8 @@ class ConnectorConformanceTest {
     private static final ObjectMapper JSON = new ObjectMapper();
     private static final String ORIGIN = "https://gw.us-central-1.gcp.cloud.tdengine.com";
     private static final String FIXTURE = "../../../conformance/connectors/taosdata/scenarios.json";
+    private static final String ENVIRONMENTS =
+            "../../../conformance/connectors/taosdata/test-environments.json";
 
     @TestFactory
     protected Iterable<DynamicTest> replayMetadataQueries() throws IOException {
@@ -33,9 +35,8 @@ class ConnectorConformanceTest {
         JsonNode scenarios = JSON.readTree(Paths.get(selected).toFile()).get("scenarios");
         assertTrue(scenarios.size() > 0);
         List<DynamicTest> tests = new java.util.ArrayList<>();
-        JsonNode environments =
-                JSON.readTree(
-                        Paths.get(selected).resolveSibling("test-environments.json").toFile());
+        // A mutated fixture lives in a temporary directory without the environment file.
+        JsonNode environments = JSON.readTree(Paths.get(ENVIRONMENTS).toFile());
         for (JsonNode scenario : scenarios) {
             tests.add(
                     DynamicTest.dynamicTest(
