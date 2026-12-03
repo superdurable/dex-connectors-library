@@ -10,12 +10,12 @@ import io.superdurable.dexconnectors.sdk.*;
 import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpTransport;
 import java.util.*;
 
-class CalendarConformanceTest extends QueryScenarios {
+class ConnectorConformanceTest extends QueryScenarios {
   private static final Set<String> OPERATIONS = new HashSet<>(Arrays.asList("listEvents", "getEvent", "createEvent", "updateEvent", "queryFreeBusy"));
   private static final String ENDPOINT = "https://www.googleapis.com/calendar/v3";
   static final String FIXTURE = "../../../../conformance/connectors/google/calendar/scenarios.json";
 
-  CalendarConformanceTest() {
+  ConnectorConformanceTest() {
     super(FIXTURE, ENDPOINT, "google-calendar", OPERATIONS, "calendar-token", "", "");
   }
 

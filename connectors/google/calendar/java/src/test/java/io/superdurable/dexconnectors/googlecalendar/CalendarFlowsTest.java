@@ -93,7 +93,7 @@ class CalendarFlowsTest {
     final AtomicReference<Throwable> failure = new AtomicReference<>();
 
     CalendarApi() throws IOException {
-      Path fixture = Paths.get(System.getenv().getOrDefault("CONNECTOR_CONFORMANCE_FIXTURE", CalendarConformanceTest.FIXTURE));
+      Path fixture = Paths.get(System.getenv().getOrDefault("CONNECTOR_CONFORMANCE_FIXTURE", ConnectorConformanceTest.FIXTURE));
       for (JsonNode scenario : CalendarClient.JSON.readTree(fixture.toFile()).required("scenarios"))
         scenarios.put(scenario.path("name").asText(), scenario);
       server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
