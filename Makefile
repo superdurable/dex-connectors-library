@@ -184,6 +184,7 @@ test-java-connectors: download-root-go-modules
 		esac; \
 	done
 
+# Each package builds in a temporary target directory, deleted after it, so about 1 GiB builds never accumulate.
 test-rust-connectors: download-root-go-modules
 	@directories="$$(GOWORK=off go run ./cmd/connectorctl test-matrix $(CONNECTOR_SELECTION_ARGUMENTS))" || exit 1; \
 	cargo_sdk_patch_config="$$(python3 script/release/component_release.py cargo-sdk-patch-config --sdk-directory sdkrust)" || exit 1; \
@@ -191,10 +192,18 @@ test-rust-connectors: download-root-go-modules
 		if [ ! -f "$$module/rust/Cargo.toml" ]; then continue; fi; \
 		sdk_build_mode="$$(python3 script/release/component_release.py validate-language-package --component-path "$$module/rust" --language rust --allow-pending-go-release --allow-pending-sdk-release --print-sdk-build-mode)" || exit 1; \
 		case "$$sdk_build_mode" in \
-			registry) cargo test --locked --manifest-path "$$module/rust/Cargo.toml" || exit 1 ;; \
-			in-repository-sdk) cargo test --locked --manifest-path "$$module/rust/Cargo.toml" --config "$$cargo_sdk_patch_config" || exit 1 ;; \
+			registry|in-repository-sdk) ;; \
 			*) echo "$$module/rust: unknown SDK build mode: $$sdk_build_mode" >&2; exit 1 ;; \
 		esac; \
+		( \
+			cargo_target_directory="$$(mktemp -d "$${TMPDIR:-/tmp}/rust-connector-target.XXXXXX")" || exit 1; \
+			trap 'rm -rf "$$cargo_target_directory"' EXIT; \
+			if [ "$$sdk_build_mode" = in-repository-sdk ]; then \
+				cargo test --locked --manifest-path "$$module/rust/Cargo.toml" --target-dir "$$cargo_target_directory" --config "$$cargo_sdk_patch_config"; \
+			else \
+				cargo test --locked --manifest-path "$$module/rust/Cargo.toml" --target-dir "$$cargo_target_directory"; \
+			fi \
+		) || exit $$?; \
 	done
 
 catalog-check:

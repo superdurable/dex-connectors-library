@@ -480,6 +480,7 @@ class ReplaySelectionTest(unittest.TestCase):
     def run_main(self, changed: list[str], *arguments: str) -> list[Path]:
         replayed: list[Path] = []
         with patch.object(connector_conformance, "run_connector", side_effect=lambda connector, *_: replayed.append(connector)), \
+                patch.object(connector_conformance, "build_in_repository_java_sdk_once"), \
                 patch.object(connector_conformance, "changed_paths", return_value=changed), \
                 patch("sys.argv", ["connector_conformance.py", *arguments]), contextlib.redirect_stdout(io.StringIO()):
             connector_conformance.main()
@@ -732,6 +733,7 @@ class ConcurrentConformanceTest(unittest.TestCase):
 
         stdout = io.StringIO()
         with patch.object(connector_conformance, "run_connector", side_effect=replay), \
+                patch.object(connector_conformance, "build_in_repository_java_sdk_once"), \
                 patch("sys.argv", ["connector_conformance.py", "--include-connector", "connectors/stripe",
                                    "--include-connector", "connectors/newsapi", "--workers", "2"]), \
                 contextlib.redirect_stdout(stdout):
