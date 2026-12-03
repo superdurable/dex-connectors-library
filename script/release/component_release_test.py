@@ -859,20 +859,58 @@ class ComponentReleaseTest(unittest.TestCase):
         self.git("tag", "sdkrust/v0.1.0")
         self.assertTrue(release.has_git_tag("sdkrust/v0.1.0"))
         self.assertFalse(release.has_git_tag("sdkrust/v0.2.0"))
-        failure = subprocess.CompletedProcess(("git",), 128, "", "fatal: not a git repository")
+        failure = subprocess.CompletedProcess(("git",), 1, "", "error: cannot open refs: Permission denied")
         with mock.patch.object(release, "git", return_value=failure):
-            with self.assertRaisesRegex(ValueError, "cannot read git tag sdkrust/v0.1.0: fatal: not a git repository"):
+            with self.assertRaisesRegex(release.GitTagLookupError,
+                                        "cannot read git tag sdkrust/v0.1.0: error: cannot open refs"):
+                release.has_git_tag("sdkrust/v0.1.0")
+        old_git = subprocess.CompletedProcess(("git",), 129, "", "error: unknown option `exists'")
+        with mock.patch.object(release, "git", return_value=old_git):
+            with self.assertRaisesRegex(release.GitTagLookupError, "requires git 2.43 or later; upgrade git"):
                 release.has_git_tag("sdkrust/v0.1.0")
 
+    @mock.patch.object(release, "read_declared_language_capabilities", return_value=(set(), set()))
+    def test_validation_command_fails_on_a_failed_tag_query_and_wrong_toml_types(self, _capabilities: mock.Mock) -> None:
+        self.enter_repository()
+        self.write_in_repository_sdks("version = providers.gradleProperty('releaseVersion').getOrElse('0.1.0-SNAPSHOT')",
+                                      "0.1.0")
+        package = self.write_pending_sdk_package("rust", "0.1.0")
+        (package / "Cargo.lock").write_text(self.rust_lock(None), encoding="utf-8")
+        arguments = ["component_release.py", "validate-language-package", "--component-path", str(package),
+                     "--language", "rust", "--allow-pending-go-release", "--allow-pending-sdk-release",
+                     "--print-sdk-build-mode"]
+        failure = subprocess.CompletedProcess(("git",), 1, "", "error: bad ref")
+        with mock.patch.object(sys, "argv", arguments), mock.patch.object(release, "git", return_value=failure), \
+                mock.patch.object(sys, "stderr", io.StringIO()) as stderr:
+            self.assertEqual(1, release.main())
+        self.assertIn("cannot read git tag", stderr.getvalue())
+
+        lookup = mock.Mock(spec=release.DependencyReleaseLookup)
+        lookup.has_tag.return_value = False
+        (package / "Cargo.lock").write_text('version = 4\n\n[[package]]\nname = "dex-connectors-sdk"\n'
+                                            'version = "0.1.0"\nsource = "git+https://example.com/sdk"\n',
+                                            encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, r"Cargo.lock: package\[0\].source locks dex-connectors-sdk"):
+            release.validate_language_package_build_mode(str(package), "rust", lookup, True, True, True)
+        cargo = package / "Cargo.toml"
+        cargo.write_text(cargo.read_text(encoding="utf-8") + '\n[target."cfg(unix)"]\ndependencies = 1\n',
+                         encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, r'Cargo.toml: target.cfg\(unix\): dependencies must be a table'):
+            release.validate_language_package_build_mode(str(package), "rust", lookup, True, True, True)
+
     def test_cargo_sdk_patch_config_quotes_any_sdk_path(self) -> None:
-        sdk_directory = self.repository / "it's \"quoted\" sdkrust"
-        output = io.StringIO()
-        arguments = ["component_release.py", "cargo-sdk-patch-config", "--sdk-directory", str(sdk_directory)]
-        with mock.patch.object(sys, "argv", arguments), mock.patch.object(sys, "stdout", output):
-            self.assertEqual(0, release.main())
-        key, value = output.getvalue().strip().split("=", 1)
-        self.assertEqual("patch.crates-io.dex-connectors-sdk.path", key)
-        self.assertEqual(str(sdk_directory.resolve()), tomllib.loads(f"path = {value}")["path"])
+        for name in ("it's \"quoted\" sdkrust", "emoji \U0001F600 sdkrust", "delete \x7f sdkrust"):
+            with self.subTest(name=name):
+                sdk_directory = self.repository / name
+                output = io.StringIO()
+                arguments = ["component_release.py", "cargo-sdk-patch-config", "--sdk-directory", str(sdk_directory)]
+                with mock.patch.object(sys, "argv", arguments), mock.patch.object(sys, "stdout", output):
+                    self.assertEqual(0, release.main())
+                key, value = output.getvalue().strip().split("=", 1)
+                self.assertEqual("patch.crates-io.dex-connectors-sdk.path", key)
+                self.assertEqual(str(sdk_directory.resolve()), tomllib.loads(f"path = {value}")["path"])
+                self.assertNotIn("\\ud83d", value, "a non-BMP character stays UTF-8, not a surrogate pair")
+                self.assertNotIn("\x7f", value)
 
     def test_missing_release_lookup_is_allowed_only_in_pending_mode(self) -> None:
         lookup = release.DependencyReleaseLookup("origin/main")

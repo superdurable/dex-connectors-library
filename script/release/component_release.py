@@ -68,6 +68,12 @@ JAVA_SDK_SNAPSHOT_VERSION_PATTERN = re.compile(
 # validate-language-package --print-sdk-build-mode prints one of these for the CI build of a Java or Rust package.
 SDK_BUILD_MODE_REGISTRY = "registry"
 SDK_BUILD_MODE_IN_REPOSITORY = "in-repository-sdk"
+GIT_SHOW_REF_EXISTS_MINIMUM_VERSION = "2.43"
+# Git exits with this code for an unknown option, such as --exists before 2.43.
+GIT_USAGE_ERROR_EXIT_CODE = 129
+# Cargo.lock names crates.io by its git index or its sparse index.
+CRATES_IO_LOCK_SOURCES = frozenset({"registry+https://github.com/rust-lang/crates.io-index",
+                                    "sparse+https://index.crates.io/"})
 REGISTRY_LOOKUP_ATTEMPTS = 4
 REGISTRY_USER_AGENT = "dex-connector-release/1"
 JAVA_PROPERTY_LINE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_.-]*)\s*=\s*(\S+)\s*$")
@@ -246,14 +252,25 @@ def git(*arguments: str, check: bool = True) -> subprocess.CompletedProcess[str]
     )
 
 
+class GitTagLookupError(ValueError):
+    """A git ref query failed, so whether the tag exists is unknown; it never means the tag is missing."""
+
+
 def has_git_tag(tag: str) -> bool:
-    """Return whether the local repository has the tag; a failed ref query raises ValueError instead of False."""
+    """Return whether the local repository has the tag.
+
+    Requires git 2.43 or later for show-ref --exists. A failed query, including an older git, raises
+    GitTagLookupError instead of returning False.
+    """
     result = git("show-ref", "--exists", f"refs/tags/{tag}", check=False)
     if result.returncode == 0:
         return True
     if result.returncode == 2:
         return False
-    raise ValueError(f"cannot read git tag {tag}: {result.stderr.strip() or f'exit status {result.returncode}'}")
+    if result.returncode == GIT_USAGE_ERROR_EXIT_CODE:
+        raise GitTagLookupError(f"cannot read git tag {tag}: git show-ref --exists requires git "
+                                f"{GIT_SHOW_REF_EXISTS_MINIMUM_VERSION} or later; upgrade git")
+    raise GitTagLookupError(f"cannot read git tag {tag}: {result.stderr.strip() or f'exit status {result.returncode}'}")
 
 
 def parse_version(version: str) -> tuple[int, int, int]:
@@ -1187,20 +1204,42 @@ def language_sdk_build_mode(path: Path, language: str, is_sdk_release_pending_no
     follows its Cargo.lock, which must lock a pending SDK without a registry source.
     """
     if language == "rust":
-        uses_path_sdk = rust_lock_uses_path_sdk((path / "Cargo.lock").read_text(encoding="utf-8"))
+        lock_path = path / "Cargo.lock"
+        uses_path_sdk = rust_lock_uses_path_sdk(lock_path.read_text(encoding="utf-8"), str(lock_path))
         if is_sdk_release_pending_now and not uses_path_sdk:
-            raise ValueError(f"{path}/Cargo.lock locks {RUST_SDK_CRATE} from a registry before its release")
+            raise ValueError(f"{lock_path} locks {RUST_SDK_CRATE} from a registry before its release")
         return SDK_BUILD_MODE_IN_REPOSITORY if uses_path_sdk else SDK_BUILD_MODE_REGISTRY
     return SDK_BUILD_MODE_IN_REPOSITORY if is_sdk_release_pending_now else SDK_BUILD_MODE_REGISTRY
 
 
-def rust_lock_uses_path_sdk(lock_text: str) -> bool:
-    """Return whether Cargo.lock text locks dex-connectors-sdk without a registry source, as a path patch does."""
-    packages = [package for package in tomllib.loads(lock_text).get("package", [])
-                if isinstance(package, dict) and package.get("name") == RUST_SDK_CRATE]
-    if not packages:
-        raise ValueError(f"Cargo.lock does not lock {RUST_SDK_CRATE}")
-    return any("source" not in package for package in packages)
+def rust_lock_uses_path_sdk(lock_text: str, lock_name: str = "Cargo.lock") -> bool:
+    """Return True when Cargo.lock text locks dex-connectors-sdk as a path patch does, False when from crates.io.
+
+    Any other SDK source, or a lockfile whose package array or entries have the wrong TOML types, raises ValueError
+    naming lock_name and the field.
+    """
+    packages = tomllib.loads(lock_text).get("package", [])
+    if not isinstance(packages, list):
+        raise ValueError(f"{lock_name}: package must be an array of tables")
+    sdk_sources: list[str | None] = []
+    for index, package in enumerate(packages):
+        if not isinstance(package, dict):
+            raise ValueError(f"{lock_name}: package[{index}] must be a table")
+        if package.get("name") != RUST_SDK_CRATE:
+            continue
+        source = package.get("source")
+        if source is not None and source not in CRATES_IO_LOCK_SOURCES:
+            raise ValueError(f"{lock_name}: package[{index}].source locks {RUST_SDK_CRATE} from {source!r}, "
+                             "not crates.io or a path")
+        sdk_sources.append(source)
+    if not sdk_sources:
+        raise ValueError(f"{lock_name} does not lock {RUST_SDK_CRATE}")
+    return None in sdk_sources
+
+
+def toml_basic_string(value: str) -> str:
+    """Quote value as a TOML basic string, keeping non-ASCII text as UTF-8 and escaping the DEL TOML forbids."""
+    return json.dumps(value, ensure_ascii=False).replace("\x7f", "\\u007f")
 
 
 def read_working_tree_file(path: str) -> str:
@@ -1226,7 +1265,7 @@ def java_or_rust_sdk_release_tag(package_path: str, language: str, read_source_f
         sdk_versions = [sdk_version] if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", sdk_version) else []
     elif language == "rust":
         sdk_versions = rust_manifest_sdk_requirement_versions(
-            tomllib.loads(read_source_file(f"{package_path}/Cargo.toml")))
+            tomllib.loads(read_source_file(f"{package_path}/Cargo.toml")), f"{package_path}/Cargo.toml")
     else:
         raise ValueError(f"not a Java or Rust package language: {language}")
     if len(sdk_versions) != 1:
@@ -1234,16 +1273,20 @@ def java_or_rust_sdk_release_tag(package_path: str, language: str, read_source_f
     return LANGUAGE_SDK_TAG_PREFIXES[language] + "v" + sdk_versions[0]
 
 
-def is_sdk_release_pending(tag: str, language: str, lookup: DependencyReleaseLookup,
-                           read_source_file=read_working_tree_file) -> bool:
+def is_sdk_release_pending(tag: str, language: str, lookup: DependencyReleaseLookup) -> bool:
     """Return whether the SDK tag does not exist yet and names the version the in-repository SDK releases next.
 
-    read_source_file reads sdkjava or sdkrust from the source being built; the default is the working tree.
+    The in-repository SDK is always the current directory's, the planned checkout, even for a package read from an
+    older tag, so a historical SDK version that main moved past never stays pending.
     """
     if lookup.has_tag(tag):
         return False
-    return tag == LANGUAGE_SDK_TAG_PREFIXES[language] + "v" + read_in_repository_sdk_version(language,
-                                                                                             read_source_file)
+    return sdk_tag_names_in_repository_version(tag, language)
+
+
+def sdk_tag_names_in_repository_version(tag: str, language: str) -> bool:
+    """Return whether tag is sdkjava/vX.Y.Z or sdkrust/vX.Y.Z for the planned checkout's in-repository SDK version."""
+    return tag == LANGUAGE_SDK_TAG_PREFIXES[language] + "v" + read_in_repository_sdk_version(language)
 
 
 def read_in_repository_sdk_version(language: str, read_source_file=read_working_tree_file) -> str:
@@ -1258,7 +1301,8 @@ def read_in_repository_sdk_version(language: str, read_source_file=read_working_
             raise ValueError("sdkjava/build.gradle must declare one X.Y.Z-SNAPSHOT releaseVersion default")
         return versions[0]
     if language == "rust":
-        version = tomllib.loads(read_source_file("sdkrust/Cargo.toml")).get("package", {}).get("version")
+        package = tomllib.loads(read_source_file("sdkrust/Cargo.toml")).get("package")
+        version = package.get("version") if isinstance(package, dict) else None
         if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
             raise ValueError("sdkrust/Cargo.toml has no X.Y.Z package version")
         return version
@@ -1276,23 +1320,42 @@ def rust_sdk_requirement_versions(path: Path) -> list[str]:
 
     A path, git, or workspace source fails, because crates.io rejects a published crate that depends on one.
     """
-    return rust_manifest_sdk_requirement_versions(tomllib.loads((path / "Cargo.toml").read_text(encoding="utf-8")))
+    manifest_path = path / "Cargo.toml"
+    return rust_manifest_sdk_requirement_versions(tomllib.loads(manifest_path.read_text(encoding="utf-8")),
+                                                  str(manifest_path))
 
 
-def rust_manifest_sdk_requirement_versions(manifest: dict) -> list[str]:
-    """Apply rust_sdk_requirement_versions to a parsed Cargo.toml."""
-    tables = [manifest.get(name, {}) for name in ("dependencies", "dev-dependencies", "build-dependencies")]
-    tables.extend(target.get(name, {}) for target in manifest.get("target", {}).values()
-                  for name in ("dependencies", "dev-dependencies", "build-dependencies"))
+def rust_manifest_sdk_requirement_versions(manifest: dict, manifest_name: str = "Cargo.toml") -> list[str]:
+    """Apply rust_sdk_requirement_versions to a parsed Cargo.toml.
+
+    A dependency table, target, or target table with a non-table TOML type raises ValueError naming
+    manifest_name and the field.
+    """
+    dependency_table_names = ("dependencies", "dev-dependencies", "build-dependencies")
+    tables = [rust_manifest_table(manifest, name, manifest_name) for name in dependency_table_names]
+    targets = rust_manifest_table(manifest, "target", manifest_name)
+    for target_name, target in targets.items():
+        if not isinstance(target, dict):
+            raise ValueError(f"{manifest_name}: target.{target_name} must be a table")
+        tables.extend(rust_manifest_table(target, name, f"{manifest_name}: target.{target_name}")
+                      for name in dependency_table_names)
     if "patch" in manifest or any(isinstance(requirement, dict) and ({"path", "git"} & requirement.keys()
                                                                      or requirement.get("workspace") is True)
                                   for table in tables for requirement in table.values()):
         raise ValueError("Rust package cannot use path, git, workspace, or patch dependencies")
-    requirement = manifest.get("dependencies", {}).get(RUST_SDK_CRATE)
+    requirement = tables[0].get(RUST_SDK_CRATE)
     if isinstance(requirement, dict):
         requirement = requirement.get("version")
     match = re.fullmatch(r"=([0-9]+\.[0-9]+\.[0-9]+)", requirement) if isinstance(requirement, str) else None
     return [match.group(1)] if match else []
+
+
+def rust_manifest_table(table: dict, key: str, location: str) -> dict:
+    """Return table[key] as a table, an empty table when absent; another TOML type raises ValueError."""
+    value = table.get(key, {})
+    if not isinstance(value, dict):
+        raise ValueError(f"{location}: {key} must be a table")
+    return value
 
 
 def validate_language_connector_release(
@@ -1671,8 +1734,7 @@ def main() -> int:
         elif arguments.command == "rust-sdk-build-mode":
             print(language_sdk_build_mode(arguments.component_path, "rust", False))
         elif arguments.command == "cargo-sdk-patch-config":
-            # json.dumps quotes the path as a TOML basic string.
-            print(f"patch.crates-io.{RUST_SDK_CRATE}.path=" + json.dumps(str(arguments.sdk_directory.resolve())))
+            print(f"patch.crates-io.{RUST_SDK_CRATE}.path=" + toml_basic_string(str(arguments.sdk_directory.resolve())))
         elif arguments.command == "stamp-language-candidate-manifest":
             stamp_language_candidate_connector_manifest(arguments.component_path, arguments.language,
                                                         arguments.version)

@@ -39,9 +39,15 @@ GO_RELEASE_LIMIT = 15
 # Their SDKs release outside this workflow, so their packages wait until the required SDK tag exists.
 SDK_RELEASE_DEFERRAL_LANGUAGES = ("java", "rust")
 SDK_RELEASE_PENDING = "sdk_release_pending"
+SDK_RELEASE_INCOMPLETE = "sdk_release_incomplete"
+SDK_REGISTRY_PENDING = "sdk_registry_pending"
+SDK_RELEASE_LOOKUP_FAILURE = "sdk_release_lookup_failure"
 RUST_REGISTRY_LOCK_PENDING = "rust_registry_lock_pending"
-# A rejected package is reported as failed and never built, so it cannot stop other packages' publication.
 SDK_REQUIREMENT_INVALID = "sdk_requirement_invalid"
+SDK_RELEASE_NOT_ON_MAIN = "sdk_release_not_on_main"
+RUST_TAGGED_PATH_LOCK = "rust_tagged_path_lock"
+# A rejected package is reported as failed and never built, so it cannot stop other packages' publication.
+SDK_RELEASE_REJECT_REASONS = frozenset({SDK_REQUIREMENT_INVALID, SDK_RELEASE_NOT_ON_MAIN, RUST_TAGGED_PATH_LOCK})
 # Tagged versions are repairs that are never deferred, so they come first.
 GO_RELEASE_STATE_ORDER = {"tagged": 0, "update": 1, "first_release": 2}
 CONNECTOR_RELEASE_COMPLETE = "connector-release.complete"
@@ -447,36 +453,86 @@ def select_go_releases(items: list[dict[str, str]], go_release_limit: int,
     return {"selected": selected, "deferred": deferred}
 
 
-def find_sdk_release_hold(item: dict[str, str]) -> tuple[str, str] | None:
-    """Return why a Java or Rust package cannot release now, as (reason, detail), or None when it can.
-
-    The reason is ``sdk_release_pending`` or ``rust_registry_lock_pending``, which defer the package, or
-    ``sdk_requirement_invalid``, which rejects it. The package is read from the source its build uses: the
-    language tag when it exists, as in a repair, else the current directory, the repository root.
-    """
+def import_component_release():
+    """Import component_release lazily; publish jobs copy this script without it."""
     if __package__:
         from . import component_release
     else:
         import component_release
-    lookup = component_release.DependencyReleaseLookup("origin/main")
-    language = item["language"]
-    package_path = f"{item['directory']}/{language}"
-    try:
+    return component_release
+
+
+class SDKReleaseHoldFinder:
+    """Finds why a Java or Rust package cannot release now, checking each SDK tag's release state once per run.
+
+    Calling it with a language matrix item returns (reason, detail), or None when the package can release. A
+    reason in SDK_RELEASE_REJECT_REASONS rejects the package; any other defers it. The package is read from the
+    source its build uses: the language tag when it exists, as in a repair, else the planned checkout.
+    """
+
+    def __init__(self, lookup=None) -> None:
+        self.component_release = import_component_release()
+        self.lookup = lookup or self.component_release.DependencyReleaseLookup("origin/main")
+        self.sdk_release_states: dict[str, tuple[str, str] | None] = {}
+
+    def __call__(self, item: dict[str, str]) -> tuple[str, str] | None:
+        component_release = self.component_release
+        language = item["language"]
+        package_path = f"{item['directory']}/{language}"
         language_tag = item["tag_prefix"] + item["version"]
+        try:
+            is_tagged = self.lookup.has_tag(language_tag)
+        except component_release.GitTagLookupError as error:
+            return SDK_RELEASE_LOOKUP_FAILURE, str(error)
         read_source_file = (component_release.git_revision_file_reader(f"refs/tags/{language_tag}")
-                            if lookup.has_tag(language_tag) else component_release.read_working_tree_file)
-        sdk_tag = component_release.java_or_rust_sdk_release_tag(package_path, language, read_source_file)
-        if not lookup.has_tag(sdk_tag):
-            if component_release.is_sdk_release_pending(sdk_tag, language, lookup, read_source_file):
-                return SDK_RELEASE_PENDING, f"its required SDK release {sdk_tag} does not exist yet"
-            return SDK_REQUIREMENT_INVALID, f"it requires {sdk_tag}, which is neither released nor the in-repository SDK"
-        if language == "rust" and component_release.rust_lock_uses_path_sdk(
-                read_source_file(f"{package_path}/Cargo.lock")):
+                            if is_tagged else component_release.read_working_tree_file)
+        try:
+            sdk_tag = component_release.java_or_rust_sdk_release_tag(package_path, language, read_source_file)
+            lock_path = f"{package_path}/Cargo.lock"
+            lock_uses_path_sdk = language == "rust" and component_release.rust_lock_uses_path_sdk(
+                read_source_file(lock_path), lock_path)
+        except (OSError, ValueError, tomllib.TOMLDecodeError) as error:
+            return SDK_REQUIREMENT_INVALID, f"its SDK requirement cannot be read: {error}"
+        sdk_release_state = self.read_sdk_release_state(sdk_tag, language)
+        if sdk_release_state is not None:
+            return sdk_release_state
+        if lock_uses_path_sdk and is_tagged:
+            return (RUST_TAGGED_PATH_LOCK,
+                    f"{lock_path} at {language_tag} locks the SDK as a path source, so this tag can never publish; "
+                    "commit a Cargo.lock that locks the crates.io SDK and release a new connector version")
+        if lock_uses_path_sdk:
             return (RUST_REGISTRY_LOCK_PENDING,
-                    f"{package_path}/Cargo.lock still locks the SDK as a path source; regenerate it against {sdk_tag}")
-    except (OSError, ValueError, tomllib.TOMLDecodeError) as error:
-        return SDK_REQUIREMENT_INVALID, f"its SDK requirement cannot be read: {error}"
-    return None
+                    f"{lock_path} still locks the SDK as a path source; regenerate it against {sdk_tag}")
+        return None
+
+    def read_sdk_release_state(self, sdk_tag: str, language: str) -> tuple[str, str] | None:
+        """Return the cached hold that an SDK tag's release state imposes, or None when the SDK is ready."""
+        if sdk_tag not in self.sdk_release_states:
+            self.sdk_release_states[sdk_tag] = self.look_up_sdk_release_state(sdk_tag, language)
+        return self.sdk_release_states[sdk_tag]
+
+    def look_up_sdk_release_state(self, sdk_tag: str, language: str) -> tuple[str, str] | None:
+        component_release = self.component_release
+        try:
+            if not self.lookup.has_tag(sdk_tag):
+                if component_release.sdk_tag_names_in_repository_version(sdk_tag, language):
+                    return SDK_RELEASE_PENDING, f"its required SDK release {sdk_tag} does not exist yet"
+                return (SDK_REQUIREMENT_INVALID,
+                        f"it requires {sdk_tag}, which is neither released nor the in-repository SDK")
+        except component_release.GitTagLookupError as error:
+            return SDK_RELEASE_LOOKUP_FAILURE, str(error)
+        except (OSError, ValueError, tomllib.TOMLDecodeError) as error:
+            return SDK_REQUIREMENT_INVALID, f"the in-repository {language} SDK version cannot be read: {error}"
+        try:
+            if not self.lookup.is_tag_reachable_from_main(sdk_tag):
+                return SDK_RELEASE_NOT_ON_MAIN, f"its required SDK release {sdk_tag} is not reachable from main"
+            if LANGUAGE_RELEASE_MANIFEST not in self.lookup.release_asset_names(sdk_tag, allow_missing=True):
+                return SDK_RELEASE_INCOMPLETE, f"the {sdk_tag} GitHub release has no {LANGUAGE_RELEASE_MANIFEST} yet"
+            if not self.lookup.is_language_sdk_published(language, sdk_tag.rsplit("/v", 1)[1]):
+                return SDK_REGISTRY_PENDING, f"the registry does not serve {sdk_tag} yet"
+        except (OSError, ValueError, RuntimeError) as error:
+            return SDK_RELEASE_LOOKUP_FAILURE, f"cannot check {sdk_tag}: {error}"
+        return None
 
 
 def select_release_matrices(items: list[dict[str, str]], first_publish_limit: int,
@@ -489,7 +545,7 @@ def select_release_matrices(items: list[dict[str, str]], first_publish_limit: in
                             pypi_release_exists=has_pypi_release_files,
                             pending_upload_directory: str | None = None,
                             include_pending_pypi: bool = True,
-                            sdk_release_hold=find_sdk_release_hold) -> dict[str, object]:
+                            sdk_release_hold=None) -> dict[str, object]:
     """Queue Python first releases for GitHub first and completed releases missing from PyPI for upload.
 
     ``pending_upload_directory`` limits pending uploads to that exact connector directory.
@@ -522,12 +578,24 @@ def select_release_matrices(items: list[dict[str, str]], first_publish_limit: in
             item["defer_reason"] = "go_release_deferred"
             deferred.append(item)
             continue
-        if item["language"] in SDK_RELEASE_DEFERRAL_LANGUAGES and (hold := sdk_release_hold(item)):
+        if item["language"] in SDK_RELEASE_DEFERRAL_LANGUAGES:
+            if sdk_release_hold is None:
+                sdk_release_hold = SDKReleaseHoldFinder()
+            hold = sdk_release_hold(item)
+        else:
+            hold = None
+        if hold:
             reason, detail = hold
-            if reason == SDK_REQUIREMENT_INVALID:
-                print(f"::error::Not releasing {item['tag_prefix']}{item['version']}: {detail}", file=sys.stderr)
+            if reason in SDK_RELEASE_REJECT_REASONS:
+                print(f"::error::Not releasing {item['tag_prefix']}{item['version']} ({reason}): {detail}",
+                      file=sys.stderr)
                 item["reject_reason"] = reason
                 rejected.append(item)
+            elif reason == SDK_RELEASE_LOOKUP_FAILURE:
+                print(f"::warning::Deferring {item['tag_prefix']}{item['version']} after an infrastructure lookup "
+                      f"failure: {detail}", file=sys.stderr)
+                item["defer_reason"] = reason
+                deferred.append(item)
             else:
                 print(f"::notice::Deferring {item['tag_prefix']}{item['version']} ({reason}): {detail}.")
                 item["defer_reason"] = reason
@@ -676,6 +744,7 @@ def write_selection_outputs(output_path: Path, selection: dict[str, object],
         output.write(f"language_count={len(built)}\n")
         output.write(f"language_matrix={json.dumps({'include': built}, separators=(',', ':'))}\n")
         output.write(f"pending_count={selection['pending_count']}\n")
+        output.write(f"rejected_count={len(selection.get('rejected', []))}\n")
 
 
 def write_pending_pypi_selection_outputs(output_path: Path, pending: list[dict[str, str]],
