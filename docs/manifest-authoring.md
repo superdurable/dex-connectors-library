@@ -98,11 +98,18 @@ null decodes to that tuple, which emits an empty array unless the field omits
 empty values. Other nilable fields can retain and emit JSON null. Keep provider
 HTTP behavior and each operation's invocation in hand-written modules. For a Go slice tagged
 `connectorInputDefault:"null"`, Python preserves an omitted or null value as
-`None` and an empty array as an empty tuple. Use
-`connectorInputDefault:"absent"` on an optional Go map when the provider
-distinguishes omission from an empty object, or on a `json.RawMessage` when
-it distinguishes omission from explicit JSON null. Python constructors preserve
-these distinctions through the Dex codec and provider request.
+`None` and an empty array as an empty tuple. `connectorInputDefault:"absent"`
+accepts exactly three field forms; generation rejects it elsewhere:
+
+- an optional Go slice, when an empty array clears provider state;
+- an optional Go map, when the provider distinguishes omission from an empty
+  object;
+- a `json.RawMessage`, when the provider distinguishes omission from explicit
+  JSON null.
+
+The generated Python field defaults to `None`, which omits the key. Python
+constructors preserve an explicitly empty tuple, an empty object, or JSON null
+through the Dex codec and provider request.
 
 Preserve historical Python constructors and mock names
 through hand-written facade modules when they differ from the canonical
@@ -225,10 +232,6 @@ comma fractions, fractional precision beyond nine digits (which Go truncates),
 and offsets with minute `60` or hour `24`. For values Go can marshal, generated
 string models emit the exact `time.Time.MarshalJSON` spelling. Go itself cannot
 marshal offsets of 24 hours or more; string models retain those accepted inputs.
-
-For optional Go slice inputs where an empty array clears provider state, tag the
-field `connectorInputDefault:"absent"`. The generated Python field then defaults
-to `None` and preserves an explicitly empty tuple through Dex serialization.
 
 Python packages that need all nine fractional timestamp digits set
 `spec.languages.python.timestampFormat: rfc3339Nano`. Generated `time.Time`
