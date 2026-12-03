@@ -226,6 +226,24 @@ directories:
 	require.ErrorContains(t, err, "cannot contain symlinks")
 }
 
+func TestDiscoveredConnectorDirectoriesRejectOnlyPythonPackageSymlinks(t *testing.T) {
+	repositoryRoot := t.TempDir()
+	connectorDirectory := filepath.Join(repositoryRoot, "connectors", "example")
+	for _, directory := range []string{"python/src", "rust/src", "python/.venv/bin"} {
+		require.NoError(t, os.MkdirAll(filepath.Join(connectorDirectory, directory), 0o755))
+	}
+	require.NoError(t, os.WriteFile(filepath.Join(connectorDirectory, "connector.yaml"), nil, 0o600))
+	require.NoError(t, os.WriteFile(filepath.Join(connectorDirectory, "table.json"), []byte("[]"), 0o600))
+	require.NoError(t, os.Symlink("../../table.json", filepath.Join(connectorDirectory, "rust", "src", "table.json")))
+	require.NoError(t, os.Symlink("/usr/bin/python3", filepath.Join(connectorDirectory, "python", ".venv", "bin", "python")))
+	registered := map[string]bool{"connectors/example": true}
+	require.NoError(t, validateDiscoveredConnectorDirectories(repositoryRoot, registered))
+
+	require.NoError(t, os.Symlink("../../table.json", filepath.Join(connectorDirectory, "python", "src", "table.json")))
+	err := validateDiscoveredConnectorDirectories(repositoryRoot, registered)
+	require.ErrorContains(t, err, "connector Python package cannot contain symlinks")
+}
+
 func TestCatalogSourceRejectsMissingDuplicateAndUnsortedDirectories(t *testing.T) {
 	repositoryRoot := t.TempDir()
 	require.NoError(t, os.MkdirAll(filepath.Join(repositoryRoot, "connectors", "missing"), 0o755))

@@ -784,7 +784,7 @@ jobs:
           (cd connectors/mysql/rust && cargo test --locked --config 'patch.crates-io.dex-connectors-sdk.path="../../../sdkrust"' --test execute_statements maria_db_returning -- --ignored)
 
       - name: Run native database example Workers against Dex
-        if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/mysql'
+        if: matrix.connector == 'connectors/mongodb' || matrix.connector == 'connectors/mysql' || matrix.connector == 'connectors/postgresql'
         env:
           CONNECTOR: ${{ matrix.connector }}
           MONGODB_CONNECTOR_TEST_URI: mongodb://127.0.0.1:27017
@@ -794,8 +794,21 @@ jobs:
           MYSQL_CONNECTOR_TEST_USER: root
           MYSQL_CONNECTOR_TEST_PASSWORD: connector_test
           MYSQL_CONNECTOR_TEST_SSL_MODE: disabled
+          POSTGRESQL_CONNECTOR_TEST_HOST: 127.0.0.1
+          POSTGRESQL_CONNECTOR_TEST_PORT: "5432"
+          POSTGRESQL_CONNECTOR_TEST_DATABASE: connector_test
+          POSTGRESQL_CONNECTOR_TEST_USER: postgres
+          POSTGRESQL_CONNECTOR_TEST_PASSWORD: connector_test
+          POSTGRESQL_CONNECTOR_TEST_SSL_MODE: disable
           DEX_FLOW_SERVICE_ADDRESS: 127.0.0.1:19881
         run: |
+          if [ "$CONNECTOR" = connectors/postgresql ]; then
+            # The Java and Rust lookup examples read these refunds from the example ledger schema.
+            docker exec -i '${{ job.services.database.id }}' psql -v ON_ERROR_STOP=1 -U postgres -d connector_test \
+              < connectors/postgresql/go/examples/record-refund/schema.sql
+            docker exec '${{ job.services.database.id }}' psql -v ON_ERROR_STOP=1 -U postgres -d connector_test -c \
+              "insert into refund_ledger (order_id, amount_usd, idempotency_key) values ('dex-java-fixture', 17.30, gen_random_uuid()), ('dex-rust-fixture', 17.30, gen_random_uuid()) on conflict (order_id) do nothing"
+          fi
           python3 script/dex_compatibility.py install-dexcli --output .bin/dexcli
           .bin/dexcli dev -dex-port 19881 -web-port 19882 -open=false -durability process-crash-safe -zd-data-dir "$RUNNER_TEMP/database-dex" > "$RUNNER_TEMP/database-dex.log" 2>&1 &
           dex_pid=$!

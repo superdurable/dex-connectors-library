@@ -17,6 +17,51 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
+func TestPythonSharedDataFileReplacesSymlinkWithGeneratedCopy(t *testing.T) {
+	connectorDirectory := filepath.Join(t.TempDir(), "connectors", "example")
+	packageDirectory := filepath.Join(connectorDirectory, "python", "src", "dex_connectors", "example")
+	rustDirectory := filepath.Join(connectorDirectory, "rust", "src")
+	for _, directory := range []string{packageDirectory, rustDirectory} {
+		if err := os.MkdirAll(directory, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sharedTable := filepath.Join(connectorDirectory, "table.json")
+	if err := os.WriteFile(sharedTable, []byte("[1]\n"), 0o600); err != nil {
+		t.Fatal(err)
+	}
+	sharedFiles, err := connectorSharedDataFiles(connectorDirectory)
+	if err != nil || len(sharedFiles) != 1 || string(sharedFiles["table.json"]) != "[1]\n" {
+		t.Fatalf("shared data files = %v, %v", sharedFiles, err)
+	}
+	pythonCopy := filepath.Join(packageDirectory, "table.json")
+	rustLink := filepath.Join(rustDirectory, "table.json")
+	for _, link := range []string{pythonCopy, rustLink} {
+		if err := os.Symlink(sharedTable, link); err != nil {
+			t.Fatal(err)
+		}
+	}
+	generated := map[string][]byte{pythonCopy: sharedFiles["table.json"], rustLink: sharedFiles["table.json"]}
+	if err := checkGeneratedFiles(generated); err == nil || !strings.Contains(err.Error(), "must be a regular file: "+pythonCopy) {
+		t.Fatalf("check accepted a Python package symlink: %v", err)
+	}
+	if err := writeGeneratedFiles(generated); err != nil {
+		t.Fatal(err)
+	}
+	if err := checkGeneratedFiles(generated); err != nil {
+		t.Fatal(err)
+	}
+	if info, err := os.Lstat(pythonCopy); err != nil || !info.Mode().IsRegular() {
+		t.Fatalf("Python copy is not a regular file: %v", err)
+	}
+	if info, err := os.Lstat(rustLink); err != nil || info.Mode()&os.ModeSymlink == 0 {
+		t.Fatalf("Rust package link was replaced: %v", err)
+	}
+	if contents, err := os.ReadFile(sharedTable); err != nil || string(contents) != "[1]\n" {
+		t.Fatalf("shared table changed: %q, %v", contents, err)
+	}
+}
+
 func TestPythonRefreshDeclarationUsesDecodedManifest(t *testing.T) {
 	manifestPath := filepath.Join("..", "..", "connectors", "google", "gmail", "connector.yaml")
 	manifest, err := load(manifestPath)

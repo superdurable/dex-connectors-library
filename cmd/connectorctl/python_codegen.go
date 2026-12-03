@@ -170,6 +170,39 @@ func generatedPythonFiles(manifestPath string, manifest schema.Manifest, goPacka
 			)
 		}
 	}
+	sharedDataFiles, err := connectorSharedDataFiles(filepath.Dir(manifestPath))
+	if err != nil {
+		return nil, err
+	}
+	for name, contents := range sharedDataFiles {
+		files[filepath.Join(packageDirectory, name)] = contents
+	}
+	return files, nil
+}
+
+// connectorSharedDataFiles reads the JSON data files at the connector root that every language package embeds.
+// Python packages receive generated copies because Python builds keep symlinks, and the built wheel would lack
+// the data; the other package builds resolve a symlink to its content.
+func connectorSharedDataFiles(connectorPath string) (map[string][]byte, error) {
+	entries, err := os.ReadDir(connectorPath)
+	if err != nil {
+		return nil, fmt.Errorf("read connector directory %s: %w", connectorPath, err)
+	}
+	files := make(map[string][]byte)
+	for _, entry := range entries {
+		if entry.IsDir() || filepath.Ext(entry.Name()) != ".json" {
+			continue
+		}
+		path := filepath.Join(connectorPath, entry.Name())
+		if err := requireRegularFile(path, "shared connector data file"); err != nil {
+			return nil, err
+		}
+		contents, err := os.ReadFile(path)
+		if err != nil {
+			return nil, fmt.Errorf("read shared connector data file %s: %w", path, err)
+		}
+		files[entry.Name()] = contents
+	}
 	return files, nil
 }
 
