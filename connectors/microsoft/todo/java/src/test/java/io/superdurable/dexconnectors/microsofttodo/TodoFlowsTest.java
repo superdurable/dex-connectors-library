@@ -76,7 +76,7 @@ class TodoFlowsTest {
     final AtomicInteger totalRequests = new AtomicInteger();
 
     RecordedGraph() throws IOException {
-      Path fixture = Paths.get(System.getenv().getOrDefault("CONNECTOR_CONFORMANCE_FIXTURE", TodoConformanceTest.FIXTURE));
+      Path fixture = Paths.get(System.getenv().getOrDefault("CONNECTOR_CONFORMANCE_FIXTURE", ConnectorConformanceTest.FIXTURE));
       for (JsonNode scenario : TodoClient.JSON.readTree(fixture.toFile()).required("scenarios"))
         scenarios.put(scenario.path("name").asText(), scenario);
     }

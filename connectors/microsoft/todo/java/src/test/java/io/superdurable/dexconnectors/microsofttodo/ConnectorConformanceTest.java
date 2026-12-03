@@ -10,10 +10,10 @@ import io.superdurable.dexconnectors.sdk.providerhttp.ProviderHttpTransport;
 import java.util.Arrays;
 import java.util.HashSet;
 
-class TodoConformanceTest extends QueryScenarios {
+class ConnectorConformanceTest extends QueryScenarios {
   static final String FIXTURE = "../../../../conformance/connectors/microsoft/todo/scenarios.json";
 
-  TodoConformanceTest() {
+  ConnectorConformanceTest() {
     super(FIXTURE, TodoClient.ORIGIN + TodoClient.VERSION_PATH, "microsoft-todo",
         new HashSet<>(Arrays.asList("listTaskLists", "listTasks", "getTaskList", "getTask",
             "listLinkedResources", "getLinkedResource")),
