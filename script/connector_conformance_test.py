@@ -559,6 +559,9 @@ class PackagesWithoutScenariosTest(unittest.TestCase):
         rust = self.root / "connectors/acme/rust-only/rust"
         self.assertEqual(([], (["cargo", "test", "--locked", "--test", "conformance"], rust)),
                          connector_conformance.language_conformance_commands("rust", rust))
+        self.assertEqual(([], (["cargo", "test", "--locked", "--test", "conformance",
+                                "--target-dir", "/tmp/cargo-target"], rust)),
+                         connector_conformance.language_conformance_commands("rust", rust, Path("/tmp/cargo-target")))
         lockfile = rust / "Cargo.lock"
         for source in ('', 'source = "registry+https://github.com/rust-lang/crates.io-index"'):
             lockfile.write_text(f'[[package]]\nname = "dex-connectors-sdk"\nversion = "0.1.0"\n{source}\n')
@@ -642,6 +645,53 @@ class ConcurrentConformanceTest(unittest.TestCase):
         for name in ("alpha", "beta"):
             self.assertIn(f"{name} first\n{name} second\n", output)
             self.assertIn(f"Mutation self-test: connectors/{name} passed", output)
+
+    def test_mutation_self_test_deletes_its_cargo_target_directory(self) -> None:
+        target_directories: list[Path] = []
+
+        def mutate(connector: Path, connectorctl: Path, cargo_target_directory: Path, log) -> None:
+            self.assertTrue(cargo_target_directory.is_dir())
+            target_directories.append(cargo_target_directory)
+            if connector.name == "beta":
+                raise AssertionError("beta rust runner accepted exchange mutation")
+
+        with patch.object(connector_conformance, "mutate_connector_fixtures", side_effect=mutate):
+            connector_conformance.mutation_self_test_connector(Path("alpha"), Path("connectorctl"), io.StringIO())
+            with self.assertRaisesRegex(AssertionError, "beta rust runner"):
+                connector_conformance.mutation_self_test_connector(Path("beta"), Path("connectorctl"), io.StringIO())
+        self.assertEqual(2, len(set(target_directories)))
+        self.assertFalse(any(directory.exists() for directory in target_directories))
+
+    def test_java_sdk_builds_once_before_concurrent_java_replays(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            for name, runner in (("java", "java/src/test/java/acme/ConnectorConformanceTest.java"),
+                                 ("rust", "rust/tests/conformance.rs"), ("go", "go/go.mod")):
+                package_file = {"java": "java/gradle.properties", "rust": "rust/Cargo.toml"}.get(name)
+                for path in filter(None, (package_file, runner)):
+                    (root / "connectors" / name / path).parent.mkdir(parents=True, exist_ok=True)
+                    (root / "connectors" / name / path).write_text("")
+            events: list[str] = []
+
+            def record_command(command: list[str], **kwargs) -> subprocess.CompletedProcess:
+                events.append(f"build {' '.join(command)} in {kwargs['cwd'].relative_to(root)}")
+                return subprocess.CompletedProcess(command, 0)
+
+            def check(connector: Path, log) -> None:
+                events.append(f"check {connector.name}")
+
+            for names, workers, expected_builds in ((["java", "rust", "go"], 3, 1), (["java", "rust"], 1, 0),
+                                                    (["rust", "go"], 2, 0)):
+                with self.subTest(names=names, workers=workers):
+                    events.clear()
+                    with patch.object(connector_conformance, "ROOT", root), \
+                            patch.object(connector_conformance.subprocess, "run", side_effect=record_command), \
+                            contextlib.redirect_stdout(io.StringIO()):
+                        connector_conformance.check_connectors_concurrently(
+                            [root / "connectors" / name for name in names], check, workers, "Conformance")
+                    self.assertEqual(["build ./gradlew --no-daemon jar in sdkjava"] * expected_builds,
+                                     events[:expected_builds])
+                    self.assertEqual(sorted(f"check {name}" for name in names), sorted(events[expected_builds:]))
 
     def test_failure_names_connector_and_is_raised(self) -> None:
         def connector_test(connector: Path, connectorctl: Path, log) -> None:
