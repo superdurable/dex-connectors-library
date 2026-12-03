@@ -17,8 +17,8 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.function.IntSupplier;
 
-final class OutlookMailConformanceTest extends QueryScenarios {
-    OutlookMailConformanceTest() {
+final class ConnectorConformanceTest extends QueryScenarios {
+    ConnectorConformanceTest() {
         super(System.getProperty("outlook.conformance.fixture"), OutlookMailClient.GRAPH_API, OutlookMailClient.CONNECTOR_ID,
                 new HashSet<>(Arrays.asList("searchMessages", "getMessage", "sendMessage", "replyToMessage",
                         "moveMessage", "setMessageFlags")),
