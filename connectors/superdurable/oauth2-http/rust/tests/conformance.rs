@@ -126,7 +126,12 @@ fn replays_go_operation_scenarios() {
     let scenarios = fixture["scenarios"].as_array().unwrap();
     assert!(!scenarios.is_empty());
     for scenario in scenarios {
-        replay(scenario);
+        let outcome = std::panic::catch_unwind(|| replay(scenario));
+        if let Err(panic) = outcome {
+            // Transport assertions do not carry the scenario name.
+            eprintln!("conformance scenario {} failed", scenario["name"]);
+            std::panic::resume_unwind(panic);
+        }
     }
 }
 
