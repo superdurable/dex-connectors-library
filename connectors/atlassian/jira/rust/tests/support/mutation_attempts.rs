@@ -106,11 +106,12 @@ pub(super) fn replay<M: dex_connectors_sdk::Mutation>(
         if let Some(count) = expected.get("exchangeCount") {
             assert_eq!(count.as_u64().unwrap() as usize, counts().0, "{name}");
         }
+        apply_heartbeat_mutations(name, &call, &step, expected);
         let actual = step.written_heartbeat();
         assert_eq!(
             actual.is_some(),
             expected.get("heartbeat").is_some(),
-            "{name}: heartbeat write"
+            "{name}: heartbeat write differs from Go recording"
         );
         if let Some(heartbeat) = actual {
             let recorded = &expected["heartbeat"];
@@ -121,9 +122,14 @@ pub(super) fn replay<M: dex_connectors_sdk::Mutation>(
             } else {
                 let markers = heartbeat["singleDispatchMarkers"]
                     .as_object()
-                    .expect("checkpoint map");
+                    .unwrap_or_else(|| {
+                        panic!("{name}: expected a checkpoint map, got {heartbeat}")
+                    });
                 assert_eq!(markers.len(), 1, "{name}");
-                let mut marker = markers[call_id].clone();
+                let mut marker = markers
+                    .get(call_id)
+                    .unwrap_or_else(|| panic!("{name}: checkpoint map lacks {call_id}"))
+                    .clone();
                 if recorded.get("sendCount").is_none() {
                     let attempt = u64::from(first_attempt) + index as u64;
                     let previous_marker = previous
@@ -162,4 +168,24 @@ pub(super) fn replay<M: dex_connectors_sdk::Mutation>(
         scenario["expected"]["requestCount"].as_u64().unwrap(),
         "{name}"
     );
+}
+
+/// Corrupts this attempt's heartbeat when the mutation self-test names the scenario.
+fn apply_heartbeat_mutations(
+    name: &str,
+    call: &Call<'_>,
+    step: &dex_connectors_sdk::connectormock::ReplayStepAttempt,
+    expected: &Value,
+) {
+    let is_target = |variable: &str| std::env::var(variable).is_ok_and(|value| value == name);
+    if is_target("CONNECTOR_CONFORMANCE_MUTATE_HEARTBEAT") && step.written_heartbeat().is_some() {
+        call.record_heartbeat_value(json!({"__wrong_heartbeat_shape__": true}))
+            .unwrap();
+    }
+    if is_target("CONNECTOR_CONFORMANCE_MUTATE_EXTRA_HEARTBEAT")
+        && expected.get("heartbeat").is_none()
+    {
+        call.record_heartbeat_value(json!({"__extra_heartbeat__": true}))
+            .unwrap();
+    }
 }

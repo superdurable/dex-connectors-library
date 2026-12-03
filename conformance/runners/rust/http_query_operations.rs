@@ -197,15 +197,22 @@ pub(super) fn replay_at_origins(
             OperationRef::new(connector, operation_id),
         )
         .unwrap();
-        run(Scenario {
-            name,
-            operation_id,
-            connection,
-            http,
-            document: scenario,
-            recorded,
-            call,
-        });
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            run(Scenario {
+                name,
+                operation_id,
+                connection,
+                http,
+                document: scenario,
+                recorded,
+                call,
+            })
+        }));
+        if let Err(panic) = outcome {
+            // Helper panics, such as multipart checks, do not carry the scenario name.
+            eprintln!("conformance scenario {name} failed");
+            std::panic::resume_unwind(panic);
+        }
     }
 }
 

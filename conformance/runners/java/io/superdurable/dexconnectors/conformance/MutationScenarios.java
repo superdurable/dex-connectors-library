@@ -61,10 +61,12 @@ public final class MutationScenarios {
         scenario.path("intermediate").forEach(expectedAttempts::add);
         expectedAttempts.add(scenario.required("expected"));
         assertEquals(scenario.path("attempts").asInt(1), expectedAttempts.size());
+        String scenarioName = scenario.required("name").asText();
         for (int index = 0; index < expectedAttempts.size(); index++) {
             JsonNode expected = expectedAttempts.get(index);
             boolean isIntermediate = index + 1 < expectedAttempts.size();
-            RecordedStepAttempt attempt = new RecordedStepAttempt(first + index, prior, firstAttemptAt);
+            RecordedStepAttempt attempt =
+                    new RecordedStepAttempt(scenarioName, first + index, prior, firstAttemptAt);
             Call call =
                     Call.create(
                             original.getId(),
@@ -108,12 +110,22 @@ public final class MutationScenarios {
             }
             if (expected.has("exchangeCount"))
                 assertEquals(expected.get("exchangeCount").asInt(), attempted.getAsInt());
-            assertEquals(expected.has("heartbeat"), attempt.written != null);
-            if (attempt.written != null) {
+            if (isMutationTarget("CONNECTOR_CONFORMANCE_MUTATE_EXTRA_HEARTBEAT", scenarioName)
+                    && !expected.has("heartbeat")) {
+                attempt.context()
+                        .recordHeartbeat(JSON.createObjectNode().put("__extra_heartbeat__", true));
+            }
+            assertEquals(
+                    expected.has("heartbeat"),
+                    attempt.hasWrittenHeartbeat,
+                    scenarioName + ": heartbeat write differs from Go recording");
+            if (attempt.hasWrittenHeartbeat) {
                 JsonNode recorded = expected.required("heartbeat");
                 String callId = original.getId().value();
-                if (recorded.path("cleared").asBoolean(false)) {
-                    assertTrue(attempt.written.isNull(), "the heartbeat must be cleared");
+                if (isClearedHeartbeat(recorded)) {
+                    assertTrue(attempt.isCleared, scenarioName + ": the heartbeat must be cleared");
+                } else if (attempt.isCleared) {
+                    fail(scenarioName + ": the heartbeat was cleared but Go recorded " + recorded);
                 } else if (recorded.has("singleDispatchMarkers")) {
                     assertEquals(recorded, attempt.written);
                 } else if (!recorded.has("callId") || !attempt.written.has("singleDispatchMarkers")) {
@@ -158,7 +170,7 @@ public final class MutationScenarios {
                     assertEquals(recorded, marker);
                 }
                 // The next attempt resumes from the format persisted by the recorded Go worker.
-                prior = recorded.path("cleared").asBoolean(false) ? null : recorded;
+                prior = isClearedHeartbeat(recorded) ? null : recorded;
             }
         }
         assertEquals(
@@ -166,17 +178,53 @@ public final class MutationScenarios {
         assertEquals(scenario.required("exchanges").size(), attempted.getAsInt());
     }
 
+    /** Report the Go recording of a heartbeat sent without details. */
+    private static boolean isClearedHeartbeat(JsonNode recorded) {
+        return recorded.isObject()
+                && recorded.size() == 1
+                && recorded.path("cleared").asBoolean(false);
+    }
+
+    /** Report whether the mutation self-test names this scenario in a mutation variable. */
+    private static boolean isMutationTarget(String variable, String scenarioName) {
+        return scenarioName.equals(System.getenv(variable));
+    }
+
     private static final class RecordedStepAttempt {
+        final String scenarioName;
         final int attempt;
         final JsonNode prior;
         JsonNode written;
+        boolean hasWrittenHeartbeat;
+        boolean isCleared;
 
         final java.time.Instant firstAttemptAt;
 
-        RecordedStepAttempt(int attempt, JsonNode prior, java.time.Instant firstAttemptAt) {
+        RecordedStepAttempt(
+                String scenarioName,
+                int attempt,
+                JsonNode prior,
+                java.time.Instant firstAttemptAt) {
+            this.scenarioName = scenarioName;
             this.firstAttemptAt = firstAttemptAt;
             this.attempt = attempt;
             this.prior = prior;
+        }
+
+        /** Record a heartbeat as Dex persists it; a null value clears the details. */
+        void recordHeartbeat(Object value) {
+            hasWrittenHeartbeat = true;
+            isCleared = value == null;
+            written = isCleared ? null : JSON.valueToTree(value);
+            if (isMutationTarget("CONNECTOR_CONFORMANCE_MUTATE_HEARTBEAT", scenarioName)) {
+                written = JSON.createObjectNode().put("__wrong_heartbeat_shape__", true);
+                isCleared = false;
+            }
+            if (isCleared
+                    && isMutationTarget("CONNECTOR_CONFORMANCE_MUTATE_CLEAR_AS_NULL", scenarioName)) {
+                written = com.fasterxml.jackson.databind.node.NullNode.getInstance();
+                isCleared = false;
+            }
         }
 
         Context context() {
@@ -199,7 +247,7 @@ public final class MutationScenarios {
                                     case "getLastHeartbeatValue":
                                         return JSON.convertValue(prior, (Class<?>) arguments[0]);
                                     case "recordHeartbeat":
-                                        written = JSON.valueToTree(arguments[0]);
+                                        recordHeartbeat(arguments[0]);
                                         return null;
                                     case "isCancellationRequested":
                                         return false;
