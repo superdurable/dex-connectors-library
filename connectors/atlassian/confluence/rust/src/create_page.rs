@@ -16,7 +16,10 @@ use dex_connectors_sdk::{
 };
 use serde::{Deserialize, Serialize};
 use serde_json::{Value, json};
-use std::{sync::Arc, time::SystemTime};
+use std::{
+    sync::Arc,
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
 
 const OPERATION: &str = "createPage";
 const SETTLE_DELAY: f64 = 5.0;
@@ -135,16 +138,49 @@ impl Mutation for CreatePageOperation {
             }
         }
         let now = SystemTime::now();
-        let first_attempt = call.first_attempt_at().map_or(now, |time| time.min(now));
+        let mut earliest_send = call.first_attempt_at().map_or(now, |time| time.min(now));
+        let earlier_dispatch = read_dispatch_checkpoint(call);
+        if let EarlierDispatch::Possible(Some(sent_at)) = earlier_dispatch {
+            earliest_send = earliest_send.min(sent_at);
+        }
         let creation = PageCreation {
             comparison: written_body::comparison(&storage),
-            earliest_nanos: Rfc3339NanoTimestamp::from_system_time_utc(first_attempt)
+            earliest_send_unix_millis: unix_millis(earliest_send),
+            earliest_nanos: Rfc3339NanoTimestamp::from_system_time_utc(earliest_send)
                 .unix_nanoseconds()
                 - 60_000_000_000,
             requested,
         };
-        self.publish(call, &mut session, creation, storage)
+        self.publish(call, &mut session, creation, storage, earlier_dispatch)
     }
+}
+
+/// What an earlier attempt's checkpoint says about a page create it may have sent.
+#[derive(Clone, Copy)]
+enum EarlierDispatch {
+    /// No checkpoint, so no earlier attempt sent the create.
+    Absent,
+    /// An earlier attempt may have sent the create, at this time when the checkpoint is readable.
+    Possible(Option<SystemTime>),
+}
+
+/// Reads an earlier attempt's send time; an unreadable checkpoint still counts as a possible send.
+fn read_dispatch_checkpoint(call: &Call<'_>) -> EarlierDispatch {
+    match call.last_heartbeat_value() {
+        Ok(None) => EarlierDispatch::Absent,
+        Ok(Some(checkpoint)) => EarlierDispatch::Possible(
+            checkpoint
+                .get("dispatchedAtUnixMilli")
+                .and_then(Value::as_u64)
+                .filter(|millis| *millis > 0)
+                .map(|millis| UNIX_EPOCH + Duration::from_millis(millis)),
+        ),
+        Err(_) => EarlierDispatch::Possible(None),
+    }
+}
+
+fn unix_millis(time: SystemTime) -> i128 {
+    Rfc3339NanoTimestamp::from_system_time_utc(time).unix_nanoseconds() / 1_000_000
 }
 
 impl CreatePageOperation {
@@ -154,13 +190,26 @@ impl CreatePageOperation {
         session: &mut Session,
         creation: PageCreation,
         storage: String,
+        earlier_dispatch: EarlierDispatch,
     ) -> MutationAttempt<CreatePageOutput> {
-        // A retry may follow a Worker interruption. Check the title before another send.
-        if call.attempt().is_some_and(|attempt| attempt > 1) {
+        // An earlier attempt may have sent the create. Check the title before another send.
+        if let EarlierDispatch::Possible(_) = earlier_dispatch {
             let (lookup, receipt) = self.find_by_title(call, session, &creation.requested);
             if let Some(attempt) = creation.reconcile(lookup, receipt) {
                 return attempt;
             }
+        }
+        if call
+            .record_heartbeat_value(
+                json!({"dispatchedAtUnixMilli": creation.earliest_send_unix_millis}),
+            )
+            .is_err()
+        {
+            return retry(
+                FailureKind::Availability,
+                "The create checkpoint could not be recorded, so nothing was sent to Confluence",
+                0.0,
+            );
         }
 
         let mut body = json!({
@@ -190,6 +239,8 @@ impl CreatePageOperation {
                 }
             }
             WriteOutcome::NotApplied(kind, delay) => {
+                // A lost clear keeps the checkpoint, so the next attempt looks up the title first.
+                let _ = call.clear_heartbeat_value();
                 return retry(kind, "Confluence did not create the page", delay);
             }
             WriteOutcome::Refused(status, receipt) => {
@@ -287,6 +338,7 @@ impl CreatePageOperation {
 struct PageCreation {
     requested: CreatePageOutput,
     comparison: Option<String>,
+    earliest_send_unix_millis: i128,
     earliest_nanos: i128,
 }
 
