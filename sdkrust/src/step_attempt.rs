@@ -286,6 +286,8 @@ pub(crate) trait StepAttemptAccess: Sync {
     /// Returns the previous attempt's heartbeat value, `None` when absent, or a read error.
     fn last_heartbeat_value(&self) -> Result<Option<serde_json::Value>, String>;
     fn record_heartbeat_value(&self, value: CheckpointHeartbeat) -> Result<(), String>;
+    /// Sends a heartbeat without a value, which clears the persisted checkpoint.
+    fn clear_heartbeat_value(&self) -> Result<(), String>;
 }
 
 impl StepAttemptAccess for StepAttempt<'_> {
@@ -338,6 +340,12 @@ impl StepAttemptAccess for StepAttempt<'_> {
     fn record_heartbeat_value(&self, value: CheckpointHeartbeat) -> Result<(), String> {
         lock(&self.context)
             .record_heartbeat_value(value)
+            .map_err(|error| error.to_string())
+    }
+
+    fn clear_heartbeat_value(&self) -> Result<(), String> {
+        lock(&self.context)
+            .record_heartbeat()
             .map_err(|error| error.to_string())
     }
 }

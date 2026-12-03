@@ -459,6 +459,24 @@ impl<'attempt> Call<'attempt> {
             .record_heartbeat_value(CheckpointHeartbeat::Connector(value))
     }
 
+    /// Sends a heartbeat without a value, clearing the Step's persisted checkpoint.
+    ///
+    /// Use it after the provider provably applied nothing, so a later attempt does not
+    /// treat the earlier checkpoint as a possible send. Like
+    /// [`Self::record_heartbeat_value`], this replaces the whole Step heartbeat; do not
+    /// call it in a Step whose single-dispatch `Fence` owns the heartbeat. A later
+    /// attempt then sees no checkpoint from [`Self::last_heartbeat_value`].
+    ///
+    /// # Errors
+    ///
+    /// Returns an error for a Call without a Step attempt or when the Worker cannot
+    /// record the heartbeat. A lost clear leaves the earlier checkpoint in place.
+    pub fn clear_heartbeat_value(&self) -> Result<(), String> {
+        self.step_attempt
+            .ok_or_else(|| "Connector heartbeat requires a Step attempt".to_owned())?
+            .clear_heartbeat_value()
+    }
+
     /// Returns the persisted identity fields in sdkgo's `Call` JSON shape.
     pub fn identity(&self) -> CallIdentity {
         CallIdentity {

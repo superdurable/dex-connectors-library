@@ -84,6 +84,10 @@ impl StepAttemptAccess for FakeStepAttempt {
         lock(&self.heartbeats).push(compact);
         Ok(())
     }
+
+    fn clear_heartbeat_value(&self) -> Result<(), String> {
+        Err("single-dispatch fences never clear the heartbeat".to_string())
+    }
 }
 
 #[derive(Deserialize)]

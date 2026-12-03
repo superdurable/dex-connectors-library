@@ -238,7 +238,9 @@ Step uses `Call::last_heartbeat_value` to read the previous attempt and
 checkpoint belongs to the whole Step. Use a single format for all Calls in
 the Step, with the single-dispatch Fence managing its own format. A connector
 that requires the checkpoint to authorize a provider write must stop before
-sending if the checkpoint write fails.
+sending if the checkpoint write fails. `Call::clear_heartbeat_value` clears the
+checkpoint after the provider provably applied nothing; a lost clear leaves the
+earlier checkpoint, so the next attempt checks the provider before sending.
 
 ## Credentials
 

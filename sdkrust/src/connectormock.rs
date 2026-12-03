@@ -1050,7 +1050,8 @@ pub struct ReplayStepAttempt {
     flow_id: String,
     attempt: u32,
     previous_heartbeat: Option<JsonValue>,
-    written_heartbeat: Mutex<Option<JsonValue>>,
+    // `Some(None)` records a heartbeat sent without a value, which clears the checkpoint.
+    written_heartbeat: Mutex<Option<Option<JsonValue>>>,
     checkpoint_markers: Mutex<Option<BTreeMap<String, crate::singledispatch::markers::Marker>>>,
     running_mutations: Mutex<BTreeSet<OperationRef>>,
 }
@@ -1119,12 +1120,25 @@ impl ReplayStepAttempt {
     }
 
     /// Returns the last heartbeat value written during this attempt, or `None` when the
-    /// attempt wrote none.
+    /// attempt wrote none or its last heartbeat cleared the checkpoint.
     pub fn written_heartbeat(&self) -> Option<JsonValue> {
         self.written_heartbeat
             .lock()
             .unwrap_or_else(PoisonError::into_inner)
             .clone()
+            .flatten()
+    }
+
+    /// Reports whether the last heartbeat of this attempt cleared the checkpoint, as
+    /// [`crate::Call::clear_heartbeat_value`] does. A later value write replaces the clear.
+    pub fn is_heartbeat_cleared(&self) -> bool {
+        matches!(
+            *self
+                .written_heartbeat
+                .lock()
+                .unwrap_or_else(PoisonError::into_inner),
+            Some(None)
+        )
     }
 }
 
@@ -1185,7 +1199,15 @@ impl crate::step_attempt::StepAttemptAccess for ReplayStepAttempt {
         *self
             .written_heartbeat
             .lock()
-            .unwrap_or_else(PoisonError::into_inner) = Some(value);
+            .unwrap_or_else(PoisonError::into_inner) = Some(Some(value));
+        Ok(())
+    }
+
+    fn clear_heartbeat_value(&self) -> Result<(), String> {
+        *self
+            .written_heartbeat
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner) = Some(None);
         Ok(())
     }
 }
