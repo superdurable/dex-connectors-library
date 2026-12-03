@@ -108,11 +108,20 @@ pub(super) fn replay<M: dex_connectors_sdk::Mutation>(
         }
         apply_heartbeat_mutations(name, &call, &step, expected);
         let actual = step.written_heartbeat();
+        let is_cleared = step.is_heartbeat_cleared();
         assert_eq!(
-            actual.is_some(),
+            actual.is_some() || is_cleared,
             expected.get("heartbeat").is_some(),
             "{name}: heartbeat write differs from Go recording"
         );
+        assert_eq!(
+            is_cleared,
+            expected.get("heartbeat") == Some(&json!({"cleared": true})),
+            "{name}: heartbeat clear differs from Go recording"
+        );
+        if is_cleared {
+            previous = None;
+        }
         if let Some(heartbeat) = actual {
             let recorded = &expected["heartbeat"];
             if recorded.get("singleDispatchMarkers").is_some()
@@ -178,9 +187,13 @@ fn apply_heartbeat_mutations(
     expected: &Value,
 ) {
     let is_target = |variable: &str| std::env::var(variable).is_ok_and(|value| value == name);
-    if is_target("CONNECTOR_CONFORMANCE_MUTATE_HEARTBEAT") && step.written_heartbeat().is_some() {
+    let has_written = step.written_heartbeat().is_some() || step.is_heartbeat_cleared();
+    if is_target("CONNECTOR_CONFORMANCE_MUTATE_HEARTBEAT") && has_written {
         call.record_heartbeat_value(json!({"__wrong_heartbeat_shape__": true}))
             .unwrap();
+    }
+    if is_target("CONNECTOR_CONFORMANCE_MUTATE_CLEAR_AS_NULL") && step.is_heartbeat_cleared() {
+        call.record_heartbeat_value(Value::Null).unwrap();
     }
     if is_target("CONNECTOR_CONFORMANCE_MUTATE_EXTRA_HEARTBEAT")
         && expected.get("heartbeat").is_none()

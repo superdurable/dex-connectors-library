@@ -185,7 +185,8 @@ fn apply_heartbeat_mutations(
     expected: &Value,
 ) {
     let is_target = |variable: &str| std::env::var(variable).is_ok_and(|value| value == name);
-    if is_target("CONNECTOR_CONFORMANCE_MUTATE_HEARTBEAT") && step.written_heartbeat().is_some() {
+    let has_written = step.written_heartbeat().is_some() || step.is_heartbeat_cleared();
+    if is_target("CONNECTOR_CONFORMANCE_MUTATE_HEARTBEAT") && has_written {
         call.record_heartbeat_value(json!({"__wrong_heartbeat_shape__": true}))
             .unwrap();
     }

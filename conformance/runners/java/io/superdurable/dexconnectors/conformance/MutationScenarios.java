@@ -180,9 +180,7 @@ public final class MutationScenarios {
 
     /** Report the Go recording of a heartbeat sent without details. */
     private static boolean isClearedHeartbeat(JsonNode recorded) {
-        return recorded.isObject()
-                && recorded.size() == 1
-                && recorded.path("cleared").asBoolean(false);
+        return recorded.equals(JSON.createObjectNode().put("cleared", true));
     }
 
     /** Report whether the mutation self-test names this scenario in a mutation variable. */
