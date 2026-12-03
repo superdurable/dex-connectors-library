@@ -228,6 +228,62 @@ func TestManifestMockOutputsDecodeStrictly(t *testing.T) {
 			_, err := connectormock.DecodeOutput[github.CreatedIssueComment](`{"issueNumber":42}`)
 			return err
 		}},
+		{name: "addProjectItem/issueAdded/1", decode: func() error {
+			_, err := connectormock.DecodeOutput[github.AddedProjectItem](`{"projectId":"PVT_kwDOAbCdEs4AAAAB","itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","contentNodeId":"I_kwDOAbCdEs6rdmCq"}`)
+			return err
+		}},
+		{name: "setProjectItemField/statusSet/1", decode: func() error {
+			_, err := connectormock.DecodeOutput[github.UpdatedProjectItemField](`{"projectId":"PVT_kwDOAbCdEs4AAAAB","itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldId":"PVTSSF_lADOAbCdEs4AAAABzgAAAAI","fieldName":"Status","fieldKind":"singleSelect","singleSelectOptionId":"47fc9ee4","cleared":false}`)
+			return err
+		}},
+		{name: "setProjectItemField/targetDateCleared/1", decode: func() error {
+			_, err := connectormock.DecodeOutput[github.UpdatedProjectItemField](`{"projectId":"PVT_kwDOAbCdEs4AAAAB","itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAM","fieldName":"Target date","fieldKind":"date","cleared":true}`)
+			return err
+		}},
+		{name: "setProjectItemField/fieldNotFoundFailure/1", decode: func() error {
+			_, err := connectormock.DecodeOutput[github.UpdatedProjectItemField](`{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldName":"Stage"}`)
+			return err
+		}},
+		{name: "setProjectItemField/optionNotFoundFailure/1", decode: func() error {
+			_, err := connectormock.DecodeOutput[github.UpdatedProjectItemField](`{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldName":"Status"}`)
+			return err
+		}},
+		{name: "setProjectItemField/fieldTypeMismatchFailure/1", decode: func() error {
+			_, err := connectormock.DecodeOutput[github.UpdatedProjectItemField](`{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldName":"Estimate"}`)
+			return err
+		}},
+		{name: "setProjectItemField/insufficientScopeFailure/1", decode: func() error {
+			_, err := connectormock.DecodeOutput[github.UpdatedProjectItemField](`{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldName":"Status"}`)
+			return err
+		}},
+		{name: "setProjectItemField/authorizationRevokedFailure/1", decode: func() error {
+			_, err := connectormock.DecodeOutput[github.UpdatedProjectItemField](`{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldName":"Status"}`)
+			return err
+		}},
+		{name: "setProjectItemField/notFoundFailure/1", decode: func() error {
+			_, err := connectormock.DecodeOutput[github.UpdatedProjectItemField](`{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldName":"Status"}`)
+			return err
+		}},
+		{name: "setProjectItemField/providerRejectedFailure/1", decode: func() error {
+			_, err := connectormock.DecodeOutput[github.UpdatedProjectItemField](`{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","fieldName":"Status"}`)
+			return err
+		}},
+		{name: "listProjectItems/threePagesInProjectOrder/1", decode: func() error {
+			_, err := connectormock.DecodeOutput[github.ProjectItemPage](`{"projectId":"PVT_kwDOAbCdEs4AAAAB","items":[{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","contentType":"issue","isArchived":false,"updatedAt":"2026-03-06T11:30:00Z","contentNodeId":"I_kwDOAbCdEs6rdmCq","number":42,"url":"https://github.com/octocat/hello-world/issues/42","title":"Crash when saving an empty draft","state":"open","repository":"octocat/hello-world","fieldValues":[{"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAA","fieldName":"Title","kind":"text","text":"Crash when saving an empty draft"},{"fieldId":"PVTSSF_lADOAbCdEs4AAAABzgAAAAI","fieldName":"Status","kind":"singleSelect","singleSelectOptionName":"In progress","singleSelectOptionId":"47fc9ee4"},{"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAM","fieldName":"Target date","kind":"date","date":"2026-04-30"},{"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAQ","fieldName":"Estimate","kind":"number","number":3}],"fieldValuesTruncated":false},{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAF","contentType":"pullRequest","isArchived":false,"updatedAt":"2026-03-05T09:00:00Z","contentNodeId":"PR_kwDOAbCdEs5abcde","number":43,"url":"https://github.com/octocat/hello-world/pull/43","title":"Fix saving an empty draft","state":"merged","repository":"octocat/hello-world","fieldValues":[{"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAA","fieldName":"Title","kind":"text","text":"Fix saving an empty draft"},{"fieldId":"PVTSSF_lADOAbCdEs4AAAABzgAAAAI","fieldName":"Status","kind":"singleSelect","singleSelectOptionName":"Done","singleSelectOptionId":"98236657"},{"fieldId":"PVTIF_lADOAbCdEs4AAAABzgAAAAU","fieldName":"Iteration","kind":"iteration","iterationTitle":"Iteration 3","iterationId":"5c1a2b3d","iterationStartDate":"2026-03-02"}],"fieldValuesTruncated":false}],"nextCursor":"Y3Vyc29yOnYyOpKqMDAwMDAwMDIuMM4AAAAF"}`)
+			return err
+		}},
+		{name: "listProjectItems/threePagesInProjectOrder/2", decode: func() error {
+			_, err := connectormock.DecodeOutput[github.ProjectItemPage](`{"projectId":"PVT_kwDOAbCdEs4AAAAB","items":[{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAF","contentType":"pullRequest","isArchived":false,"updatedAt":"2026-03-05T09:00:00Z","contentNodeId":"PR_kwDOAbCdEs5abcde","number":43,"url":"https://github.com/octocat/hello-world/pull/43","title":"Fix saving an empty draft","state":"merged","repository":"octocat/hello-world","fieldValues":[{"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAA","fieldName":"Title","kind":"text","text":"Fix saving an empty draft"},{"fieldId":"PVTSSF_lADOAbCdEs4AAAABzgAAAAI","fieldName":"Status","kind":"singleSelect","singleSelectOptionName":"Done","singleSelectOptionId":"98236657"}],"fieldValuesTruncated":false},{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAG","contentType":"draftIssue","isArchived":false,"updatedAt":"2026-03-04T16:00:00Z","contentNodeId":"DI_lADOAbCdEs4AAAABzgAAAAG","title":"Plan the export format","fieldValues":[{"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAA","fieldName":"Title","kind":"text","text":"Plan the export format"},{"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAR","fieldName":"Notes","kind":"text","text":"Needs a design review"}],"fieldValuesTruncated":false}],"nextCursor":"Y3Vyc29yOnYyOpKqMDAwMDAwMDQuMM4AAAAH"}`)
+			return err
+		}},
+		{name: "listProjectItems/threePagesInProjectOrder/3", decode: func() error {
+			_, err := connectormock.DecodeOutput[github.ProjectItemPage](`{"projectId":"PVT_kwDOAbCdEs4AAAAB","items":[{"itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAH","contentType":"issue","isArchived":true,"updatedAt":"2026-02-12T12:00:00Z","contentNodeId":"I_kwDOAbCdEs4AAAAD","number":3,"url":"https://github.com/octocat/hello-world/issues/3","title":"Add a dark theme","state":"closed","repository":"octocat/hello-world","fieldValues":[{"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAA","fieldName":"Title","kind":"text","text":"Add a dark theme"},{"fieldId":"PVTSSF_lADOAbCdEs4AAAABzgAAAAI","fieldName":"Status","kind":"singleSelect","singleSelectOptionName":"Done","singleSelectOptionId":"98236657"}],"fieldValuesTruncated":false}],"nextCursor":""}`)
+			return err
+		}},
+		{name: "listProjectItems/emptyProject/1", decode: func() error {
+			_, err := connectormock.DecodeOutput[github.ProjectItemPage](`{"projectId":"PVT_kwDOAbCdEs4AAAAB","items":[],"nextCursor":""}`)
+			return err
+		}},
 	}
 	for _, fixture := range fixtures {
 		if err := fixture.decode(); err != nil {
@@ -270,5 +326,14 @@ func TestNewBindsEveryOperation(t *testing.T) {
 	}
 	if mock.CreateIssueComment().Definition().Operation.OperationID != "createIssueComment" {
 		t.Errorf("createIssueComment mock has another definition")
+	}
+	if mock.AddProjectItem().Definition().Operation.OperationID != "addProjectItem" {
+		t.Errorf("addProjectItem mock has another definition")
+	}
+	if mock.SetProjectItemField().Definition().Operation.OperationID != "setProjectItemField" {
+		t.Errorf("setProjectItemField mock has another definition")
+	}
+	if mock.ListProjectItems().Definition().Operation.OperationID != "listProjectItems" {
+		t.Errorf("listProjectItems mock has another definition")
 	}
 }

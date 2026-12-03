@@ -3,7 +3,8 @@
 Moved from `github.com/superdurable/dex-connectors-library/connectors/github`.
 
 The GitHub connector is an independent Go module for signup profile evidence,
-public repository change research, and repository issues. It exposes generated
+public repository change research, repository issues, and GitHub Projects. It
+exposes generated
 Dex Query Step factories for:
 
 - `GetAuthenticatedProfile`: authenticated account plus primary verified email;
@@ -26,23 +27,32 @@ issue; `ReplaceIssueLabels`, which replaces an issue's labels; and
 `CreateIssueComment`, which comments on an issue without posting a duplicate
 when a Step retries. See [Repository issues](#repository-issues).
 
+Three GitHub Projects factories work with the projects of a user or an
+organization: `AddProjectItem` adds an issue or pull request to a project,
+`SetProjectItemField` sets or clears one field of a project item by field name,
+and `ListProjectItems` reads one page of a project's items with their field
+values. See [GitHub Projects](#github-projects).
+
 ## Authorization methods
 
-A connection selects one of two OAuth methods in Dex Web **Connections**:
+A connection selects one of three OAuth methods in Dex Web **Connections**:
 
 | Method | Requested scopes | Operations |
 | --- | --- | --- |
 | `github-oauth`, the default and recommended | `read:user user:email offline_access` | every Query; `listIssues` reads public repositories only |
 | `github-oauth-repository` | `repo offline_access` | `createIssue`, `setIssueState`, `replaceIssueLabels`, `createIssueComment`, and `listIssues` in public and private repositories |
+| `github-oauth-projects` | `project repo offline_access` | `addProjectItem`, `setProjectItemField`, `listProjectItems`, and the same issue operations as `github-oauth-repository` |
 
 Each operation compares GitHub's `X-OAuth-Scopes` response header with the
 exact scopes of the connection's method and selects `insufficientScope` for any
 other grant. The profile, public repository, change, and release queries keep
 their public-only guarantee, so they select `insufficientScope` on a
-`github-oauth-repository` connection; an application that also needs them uses
-a second connection with the default method. The issue writes, `createIssue`,
-`setIssueState`, `replaceIssueLabels`, and `createIssueComment`, select
-`insufficientScope` on a `github-oauth` connection without calling GitHub.
+`github-oauth-repository` or `github-oauth-projects` connection; an application
+that also needs them uses a second connection with the default method. The
+issue writes, `createIssue`, `setIssueState`, `replaceIssueLabels`, and
+`createIssueComment`, select `insufficientScope` on a `github-oauth` connection
+without calling GitHub, and the GitHub Projects operations select it on every
+connection that does not use `github-oauth-projects`.
 Credentials saved before this release have no method and use `github-oauth`,
 so existing connections keep working without reauthorization.
 
@@ -54,7 +64,7 @@ organization restricts OAuth App access, an organization owner approves the app
 before its private repositories are reachable; until then GitHub refuses
 requests for them.
 
-Both methods request `offline_access`.
+Every method requests `offline_access`.
 `offline_access` opts GitHub.com into an eight-hour access token and a rotating
 six-month refresh token without expanding repository access. Credentials stay in
 project storage and are read before every call. Within five minutes of the
@@ -388,6 +398,135 @@ invalid assignees; the `setIssueState`, `replaceIssueLabels`, and
 `createIssueComment` answers for a deleted, transferred, or locked issue; and
 how GitHub pages a long comment thread.
 
+## GitHub Projects
+
+The three GitHub Projects operations call GitHub's [GraphQL
+API](https://docs.github.com/en/graphql/reference/objects#projectv2) at
+`/graphql` below the configured base URL, or at `/api/graphql` for a GitHub
+Enterprise Server `/api/v3` base URL, on a `github-oauth-projects` connection;
+every other method selects `insufficientScope` before any request. Each one
+names a project by `Owner`, the login of the user or organization that owns it,
+and `ProjectNumber`, the number at the end of the project's URL, such as
+`https://github.com/orgs/octo-org/projects/7`. GitHub reports the grant in
+`X-OAuth-Scopes`; a grant other than exactly `project` and `repo` selects
+`insufficientScope` before anything is written.
+
+`addProjectItem` adds an issue or pull request to the project. It accepts
+exactly one of `ContentURL`, the issue's or pull request's web URL, and
+`ContentNodeID`, its GraphQL node ID such as `CreatedIssue.NodeID`. One query
+reads the project's ID and the content's node ID; one
+[`addProjectV2ItemById`](https://docs.github.com/en/graphql/reference/mutations#addprojectv2itembyid)
+mutation adds it. The `added` result, `AddedProjectItem`, carries `ProjectID`,
+`ItemID`, and `ContentNodeID`. GitHub returns the existing item when the content
+is already on the project, so the operation declares `repeatOnUnknown: safe`:
+an unknown outcome reads and sends again and gets the same item.
+
+```go
+		dex.DefineStep(github.NewAddProjectItemStep(github.AddProjectItemStepConfig[Input]{
+			StepType: addProjectItemStepType, ConnectionName: ConnectionName,
+			Annotations: sdkgo.StepAnnotations{GroupID: "item-addition", GroupLabel: "Item addition", Explanation: "Add the issue or pull request to the project; a repeat returns the existing item."},
+			Connection:  flow.connection,
+			MapToOperationInput: func(input Input) github.AddProjectItemInput {
+				return github.AddProjectItemInput{Owner: input.Owner, ProjectNumber: input.ProjectNumber, ContentURL: input.ContentURL}
+			},
+			Added: sdkgo.GoTo(recordAddedItem{}),
+		})),
+```
+
+`setProjectItemField` sets or clears one field of a project item. It accepts
+`Owner`, `ProjectNumber`, `ItemID`, `FieldName`, and exactly one of `Text` (at
+most 1024 characters; empty removes the value), `Number` (finite), `Date`
+(`YYYY-MM-DD`), `SingleSelectOptionName`, and `Clear`. One query reads the
+project's fields and the item's project; the field and any option are matched
+by exact name after surrounding whitespace is trimmed. Then one
+[`updateProjectV2ItemFieldValue`](https://docs.github.com/en/graphql/reference/mutations#updateprojectv2itemfieldvalue)
+or [`clearProjectV2ItemFieldValue`](https://docs.github.com/en/graphql/reference/mutations#clearprojectv2itemfieldvalue)
+mutation writes the value. Before any write, a name the project lacks selects
+`fieldNotFound`, an option the single select field lacks selects
+`optionNotFound`, and a value the field's type does not take, such as text for
+a number field or any value for an iteration, Title, labels, or assignees
+field, selects `fieldTypeMismatch`; `Clear` takes a text, number, date, single
+select, or iteration field. An item that belongs to another project selects
+`notFound`. The `updated` result, `UpdatedProjectItemField`, carries
+`ProjectID`, `ItemID`, `FieldID`, `FieldName`, `FieldKind`, the
+`SingleSelectOptionID` it set, and `Cleared`; every other branch echoes only
+`ItemID` and `FieldName`. Setting an absolute value is safe to repeat, so the
+operation declares `repeatOnUnknown: safe`.
+
+```go
+		dex.DefineStep(github.NewSetProjectItemFieldStep(github.SetProjectItemFieldStepConfig[github.SetProjectItemFieldInput]{
+			StepType: setItemFieldStepType, ConnectionName: ConnectionName,
+			Annotations: sdkgo.StepAnnotations{GroupID: "field-updates", GroupLabel: "Field updates", Explanation: "Set one field of the added item by field name; a repeat sends the same value again."},
+			Connection:  flow.connection,
+			MapToOperationInput: func(input github.SetProjectItemFieldInput) github.SetProjectItemFieldInput {
+				return input
+			},
+			Updated: sdkgo.GoTo(recordFieldUpdate{}),
+		})),
+```
+
+`listProjectItems` reads one page of the project's items in project order,
+archived items included. It accepts `Owner`, `ProjectNumber`, `PageSize`
+(default 30, maximum 100), and `Cursor`, the `NextCursor` of the previous page.
+The `listed` result, `ProjectItemPage`, carries `ProjectID`, `Items`, and
+`NextCursor`, empty on the last page. Each `ProjectItem` carries `ItemID`,
+`ContentType` (`issue`, `pullRequest`, `draftIssue`, or `redacted` for content
+the connection cannot read), `IsArchived`, `UpdatedAt`, the content's
+`ContentNodeID`, `Number`, `URL`, `Title`, `State` (`open`, `closed`, or
+`merged`), and `Repository` (`owner/name`), and `FieldValues`: one
+`ProjectItemFieldValue` per field with a value, carrying `FieldID`,
+`FieldName`, `Kind` (`text`, `number`, `date`, `singleSelect`, or `iteration`)
+and the value fields of that kind. The Title field reads as text; labels,
+assignees, milestone, and other kinds are left out. An item with more than 50
+values sets `FieldValuesTruncated`. Reading every page and comparing the
+values with the ones an application set shows fields that were edited by hand.
+
+```go
+		dex.DefineStep(github.NewListProjectItemsStep(github.ListProjectItemsStepConfig[ProjectItemPageRequest]{
+			StepType: listProjectItemsStepType, ConnectionName: ConnectionName,
+			Annotations: sdkgo.StepAnnotations{GroupID: "item-read-back", GroupLabel: "Item read-back", Explanation: "List one page of project items to read the added item's field values."},
+			Connection:  flow.connection,
+			MapToOperationInput: func(request ProjectItemPageRequest) github.ListProjectItemsInput {
+				return github.ListProjectItemsInput{
+					Owner: request.Owner, ProjectNumber: request.ProjectNumber, PageSize: ProjectItemPageSize, Cursor: request.Cursor,
+				}
+			},
+			Listed: sdkgo.GoTo(recordProjectItems{}),
+		})),
+```
+
+GitHub answers most GraphQL refusals with HTTP `200` and an `errors` list; the
+connector classifies them by their `type` and never returns the message. A
+missing owner, project, issue, or item, or a `NOT_FOUND` error, selects
+`notFound`; `INSUFFICIENT_SCOPES` and `FORBIDDEN` select `insufficientScope`;
+`VALIDATION`, `UNPROCESSABLE`, and a query validation error select
+`providerRejected`. `RATE_LIMITED` retries after `X-RateLimit-Reset`, and an
+error without a documented type, such as an internal timeout, retries. HTTP
+statuses follow the issue writes: a `401` without a refreshed token selects
+`authorizationRevoked`, `403` `insufficientScope`, `404` `notFound`, the other
+definite refusals `providerRejected`, and rate limits, `5xx`, other statuses,
+and transport failures retry. A Mutation answer without the expected item, an
+unparseable answer, and an oversized one retry the Step, because both
+Mutations are safe to send again; `listProjectItems` selects
+`invalidResponse` for them, including a next cursor that does not advance.
+Every operation allows unlimited Execute attempts within 65 minutes, like the
+change queries.
+
+The [project items example](go/examples/project-items/README.md) adds an issue
+to a project, sets the requested fields by name, and reads the item back with
+every field value.
+
+The GitHub Projects operations ran against a user-owned project on GitHub.com
+through the connector client with a test token whose broader grant was narrowed
+to `project, repo` for the exact-scope check, covering addition by URL and by
+node ID, a repeated addition that returned the same item, a missing project,
+text, number, date, and single select updates, a clear, an unknown option, an
+unknown field, a mismatched kind, and two pages of items. Unverified live
+behavior: authorization with the `github-oauth-projects` method, including the
+refresh response's reported scopes; organization-owned projects and an
+organization's OAuth App approval; GitHub's `INSUFFICIENT_SCOPES` and
+`RATE_LIMITED` answers; and how GitHub pages a project with many items.
+
 ## Test with githubmock
 
 `githubmock` is the generated mock package for application tests.
@@ -419,6 +558,16 @@ scripts an unknown create outcome:
 ```go
 	mock.CreateIssue().ForFlow(uncertainFlowID).Respond(githubmock.CreateIssueCreateOutcomeUnknown())
 ```
+
+`listProjectItems` serves three pages in project order with an issue, a merged
+pull request, a draft, an archived item, and an item repeated across a page
+boundary, and the project-items example's
+[mock test](go/examples/project-items/flow/workflow_mock_integration_test.go)
+scripts an unknown field:
+
+```go
+	mock.SetProjectItemField().ForFlow(unknownFieldFlowID).Respond(githubmock.SetProjectItemFieldFieldNotFoundFailure())
+```
  Scripting is described in
 [`sdkgo/connectormock`](../../sdkgo/README.md#connector-mocks).
 
@@ -427,7 +576,7 @@ scripts an unknown create outcome:
 Install the published module:
 
 ```bash
-go get github.com/superdurable/dex-connectors-library/connectors/github/go@v0.25.1
+go get github.com/superdurable/dex-connectors-library/connectors/github/go@v0.26.0
 ```
 
 Verify it independently:
@@ -448,7 +597,8 @@ test reads at most five public repositories, and at most five merged pull
 requests, changed files, and commits from the last 30 days of
 `superdurable/dex`. It never logs the token. The live test does not cover
 `listIssues`, `createIssue`, `setIssueState`, `replaceIssueLabels`,
-`createIssueComment`, or the `github-oauth-repository` method.
+`createIssueComment`, the GitHub Projects operations, or the
+`github-oauth-repository` and `github-oauth-projects` methods.
 
 Applications own the OAuth start/callback, state, PKCE verifier, token exchange,
 one-use token deletion, Result Attributes, and branch behavior. Provider calls
@@ -483,13 +633,13 @@ refresh and reauthorization do not require restarting the application.
 
 ## TypeScript package
 
-The TypeScript package `@superdurable/connector-github` implements every Go operation at package version `v0.2.1`, including `listIssues` and every issue write with both authorization methods, on `@superdurable/connectors-sdk` `0.11.0`. `newCreateIssueStep` uses the same hidden Call ID marker, single-dispatch fence, `limited` tier with at most 3 sends, saved issue number, and read-back over the newest 150 issues the account created as Go, and accepts a per-Step `maxSends`. `newSetIssueStateStep` and `newReplaceIssueLabelsStep` send the same absolute `PATCH` and `PUT` as Go and repeat them after an unknown outcome, and `newCreateIssueCommentStep` uses the same marker, fence, saved comment ID, and comment-page read-back as Go. Its generated operation-specific Step factories preserve Go branch identities, and its generated OAuth declaration drives token refresh and credential decoding. The runnable [repository releases Flow](typescript/examples/repository-releases/README.md) uses the static `github-repository-releases` connection and verifies a successful page and an unwired scope rejection through a real Dex Worker. The [issue filing Flow](typescript/examples/issue-filing/README.md) checks open issues for a matching title, creates the issue, and comments on, relabels, and closes it when the input asks; its real-Dex tests cover a retried create that reads back instead of filing a duplicate a retried close that sends the same state again, and a retried comment that reads back instead of posting a duplicate. The Go-recorded [provider conformance scenarios](../../conformance/connectors/github/scenarios.json) cover every operation branch, rate limits, availability retries, transport failures, read-back, and uncertainty. Live GitHub authorization and provider calls remain unverified.
+The TypeScript package `@superdurable/connector-github` implements every Go operation at package version `v0.3.0`, including `listIssues`, every issue write, and the GitHub Projects operations with all three authorization methods, on `@superdurable/connectors-sdk` `0.11.0`. `newCreateIssueStep` uses the same hidden Call ID marker, single-dispatch fence, `limited` tier with at most 3 sends, saved issue number, and read-back over the newest 150 issues the account created as Go, and accepts a per-Step `maxSends`. `newSetIssueStateStep` and `newReplaceIssueLabelsStep` send the same absolute `PATCH` and `PUT` as Go and repeat them after an unknown outcome, and `newCreateIssueCommentStep` uses the same marker, fence, saved comment ID, and comment-page read-back as Go. Its generated operation-specific Step factories preserve Go branch identities, and its generated OAuth declaration drives token refresh and credential decoding. The runnable [repository releases Flow](typescript/examples/repository-releases/README.md) uses the static `github-repository-releases` connection and verifies a successful page and an unwired scope rejection through a real Dex Worker. The [issue filing Flow](typescript/examples/issue-filing/README.md) checks open issues for a matching title, creates the issue, and comments on, relabels, and closes it when the input asks; its real-Dex tests cover a retried create that reads back instead of filing a duplicate a retried close that sends the same state again, and a retried comment that reads back instead of posting a duplicate. `newAddProjectItemStep`, `newSetProjectItemFieldStep`, and `newListProjectItemsStep` send the same GraphQL documents as Go and classify answers the same way; the [project items Flow](typescript/examples/project-items/README.md) adds an issue, sets fields by name, and reads the item back, and its real-Dex tests cover a repeated addition, a field update retried after a `502`, an unknown field, and a connection with another method. The Go-recorded [provider conformance scenarios](../../conformance/connectors/github/scenarios.json) cover every operation branch, rate limits, availability retries, transport failures, read-back, and uncertainty. Live GitHub authorization and provider calls remain unverified.
 
 ## Python package
 
 The [Python package](python/README.md) implements the six profile, repository,
 change, and release Queries with operation-specific Step factories;
-`listIssues` and the issue writes are Go only. It uses generated OAuth refresh and project
+`listIssues`, the issue writes, and the GitHub Projects operations are Go only. It uses generated OAuth refresh and project
 connection wiring, with provider calls in hand-written Query invocations. The
 [profile Flow example](python/examples/profile/README.md) has a Worker entrypoint
 and a real Dex integration test using an inert provider stand-in. Python

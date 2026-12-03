@@ -3,17 +3,17 @@ kind: Connector
 metadata:
   name: github
   displayName: GitHub
-  description: Read an authenticated GitHub profile, verified primary email, bounded public repositories, releases, and repository changes, and list, create, close, reopen, relabel, and comment on repository issues.
+  description: Read an authenticated GitHub profile, verified primary email, bounded public repositories, releases, and repository changes, list, create, close, reopen, relabel, and comment on repository issues, and add issues and pull requests to GitHub Projects, set their project fields, and list project items.
   company: GitHub
   categories: [developer-tools]
-  version: v0.25.1
+  version: v0.26.0
 spec:
   provider: github
   languages:
     typescript:
-      version: v0.2.1
+      version: v0.3.0
       package: '@superdurable/connector-github'
-      operations: [getAuthenticatedProfile, listPublicRepositories, listMergedPullRequests, listPullRequestFiles, listReleases, listCommits, listIssues, createIssue, setIssueState, replaceIssueLabels, createIssueComment]
+      operations: [getAuthenticatedProfile, listPublicRepositories, listMergedPullRequests, listPullRequestFiles, listReleases, listCommits, listIssues, createIssue, setIssueState, replaceIssueLabels, createIssueComment, addProjectItem, setProjectItemField, listProjectItems]
       triggers: []
     python:
       version: v0.2.0
@@ -85,7 +85,7 @@ spec:
     methods:
       - id: github-oauth
         displayName: GitHub OAuth, public read-only
-        description: "Recommended for profile, public repository, change, release, and issue reads: requests read:user and user:email, so GitHub serves only public repository data. the issue writes (createIssue, setIssueState, replaceIssueLabels, and createIssueComment) need the github-oauth-repository method and select insufficientScope on this connection without calling GitHub."
+        description: "Recommended for profile, public repository, change, release, and issue reads: requests read:user and user:email, so GitHub serves only public repository data. The issue writes (createIssue, setIssueState, replaceIssueLabels, and createIssueComment) need the github-oauth-repository or github-oauth-projects method, and the GitHub Projects operations (addProjectItem, setProjectItemField, and listProjectItems) need the github-oauth-projects method; they select insufficientScope on this connection without calling GitHub."
         recommended: true
         type: oauth2
         connectionKind: github-oauth
@@ -137,7 +137,7 @@ spec:
             terminalErrorCodes: [bad_refresh_token, incorrect_client_credentials, invalid_client, invalid_grant]
       - id: github-oauth-repository
         displayName: GitHub OAuth, repository issues
-        description: "Required for createIssue, setIssueState, replaceIssueLabels, and createIssueComment, and for listIssues in private repositories: requests the repo scope, GitHub's only OAuth App scope that writes issues in private repositories. repo also reads and writes code and pull requests in every repository the authorizing account can reach, so authorize with an account limited to the repositories the Flows use. The profile, public repository, change, and release queries select insufficientScope on this connection; use a separate github-oauth connection for them."
+        description: "Required for createIssue, setIssueState, replaceIssueLabels, and createIssueComment, and for listIssues in private repositories: requests the repo scope, GitHub's only OAuth App scope that writes issues in private repositories. repo also reads and writes code and pull requests in every repository the authorizing account can reach, so authorize with an account limited to the repositories the Flows use. The profile, public repository, change, and release queries select insufficientScope on this connection; use a separate github-oauth connection for them. The GitHub Projects operations need the github-oauth-projects method."
         type: oauth2
         connectionKind: github-repository-oauth
         fields:
@@ -183,6 +183,58 @@ spec:
           refresh:
             tokenExchangeTimeout: 15s
             requiredScopes: [repo]
+            missingExpiry: reject
+            scopeSeparators: whitespaceAndComma
+            exactScopes: true
+            terminalErrorCodes: [bad_refresh_token, incorrect_client_credentials, invalid_client, invalid_grant]
+      - id: github-oauth-projects
+        displayName: GitHub OAuth, projects and repository issues
+        description: "Required for addProjectItem, setProjectItemField, and listProjectItems: requests the project and repo scopes. project reads and writes every GitHub Project the authorizing account can reach, and repo reads the issues and pull requests those projects hold in private repositories. The issue reads and writes also run on this connection. The profile, public repository, change, and release queries select insufficientScope on it; use a separate github-oauth connection for them."
+        type: oauth2
+        connectionKind: github-projects-oauth
+        fields:
+          - name: oauth_client_id
+            goName: OAuthClientID
+            type: string
+            description: Non-secret OAuth App client ID copied from https://github.com/settings/developers after opening OAuth Apps > the selected app; blank means authorization and refresh cannot start.
+            required: true
+          - name: oauth_client_secret
+            goName: OAuthClientSecret
+            type: secretString
+            description: Secret copied or regenerated under https://github.com/settings/developers > OAuth Apps > the selected app > Client secrets; store it only in this credential field and blank means authorization and refresh cannot start.
+            required: true
+          - name: access_token
+            goName: AccessToken
+            type: secretString
+            description: Secret GitHub OAuth access token produced automatically after authorization and refreshed before expiry when GitHub returns expiration metadata; do not copy or enter a personal access token here.
+            required: true
+          - name: refresh_token
+            goName: RefreshToken
+            type: secretString
+            description: Secret rotating refresh token returned when GitHub supports the requested offline_access capability; Dex stores each replacement atomically, and blank means the provider issued a non-expiring token or reauthorization is required after an expiring token fails.
+            required: false
+        guide:
+          startURL: https://github.com/settings/developers
+          steps:
+            - Open Settings > Developer settings > OAuth Apps and choose New OAuth App or select the existing app for this Dex connection.
+            - Set Authorization callback URL to the exact Redirect URI shown below, then register or update the OAuth app.
+            - Copy Client ID, generate a new client secret if needed, and paste both below; the client secret is sensitive.
+            - Dex requests offline_access with project and repo. project reads and writes every GitHub Project the authorizing account can reach; repo reads and writes code, issues, and pull requests in every public and private repository it can reach. GitHub OAuth Apps have no narrower scopes for these.
+            - Authorize as an account that can write to the projects the Flows change. When an organization restricts OAuth App access, an organization owner approves the app under the organization's Settings > Third-party Access > OAuth app policy before its projects and private repositories are reachable.
+        oauth2:
+          protocol: oauth2
+          authorizationEndpoint: https://github.com/login/oauth/authorize
+          tokenEndpoint: https://github.com/login/oauth/access_token
+          clientIDCredential: oauth_client_id
+          clientSecretCredential: oauth_client_secret
+          scopes: [project, repo, offline_access]
+          credentialMappings:
+            - {credential: access_token, source: access_token}
+            - {credential: refresh_token, source: refresh_token}
+          pkce: true
+          refresh:
+            tokenExchangeTimeout: 15s
+            requiredScopes: [project, repo]
             missingExpiry: reject
             scopeSeparators: whitespaceAndComma
             exactScopes: true
@@ -611,12 +663,12 @@ spec:
       inputType: CreateIssueInput
       outputType: CreatedIssue
       kind: mutation
-      description: Create one issue in a public or private repository with a title, Markdown body, labels, and assignees, on a github-oauth-repository connection. GitHub has no idempotency key, so the body carries a hidden marker derived from the Call ID; after an unknown outcome a retry lists the repository's newest issues by the connection's account and returns the marked issue instead of creating another, and resends only while the send cap allows.
+      description: Create one issue in a public or private repository with a title, Markdown body, labels, and assignees, on a github-oauth-repository or github-oauth-projects connection. GitHub has no idempotency key, so the body carries a hidden marker derived from the Call ID; after an unknown outcome a retry lists the repository's newest issues by the connection's account and returns the marked issue instead of creating another, and resends only while the send cap allows.
       idempotency: required
       authorization: required
       branches:
         - {id: created, goName: Created, description: "GitHub created the issue, or an earlier attempt of this Step already had and read-back found it."}
-        - {id: insufficientScope, goName: InsufficientScope, description: "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.", optional: true}
+        - {id: insufficientScope, goName: InsufficientScope, description: "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; nothing was created.", optional: true}
         - {id: authorizationRevoked, goName: AuthorizationRevoked, description: The OAuth grant is invalid or revoked; nothing was created., optional: true}
         - {id: notFound, goName: NotFound, description: The repository was not found or the connection cannot reach it; nothing was created., optional: true}
         - {id: providerRejected, goName: ProviderRejected, description: "GitHub conclusively rejected the issue, such as a repository with issues disabled or an invalid assignee; nothing was created.", optional: true}
@@ -672,12 +724,12 @@ spec:
       inputType: SetIssueStateInput
       outputType: UpdatedIssueState
       kind: mutation
-      description: Close or reopen one existing issue in a public or private repository, with an optional state reason, on a github-oauth-repository connection. Setting an absolute state is safe to repeat, so an unknown outcome sends the same update again.
+      description: Close or reopen one existing issue in a public or private repository, with an optional state reason, on a github-oauth-repository or github-oauth-projects connection. Setting an absolute state is safe to repeat, so an unknown outcome sends the same update again.
       idempotency: required
       authorization: required
       branches:
         - {id: updated, goName: Updated, description: "GitHub set the issue to the requested state, or it already had that state and reason."}
-        - {id: insufficientScope, goName: InsufficientScope, description: "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged.", optional: true}
+        - {id: insufficientScope, goName: InsufficientScope, description: "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, missing issue access, or an organization's OAuth App restriction; the issue is unchanged.", optional: true}
         - {id: authorizationRevoked, goName: AuthorizationRevoked, description: The OAuth grant is invalid or revoked; the issue is unchanged., optional: true}
         - {id: notFound, goName: NotFound, description: "The repository or issue was not found, or the connection cannot reach it; nothing was changed.", optional: true}
         - {id: providerRejected, goName: ProviderRejected, description: "GitHub conclusively rejected the update, such as an issue that was deleted, a repository with issues disabled, or a state reason GitHub refuses; the issue is unchanged.", optional: true}
@@ -736,12 +788,12 @@ spec:
       inputType: ReplaceIssueLabelsInput
       outputType: ReplacedIssueLabels
       kind: mutation
-      description: Replace every label on one existing issue with the given label names, on a github-oauth-repository connection; an empty list removes all labels. Replacing the full set is safe to repeat, so an unknown outcome sends the same set again.
+      description: Replace every label on one existing issue with the given label names, on a github-oauth-repository or github-oauth-projects connection; an empty list removes all labels. Replacing the full set is safe to repeat, so an unknown outcome sends the same set again.
       idempotency: required
       authorization: required
       branches:
         - {id: replaced, goName: Replaced, description: "The issue now carries exactly the requested labels, as GitHub reported them."}
-        - {id: insufficientScope, goName: InsufficientScope, description: "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged.", optional: true}
+        - {id: insufficientScope, goName: InsufficientScope, description: "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, an account without push access, or an organization's OAuth App restriction; the labels are unchanged.", optional: true}
         - {id: authorizationRevoked, goName: AuthorizationRevoked, description: The OAuth grant is invalid or revoked; the labels are unchanged., optional: true}
         - {id: notFound, goName: NotFound, description: "The repository or issue was not found, or the connection cannot reach it; nothing was changed.", optional: true}
         - {id: providerRejected, goName: ProviderRejected, description: "GitHub conclusively rejected the labels, such as an issue that was deleted or an invalid label name; the labels are unchanged.", optional: true}
@@ -800,12 +852,12 @@ spec:
       inputType: CreateIssueCommentInput
       outputType: CreatedIssueComment
       kind: mutation
-      description: Add one Markdown comment to an existing issue in a public or private repository, on a github-oauth-repository connection. GitHub has no idempotency key, so the body carries a hidden marker derived from the Call ID; after an unknown outcome a retry reads the issue's newest comments by the connection's account and returns the marked comment instead of posting another, and resends only while the send cap allows.
+      description: Add one Markdown comment to an existing issue in a public or private repository, on a github-oauth-repository or github-oauth-projects connection. GitHub has no idempotency key, so the body carries a hidden marker derived from the Call ID; after an unknown outcome a retry reads the issue's newest comments by the connection's account and returns the marked comment instead of posting another, and resends only while the send cap allows.
       idempotency: required
       authorization: required
       branches:
         - {id: created, goName: Created, description: "GitHub created the comment, or an earlier attempt of this Step already had and read-back found it."}
-        - {id: insufficientScope, goName: InsufficientScope, description: "The connection does not use the github-oauth-repository method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.", optional: true}
+        - {id: insufficientScope, goName: InsufficientScope, description: "The connection uses neither the github-oauth-repository nor the github-oauth-projects method, or GitHub forbade the write, such as an archived repository, a locked issue, or an organization's OAuth App restriction; nothing was created.", optional: true}
         - {id: authorizationRevoked, goName: AuthorizationRevoked, description: The OAuth grant is invalid or revoked; nothing was created., optional: true}
         - {id: notFound, goName: NotFound, description: The repository or issue was not found or the connection cannot reach it; nothing was created., optional: true}
         - {id: providerRejected, goName: ProviderRejected, description: "GitHub conclusively rejected the comment, such as an issue that was deleted or a body GitHub refuses; nothing was created.", optional: true}
@@ -856,3 +908,176 @@ spec:
           description: "The comment body is empty, so no request is sent."
           output: {issueNumber: 42}
           failure: {kind: VALIDATION, message: "GitHub comment body is required."}
+    - name: addProjectItem
+      goName: AddProjectItem
+      inputType: AddProjectItemInput
+      outputType: AddedProjectItem
+      kind: mutation
+      description: Add one issue or pull request, named by its GitHub URL or node ID, to a GitHub Project owned by a user or an organization, on a github-oauth-projects connection. GitHub returns the existing item when the content is already on the project, so adding is safe to repeat and an unknown outcome sends the same request again.
+      idempotency: required
+      authorization: required
+      branches:
+        - {id: added, goName: Added, description: "The content is on the project: GitHub added it, or it was already there and GitHub returned the existing item."}
+        - {id: insufficientScope, goName: InsufficientScope, description: "The connection does not use the github-oauth-projects method, its grant lacks the project and repo scopes, or GitHub forbade the write, such as an organization's OAuth App restriction; nothing was added.", optional: true}
+        - {id: authorizationRevoked, goName: AuthorizationRevoked, description: The OAuth grant is invalid or revoked; nothing was added., optional: true}
+        - {id: notFound, goName: NotFound, description: "The owner, the project number, or the issue or pull request was not found, or the connection cannot reach it; nothing was added.", optional: true}
+        - {id: providerRejected, goName: ProviderRejected, description: "GitHub conclusively rejected the addition, such as a project that is closed or full; nothing was added.", optional: true}
+        - {id: defect, goName: Defect, description: "Local input, connection configuration, or connector definition is invalid.", optional: true}
+      execution:
+        executeMethodTimeout: 30s
+        durability: async
+        repeatOnUnknown: safe
+        retry: {initialInterval: 1s, backoffCoefficient: 2, maximumInterval: 30s, maximumAttempts: 0, totalDuration: 65m}
+      mocks:
+        - name: issueAdded
+          branch: added
+          description: GitHub adds an issue to the project and returns its project item.
+          default: true
+          output: {projectId: PVT_kwDOAbCdEs4AAAAB, itemId: PVTI_lADOAbCdEs4AAAABzgAAAAE, contentNodeId: I_kwDOAbCdEs6rdmCq}
+        - name: rateLimited
+          description: GitHub's rate limit refuses the addition once, so it is sent again after the delay.
+          retry: {failure: {kind: RATE_LIMIT, message: GitHub rate limit was reached.}, after: 1s}
+        - name: insufficientScopeFailure
+          branch: insufficientScope
+          description: "The connection does not use the github-oauth-projects method."
+          failure: {kind: AUTHORIZATION, message: "The connection does not use the github-oauth-projects method."}
+        - name: authorizationRevokedFailure
+          branch: authorizationRevoked
+          description: "The OAuth grant is invalid or revoked."
+          failure: {kind: AUTHENTICATION, message: "The OAuth grant is invalid or revoked."}
+        - name: notFoundFailure
+          branch: notFound
+          description: "The project or the issue was not found or the connection cannot reach it."
+          failure: {kind: NOT_FOUND, message: "The project or the issue was not found or the connection cannot reach it."}
+        - name: providerRejectedFailure
+          branch: providerRejected
+          description: "GitHub rejects the addition."
+          failure: {kind: VALIDATION, message: "GitHub rejected the project item addition."}
+    - name: setProjectItemField
+      goName: SetProjectItemField
+      inputType: SetProjectItemFieldInput
+      outputType: UpdatedProjectItemField
+      kind: mutation
+      description: Set or clear one field of a GitHub Project item, naming the field and any single select option by name, on a github-oauth-projects connection. The value is text, a number, a YYYY-MM-DD date, or a single select option name. Setting an absolute value is safe to repeat, so an unknown outcome sends the same update again.
+      idempotency: required
+      authorization: required
+      branches:
+        - {id: updated, goName: Updated, description: "The field now holds the requested value, or it was cleared."}
+        - {id: fieldNotFound, goName: FieldNotFound, description: "The project has no field with the requested name; the item is unchanged.", optional: true}
+        - {id: optionNotFound, goName: OptionNotFound, description: "The single select field has no option with the requested name; the item is unchanged.", optional: true}
+        - {id: fieldTypeMismatch, goName: FieldTypeMismatch, description: "The field's type does not accept the requested value, such as text for a number field or a value for a field the connector cannot set; the item is unchanged.", optional: true}
+        - {id: insufficientScope, goName: InsufficientScope, description: "The connection does not use the github-oauth-projects method, its grant lacks the project and repo scopes, or GitHub forbade the write; the item is unchanged.", optional: true}
+        - {id: authorizationRevoked, goName: AuthorizationRevoked, description: The OAuth grant is invalid or revoked; the item is unchanged., optional: true}
+        - {id: notFound, goName: NotFound, description: "The owner, the project number, or the item was not found, the item belongs to another project, or the connection cannot reach them; nothing was changed.", optional: true}
+        - {id: providerRejected, goName: ProviderRejected, description: "GitHub conclusively rejected the update, such as a value outside the field's limits; the item is unchanged.", optional: true}
+        - {id: defect, goName: Defect, description: "Local input, connection configuration, or connector definition is invalid.", optional: true}
+      execution:
+        executeMethodTimeout: 30s
+        durability: async
+        repeatOnUnknown: safe
+        retry: {initialInterval: 1s, backoffCoefficient: 2, maximumInterval: 30s, maximumAttempts: 0, totalDuration: 65m}
+      mocks:
+        - name: statusSet
+          branch: updated
+          description: GitHub sets the item's Status single select field to In progress.
+          default: true
+          output: {projectId: PVT_kwDOAbCdEs4AAAAB, itemId: PVTI_lADOAbCdEs4AAAABzgAAAAE, fieldId: PVTSSF_lADOAbCdEs4AAAABzgAAAAI, fieldName: Status, fieldKind: singleSelect, singleSelectOptionId: 47fc9ee4, cleared: false}
+        - name: targetDateCleared
+          branch: updated
+          description: GitHub clears the item's Target date field.
+          output: {projectId: PVT_kwDOAbCdEs4AAAAB, itemId: PVTI_lADOAbCdEs4AAAABzgAAAAE, fieldId: PVTF_lADOAbCdEs4AAAABzgAAAAM, fieldName: Target date, fieldKind: date, cleared: true}
+        - name: rateLimited
+          description: GitHub's rate limit refuses the update once, so it is sent again after the delay.
+          retry: {failure: {kind: RATE_LIMIT, message: GitHub rate limit was reached.}, after: 1s}
+        - name: fieldNotFoundFailure
+          branch: fieldNotFound
+          description: "The project has no field with the requested name."
+          output: {itemId: PVTI_lADOAbCdEs4AAAABzgAAAAE, fieldName: Stage}
+          failure: {kind: NOT_FOUND, message: "The GitHub project has no field named Stage."}
+        - name: optionNotFoundFailure
+          branch: optionNotFound
+          description: "The single select field has no option with the requested name."
+          output: {itemId: PVTI_lADOAbCdEs4AAAABzgAAAAE, fieldName: Status}
+          failure: {kind: NOT_FOUND, message: "The GitHub project field Status has no option with the requested name."}
+        - name: fieldTypeMismatchFailure
+          branch: fieldTypeMismatch
+          description: "The field's type does not accept the requested value."
+          output: {itemId: PVTI_lADOAbCdEs4AAAABzgAAAAE, fieldName: Estimate}
+          failure: {kind: VALIDATION, message: "The GitHub project field Estimate does not accept a text value."}
+        - name: insufficientScopeFailure
+          branch: insufficientScope
+          description: "The connection does not use the github-oauth-projects method."
+          output: {itemId: PVTI_lADOAbCdEs4AAAABzgAAAAE, fieldName: Status}
+          failure: {kind: AUTHORIZATION, message: "The connection does not use the github-oauth-projects method."}
+        - name: authorizationRevokedFailure
+          branch: authorizationRevoked
+          description: "The OAuth grant is invalid or revoked."
+          output: {itemId: PVTI_lADOAbCdEs4AAAABzgAAAAE, fieldName: Status}
+          failure: {kind: AUTHENTICATION, message: "The OAuth grant is invalid or revoked."}
+        - name: notFoundFailure
+          branch: notFound
+          description: "The project or the item was not found or the connection cannot reach it."
+          output: {itemId: PVTI_lADOAbCdEs4AAAABzgAAAAE, fieldName: Status}
+          failure: {kind: NOT_FOUND, message: "The project or the item was not found or the connection cannot reach it."}
+        - name: providerRejectedFailure
+          branch: providerRejected
+          description: "GitHub rejects the update."
+          output: {itemId: PVTI_lADOAbCdEs4AAAABzgAAAAE, fieldName: Status}
+          failure: {kind: VALIDATION, message: "GitHub rejected the project field update."}
+    - name: listProjectItems
+      goName: ListProjectItems
+      inputType: ListProjectItemsInput
+      outputType: ProjectItemPage
+      kind: query
+      description: List one page of a GitHub Project's items in project order, each with its issue, pull request, or draft content and its text, number, date, single select, and iteration field values by field name, on a github-oauth-projects connection. Follow nextCursor to read every item, for example to find values edited by hand.
+      idempotency: none
+      authorization: required
+      branches:
+        - {id: listed, goName: Listed, description: "One page of project items was loaded, possibly empty."}
+        - {id: insufficientScope, goName: InsufficientScope, description: "The connection does not use the github-oauth-projects method or its grant lacks the project and repo scopes.", optional: true}
+        - {id: authorizationRevoked, goName: AuthorizationRevoked, description: The OAuth grant is invalid or revoked., optional: true}
+        - {id: notFound, goName: NotFound, description: "The owner or the project number was not found, or the connection cannot read the project.", optional: true}
+        - {id: providerRejected, goName: ProviderRejected, description: "GitHub conclusively rejected the query, such as an expired cursor.", optional: true}
+        - {id: invalidResponse, goName: InvalidResponse, description: GitHub returned an invalid or oversized project item page., optional: true}
+        - {id: defect, goName: Defect, description: "Local input, connection configuration, or connector definition is invalid.", optional: true}
+      execution:
+        executeMethodTimeout: 30s
+        durability: async
+        retry: {initialInterval: 1s, backoffCoefficient: 2, maximumInterval: 30s, maximumAttempts: 0, totalDuration: 65m}
+      pagination: {inputField: cursor, nextField: nextCursor}
+      mocks:
+        - name: threePagesInProjectOrder
+          branch: listed
+          description: Three pages in project order with an issue, a merged pull request, a draft, an archived item, and an item repeated across a page boundary as an item moves; values cover every field kind, and one item has no Status.
+          default: true
+          pages:
+            - {projectId: PVT_kwDOAbCdEs4AAAAB, items: [{itemId: PVTI_lADOAbCdEs4AAAABzgAAAAE, contentType: issue, isArchived: false, updatedAt: "2026-03-06T11:30:00Z", contentNodeId: I_kwDOAbCdEs6rdmCq, number: 42, url: "https://github.com/octocat/hello-world/issues/42", title: Crash when saving an empty draft, state: open, repository: octocat/hello-world, fieldValues: [{fieldId: PVTF_lADOAbCdEs4AAAABzgAAAAA, fieldName: Title, kind: text, text: Crash when saving an empty draft}, {fieldId: PVTSSF_lADOAbCdEs4AAAABzgAAAAI, fieldName: Status, kind: singleSelect, singleSelectOptionName: In progress, singleSelectOptionId: 47fc9ee4}, {fieldId: PVTF_lADOAbCdEs4AAAABzgAAAAM, fieldName: Target date, kind: date, date: "2026-04-30"}, {fieldId: PVTF_lADOAbCdEs4AAAABzgAAAAQ, fieldName: Estimate, kind: number, number: 3}], fieldValuesTruncated: false}, {itemId: PVTI_lADOAbCdEs4AAAABzgAAAAF, contentType: pullRequest, isArchived: false, updatedAt: "2026-03-05T09:00:00Z", contentNodeId: PR_kwDOAbCdEs5abcde, number: 43, url: "https://github.com/octocat/hello-world/pull/43", title: Fix saving an empty draft, state: merged, repository: octocat/hello-world, fieldValues: [{fieldId: PVTF_lADOAbCdEs4AAAABzgAAAAA, fieldName: Title, kind: text, text: Fix saving an empty draft}, {fieldId: PVTSSF_lADOAbCdEs4AAAABzgAAAAI, fieldName: Status, kind: singleSelect, singleSelectOptionName: Done, singleSelectOptionId: "98236657"}, {fieldId: PVTIF_lADOAbCdEs4AAAABzgAAAAU, fieldName: Iteration, kind: iteration, iterationTitle: Iteration 3, iterationId: 5c1a2b3d, iterationStartDate: "2026-03-02"}], fieldValuesTruncated: false}], nextCursor: Y3Vyc29yOnYyOpKqMDAwMDAwMDIuMM4AAAAF}
+            - {projectId: PVT_kwDOAbCdEs4AAAAB, items: [{itemId: PVTI_lADOAbCdEs4AAAABzgAAAAF, contentType: pullRequest, isArchived: false, updatedAt: "2026-03-05T09:00:00Z", contentNodeId: PR_kwDOAbCdEs5abcde, number: 43, url: "https://github.com/octocat/hello-world/pull/43", title: Fix saving an empty draft, state: merged, repository: octocat/hello-world, fieldValues: [{fieldId: PVTF_lADOAbCdEs4AAAABzgAAAAA, fieldName: Title, kind: text, text: Fix saving an empty draft}, {fieldId: PVTSSF_lADOAbCdEs4AAAABzgAAAAI, fieldName: Status, kind: singleSelect, singleSelectOptionName: Done, singleSelectOptionId: "98236657"}], fieldValuesTruncated: false}, {itemId: PVTI_lADOAbCdEs4AAAABzgAAAAG, contentType: draftIssue, isArchived: false, updatedAt: "2026-03-04T16:00:00Z", contentNodeId: DI_lADOAbCdEs4AAAABzgAAAAG, title: Plan the export format, fieldValues: [{fieldId: PVTF_lADOAbCdEs4AAAABzgAAAAA, fieldName: Title, kind: text, text: Plan the export format}, {fieldId: PVTF_lADOAbCdEs4AAAABzgAAAAR, fieldName: Notes, kind: text, text: Needs a design review}], fieldValuesTruncated: false}], nextCursor: Y3Vyc29yOnYyOpKqMDAwMDAwMDQuMM4AAAAH}
+            - {projectId: PVT_kwDOAbCdEs4AAAAB, items: [{itemId: PVTI_lADOAbCdEs4AAAABzgAAAAH, contentType: issue, isArchived: true, updatedAt: "2026-02-12T12:00:00Z", contentNodeId: I_kwDOAbCdEs4AAAAD, number: 3, url: "https://github.com/octocat/hello-world/issues/3", title: Add a dark theme, state: closed, repository: octocat/hello-world, fieldValues: [{fieldId: PVTF_lADOAbCdEs4AAAABzgAAAAA, fieldName: Title, kind: text, text: Add a dark theme}, {fieldId: PVTSSF_lADOAbCdEs4AAAABzgAAAAI, fieldName: Status, kind: singleSelect, singleSelectOptionName: Done, singleSelectOptionId: "98236657"}], fieldValuesTruncated: false}], nextCursor: ""}
+        - name: emptyProject
+          branch: listed
+          description: The project has no items.
+          output: {projectId: PVT_kwDOAbCdEs4AAAAB, items: [], nextCursor: ""}
+        - name: rateLimited
+          description: GitHub's rate limit throttles the listing once.
+          retry: {failure: {kind: RATE_LIMIT, message: GitHub rate limit was reached.}, after: 1s}
+        - name: insufficientScopeFailure
+          branch: insufficientScope
+          description: "The connection does not use the github-oauth-projects method."
+          failure: {kind: AUTHORIZATION, message: "The connection does not use the github-oauth-projects method."}
+        - name: authorizationRevokedFailure
+          branch: authorizationRevoked
+          description: "The OAuth grant is invalid or revoked."
+          failure: {kind: AUTHENTICATION, message: "The OAuth grant is invalid or revoked."}
+        - name: notFoundFailure
+          branch: notFound
+          description: "The owner or the project number was not found."
+          failure: {kind: NOT_FOUND, message: "The owner or the project number was not found."}
+        - name: providerRejectedFailure
+          branch: providerRejected
+          description: "GitHub rejects the query."
+          failure: {kind: PROVIDER_REJECTION, message: "GitHub rejected the project item query."}
+        - name: invalidResponseFailure
+          branch: invalidResponse
+          description: "GitHub returned an invalid or oversized project item page."
+          failure: {kind: PROTOCOL, message: "GitHub returned an invalid or oversized project item page."}

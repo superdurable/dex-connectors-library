@@ -327,8 +327,8 @@ func (operation CreateIssueOperation) Invoke(call sdkgo.Call, input CreateIssueI
 		return sdkgo.NewMutationRetry[CreatedIssue](providerFailure(createIssueOperationID, sdkgo.FailureAvailability, "GitHub dispatch checkpoint could not be read; nothing was sent"), 0)
 	}
 	credential, failure, isTerminalCredential := operation.client.resolveCredentialWithTerminality(call, createIssueOperationID)
-	if failure == nil && credential.AuthMethodID != RepositoryAuthMethodID {
-		scopeFailure := providerFailure(createIssueOperationID, sdkgo.FailureAuthorization, "createIssue requires a connection authorized with the github-oauth-repository method")
+	if failure == nil && !canWriteIssues(credential.AuthMethodID) {
+		scopeFailure := providerFailure(createIssueOperationID, sdkgo.FailureAuthorization, "createIssue requires a connection authorized with the github-oauth-repository or github-oauth-projects method")
 		failure, isTerminalCredential = &scopeFailure, true
 	}
 	hasPossibleEarlierSend := decision.Kind != singledispatch.SendAllowed || decision.MaximumPriorSends > 0
@@ -796,6 +796,11 @@ func issueListBranches() changeBranches {
 		invalidResponse: ListIssuesBranchInvalidResponse,
 		defect:          ListIssuesBranchDefect,
 	}
+}
+
+// canWriteIssues reports whether the connection's method grants repo, which the issue writes require.
+func canWriteIssues(authMethodID string) bool {
+	return authMethodID == RepositoryAuthMethodID || authMethodID == ProjectsAuthMethodID
 }
 
 // hasAuthMethodScopes reports whether GitHub granted exactly the scopes of the connection's method.

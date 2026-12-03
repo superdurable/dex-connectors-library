@@ -77,9 +77,9 @@ func (operation ReplaceIssueLabelsOperation) Invoke(call sdkgo.Call, input Repla
 	if failure != nil {
 		return sdkgo.NewMutationBranch(ReplaceIssueLabelsBranchDefect, requested, failure, sdkgo.Receipt{})
 	}
-	if credential.AuthMethodID != RepositoryAuthMethodID {
+	if !canWriteIssues(credential.AuthMethodID) {
 		return issueLabelsBranch(ReplaceIssueLabelsBranchInsufficientScope, requested, sdkgo.FailureAuthorization,
-			"replaceIssueLabels requires a connection authorized with the github-oauth-repository method", sdkgo.Receipt{})
+			"replaceIssueLabels requires a connection authorized with the github-oauth-repository or github-oauth-projects method", sdkgo.Receipt{})
 	}
 	payload, err := json.Marshal(request)
 	if err != nil {

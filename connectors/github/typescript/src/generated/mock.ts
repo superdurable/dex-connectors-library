@@ -4,9 +4,9 @@
 
 import { branchCase, retryCase, uncertainCase, type Case, newMutation, type MockMutation, newQuery, type MockQuery } from '@superdurable/connectors-sdk/connectormock';
 import type { Failure } from '@superdurable/connectors-sdk';
-import type { GetAuthenticatedProfileInput, AuthenticatedProfile, ListPublicRepositoriesInput, Repository, PublicRepositories, ListMergedPullRequestsInput, MergedPullRequest, MergedPullRequestPage, ListPullRequestFilesInput, PullRequestFile, PullRequestFilePage, ListReleasesInput, Release, ReleasePage, ListCommitsInput, CommitSummary, CommitPage, ListIssuesInput, Issue, IssuePage, CreateIssueInput, CreatedIssue, SetIssueStateInput, UpdatedIssueState, ReplaceIssueLabelsInput, ReplacedIssueLabels, CreateIssueCommentInput, CreatedIssueComment } from './models.js';
-import { GetAuthenticatedProfileInputSchema, AuthenticatedProfileSchema, ListPublicRepositoriesInputSchema, RepositorySchema, PublicRepositoriesSchema, ListMergedPullRequestsInputSchema, MergedPullRequestSchema, MergedPullRequestPageSchema, ListPullRequestFilesInputSchema, PullRequestFileSchema, PullRequestFilePageSchema, ListReleasesInputSchema, ReleaseSchema, ReleasePageSchema, ListCommitsInputSchema, CommitSummarySchema, CommitPageSchema, ListIssuesInputSchema, IssueSchema, IssuePageSchema, CreateIssueInputSchema, CreatedIssueSchema, SetIssueStateInputSchema, UpdatedIssueStateSchema, ReplaceIssueLabelsInputSchema, ReplacedIssueLabelsSchema, CreateIssueCommentInputSchema, CreatedIssueCommentSchema } from './models.js';
-import { ProviderID, ConnectorID, GetAuthenticatedProfileDefinition, ListPublicRepositoriesDefinition, ListMergedPullRequestsDefinition, ListPullRequestFilesDefinition, ListReleasesDefinition, ListCommitsDefinition, ListIssuesDefinition, CreateIssueDefinition, SetIssueStateDefinition, ReplaceIssueLabelsDefinition, CreateIssueCommentDefinition } from './definitions.js';
+import type { GetAuthenticatedProfileInput, AuthenticatedProfile, ListPublicRepositoriesInput, Repository, PublicRepositories, ListMergedPullRequestsInput, MergedPullRequest, MergedPullRequestPage, ListPullRequestFilesInput, PullRequestFile, PullRequestFilePage, ListReleasesInput, Release, ReleasePage, ListCommitsInput, CommitSummary, CommitPage, ListIssuesInput, Issue, IssuePage, CreateIssueInput, CreatedIssue, SetIssueStateInput, UpdatedIssueState, ReplaceIssueLabelsInput, ReplacedIssueLabels, CreateIssueCommentInput, CreatedIssueComment, AddProjectItemInput, AddedProjectItem, SetProjectItemFieldInput, UpdatedProjectItemField, ListProjectItemsInput, ProjectItemFieldValue, ProjectItem, ProjectItemPage } from './models.js';
+import { GetAuthenticatedProfileInputSchema, AuthenticatedProfileSchema, ListPublicRepositoriesInputSchema, RepositorySchema, PublicRepositoriesSchema, ListMergedPullRequestsInputSchema, MergedPullRequestSchema, MergedPullRequestPageSchema, ListPullRequestFilesInputSchema, PullRequestFileSchema, PullRequestFilePageSchema, ListReleasesInputSchema, ReleaseSchema, ReleasePageSchema, ListCommitsInputSchema, CommitSummarySchema, CommitPageSchema, ListIssuesInputSchema, IssueSchema, IssuePageSchema, CreateIssueInputSchema, CreatedIssueSchema, SetIssueStateInputSchema, UpdatedIssueStateSchema, ReplaceIssueLabelsInputSchema, ReplacedIssueLabelsSchema, CreateIssueCommentInputSchema, CreatedIssueCommentSchema, AddProjectItemInputSchema, AddedProjectItemSchema, SetProjectItemFieldInputSchema, UpdatedProjectItemFieldSchema, ListProjectItemsInputSchema, ProjectItemFieldValueSchema, ProjectItemSchema, ProjectItemPageSchema } from './models.js';
+import { ProviderID, ConnectorID, GetAuthenticatedProfileDefinition, ListPublicRepositoriesDefinition, ListMergedPullRequestsDefinition, ListPullRequestFilesDefinition, ListReleasesDefinition, ListCommitsDefinition, ListIssuesDefinition, CreateIssueDefinition, SetIssueStateDefinition, ReplaceIssueLabelsDefinition, CreateIssueCommentDefinition, AddProjectItemDefinition, SetProjectItemFieldDefinition, ListProjectItemsDefinition } from './definitions.js';
 import { newConnectionWithOperations, type Connection, type Operations } from './connection.js';
 
 /** Go zero value for GetAuthenticatedProfileInput in scripted cases. */
@@ -188,6 +188,53 @@ export const emptyCreateIssueCommentInput: CreateIssueCommentInput = CreateIssue
 /** Go zero value for CreatedIssueComment in scripted cases. */
 export const emptyCreatedIssueComment: CreatedIssueComment = CreatedIssueCommentSchema.parse({
   "issueNumber": 0,
+});
+/** Go zero value for AddProjectItemInput in scripted cases. */
+export const emptyAddProjectItemInput: AddProjectItemInput = AddProjectItemInputSchema.parse({
+  "owner": '',
+  "projectNumber": 0,
+});
+/** Go zero value for AddedProjectItem in scripted cases. */
+export const emptyAddedProjectItem: AddedProjectItem = AddedProjectItemSchema.parse({
+});
+/** Go zero value for SetProjectItemFieldInput in scripted cases. */
+export const emptySetProjectItemFieldInput: SetProjectItemFieldInput = SetProjectItemFieldInputSchema.parse({
+  "owner": '',
+  "projectNumber": 0,
+  "itemId": '',
+  "fieldName": '',
+});
+/** Go zero value for UpdatedProjectItemField in scripted cases. */
+export const emptyUpdatedProjectItemField: UpdatedProjectItemField = UpdatedProjectItemFieldSchema.parse({
+  "itemId": '',
+  "fieldName": '',
+  "cleared": false,
+});
+/** Go zero value for ListProjectItemsInput in scripted cases. */
+export const emptyListProjectItemsInput: ListProjectItemsInput = ListProjectItemsInputSchema.parse({
+  "owner": '',
+  "projectNumber": 0,
+});
+/** Go zero value for ProjectItemFieldValue in scripted cases. */
+export const emptyProjectItemFieldValue: ProjectItemFieldValue = ProjectItemFieldValueSchema.parse({
+  "fieldId": '',
+  "fieldName": '',
+  "kind": '',
+});
+/** Go zero value for ProjectItem in scripted cases. */
+export const emptyProjectItem: ProjectItem = ProjectItemSchema.parse({
+  "itemId": '',
+  "contentType": '',
+  "isArchived": false,
+  "updatedAt": '0001-01-01T00:00:00Z',
+  "fieldValues": [],
+  "fieldValuesTruncated": false,
+});
+/** Go zero value for ProjectItemPage in scripted cases. */
+export const emptyProjectItemPage: ProjectItemPage = ProjectItemPageSchema.parse({
+  "projectId": '',
+  "items": [],
+  "nextCursor": '',
 });
 
 /** Script the profileLoaded branch. */
@@ -875,6 +922,182 @@ export function createIssueCommentDefectFailure(): Case<CreatedIssueComment> {
   return branchCase("defect", value, { kind: "VALIDATION", provider: ConnectorID, operation: "createIssueComment", message: "GitHub comment body is required." });
 }
 
+/** Script the added branch. */
+export function addProjectItemAdded(value: AddedProjectItem, failure?: Failure): Case<AddedProjectItem> { return branchCase("added", value, failure); }
+/** Script the insufficientScope branch. */
+export function addProjectItemInsufficientScope(value: AddedProjectItem, failure?: Failure): Case<AddedProjectItem> { return branchCase("insufficientScope", value, failure); }
+/** Script the authorizationRevoked branch. */
+export function addProjectItemAuthorizationRevoked(value: AddedProjectItem, failure?: Failure): Case<AddedProjectItem> { return branchCase("authorizationRevoked", value, failure); }
+/** Script the notFound branch. */
+export function addProjectItemNotFound(value: AddedProjectItem, failure?: Failure): Case<AddedProjectItem> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function addProjectItemProviderRejected(value: AddedProjectItem, failure?: Failure): Case<AddedProjectItem> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function addProjectItemDefect(value: AddedProjectItem, failure?: Failure): Case<AddedProjectItem> { return branchCase("defect", value, failure); }
+/** Script a safe retry of addProjectItem. */
+export function addProjectItemRetry(failure: Failure, retryAfterMs = 0): Case<AddedProjectItem> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario issueAdded for addProjectItem. */
+export function addProjectItemIssueAdded(): Case<AddedProjectItem> {
+  const value = AddedProjectItemSchema.parse({"contentNodeId":"I_kwDOAbCdEs6rdmCq","itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","projectId":"PVT_kwDOAbCdEs4AAAAB"});
+  return branchCase("added", value);
+}
+/** Default addProjectItem scenario. */
+export function addProjectItemDefault(): Case<AddedProjectItem> { return addProjectItemIssueAdded(); }
+/** Manifest scenario rateLimited for addProjectItem. */
+export function addProjectItemRateLimited(): Case<AddedProjectItem> {
+  return retryCase({ kind: "RATE_LIMIT", provider: ConnectorID, operation: "addProjectItem", message: "GitHub rate limit was reached." }, 1000);
+}
+/** Manifest scenario insufficientScopeFailure for addProjectItem. */
+export function addProjectItemInsufficientScopeFailure(): Case<AddedProjectItem> {
+  const value = emptyAddedProjectItem;
+  return branchCase("insufficientScope", value, { kind: "AUTHORIZATION", provider: ConnectorID, operation: "addProjectItem", message: "The connection does not use the github-oauth-projects method." });
+}
+/** Manifest scenario authorizationRevokedFailure for addProjectItem. */
+export function addProjectItemAuthorizationRevokedFailure(): Case<AddedProjectItem> {
+  const value = emptyAddedProjectItem;
+  return branchCase("authorizationRevoked", value, { kind: "AUTHENTICATION", provider: ConnectorID, operation: "addProjectItem", message: "The OAuth grant is invalid or revoked." });
+}
+/** Manifest scenario notFoundFailure for addProjectItem. */
+export function addProjectItemNotFoundFailure(): Case<AddedProjectItem> {
+  const value = emptyAddedProjectItem;
+  return branchCase("notFound", value, { kind: "NOT_FOUND", provider: ConnectorID, operation: "addProjectItem", message: "The project or the issue was not found or the connection cannot reach it." });
+}
+/** Manifest scenario providerRejectedFailure for addProjectItem. */
+export function addProjectItemProviderRejectedFailure(): Case<AddedProjectItem> {
+  const value = emptyAddedProjectItem;
+  return branchCase("providerRejected", value, { kind: "VALIDATION", provider: ConnectorID, operation: "addProjectItem", message: "GitHub rejected the project item addition." });
+}
+
+/** Script the updated branch. */
+export function setProjectItemFieldUpdated(value: UpdatedProjectItemField, failure?: Failure): Case<UpdatedProjectItemField> { return branchCase("updated", value, failure); }
+/** Script the fieldNotFound branch. */
+export function setProjectItemFieldFieldNotFound(value: UpdatedProjectItemField, failure?: Failure): Case<UpdatedProjectItemField> { return branchCase("fieldNotFound", value, failure); }
+/** Script the optionNotFound branch. */
+export function setProjectItemFieldOptionNotFound(value: UpdatedProjectItemField, failure?: Failure): Case<UpdatedProjectItemField> { return branchCase("optionNotFound", value, failure); }
+/** Script the fieldTypeMismatch branch. */
+export function setProjectItemFieldFieldTypeMismatch(value: UpdatedProjectItemField, failure?: Failure): Case<UpdatedProjectItemField> { return branchCase("fieldTypeMismatch", value, failure); }
+/** Script the insufficientScope branch. */
+export function setProjectItemFieldInsufficientScope(value: UpdatedProjectItemField, failure?: Failure): Case<UpdatedProjectItemField> { return branchCase("insufficientScope", value, failure); }
+/** Script the authorizationRevoked branch. */
+export function setProjectItemFieldAuthorizationRevoked(value: UpdatedProjectItemField, failure?: Failure): Case<UpdatedProjectItemField> { return branchCase("authorizationRevoked", value, failure); }
+/** Script the notFound branch. */
+export function setProjectItemFieldNotFound(value: UpdatedProjectItemField, failure?: Failure): Case<UpdatedProjectItemField> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function setProjectItemFieldProviderRejected(value: UpdatedProjectItemField, failure?: Failure): Case<UpdatedProjectItemField> { return branchCase("providerRejected", value, failure); }
+/** Script the defect branch. */
+export function setProjectItemFieldDefect(value: UpdatedProjectItemField, failure?: Failure): Case<UpdatedProjectItemField> { return branchCase("defect", value, failure); }
+/** Script a safe retry of setProjectItemField. */
+export function setProjectItemFieldRetry(failure: Failure, retryAfterMs = 0): Case<UpdatedProjectItemField> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario statusSet for setProjectItemField. */
+export function setProjectItemFieldStatusSet(): Case<UpdatedProjectItemField> {
+  const value = UpdatedProjectItemFieldSchema.parse({"cleared":false,"fieldId":"PVTSSF_lADOAbCdEs4AAAABzgAAAAI","fieldKind":"singleSelect","fieldName":"Status","itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","projectId":"PVT_kwDOAbCdEs4AAAAB","singleSelectOptionId":"47fc9ee4"});
+  return branchCase("updated", value);
+}
+/** Default setProjectItemField scenario. */
+export function setProjectItemFieldDefault(): Case<UpdatedProjectItemField> { return setProjectItemFieldStatusSet(); }
+/** Manifest scenario targetDateCleared for setProjectItemField. */
+export function setProjectItemFieldTargetDateCleared(): Case<UpdatedProjectItemField> {
+  const value = UpdatedProjectItemFieldSchema.parse({"cleared":true,"fieldId":"PVTF_lADOAbCdEs4AAAABzgAAAAM","fieldKind":"date","fieldName":"Target date","itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE","projectId":"PVT_kwDOAbCdEs4AAAAB"});
+  return branchCase("updated", value);
+}
+/** Manifest scenario rateLimited for setProjectItemField. */
+export function setProjectItemFieldRateLimited(): Case<UpdatedProjectItemField> {
+  return retryCase({ kind: "RATE_LIMIT", provider: ConnectorID, operation: "setProjectItemField", message: "GitHub rate limit was reached." }, 1000);
+}
+/** Manifest scenario fieldNotFoundFailure for setProjectItemField. */
+export function setProjectItemFieldFieldNotFoundFailure(): Case<UpdatedProjectItemField> {
+  const value = UpdatedProjectItemFieldSchema.parse({"cleared":false,"fieldName":"Stage","itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE"});
+  return branchCase("fieldNotFound", value, { kind: "NOT_FOUND", provider: ConnectorID, operation: "setProjectItemField", message: "The GitHub project has no field named Stage." });
+}
+/** Manifest scenario optionNotFoundFailure for setProjectItemField. */
+export function setProjectItemFieldOptionNotFoundFailure(): Case<UpdatedProjectItemField> {
+  const value = UpdatedProjectItemFieldSchema.parse({"cleared":false,"fieldName":"Status","itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE"});
+  return branchCase("optionNotFound", value, { kind: "NOT_FOUND", provider: ConnectorID, operation: "setProjectItemField", message: "The GitHub project field Status has no option with the requested name." });
+}
+/** Manifest scenario fieldTypeMismatchFailure for setProjectItemField. */
+export function setProjectItemFieldFieldTypeMismatchFailure(): Case<UpdatedProjectItemField> {
+  const value = UpdatedProjectItemFieldSchema.parse({"cleared":false,"fieldName":"Estimate","itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE"});
+  return branchCase("fieldTypeMismatch", value, { kind: "VALIDATION", provider: ConnectorID, operation: "setProjectItemField", message: "The GitHub project field Estimate does not accept a text value." });
+}
+/** Manifest scenario insufficientScopeFailure for setProjectItemField. */
+export function setProjectItemFieldInsufficientScopeFailure(): Case<UpdatedProjectItemField> {
+  const value = UpdatedProjectItemFieldSchema.parse({"cleared":false,"fieldName":"Status","itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE"});
+  return branchCase("insufficientScope", value, { kind: "AUTHORIZATION", provider: ConnectorID, operation: "setProjectItemField", message: "The connection does not use the github-oauth-projects method." });
+}
+/** Manifest scenario authorizationRevokedFailure for setProjectItemField. */
+export function setProjectItemFieldAuthorizationRevokedFailure(): Case<UpdatedProjectItemField> {
+  const value = UpdatedProjectItemFieldSchema.parse({"cleared":false,"fieldName":"Status","itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE"});
+  return branchCase("authorizationRevoked", value, { kind: "AUTHENTICATION", provider: ConnectorID, operation: "setProjectItemField", message: "The OAuth grant is invalid or revoked." });
+}
+/** Manifest scenario notFoundFailure for setProjectItemField. */
+export function setProjectItemFieldNotFoundFailure(): Case<UpdatedProjectItemField> {
+  const value = UpdatedProjectItemFieldSchema.parse({"cleared":false,"fieldName":"Status","itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE"});
+  return branchCase("notFound", value, { kind: "NOT_FOUND", provider: ConnectorID, operation: "setProjectItemField", message: "The project or the item was not found or the connection cannot reach it." });
+}
+/** Manifest scenario providerRejectedFailure for setProjectItemField. */
+export function setProjectItemFieldProviderRejectedFailure(): Case<UpdatedProjectItemField> {
+  const value = UpdatedProjectItemFieldSchema.parse({"cleared":false,"fieldName":"Status","itemId":"PVTI_lADOAbCdEs4AAAABzgAAAAE"});
+  return branchCase("providerRejected", value, { kind: "VALIDATION", provider: ConnectorID, operation: "setProjectItemField", message: "GitHub rejected the project field update." });
+}
+
+/** Script the listed branch. */
+export function listProjectItemsListed(value: ProjectItemPage, failure?: Failure): Case<ProjectItemPage> { return branchCase("listed", value, failure); }
+/** Script the insufficientScope branch. */
+export function listProjectItemsInsufficientScope(value: ProjectItemPage, failure?: Failure): Case<ProjectItemPage> { return branchCase("insufficientScope", value, failure); }
+/** Script the authorizationRevoked branch. */
+export function listProjectItemsAuthorizationRevoked(value: ProjectItemPage, failure?: Failure): Case<ProjectItemPage> { return branchCase("authorizationRevoked", value, failure); }
+/** Script the notFound branch. */
+export function listProjectItemsNotFound(value: ProjectItemPage, failure?: Failure): Case<ProjectItemPage> { return branchCase("notFound", value, failure); }
+/** Script the providerRejected branch. */
+export function listProjectItemsProviderRejected(value: ProjectItemPage, failure?: Failure): Case<ProjectItemPage> { return branchCase("providerRejected", value, failure); }
+/** Script the invalidResponse branch. */
+export function listProjectItemsInvalidResponse(value: ProjectItemPage, failure?: Failure): Case<ProjectItemPage> { return branchCase("invalidResponse", value, failure); }
+/** Script the defect branch. */
+export function listProjectItemsDefect(value: ProjectItemPage, failure?: Failure): Case<ProjectItemPage> { return branchCase("defect", value, failure); }
+/** Script a safe retry of listProjectItems. */
+export function listProjectItemsRetry(failure: Failure, retryAfterMs = 0): Case<ProjectItemPage> { return retryCase(failure, retryAfterMs); }
+/** Manifest scenario threePagesInProjectOrder for listProjectItems. */
+export function listProjectItemsThreePagesInProjectOrder(): Case<ProjectItemPage> {
+  const value = emptyProjectItemPage;
+  return branchCase("listed", value);
+}
+/** Default listProjectItems scenario. */
+export function listProjectItemsDefault(): Case<ProjectItemPage> { return listProjectItemsThreePagesInProjectOrder(); }
+/** Manifest scenario emptyProject for listProjectItems. */
+export function listProjectItemsEmptyProject(): Case<ProjectItemPage> {
+  const value = ProjectItemPageSchema.parse({"items":[],"nextCursor":"","projectId":"PVT_kwDOAbCdEs4AAAAB"});
+  return branchCase("listed", value);
+}
+/** Manifest scenario rateLimited for listProjectItems. */
+export function listProjectItemsRateLimited(): Case<ProjectItemPage> {
+  return retryCase({ kind: "RATE_LIMIT", provider: ConnectorID, operation: "listProjectItems", message: "GitHub rate limit was reached." }, 1000);
+}
+/** Manifest scenario insufficientScopeFailure for listProjectItems. */
+export function listProjectItemsInsufficientScopeFailure(): Case<ProjectItemPage> {
+  const value = emptyProjectItemPage;
+  return branchCase("insufficientScope", value, { kind: "AUTHORIZATION", provider: ConnectorID, operation: "listProjectItems", message: "The connection does not use the github-oauth-projects method." });
+}
+/** Manifest scenario authorizationRevokedFailure for listProjectItems. */
+export function listProjectItemsAuthorizationRevokedFailure(): Case<ProjectItemPage> {
+  const value = emptyProjectItemPage;
+  return branchCase("authorizationRevoked", value, { kind: "AUTHENTICATION", provider: ConnectorID, operation: "listProjectItems", message: "The OAuth grant is invalid or revoked." });
+}
+/** Manifest scenario notFoundFailure for listProjectItems. */
+export function listProjectItemsNotFoundFailure(): Case<ProjectItemPage> {
+  const value = emptyProjectItemPage;
+  return branchCase("notFound", value, { kind: "NOT_FOUND", provider: ConnectorID, operation: "listProjectItems", message: "The owner or the project number was not found." });
+}
+/** Manifest scenario providerRejectedFailure for listProjectItems. */
+export function listProjectItemsProviderRejectedFailure(): Case<ProjectItemPage> {
+  const value = emptyProjectItemPage;
+  return branchCase("providerRejected", value, { kind: "PROVIDER_REJECTION", provider: ConnectorID, operation: "listProjectItems", message: "GitHub rejected the project item query." });
+}
+/** Manifest scenario invalidResponseFailure for listProjectItems. */
+export function listProjectItemsInvalidResponseFailure(): Case<ProjectItemPage> {
+  const value = emptyProjectItemPage;
+  return branchCase("invalidResponse", value, { kind: "PROTOCOL", provider: ConnectorID, operation: "listProjectItems", message: "GitHub returned an invalid or oversized project item page." });
+}
+
 /** Scripted operations and manifest defaults for this connector. */
 export class GeneratedMock implements Operations {
   readonly #getAuthenticatedProfile: MockQuery<GetAuthenticatedProfileInput, AuthenticatedProfile>;
@@ -888,6 +1111,9 @@ export class GeneratedMock implements Operations {
   readonly #setIssueState: MockMutation<SetIssueStateInput, UpdatedIssueState>;
   readonly #replaceIssueLabels: MockMutation<ReplaceIssueLabelsInput, ReplacedIssueLabels>;
   readonly #createIssueComment: MockMutation<CreateIssueCommentInput, CreatedIssueComment>;
+  readonly #addProjectItem: MockMutation<AddProjectItemInput, AddedProjectItem>;
+  readonly #setProjectItemField: MockMutation<SetProjectItemFieldInput, UpdatedProjectItemField>;
+  readonly #listProjectItems: MockQuery<ListProjectItemsInput, ProjectItemPage>;
   readonly #connection: Connection;
 
   constructor(connectionName: string) {
@@ -902,6 +1128,9 @@ export class GeneratedMock implements Operations {
     this.#setIssueState = newMutation<SetIssueStateInput, UpdatedIssueState>(SetIssueStateDefinition).default(setIssueStateDefault());
     this.#replaceIssueLabels = newMutation<ReplaceIssueLabelsInput, ReplacedIssueLabels>(ReplaceIssueLabelsDefinition).default(replaceIssueLabelsDefault());
     this.#createIssueComment = newMutation<CreateIssueCommentInput, CreatedIssueComment>(CreateIssueCommentDefinition).default(createIssueCommentDefault());
+    this.#addProjectItem = newMutation<AddProjectItemInput, AddedProjectItem>(AddProjectItemDefinition).default(addProjectItemDefault());
+    this.#setProjectItemField = newMutation<SetProjectItemFieldInput, UpdatedProjectItemField>(SetProjectItemFieldDefinition).default(setProjectItemFieldDefault());
+    this.#listProjectItems = newQuery<ListProjectItemsInput, ProjectItemPage>(ListProjectItemsDefinition).default(listProjectItemsDefault());
     this.#connection = newConnectionWithOperations(this, { provider: ProviderID, name: connectionName });
   }
 
@@ -917,6 +1146,9 @@ export class GeneratedMock implements Operations {
   setIssueState(): MockMutation<SetIssueStateInput, UpdatedIssueState> { return this.#setIssueState; }
   replaceIssueLabels(): MockMutation<ReplaceIssueLabelsInput, ReplacedIssueLabels> { return this.#replaceIssueLabels; }
   createIssueComment(): MockMutation<CreateIssueCommentInput, CreatedIssueComment> { return this.#createIssueComment; }
+  addProjectItem(): MockMutation<AddProjectItemInput, AddedProjectItem> { return this.#addProjectItem; }
+  setProjectItemField(): MockMutation<SetProjectItemFieldInput, UpdatedProjectItemField> { return this.#setProjectItemField; }
+  listProjectItems(): MockQuery<ListProjectItemsInput, ProjectItemPage> { return this.#listProjectItems; }
   assertNoFailures(): void {
     this.#getAuthenticatedProfile.assertNoFailures();
     this.#listPublicRepositories.assertNoFailures();
@@ -929,5 +1161,8 @@ export class GeneratedMock implements Operations {
     this.#setIssueState.assertNoFailures();
     this.#replaceIssueLabels.assertNoFailures();
     this.#createIssueComment.assertNoFailures();
+    this.#addProjectItem.assertNoFailures();
+    this.#setProjectItemField.assertNoFailures();
+    this.#listProjectItems.assertNoFailures();
   }
 }

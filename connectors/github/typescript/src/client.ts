@@ -10,14 +10,19 @@ import { Authorization, CredentialFields } from './generated/refresh.js';
 import { isCredentialMaterialError, type Config, type Credentials, type CredentialSource } from './generated/models.js';
 import { GetAuthenticatedProfileOperation, ListPublicRepositoriesOperation, ListMergedPullRequestsOperation, ListPullRequestFilesOperation, ListReleasesOperation, ListCommitsOperation } from './operations.js';
 import { CreateIssueCommentOperation, CreateIssueOperation, ListIssuesOperation, ReplaceIssueLabelsOperation, SetIssueStateOperation } from './issues.js';
+import { AddProjectItemOperation, ListProjectItemsOperation, SetProjectItemFieldOperation } from './projects.js';
 
 /** Default authorization method: read:user and user:email, so GitHub serves only public repository data. */
 export const PublicAuthMethodID = 'github-oauth';
 /** Authorization method granting the repo scope that the issue writes require. */
 export const RepositoryAuthMethodID = 'github-oauth-repository';
+/** Authorization method granting the project and repo scopes that the GitHub Projects operations require. */
+export const ProjectsAuthMethodID = 'github-oauth-projects';
 
 const publicOAuthScopes = ['read:user', 'user:email'];
 const repositoryOAuthScopes = ['repo'];
+/** The exact scopes a github-oauth-projects credential carries. */
+export const projectsOAuthScopes = ['project', 'repo'];
 const defaultBaseUrl = 'https://api.github.com';
 const defaultApiVersion = '2026-03-10';
 const userAgent = 'superdurable-dex-github-connector/0.1';
@@ -109,6 +114,23 @@ export class GitHubClient {
   replaceIssueLabels(): ReplaceIssueLabelsOperation { return new ReplaceIssueLabelsOperation(this); }
   /** Bind the fenced issue comment creation Mutation. */
   createIssueComment(): CreateIssueCommentOperation { return new CreateIssueCommentOperation(this); }
+  /** Bind the GitHub Projects item addition Mutation. */
+  addProjectItem(): AddProjectItemOperation { return new AddProjectItemOperation(this); }
+  /** Bind the GitHub Projects item field update Mutation. */
+  setProjectItemField(): SetProjectItemFieldOperation { return new SetProjectItemFieldOperation(this); }
+  /** Bind the GitHub Projects item page Query. */
+  listProjectItems(): ListProjectItemsOperation { return new ListProjectItemsOperation(this); }
+
+  /**
+   * GitHub's GraphQL endpoint: /graphql below the base URL, or /api/graphql for a GitHub Enterprise Server
+   * /api/v3 base URL.
+   */
+  graphQLEndpointUrl(): string {
+    const base = new URL(this.baseUrl);
+    const path = base.pathname.replace(/\/+$/, '');
+    base.pathname = path.endsWith('/api/v3') ? `${path.slice(0, -'/api/v3'.length)}/api/graphql` : `${path}/graphql`;
+    return base.toString();
+  }
 
   /** Resolve the call's access token and authorization method once; a blank method is the default. */
   async resolveAccess(call: Call, operation: string): Promise<GitHubAccess | Extract<GitHubExchange, { failure: Failure }>> {
@@ -140,11 +162,20 @@ export class GitHubClient {
    * token, so only reads and repeat-safe writes use it.
    */
   async sendRequest(call: Call, operation: string, method: 'GET' | 'PATCH' | 'PUT', path: string, query: Record<string, string> = {}, payload?: Uint8Array): Promise<GitHubExchange> {
+    const search = encodeGoQuery(query);
+    return this.sendRequestToUrl(call, operation, method, `${this.baseUrl}${path}${search ? `?${search}` : ''}`, payload);
+  }
+
+  /** Send one GraphQL POST, which repeats like a repeat-safe write; the caller classifies a 2xx body. */
+  async postGraphQL(call: Call, operation: string, payload: Uint8Array): Promise<GitHubExchange> {
+    return this.sendRequestToUrl(call, operation, 'POST', this.graphQLEndpointUrl(), payload);
+  }
+
+  private async sendRequestToUrl(call: Call, operation: string, method: 'GET' | 'PATCH' | 'PUT' | 'POST', url: string, payload?: Uint8Array): Promise<GitHubExchange> {
     const access = await this.resolveAccess(call, operation);
     if ('failure' in access) return access;
     let token = access.token;
-    const search = encodeGoQuery(query);
-    const url = `${this.baseUrl}${path}${search ? `?${search}` : ''}`;
+    const isEmailRequest = new URL(url).pathname.endsWith('/user/emails');
     for (let attempt = 0; attempt < 2; attempt++) {
       let response: ProviderResponse;
       try {
@@ -160,7 +191,7 @@ export class GitHubClient {
       } catch (error) {
         // A repeat-safe write retries an oversized answer, which may follow an applied write.
         if (error instanceof BodyTooLargeError && method !== 'GET') return { failure: failure(operation, 'RESPONSE_TOO_LARGE', 'GitHub response exceeds the configured size limit'), retryAfterMs: 0, receipt: requestReceipt(error.headers ?? {}) };
-        if (error instanceof BodyTooLargeError) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', `${operation === 'getAuthenticatedProfile' ? path === '/user/emails' ? 'GitHub email' : 'GitHub profile' : operation === 'listPublicRepositories' ? 'GitHub repository' : 'GitHub'} response exceeds the configured size limit`), receipt: requestReceipt(error.headers ?? {}) };
+        if (error instanceof BodyTooLargeError) return { branch: 'invalidResponse', failure: failure(operation, 'RESPONSE_TOO_LARGE', `${operation === 'getAuthenticatedProfile' ? isEmailRequest ? 'GitHub email' : 'GitHub profile' : operation === 'listPublicRepositories' ? 'GitHub repository' : 'GitHub'} response exceeds the configured size limit`), receipt: requestReceipt(error.headers ?? {}) };
         if (method !== 'GET') return { failure: failure(operation, 'TRANSPORT', 'GitHub request did not complete'), retryAfterMs: 0, receipt: {}, isTransportFailure: true };
         return { failure: failure(operation, 'AVAILABILITY', 'GitHub is unavailable'), retryAfterMs: 0, receipt: {}, isTransportFailure: true };
       }
@@ -268,10 +299,17 @@ export function hasRequiredScopes(headers: ProviderResponse['headers']): boolean
 export function hasAuthMethodScopes(headers: ProviderResponse['headers'], authMethodId: string): boolean {
   if (authMethodId === '' || authMethodId === PublicAuthMethodID) return hasExactGrantedScopes(headers, publicOAuthScopes);
   if (authMethodId === RepositoryAuthMethodID) return hasExactGrantedScopes(headers, repositoryOAuthScopes);
+  if (authMethodId === ProjectsAuthMethodID) return hasExactGrantedScopes(headers, projectsOAuthScopes);
   return false;
 }
 
-function hasExactGrantedScopes(headers: ProviderResponse['headers'], requiredScopes: readonly string[]): boolean {
+/** Report whether the connection's method grants repo, which the issue writes require. */
+export function canWriteIssues(authMethodId: string): boolean {
+  return authMethodId === RepositoryAuthMethodID || authMethodId === ProjectsAuthMethodID;
+}
+
+/** Verify that GitHub granted exactly the scopes of the given list. */
+export function hasExactGrantedScopes(headers: ProviderResponse['headers'], requiredScopes: readonly string[]): boolean {
   const scopes = new Set(responseHeader(headers, 'x-oauth-scopes').split(',').map(value => value.trim()).filter(Boolean));
   return scopes.size === requiredScopes.length && requiredScopes.every(scope => scopes.has(scope));
 }
