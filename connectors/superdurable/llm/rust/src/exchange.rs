@@ -107,10 +107,10 @@ impl GenerationExchange {
                     .map_err(|_| ValidationError::new("invalid provider request body"))?,
             );
         if matches!(protocol, Protocol::Claude | Protocol::MessagesGateway) {
-            request = request.header("anthropic-version", "2023-06-01");
+            request = request.header("Anthropic-Version", "2023-06-01");
         }
         if !workspace.is_empty() {
-            request = request.header("anthropic-workspace-id", workspace);
+            request = request.header("Anthropic-Workspace-Id", workspace);
         }
         Ok(Self {
             protocol,

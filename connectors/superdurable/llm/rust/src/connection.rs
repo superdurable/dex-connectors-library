@@ -45,6 +45,29 @@ pub struct GenerationConnection {
 impl GenerationConnection {
     /// Load the connector's configuration object, validate its fields, and construct the transport without contacting the provider.
     pub fn from_configuration(value: Value) -> Result<Self, ValidationError> {
+        Self::from_configuration_and_optional_client(value, None)
+    }
+
+    /// Load and validate the configuration like [`Self::from_configuration`], but send every
+    /// provider request through `http` instead of a client built from the configuration.
+    ///
+    /// Use it with [`ProviderHttpClient::with_transport`] to replay recorded provider
+    /// exchanges; `http` keeps its own request timeout and address policy.
+    ///
+    /// # Errors
+    ///
+    /// Returns [`ValidationError`] for an invalid configuration field.
+    pub fn from_configuration_with_http_client(
+        value: Value,
+        http: ProviderHttpClient,
+    ) -> Result<Self, ValidationError> {
+        Self::from_configuration_and_optional_client(value, Some(http))
+    }
+
+    fn from_configuration_and_optional_client(
+        value: Value,
+        supplied_http: Option<ProviderHttpClient>,
+    ) -> Result<Self, ValidationError> {
         let config: Config = serde_json::from_value(value)
             .map_err(|_| ValidationError::new("invalid LLM connection configuration field"))?;
         let custom = matches!(
@@ -69,7 +92,10 @@ impl GenerationConnection {
                 usize::try_from(config.max_response_bytes)
                     .map_err(|_| ValidationError::new("invalid maximum response size"))?
             };
-            let http = gateway.http_client()?;
+            let http = match supplied_http {
+                Some(http) => http,
+                None => gateway.http_client()?,
+            };
             (
                 gateway.protocol,
                 gateway.base_url,
@@ -101,7 +127,12 @@ impl GenerationConnection {
                 named.base_url.to_owned(),
                 named.model,
                 named.max_response_bytes,
-                ProviderHttpClient::new(named.request_timeout, AddressPolicy::PublicHttps)?,
+                match supplied_http {
+                    Some(http) => http,
+                    None => {
+                        ProviderHttpClient::new(named.request_timeout, AddressPolicy::PublicHttps)?
+                    }
+                },
             )
         };
         let workspace = validate_workspace(protocol, &config.anthropic_workspace_id)?.to_owned();
