@@ -101,40 +101,49 @@ fn replay_go_heap_writes() {
     assert!(!scenarios.is_empty());
     for scenario in scenarios {
         let name = scenario["name"].as_str().unwrap();
-        assert!(scenario.get("pending").is_none(), "{name} is pending");
-
-        let recorded = Arc::new(RecordedProvider {
-            scenario: name.into(),
-            origin: ORIGIN,
-            exchanges: Mutex::new(scenario["exchanges"].as_array().unwrap().clone().into()),
-            requests: Mutex::new(0),
-        });
-        let connection = ConnectionRef::new("heap", "heap");
-        let http =
-            ProviderHttpClient::with_transport(recorded.clone(), Duration::from_secs(15)).unwrap();
-        let client = Arc::new(Client::with_http_client(ORIGIN, 64, "12345".into(), http).unwrap());
-        let operation = scenario["operation"].as_str().unwrap();
-        let call = Call::new(
-            CallId::new(scenario["callId"].as_str().unwrap()),
-            connection,
-            OperationRef::new("heap", operation),
-        )
-        .unwrap();
-        match operation {
-            "setUserProperties" => replay(client.set_user_properties(), &call, scenario),
-            "setAccountProperties" => replay(client.set_account_properties(), &call, scenario),
-            "trackEvent" => replay(client.track_event(), &call, scenario),
-            _ => panic!("unsupported operation {operation}"),
+        if let Err(panic) = std::panic::catch_unwind(|| replay_scenario(scenario)) {
+            // Several replay assertions do not carry the scenario name.
+            eprintln!("conformance scenario {name} failed");
+            std::panic::resume_unwind(panic);
         }
-        let expected = &scenario["expected"];
-        assert_eq!(expected["uncertain"], false, "{name}");
-        assert_eq!(
-            expected["requestCount"],
-            *recorded.requests.lock().unwrap(),
-            "{name}"
-        );
-        assert!(recorded.exchanges.lock().unwrap().is_empty(), "{name}");
     }
+}
+
+fn replay_scenario(scenario: &Value) {
+    let name = scenario["name"].as_str().unwrap();
+    assert!(scenario.get("pending").is_none(), "{name} is pending");
+
+    let recorded = Arc::new(RecordedProvider {
+        scenario: name.into(),
+        origin: ORIGIN,
+        exchanges: Mutex::new(scenario["exchanges"].as_array().unwrap().clone().into()),
+        requests: Mutex::new(0),
+    });
+    let connection = ConnectionRef::new("heap", "heap");
+    let http =
+        ProviderHttpClient::with_transport(recorded.clone(), Duration::from_secs(15)).unwrap();
+    let client = Arc::new(Client::with_http_client(ORIGIN, 64, "12345".into(), http).unwrap());
+    let operation = scenario["operation"].as_str().unwrap();
+    let call = Call::new(
+        CallId::new(scenario["callId"].as_str().unwrap()),
+        connection,
+        OperationRef::new("heap", operation),
+    )
+    .unwrap();
+    match operation {
+        "setUserProperties" => replay(client.set_user_properties(), &call, scenario),
+        "setAccountProperties" => replay(client.set_account_properties(), &call, scenario),
+        "trackEvent" => replay(client.track_event(), &call, scenario),
+        _ => panic!("unsupported operation {operation}"),
+    }
+    let expected = &scenario["expected"];
+    assert_eq!(expected["uncertain"], false, "{name}");
+    assert_eq!(
+        expected["requestCount"],
+        *recorded.requests.lock().unwrap(),
+        "{name}"
+    );
+    assert!(recorded.exchanges.lock().unwrap().is_empty(), "{name}");
 }
 
 fn replay<M: Mutation>(mutation: M, call: &Call<'_>, scenario: &Value)
