@@ -100,26 +100,9 @@ async def invoke_openai(
 @pytest.mark.parametrize("scenario", SCENARIOS, ids=lambda scenario: scenario["name"])
 async def test_connector_conformance(scenario: dict[str, Any]) -> None:
     """Compare provider requests, checkpoints, and outcomes to the Go recording."""
-    recorder = conformance.ExchangeRecorder(scenario, scenario["callId"], "/v1")
     context = conformance.HeartbeatContext(
-        scenario.get("priorHeartbeat"), scenario_name=scenario["name"], call_id=scenario["callId"]
+        scenario.get("priorHeartbeat"), scenario.get("fixedClock"), scenario["name"], scenario["callId"]
     )
     if scenario["name"].endswith("-deadline"):
         context.deadline = datetime.now(UTC) + timedelta(seconds=6)
-    for intermediate in scenario.get("intermediate", []):
-        context.has_written_heartbeat = False
-        attempt = await invoke_openai(scenario, recorder, context)
-        conformance.assert_attempt(attempt, {"retry": True, "uncertain": False, "branch": "", **intermediate})
-        assert recorder.request_count == intermediate["exchangeCount"]
-        assert context.has_written_heartbeat == ("heartbeat" in intermediate)
-        if "heartbeat" in intermediate:
-            conformance.assert_recorded_heartbeat(scenario["name"], context, intermediate["heartbeat"])
-        context.attempt += 1
-    context.has_written_heartbeat = False
-    attempt = await invoke_openai(scenario, recorder, context)
-    recorder.assert_complete()
-    conformance.assert_attempt(attempt, scenario["expected"])
-    expected = scenario["expected"]
-    assert context.has_written_heartbeat == ("heartbeat" in expected)
-    if "heartbeat" in expected:
-        conformance.assert_recorded_heartbeat(scenario["name"], context, expected["heartbeat"])
+    await conformance.replay(scenario, invoke_openai, "/v1", context)
