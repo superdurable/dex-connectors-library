@@ -135,8 +135,8 @@ public final class GenerationExchange {
         if (protocol == Protocol.GEMINI) request.header("x-goog-api-key", credential);
         else request.header("Authorization", "Bearer " + credential);
         if (protocol == Protocol.CLAUDE || protocol == Protocol.MESSAGES_GATEWAY)
-            request.header("anthropic-version", "2023-06-01");
-        if (!workspace.isEmpty()) request.header("anthropic-workspace-id", workspace);
+            request.header("Anthropic-Version", "2023-06-01");
+        if (!workspace.isEmpty()) request.header("Anthropic-Workspace-Id", workspace);
         return transport.send(request.build());
     }
 

@@ -17,10 +17,15 @@ import java.util.*;
 public final class GenerationConnection {
     private final String provider, baseUrl, model, workspace;
     private final GenerationExchange.Protocol protocol;
-    private final ProviderHttpClient http;
+    private final ProviderHttpTransport http;
     private final long maximumBytes;
 
     private GenerationConnection(JsonNode fields) {
+        this(fields, null);
+    }
+
+    /** A non-null transport replaces the provider HTTP client, as conformance replay requires. */
+    GenerationConnection(JsonNode fields, ProviderHttpTransport transport) {
         if (fields == null || !fields.isObject()) throw invalid();
         Set<String> allowed =
                 new HashSet<>(
@@ -60,7 +65,7 @@ public final class GenerationConnection {
             protocol = gateway.protocol;
             baseUrl = gateway.baseUrl;
             model = gateway.model;
-            http = gateway.httpClient();
+            http = transport != null ? transport : gateway.httpClient();
             maximumBytes = bytes == 0 ? 8L << 20 : bytes;
         } else {
             if (!base.isEmpty() || (!api.isEmpty() && !api.equals("chat-completions")))
@@ -73,7 +78,10 @@ public final class GenerationConnection {
             baseUrl = named.baseUrl;
             model = named.model;
             maximumBytes = named.maxResponseBytes;
-            http = new ProviderHttpClient(named.requestTimeout, AddressPolicy.PUBLIC_HTTPS);
+            http =
+                    transport != null
+                            ? transport
+                            : new ProviderHttpClient(named.requestTimeout, AddressPolicy.PUBLIC_HTTPS);
         }
         workspace =
                 GenerationExchange.validateWorkspace(
