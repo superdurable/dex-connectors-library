@@ -170,29 +170,31 @@ test-typescript-connectors: download-root-go-modules
 
 .PHONY: test-java-connectors test-rust-connectors
 
-# A missing required SDK tag means a pending in-repository SDK; packages then build against its source.
+# Validation prints the SDK build mode: registry, or in-repository-sdk while the SDK release or Rust lock is pending.
 test-java-connectors: download-root-go-modules
 	@directories="$$(GOWORK=off go run ./cmd/connectorctl test-matrix $(CONNECTOR_SELECTION_ARGUMENTS))" || exit 1; \
+	sdk_directory="$$(pwd)/sdkjava"; \
 	for module in $$directories; do \
 		if [ ! -f "$$module/java/gradle.properties" ]; then continue; fi; \
-		sdk_tag="$$(python3 script/release/component_release.py validate-language-package --component-path "$$module/java" --language java --allow-pending-go-release --allow-pending-sdk-release)" || exit 1; \
-		if git show-ref --verify --quiet "refs/tags/$$sdk_tag"; then \
-			(cd "$$module/java" && ./gradlew --no-daemon check) || exit 1; \
-		else \
-			(cd "$$module/java" && ./gradlew --include-build "$(CURDIR)/sdkjava" --no-daemon check) || exit 1; \
-		fi; \
+		sdk_build_mode="$$(python3 script/release/component_release.py validate-language-package --component-path "$$module/java" --language java --allow-pending-go-release --allow-pending-sdk-release --print-sdk-build-mode)" || exit 1; \
+		case "$$sdk_build_mode" in \
+			registry) (cd "$$module/java" && ./gradlew --no-daemon check) || exit 1 ;; \
+			in-repository-sdk) (cd "$$module/java" && ./gradlew --include-build "$$sdk_directory" --no-daemon check) || exit 1 ;; \
+			*) echo "$$module/java: unknown SDK build mode: $$sdk_build_mode" >&2; exit 1 ;; \
+		esac; \
 	done
 
 test-rust-connectors: download-root-go-modules
 	@directories="$$(GOWORK=off go run ./cmd/connectorctl test-matrix $(CONNECTOR_SELECTION_ARGUMENTS))" || exit 1; \
+	cargo_sdk_patch_config="$$(python3 script/release/component_release.py cargo-sdk-patch-config --sdk-directory sdkrust)" || exit 1; \
 	for module in $$directories; do \
 		if [ ! -f "$$module/rust/Cargo.toml" ]; then continue; fi; \
-		sdk_tag="$$(python3 script/release/component_release.py validate-language-package --component-path "$$module/rust" --language rust --allow-pending-go-release --allow-pending-sdk-release)" || exit 1; \
-		if git show-ref --verify --quiet "refs/tags/$$sdk_tag"; then \
-			cargo test --locked --manifest-path "$$module/rust/Cargo.toml" || exit 1; \
-		else \
-			cargo test --locked --manifest-path "$$module/rust/Cargo.toml" --config 'patch.crates-io.dex-connectors-sdk.path="$(CURDIR)/sdkrust"' || exit 1; \
-		fi; \
+		sdk_build_mode="$$(python3 script/release/component_release.py validate-language-package --component-path "$$module/rust" --language rust --allow-pending-go-release --allow-pending-sdk-release --print-sdk-build-mode)" || exit 1; \
+		case "$$sdk_build_mode" in \
+			registry) cargo test --locked --manifest-path "$$module/rust/Cargo.toml" || exit 1 ;; \
+			in-repository-sdk) cargo test --locked --manifest-path "$$module/rust/Cargo.toml" --config "$$cargo_sdk_patch_config" || exit 1 ;; \
+			*) echo "$$module/rust: unknown SDK build mode: $$sdk_build_mode" >&2; exit 1 ;; \
+		esac; \
 	done
 
 catalog-check:

@@ -468,7 +468,8 @@ pending PyPI workflow summarizes its own uploads and deferrals, including
 A published tag with
 reason `already_complete` was complete before its publish job ran. A deferred tag has no complete GitHub release yet,
 with a reason such as `github_release_cap`, `go_release_deferred`,
-`sdk_release_pending`, `registry_lookup_failure`, or `matrix_limit`. To recover
+`sdk_release_pending`, `rust_registry_lock_pending`, `registry_lookup_failure`,
+or `matrix_limit`. To recover
 manually, run `Upload Pending PyPI Releases` on `main` with the affected
 `connector_directory`, or leave it empty for the whole backlog. Its plan
 summary lists queued tags and deferred tags with reasons. For Go or new
@@ -555,24 +556,39 @@ tag keeps every check: it must be reachable from `main`, its GitHub release
 must have `language-release.json`, and the registry must serve the version.
 Every other package check, build, and test still runs.
 
-When the tag is pending, the targets build against the in-repository SDK
-source instead of the registry: Gradle runs with
-`--include-build <repository>/sdkjava`, and cargo runs with
-`--config 'patch.crates-io.dex-connectors-sdk.path="<repository>/sdkrust"'`.
+With `--print-sdk-build-mode`, validation prints `registry` or
+`in-repository-sdk`, and the targets build as it says. A Java package uses
+`in-repository-sdk` only while its SDK release is pending; Gradle then runs
+with `--include-build <repository>/sdkjava`. A Rust package follows its
+`Cargo.lock`: a lockfile that records `dex-connectors-sdk` without a registry
+`source`, as one written against the pending SDK does, uses
+`in-repository-sdk`, and cargo runs with the `--config` value that
+`component_release.py cargo-sdk-patch-config --sdk-directory sdkrust` prints,
+a `patch.crates-io.dex-connectors-sdk.path` override. A pending SDK locked
+from a registry fails validation. The database integration jobs choose the
+Rust override from the lockfile with `component_release.py rust-sdk-build-mode`.
 The committed `build.gradle`, `gradle.properties`, and `Cargo.toml` keep the
 released-version form, and validation still rejects committed path, git,
-workspace, or patch dependencies. Rust lockfiles written against the pending
-SDK record `dex-connectors-sdk` without a registry `source`. After the SDK
-release, regenerate them so `cargo test --locked` resolves the crates.io
-release.
+workspace, or patch dependencies. After the SDK release, a pull request
+regenerates the Rust lockfiles so they lock the crates.io release; until then
+CI keeps building those packages against the in-repository SDK.
 
-The release workflow never publishes against a pending SDK. Its plan job
-defers each Java or Rust package whose required SDK tag does not exist with
-`sdk_release_pending`, before any registry lookup. A run that starts after
-the SDK release selects the package again, as the hourly run or a manual
-`Release Connectors and Catalog` run with `drain_first_publishes` or the
-connector's `connector_directory`. Deferral does not block Go, Python, or
-TypeScript releases or the catalog.
+The release workflow never publishes against a pending SDK and always builds
+Rust packages with `cargo test --locked` and `cargo package --locked` against
+crates.io. Its plan job reads each Java or Rust package from the source its
+build uses: the language tag when it exists, as in a repair, else the
+planned commit. Before any registry lookup, it defers a package whose
+required SDK tag does not exist and names the in-repository SDK version with
+`sdk_release_pending`, and a Rust package whose SDK tag exists but whose
+`Cargo.lock` still locks the SDK as a path source with
+`rust_registry_lock_pending`. A package that requires any other missing SDK
+version, or whose SDK requirement cannot be read, is rejected: it is never
+built, the plan logs an error, and the language summary lists it as failed
+with `sdk_requirement_invalid`. A run that starts after the SDK release and
+lockfile migration selects deferred packages again, as the hourly run or a
+manual `Release Connectors and Catalog` run with `drain_first_publishes` or
+the connector's `connector_directory`. Neither deferral nor rejection blocks
+Go, Python, or TypeScript releases or the catalog.
 
 An SDK API change is merged and released before any connector consumes it. A
 later connector pull request requires that exact published SDK version in its

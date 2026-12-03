@@ -65,6 +65,9 @@ PENDING_SDK_RELEASE_LANGUAGES = ("java", "rust")
 # Release builds pass -PreleaseVersion; the snapshot default names the version the sdkjava source releases next.
 JAVA_SDK_SNAPSHOT_VERSION_PATTERN = re.compile(
     r"providers\.gradleProperty\('releaseVersion'\)\.getOrElse\('([0-9]+\.[0-9]+\.[0-9]+)-SNAPSHOT'\)")
+# validate-language-package --print-sdk-build-mode prints one of these for the CI build of a Java or Rust package.
+SDK_BUILD_MODE_REGISTRY = "registry"
+SDK_BUILD_MODE_IN_REPOSITORY = "in-repository-sdk"
 REGISTRY_LOOKUP_ATTEMPTS = 4
 REGISTRY_USER_AGENT = "dex-connector-release/1"
 JAVA_PROPERTY_LINE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_.-]*)\s*=\s*(\S+)\s*$")
@@ -109,7 +112,7 @@ class DependencyReleaseLookup:
         self.main_ref = main_ref
 
     def has_tag(self, tag: str) -> bool:
-        return git("show-ref", "--verify", "--quiet", f"refs/tags/{tag}", check=False).returncode == 0
+        return has_git_tag(tag)
 
     def is_tag_reachable_from_main(self, tag: str) -> bool:
         if git("rev-parse", "--verify", "--quiet", f"{self.main_ref}^{{commit}}", check=False).returncode != 0:
@@ -243,6 +246,16 @@ def git(*arguments: str, check: bool = True) -> subprocess.CompletedProcess[str]
     )
 
 
+def has_git_tag(tag: str) -> bool:
+    """Return whether the local repository has the tag; a failed ref query raises ValueError instead of False."""
+    result = git("show-ref", "--exists", f"refs/tags/{tag}", check=False)
+    if result.returncode == 0:
+        return True
+    if result.returncode == 2:
+        return False
+    raise ValueError(f"cannot read git tag {tag}: {result.stderr.strip() or f'exit status {result.returncode}'}")
+
+
 def parse_version(version: str) -> tuple[int, int, int]:
     match = VERSION_PATTERN.fullmatch(version)
     if match is None:
@@ -324,8 +337,13 @@ def module_path(component_path: Path) -> str:
 
 def java_package_properties(component_path: Path) -> dict[str, str]:
     """Read the key=value lines of a Java package's gradle.properties; comments and other separators are skipped."""
+    return parse_java_package_properties((component_path / "gradle.properties").read_text(encoding="utf-8"))
+
+
+def parse_java_package_properties(text: str) -> dict[str, str]:
+    """Parse the key=value lines of gradle.properties text; comments and other separators are skipped."""
     properties: dict[str, str] = {}
-    for line in (component_path / "gradle.properties").read_text(encoding="utf-8").splitlines():
+    for line in text.splitlines():
         if match := JAVA_PROPERTY_LINE.fullmatch(line):
             properties[match.group(1)] = match.group(2)
     return properties
@@ -1082,8 +1100,28 @@ def validate_language_package(
     dex-connectors-sdk = "=X.Y.Z" in [dependencies].
 
     allow_pending_sdk_release lets a Java or Rust package require an SDK tag that does not exist yet when it
-    names the in-repository SDK version; an existing tag keeps every release check.
+    names the in-repository SDK version; an existing tag keeps every release check. Returns the SDK tag.
     """
+    tag, _ = validate_language_package_sdk(component_path, language, lookup, require_go_release,
+                                           allow_pending_go_release, allow_pending_sdk_release)
+    return tag
+
+
+def validate_language_package_build_mode(
+    component_path: str, language: str, lookup: DependencyReleaseLookup, require_go_release: bool,
+    allow_pending_go_release: bool, allow_pending_sdk_release: bool,
+) -> str:
+    """Run validate_language_package and return the package's SDK build mode; see language_sdk_build_mode."""
+    _, is_pending = validate_language_package_sdk(component_path, language, lookup, require_go_release,
+                                                  allow_pending_go_release, allow_pending_sdk_release)
+    return language_sdk_build_mode(Path(component_path), language, is_pending)
+
+
+def validate_language_package_sdk(
+    component_path: str, language: str, lookup: DependencyReleaseLookup, require_go_release: bool,
+    allow_pending_go_release: bool, allow_pending_sdk_release: bool,
+) -> tuple[str, bool]:
+    """Run validate_language_package and return the SDK tag and whether that SDK release is pending."""
     path = Path(component_path)
     if language == "python":
         manifest = tomllib.loads((path / "pyproject.toml").read_text(encoding="utf-8"))
@@ -1126,8 +1164,9 @@ def validate_language_package(
     if len(sdk_versions) != 1:
         raise ValueError(f"{component_path} must require one {sdk_name} release")
     tag = tag_prefix + "v" + sdk_versions[0]
-    if allow_pending_sdk_release and language in PENDING_SDK_RELEASE_LANGUAGES and \
-            is_sdk_release_pending(tag, language, lookup):
+    is_pending = allow_pending_sdk_release and language in PENDING_SDK_RELEASE_LANGUAGES and \
+        is_sdk_release_pending(tag, language, lookup)
+    if is_pending:
         print(f"{component_path}: required SDK release {tag} is pending; it names the in-repository SDK version",
               file=sys.stderr)
     else:
@@ -1138,49 +1177,90 @@ def validate_language_package(
         if not lookup.is_language_sdk_published(language, sdk_versions[0]):
             raise ValueError(f"required SDK version is not published in the registry: {tag}")
     validate_language_connector_release(path, language, lookup, require_go_release, allow_pending_go_release)
-    return tag
+    return tag, is_pending
 
 
-def java_or_rust_sdk_release_tag(path: Path, language: str) -> str:
+def language_sdk_build_mode(path: Path, language: str, is_sdk_release_pending_now: bool) -> str:
+    """Return whether CI builds the package against the registry SDK or the in-repository SDK source.
+
+    A Java package builds against the in-repository source only while its SDK release is pending. A Rust package
+    follows its Cargo.lock, which must lock a pending SDK without a registry source.
+    """
+    if language == "rust":
+        uses_path_sdk = rust_lock_uses_path_sdk((path / "Cargo.lock").read_text(encoding="utf-8"))
+        if is_sdk_release_pending_now and not uses_path_sdk:
+            raise ValueError(f"{path}/Cargo.lock locks {RUST_SDK_CRATE} from a registry before its release")
+        return SDK_BUILD_MODE_IN_REPOSITORY if uses_path_sdk else SDK_BUILD_MODE_REGISTRY
+    return SDK_BUILD_MODE_IN_REPOSITORY if is_sdk_release_pending_now else SDK_BUILD_MODE_REGISTRY
+
+
+def rust_lock_uses_path_sdk(lock_text: str) -> bool:
+    """Return whether Cargo.lock text locks dex-connectors-sdk without a registry source, as a path patch does."""
+    packages = [package for package in tomllib.loads(lock_text).get("package", [])
+                if isinstance(package, dict) and package.get("name") == RUST_SDK_CRATE]
+    if not packages:
+        raise ValueError(f"Cargo.lock does not lock {RUST_SDK_CRATE}")
+    return any("source" not in package for package in packages)
+
+
+def read_working_tree_file(path: str) -> str:
+    """Read a repository-relative file from the current directory, the repository root."""
+    return Path(path).read_text(encoding="utf-8")
+
+
+def git_revision_file_reader(revision: str):
+    """Return a reader of repository-relative files as they are at a git revision."""
+    def read_revision_file(path: str) -> str:
+        result = git("show", f"{revision}:{path}", check=False)
+        if result.returncode != 0:
+            raise ValueError(f"cannot read {path} at {revision}: {result.stderr.strip()}")
+        return result.stdout
+    return read_revision_file
+
+
+def java_or_rust_sdk_release_tag(package_path: str, language: str, read_source_file=read_working_tree_file) -> str:
     """Return the sdkjava/vX.Y.Z or sdkrust/vX.Y.Z tag that a Java or Rust package requires."""
     if language == "java":
-        sdk_versions = java_sdk_requirement_versions(path)
+        sdk_version = parse_java_package_properties(
+            read_source_file(f"{package_path}/gradle.properties")).get("dexConnectorsSdkVersion", "")
+        sdk_versions = [sdk_version] if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", sdk_version) else []
     elif language == "rust":
-        sdk_versions = rust_sdk_requirement_versions(path)
+        sdk_versions = rust_manifest_sdk_requirement_versions(
+            tomllib.loads(read_source_file(f"{package_path}/Cargo.toml")))
     else:
         raise ValueError(f"not a Java or Rust package language: {language}")
     if len(sdk_versions) != 1:
-        raise ValueError(f"{path} must require one {language} SDK release")
+        raise ValueError(f"{package_path} must require one {language} SDK release")
     return LANGUAGE_SDK_TAG_PREFIXES[language] + "v" + sdk_versions[0]
 
 
-def is_sdk_release_pending(tag: str, language: str, lookup: DependencyReleaseLookup) -> bool:
+def is_sdk_release_pending(tag: str, language: str, lookup: DependencyReleaseLookup,
+                           read_source_file=read_working_tree_file) -> bool:
     """Return whether the SDK tag does not exist yet and names the version the in-repository SDK releases next.
 
-    Reads sdkjava or sdkrust relative to the current directory, which must be the repository root.
+    read_source_file reads sdkjava or sdkrust from the source being built; the default is the working tree.
     """
     if lookup.has_tag(tag):
         return False
-    return tag == LANGUAGE_SDK_TAG_PREFIXES[language] + "v" + read_in_repository_sdk_version(language, Path("."))
+    return tag == LANGUAGE_SDK_TAG_PREFIXES[language] + "v" + read_in_repository_sdk_version(language,
+                                                                                             read_source_file)
 
 
-def read_in_repository_sdk_version(language: str, repository_root: Path) -> str:
+def read_in_repository_sdk_version(language: str, read_source_file=read_working_tree_file) -> str:
     """Return the version the in-repository Java or Rust SDK source releases next.
 
     sdkjava/build.gradle names it as its X.Y.Z-SNAPSHOT releaseVersion default; sdkrust/Cargo.toml as its package
     version. A missing or ambiguous declaration raises ValueError.
     """
     if language == "java":
-        build_file = repository_root / "sdkjava/build.gradle"
-        versions = JAVA_SDK_SNAPSHOT_VERSION_PATTERN.findall(build_file.read_text(encoding="utf-8"))
+        versions = JAVA_SDK_SNAPSHOT_VERSION_PATTERN.findall(read_source_file("sdkjava/build.gradle"))
         if len(versions) != 1:
-            raise ValueError(f"{build_file} must declare one X.Y.Z-SNAPSHOT releaseVersion default")
+            raise ValueError("sdkjava/build.gradle must declare one X.Y.Z-SNAPSHOT releaseVersion default")
         return versions[0]
     if language == "rust":
-        manifest_file = repository_root / "sdkrust/Cargo.toml"
-        version = tomllib.loads(manifest_file.read_text(encoding="utf-8")).get("package", {}).get("version")
+        version = tomllib.loads(read_source_file("sdkrust/Cargo.toml")).get("package", {}).get("version")
         if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
-            raise ValueError(f"{manifest_file} has no X.Y.Z package version")
+            raise ValueError("sdkrust/Cargo.toml has no X.Y.Z package version")
         return version
     raise ValueError(f"only Java and Rust packages may require a pending SDK release, not {language}")
 
@@ -1196,7 +1276,11 @@ def rust_sdk_requirement_versions(path: Path) -> list[str]:
 
     A path, git, or workspace source fails, because crates.io rejects a published crate that depends on one.
     """
-    manifest = tomllib.loads((path / "Cargo.toml").read_text(encoding="utf-8"))
+    return rust_manifest_sdk_requirement_versions(tomllib.loads((path / "Cargo.toml").read_text(encoding="utf-8")))
+
+
+def rust_manifest_sdk_requirement_versions(manifest: dict) -> list[str]:
+    """Apply rust_sdk_requirement_versions to a parsed Cargo.toml."""
     tables = [manifest.get(name, {}) for name in ("dependencies", "dev-dependencies", "build-dependencies")]
     tables.extend(target.get(name, {}) for target in manifest.get("target", {}).values()
                   for name in ("dependencies", "dev-dependencies", "build-dependencies"))
@@ -1515,6 +1599,12 @@ def main() -> int:
     language_validate_mode.add_argument("--dry-run", action="store_true")
     language_validate_mode.add_argument("--allow-pending-go-release", action="store_true")
     language_validate_parser.add_argument("--allow-pending-sdk-release", action="store_true")
+    language_validate_parser.add_argument("--print-sdk-build-mode", action="store_true",
+                                          help="print registry or in-repository-sdk instead of the SDK tag")
+    rust_build_mode_parser = subparsers.add_parser("rust-sdk-build-mode")
+    rust_build_mode_parser.add_argument("--component-path", type=Path, required=True)
+    cargo_patch_parser = subparsers.add_parser("cargo-sdk-patch-config")
+    cargo_patch_parser.add_argument("--sdk-directory", type=Path, required=True)
     candidate_manifest_parser = subparsers.add_parser("stamp-language-candidate-manifest")
     candidate_manifest_parser.add_argument("--component-path", type=Path, required=True)
     candidate_manifest_parser.add_argument("--language", choices=PACKAGE_LANGUAGES, required=True)
@@ -1573,9 +1663,16 @@ def main() -> int:
             verify_pypi_artifacts(arguments.package, arguments.version, arguments.asset, arguments.require_all,
                                   arguments.wait_seconds)
         elif arguments.command == "validate-language-package":
-            print(validate_language_package(arguments.component_path, arguments.language,
-                                            DependencyReleaseLookup(arguments.main_ref), not arguments.dry_run,
-                                            arguments.allow_pending_go_release, arguments.allow_pending_sdk_release))
+            validate = (validate_language_package_build_mode if arguments.print_sdk_build_mode
+                        else validate_language_package)
+            print(validate(arguments.component_path, arguments.language, DependencyReleaseLookup(arguments.main_ref),
+                           not arguments.dry_run, arguments.allow_pending_go_release,
+                           arguments.allow_pending_sdk_release))
+        elif arguments.command == "rust-sdk-build-mode":
+            print(language_sdk_build_mode(arguments.component_path, "rust", False))
+        elif arguments.command == "cargo-sdk-patch-config":
+            # json.dumps quotes the path as a TOML basic string.
+            print(f"patch.crates-io.{RUST_SDK_CRATE}.path=" + json.dumps(str(arguments.sdk_directory.resolve())))
         elif arguments.command == "stamp-language-candidate-manifest":
             stamp_language_candidate_connector_manifest(arguments.component_path, arguments.language,
                                                         arguments.version)
