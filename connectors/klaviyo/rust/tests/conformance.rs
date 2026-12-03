@@ -119,91 +119,100 @@ fn replay_go_profile_queries_and_events() {
     assert!(!scenarios.is_empty());
     for scenario in scenarios {
         let name = scenario["name"].as_str().unwrap();
-        assert!(scenario.get("pending").is_none(), "{name} is pending");
+        if let Err(panic) = std::panic::catch_unwind(|| replay_scenario(scenario)) {
+            // Several replay assertions do not carry the scenario name.
+            eprintln!("conformance scenario {name} failed");
+            std::panic::resume_unwind(panic);
+        }
+    }
+}
 
-        let recorded = Arc::new(RecordedProvider {
-            scenario: name.into(),
-            origin: ORIGIN,
-            exchanges: Mutex::new(scenario["exchanges"].as_array().unwrap().clone().into()),
-            requests: Mutex::new(0),
-        });
-        let connection = ConnectionRef::new("klaviyo", "klaviyo");
-        let http =
-            ProviderHttpClient::with_transport(recorded.clone(), Duration::from_secs(15)).unwrap();
-        let credentials = SecretString::new("pk_test_key");
-        let provider = Arc::new(StaticCredentialProvider::new(
-            std::collections::HashMap::from([(connection.clone(), credentials)]),
-        ));
-        let client = Arc::new(
-            Client::with_http_client(
-                &format!("{ORIGIN}/api"),
-                if name.ends_with("-smallLimit") {
-                    16
-                } else {
-                    2 << 20
-                },
-                provider,
-                http,
-            )
-            .unwrap(),
-        );
-        let operation = scenario["operation"].as_str().unwrap();
-        let call = Call::new(
-            CallId::new(scenario["callId"].as_str().unwrap()),
-            connection,
-            OperationRef::new("klaviyo", operation),
+fn replay_scenario(scenario: &Value) {
+    let name = scenario["name"].as_str().unwrap();
+    assert!(scenario.get("pending").is_none(), "{name} is pending");
+
+    let recorded = Arc::new(RecordedProvider {
+        scenario: name.into(),
+        origin: ORIGIN,
+        exchanges: Mutex::new(scenario["exchanges"].as_array().unwrap().clone().into()),
+        requests: Mutex::new(0),
+    });
+    let connection = ConnectionRef::new("klaviyo", "klaviyo");
+    let http =
+        ProviderHttpClient::with_transport(recorded.clone(), Duration::from_secs(15)).unwrap();
+    let credentials = SecretString::new("pk_test_key");
+    let provider = Arc::new(StaticCredentialProvider::new(
+        std::collections::HashMap::from([(connection.clone(), credentials)]),
+    ));
+    let client = Arc::new(
+        Client::with_http_client(
+            &format!("{ORIGIN}/api"),
+            if name.ends_with("-smallLimit") {
+                16
+            } else {
+                2 << 20
+            },
+            provider,
+            http,
         )
-        .unwrap();
-        match operation {
-            "listProfiles" => replay(client.list_profiles(), &call, scenario),
-            "getProfile" => replay(client.get_profile(), &call, scenario),
-            "createEvent" => {
-                use dex_connectors_sdk::{Mutation, OperationOutcome, run_mutation};
-                let input = serde_json::from_value(scenario["input"].clone()).unwrap();
-                let mutation = client.create_event();
-                assert_eq!(
-                    mutation.idempotency_key(&call.id, &input).as_str(),
-                    scenario["idempotencyKey"].as_str().unwrap()
-                );
-                let expected = &scenario["expected"];
-                match run_mutation(&mutation, &call, &input) {
-                    OperationOutcome::Completed(result) => {
-                        assert_eq!(expected["retry"], false);
-                        assert_eq!(expected["branch"], result.branch);
-                        assert_eq!(expected["output"], json!(result.value));
-                        assert_eq!(
-                            expected["failureKind"],
-                            result
-                                .failure
-                                .map(|f| f.kind.to_string())
-                                .unwrap_or_default()
-                        );
-                        assert_eq!(
-                            result.receipt.idempotency_key.as_str(),
-                            scenario["idempotencyKey"].as_str().unwrap()
-                        );
-                    }
-                    OperationOutcome::Retry(retry) => {
-                        assert_eq!(expected["retry"], true);
-                        assert_eq!(expected["failureKind"], retry.failure().kind.as_wire_str());
-                        assert_eq!(
-                            expected["retryAfterMs"].as_f64().unwrap(),
-                            retry.retry_after_seconds() * 1000.0
-                        );
-                    }
+        .unwrap(),
+    );
+    let operation = scenario["operation"].as_str().unwrap();
+    let call = Call::new(
+        CallId::new(scenario["callId"].as_str().unwrap()),
+        connection,
+        OperationRef::new("klaviyo", operation),
+    )
+    .unwrap();
+    match operation {
+        "listProfiles" => replay(client.list_profiles(), &call, scenario),
+        "getProfile" => replay(client.get_profile(), &call, scenario),
+        "createEvent" => {
+            use dex_connectors_sdk::{Mutation, OperationOutcome, run_mutation};
+            let input = serde_json::from_value(scenario["input"].clone()).unwrap();
+            let mutation = client.create_event();
+            assert_eq!(
+                mutation.idempotency_key(&call.id, &input).as_str(),
+                scenario["idempotencyKey"].as_str().unwrap()
+            );
+            let expected = &scenario["expected"];
+            match run_mutation(&mutation, &call, &input) {
+                OperationOutcome::Completed(result) => {
+                    assert_eq!(expected["retry"], false);
+                    assert_eq!(expected["branch"], result.branch);
+                    assert_eq!(expected["output"], json!(result.value));
+                    assert_eq!(
+                        expected["failureKind"],
+                        result
+                            .failure
+                            .map(|f| f.kind.to_string())
+                            .unwrap_or_default()
+                    );
+                    assert_eq!(
+                        result.receipt.idempotency_key.as_str(),
+                        scenario["idempotencyKey"].as_str().unwrap()
+                    );
+                }
+                OperationOutcome::Retry(retry) => {
+                    assert_eq!(expected["retry"], true);
+                    assert_eq!(expected["failureKind"], retry.failure().kind.as_wire_str());
+                    assert_eq!(
+                        expected["retryAfterMs"].as_f64().unwrap(),
+                        retry.retry_after_seconds() * 1000.0
+                    );
                 }
             }
-            _ => panic!("unsupported operation {operation}"),
         }
-        let expected = &scenario["expected"];
-        assert_eq!(expected["uncertain"], false, "{name}");
-        assert_eq!(
-            expected["requestCount"],
-            *recorded.requests.lock().unwrap(),
-            "{name}"
-        );
-        assert!(recorded.exchanges.lock().unwrap().is_empty(), "{name}");
+        _ => panic!("unsupported operation {operation}"),
     }
+    let expected = &scenario["expected"];
+    assert_eq!(expected["uncertain"], false, "{name}");
+    assert_eq!(
+        expected["requestCount"],
+        *recorded.requests.lock().unwrap(),
+        "{name}"
+    );
+    assert!(recorded.exchanges.lock().unwrap().is_empty(), "{name}");
 }
 
 fn replay<Q: Query>(operation: Q, call: &Call<'_>, scenario: &Value)
