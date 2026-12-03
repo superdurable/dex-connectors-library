@@ -468,7 +468,7 @@ pending PyPI workflow summarizes its own uploads and deferrals, including
 A published tag with
 reason `already_complete` was complete before its publish job ran. A deferred tag has no complete GitHub release yet,
 with a reason such as `github_release_cap`, `go_release_deferred`,
-`registry_lookup_failure`, or `matrix_limit`. To recover
+`sdk_release_pending`, `registry_lookup_failure`, or `matrix_limit`. To recover
 manually, run `Upload Pending PyPI Releases` on `main` with the affected
 `connector_directory`, or leave it empty for the whole backlog. Its plan
 summary lists queued tags and deferred tags with reasons. For Go or new
@@ -541,6 +541,38 @@ Local and PR language package checks accept a pending Go `releaseTag` only when
 it exactly matches the connector's current `metadata.version`. The release
 workflow still requires that Go tag to be reachable from `main` with
 `connector-release.complete` before publishing a language package.
+
+### Pending Java and Rust SDK releases
+
+Java and Rust connector packages may merge before their SDK version's first
+release. `make test-java-connectors` and `make test-rust-connectors` pass
+`--allow-pending-sdk-release` to `validate-language-package`. That flag accepts
+a missing `sdkjava/vX.Y.Z` or `sdkrust/vX.Y.Z` tag only when `X.Y.Z` is the
+version the in-repository SDK releases next: the `X.Y.Z-SNAPSHOT`
+`releaseVersion` default in `sdkjava/build.gradle`, or the package version in
+`sdkrust/Cargo.toml`. A missing tag for any other version fails. An existing
+tag keeps every check: it must be reachable from `main`, its GitHub release
+must have `language-release.json`, and the registry must serve the version.
+Every other package check, build, and test still runs.
+
+When the tag is pending, the targets build against the in-repository SDK
+source instead of the registry: Gradle runs with
+`--include-build <repository>/sdkjava`, and cargo runs with
+`--config 'patch.crates-io.dex-connectors-sdk.path="<repository>/sdkrust"'`.
+The committed `build.gradle`, `gradle.properties`, and `Cargo.toml` keep the
+released-version form, and validation still rejects committed path, git,
+workspace, or patch dependencies. Rust lockfiles written against the pending
+SDK record `dex-connectors-sdk` without a registry `source`. After the SDK
+release, regenerate them so `cargo test --locked` resolves the crates.io
+release.
+
+The release workflow never publishes against a pending SDK. Its plan job
+defers each Java or Rust package whose required SDK tag does not exist with
+`sdk_release_pending`, before any registry lookup. A run that starts after
+the SDK release selects the package again, as the hourly run or a manual
+`Release Connectors and Catalog` run with `drain_first_publishes` or the
+connector's `connector_directory`. Deferral does not block Go, Python, or
+TypeScript releases or the catalog.
 
 An SDK API change is merged and released before any connector consumes it. A
 later connector pull request requires that exact published SDK version in its

@@ -7,7 +7,9 @@ Each `spec.languages.<language>.version` matches its package metadata and
 releases independently. SDK tags end in `/vX.Y.Z` and connector language tags
 end in `/<language>/vX.Y.Z`. Java packages publish to Maven Central as
 `io.superdurable:dex-connector-<slug>` and Rust packages to crates.io as
-`dex-connector-<slug>`. Release the matching SDK first. Use `sdkpython:`,
+`dex-connector-<slug>`. Release the matching SDK first; a Java or Rust package
+may require the in-repository SDK version before its first release, and the
+release defers it with `sdk_release_pending` until the tag exists. Use `sdkpython:`,
 `sdkts:`, `sdkjava:`, `sdkrust:`, or `connector(<slug>):` for single modules.
 
 A breaking change to only some language packages uses the scoped marker

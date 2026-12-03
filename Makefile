@@ -170,20 +170,29 @@ test-typescript-connectors: download-root-go-modules
 
 .PHONY: test-java-connectors test-rust-connectors
 
+# A missing required SDK tag means a pending in-repository SDK; packages then build against its source.
 test-java-connectors: download-root-go-modules
 	@directories="$$(GOWORK=off go run ./cmd/connectorctl test-matrix $(CONNECTOR_SELECTION_ARGUMENTS))" || exit 1; \
 	for module in $$directories; do \
 		if [ ! -f "$$module/java/gradle.properties" ]; then continue; fi; \
-		python3 script/release/component_release.py validate-language-package --component-path "$$module/java" --language java --allow-pending-go-release || exit 1; \
-		(cd "$$module/java" && ./gradlew --no-daemon check) || exit 1; \
+		sdk_tag="$$(python3 script/release/component_release.py validate-language-package --component-path "$$module/java" --language java --allow-pending-go-release --allow-pending-sdk-release)" || exit 1; \
+		if git show-ref --verify --quiet "refs/tags/$$sdk_tag"; then \
+			(cd "$$module/java" && ./gradlew --no-daemon check) || exit 1; \
+		else \
+			(cd "$$module/java" && ./gradlew --include-build "$(CURDIR)/sdkjava" --no-daemon check) || exit 1; \
+		fi; \
 	done
 
 test-rust-connectors: download-root-go-modules
 	@directories="$$(GOWORK=off go run ./cmd/connectorctl test-matrix $(CONNECTOR_SELECTION_ARGUMENTS))" || exit 1; \
 	for module in $$directories; do \
 		if [ ! -f "$$module/rust/Cargo.toml" ]; then continue; fi; \
-		python3 script/release/component_release.py validate-language-package --component-path "$$module/rust" --language rust --allow-pending-go-release || exit 1; \
-		cargo test --locked --manifest-path "$$module/rust/Cargo.toml" || exit 1; \
+		sdk_tag="$$(python3 script/release/component_release.py validate-language-package --component-path "$$module/rust" --language rust --allow-pending-go-release --allow-pending-sdk-release)" || exit 1; \
+		if git show-ref --verify --quiet "refs/tags/$$sdk_tag"; then \
+			cargo test --locked --manifest-path "$$module/rust/Cargo.toml" || exit 1; \
+		else \
+			cargo test --locked --manifest-path "$$module/rust/Cargo.toml" --config 'patch.crates-io.dex-connectors-sdk.path="$(CURDIR)/sdkrust"' || exit 1; \
+		fi; \
 	done
 
 catalog-check:

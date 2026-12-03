@@ -42,7 +42,7 @@ alwaysApply: true
   later PR.
 - From this repository, connector modules may require only the SDK and other
   connector modules, never the root module or an `examples/` module.
-- Release SDK changes before a later connector dependency-upgrade PR.
+- Release SDK changes before a later connector dependency-upgrade PR. Exception: a Java or Rust package may require the in-repository SDK version before its first release; CI builds it against that SDK source, and the release defers it with `sdk_release_pending` until the tag exists.
 - When discovering an SDK contract gap, develop SDK and connector changes
   together with the ignored `go.work` from `make workspace` or a temporary
   local `replace` and run the full connector verification. Never commit that

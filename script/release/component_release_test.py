@@ -713,6 +713,107 @@ class ComponentReleaseTest(unittest.TestCase):
                     release.validate_language_package(str(package), language, lookup,
                                                       allow_pending_go_release=True)
 
+    def write_pending_sdk_package(self, language: str, sdk_version: str) -> Path:
+        """Write a Java or Rust newsapi package that requires sdk_version and the current Go release."""
+        package = self.repository / "connectors/newsapi" / language
+        package.mkdir(parents=True, exist_ok=True)
+        (package.parent / "connector.yaml").write_text("metadata:\n  version: v0.23.0\n", encoding="utf-8")
+        if language == "java":
+            (package / "gradle.properties").write_text(
+                "group=io.superdurable\nartifactId=dex-connector-newsapi\nversion=0.1.0\n"
+                f"dexConnectorsSdkVersion={sdk_version}\n", encoding="utf-8")
+            package_name, ecosystem = "io.superdurable:dex-connector-newsapi", "maven"
+        else:
+            (package / "Cargo.toml").write_text(
+                '[package]\nname = "dex-connector-newsapi"\nversion = "0.1.0"\n\n'
+                f'[dependencies]\ndex-connectors-sdk = "={sdk_version}"\n', encoding="utf-8")
+            package_name, ecosystem = "dex-connector-newsapi", "cargo"
+        connector_manifest = release.language_connector_manifest_path(package, language)
+        connector_manifest.parent.mkdir(parents=True, exist_ok=True)
+        connector_manifest.write_text(json.dumps({
+            "releaseTag": "connectors/newsapi/go/v0.23.0",
+            "package": {"ecosystem": ecosystem, "name": package_name, "version": "0.1.0"}, "factories": []}),
+            encoding="utf-8")
+        return package
+
+    def write_in_repository_sdks(self, java_build_line: str, rust_version: str) -> None:
+        (self.repository / "sdkjava").mkdir(exist_ok=True)
+        (self.repository / "sdkjava/build.gradle").write_text(
+            f"group = 'io.superdurable'\n{java_build_line}\n", encoding="utf-8")
+        (self.repository / "sdkrust").mkdir(exist_ok=True)
+        (self.repository / "sdkrust/Cargo.toml").write_text(
+            f'[package]\nname = "dex-connectors-sdk"\nversion = "{rust_version}"\n', encoding="utf-8")
+
+    @mock.patch.object(release, "read_declared_language_capabilities", return_value=(set(), set()))
+    def test_java_and_rust_ci_accepts_only_the_pending_in_repository_sdk_release(self, _capabilities: mock.Mock) -> None:
+        self.enter_repository()
+        self.write_in_repository_sdks("version = providers.gradleProperty('releaseVersion').getOrElse('0.1.0-SNAPSHOT')",
+                                      "0.1.0")
+        for language in ("java", "rust"):
+            with self.subTest(language=language):
+                sdk_tag = release.LANGUAGE_SDK_TAG_PREFIXES[language] + "v0.1.0"
+                package = self.write_pending_sdk_package(language, "0.1.0")
+                lookup = mock.Mock(spec=release.DependencyReleaseLookup)
+                lookup.has_tag.return_value = False
+
+                self.assertEqual(release.validate_language_package(
+                    str(package), language, lookup, allow_pending_go_release=True, allow_pending_sdk_release=True),
+                    sdk_tag)
+                lookup.release_asset_names.assert_not_called()
+                lookup.is_language_sdk_published.assert_not_called()
+                with self.assertRaisesRegex(ValueError, f"required SDK release tag is missing or not on main: {sdk_tag}"):
+                    release.validate_language_package(str(package), language, lookup, allow_pending_go_release=True)
+
+                # Only the version the in-repository SDK releases next is pending.
+                package = self.write_pending_sdk_package(language, "0.2.0")
+                with self.assertRaisesRegex(ValueError, "required SDK release tag is missing or not on main"):
+                    release.validate_language_package(str(package), language, lookup, allow_pending_go_release=True,
+                                                      allow_pending_sdk_release=True)
+
+                # An existing tag keeps every release check.
+                package = self.write_pending_sdk_package(language, "0.1.0")
+                lookup.has_tag.side_effect = lambda tag: tag == sdk_tag
+                lookup.is_tag_reachable_from_main.return_value = False
+                with self.assertRaisesRegex(ValueError, "required SDK release tag is missing or not on main"):
+                    release.validate_language_package(str(package), language, lookup, allow_pending_go_release=True,
+                                                      allow_pending_sdk_release=True)
+                lookup.is_tag_reachable_from_main.return_value = True
+                lookup.release_asset_names.return_value = frozenset()
+                with self.assertRaisesRegex(ValueError, "required SDK GitHub release is missing"):
+                    release.validate_language_package(str(package), language, lookup, allow_pending_go_release=True,
+                                                      allow_pending_sdk_release=True)
+                lookup.release_asset_names.return_value = frozenset({"language-release.json"})
+                lookup.is_language_sdk_published.return_value = False
+                with self.assertRaisesRegex(ValueError, "not published in the registry"):
+                    release.validate_language_package(str(package), language, lookup, allow_pending_go_release=True,
+                                                      allow_pending_sdk_release=True)
+                lookup.is_language_sdk_published.return_value = True
+                self.assertEqual(release.validate_language_package(
+                    str(package), language, lookup, allow_pending_go_release=True, allow_pending_sdk_release=True),
+                    sdk_tag)
+
+    @mock.patch.object(release, "read_declared_language_capabilities", return_value=(set(), set()))
+    def test_pending_sdk_release_requires_a_readable_in_repository_version(self, _capabilities: mock.Mock) -> None:
+        self.enter_repository()
+        self.write_in_repository_sdks("version = providers.gradleProperty('releaseVersion').getOrElse('0.1.0')",
+                                      "0.1.0-alpha.1")
+        lookup = mock.Mock(spec=release.DependencyReleaseLookup)
+        lookup.has_tag.return_value = False
+        for language, error in (("java", "X.Y.Z-SNAPSHOT releaseVersion default"), ("rust", "X.Y.Z package version")):
+            with self.subTest(language=language):
+                package = self.write_pending_sdk_package(language, "0.1.0")
+                with self.assertRaisesRegex(ValueError, error):
+                    release.validate_language_package(str(package), language, lookup, allow_pending_go_release=True,
+                                                      allow_pending_sdk_release=True)
+        self.write_in_repository_sdks(
+            "version = providers.gradleProperty('releaseVersion').getOrElse('0.3.0-SNAPSHOT')\n"
+            "version = providers.gradleProperty('releaseVersion').getOrElse('0.4.0-SNAPSHOT')", "0.3.0")
+        with self.assertRaisesRegex(ValueError, "must declare one X.Y.Z-SNAPSHOT"):
+            release.read_in_repository_sdk_version("java", Path("."))
+        self.assertEqual("0.3.0", release.read_in_repository_sdk_version("rust", Path(".")))
+        with self.assertRaisesRegex(ValueError, "only Java and Rust"):
+            release.read_in_repository_sdk_version("python", Path("."))
+
     def test_missing_release_lookup_is_allowed_only_in_pending_mode(self) -> None:
         lookup = release.DependencyReleaseLookup("origin/main")
         with mock.patch.object(release, "release_assets", return_value=None):

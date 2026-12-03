@@ -36,6 +36,8 @@ else:
 PYPI_FIRST_PUBLISH_LIMIT = 3
 GITHUB_FIRST_RELEASE_LIMIT = 15
 GO_RELEASE_LIMIT = 15
+# Their SDKs release outside this workflow, so their packages wait until the required SDK tag exists.
+SDK_RELEASE_DEFERRAL_LANGUAGES = ("java", "rust")
 # Tagged versions are repairs that are never deferred, so they come first.
 GO_RELEASE_STATE_ORDER = {"tagged": 0, "update": 1, "first_release": 2}
 CONNECTOR_RELEASE_COMPLETE = "connector-release.complete"
@@ -441,6 +443,31 @@ def select_go_releases(items: list[dict[str, str]], go_release_limit: int,
     return {"selected": selected, "deferred": deferred}
 
 
+def find_missing_sdk_release_tag(item: dict[str, str]) -> str | None:
+    """Return the SDK tag a Java or Rust package requires when that tag does not exist, else None.
+
+    Reads the package from the current directory, the repository root. An unreadable requirement returns None,
+    so the release job's validation reports it.
+    """
+    if __package__:
+        from . import component_release
+    else:
+        import component_release
+    lookup = component_release.DependencyReleaseLookup("origin/main")
+    try:
+        tag = component_release.java_or_rust_sdk_release_tag(Path(item["directory"]) / item["language"],
+                                                             item["language"])
+        if lookup.has_tag(tag):
+            return None
+        if not component_release.is_sdk_release_pending(tag, item["language"], lookup):
+            print(f"::warning::{item['package']} requires {tag}, which is neither released nor the in-repository "
+                  "SDK version", file=sys.stderr)
+    except (OSError, ValueError, tomllib.TOMLDecodeError) as error:
+        print(f"::warning::cannot read the SDK requirement of {item['package']}: {error}", file=sys.stderr)
+        return None
+    return tag
+
+
 def select_release_matrices(items: list[dict[str, str]], first_publish_limit: int,
                             *, github_release_limit: int = GITHUB_FIRST_RELEASE_LIMIT,
                             completed_tags: set[str] | None = None,
@@ -450,11 +477,13 @@ def select_release_matrices(items: list[dict[str, str]], first_publish_limit: in
                             project_exists=has_registry_project,
                             pypi_release_exists=has_pypi_release_files,
                             pending_upload_directory: str | None = None,
-                            include_pending_pypi: bool = True) -> dict[str, object]:
+                            include_pending_pypi: bool = True,
+                            missing_sdk_release_tag=find_missing_sdk_release_tag) -> dict[str, object]:
     """Queue Python first releases for GitHub first and completed releases missing from PyPI for upload.
 
     ``pending_upload_directory`` limits pending uploads to that exact connector directory.
     A package of a connector in ``deferred_go_directories`` waits with its Go release, whose tag it requires.
+    A Java or Rust package whose required SDK tag does not exist yet waits with ``sdk_release_pending``.
     """
     # Zero pauses new PyPI projects; uploads to existing projects continue.
     if first_publish_limit < 0:
@@ -478,6 +507,12 @@ def select_release_matrices(items: list[dict[str, str]], first_publish_limit: in
             continue
         if item["directory"] in deferred_go_directories:
             item["defer_reason"] = "go_release_deferred"
+            deferred.append(item)
+            continue
+        if item["language"] in SDK_RELEASE_DEFERRAL_LANGUAGES and (sdk_tag := missing_sdk_release_tag(item)):
+            print(f"::notice::Deferring {item['tag_prefix']}{item['version']}: its required SDK release {sdk_tag} "
+                  "does not exist yet; a run after that SDK release publishes it.")
+            item["defer_reason"] = "sdk_release_pending"
             deferred.append(item)
             continue
         try:

@@ -374,6 +374,68 @@ class SelectGoReleasesTests(unittest.TestCase):
         self.assertNotIn("dex-connector-deferred", lookups)
         self.assertEqual(4, selection["pending_count"])
 
+    def test_java_and_rust_packages_wait_for_their_missing_sdk_release(self) -> None:
+        registry_lookups = []
+        sdk_lookups = []
+
+        def project_exists(language: str, package: str) -> bool:
+            registry_lookups.append((language, package))
+            return False
+
+        def missing_sdk_release_tag(entry: dict[str, str]) -> str | None:
+            sdk_lookups.append(entry["tag_prefix"])
+            return None if entry["directory"] == "connectors/released-sdk" else "sdk" + entry["language"] + "/v0.1.0"
+
+        selection = select(
+            [item("acme"), item("acme", "typescript"), item("acme", "java"), item("acme", "rust"),
+             item("released-sdk", "java")], 3,
+            project_exists=project_exists, pypi_release_exists=never_on_pypi,
+            missing_sdk_release_tag=missing_sdk_release_tag)
+        self.assertEqual(["acme"], names(selection["github_first"]))
+        self.assertEqual(["acme", "released-sdk"], names(selection["first"]))
+        self.assertEqual([("connectors/acme/java/", "sdk_release_pending"),
+                          ("connectors/acme/rust/", "sdk_release_pending")],
+                         [(entry["tag_prefix"], entry["defer_reason"]) for entry in selection["deferred"]])
+        self.assertEqual(["connectors/acme/java/", "connectors/acme/rust/", "connectors/released-sdk/java/"],
+                         sdk_lookups, "only Java and Rust packages check their SDK release")
+        self.assertEqual([("python", "dex-connector-acme"), ("typescript", "dex-connector-acme"),
+                          ("java", "dex-connector-released-sdk")], registry_lookups)
+
+    def test_find_missing_sdk_release_tag_reads_the_package_requirement(self) -> None:
+        with tempfile.TemporaryDirectory() as temporary:
+            repository = Path(temporary)
+
+            def git(*arguments: str) -> None:
+                subprocess.run(("git", *arguments), cwd=repository, check=True, capture_output=True)
+
+            (repository / "sdkjava").mkdir()
+            (repository / "sdkjava/build.gradle").write_text(
+                "version = providers.gradleProperty('releaseVersion').getOrElse('0.1.0-SNAPSHOT')\n", encoding="utf-8")
+            (repository / "sdkrust").mkdir()
+            (repository / "sdkrust/Cargo.toml").write_text(
+                '[package]\nname = "dex-connectors-sdk"\nversion = "0.1.0"\n', encoding="utf-8")
+            (repository / "connectors/acme/java").mkdir(parents=True)
+            (repository / "connectors/acme/java/gradle.properties").write_text(
+                "dexConnectorsSdkVersion=0.1.0\n", encoding="utf-8")
+            (repository / "connectors/acme/rust").mkdir(parents=True)
+            (repository / "connectors/acme/rust/Cargo.toml").write_text(
+                '[package]\nname = "dex-connector-acme"\nversion = "0.1.0"\n\n'
+                '[dependencies]\ndex-connectors-sdk = "=0.1.0"\n', encoding="utf-8")
+            git("init", "-b", "main")
+            git("add", ".")
+            git("-c", "user.name=Release Test", "-c", "user.email=release-test@example.com", "commit", "-m", "init")
+            previous = Path.cwd()
+            os.chdir(repository)
+            self.addCleanup(os.chdir, previous)
+
+            self.assertEqual("sdkjava/v0.1.0", language_publish.find_missing_sdk_release_tag(item("acme", "java")))
+            self.assertEqual("sdkrust/v0.1.0", language_publish.find_missing_sdk_release_tag(item("acme", "rust")))
+            git("tag", "sdkjava/v0.1.0")
+            self.assertIsNone(language_publish.find_missing_sdk_release_tag(item("acme", "java")))
+            self.assertEqual("sdkrust/v0.1.0", language_publish.find_missing_sdk_release_tag(item("acme", "rust")))
+            # A requirement the release job cannot read is left for its validation to report.
+            self.assertIsNone(language_publish.find_missing_sdk_release_tag(item("absent", "rust")))
+
     def test_select_command_writes_capped_go_matrix_and_defers_its_languages(self) -> None:
         go_items = [go_item(f"connector-{index:03}", "first_release") for index in range(100)]
         language_items = [item(f"connector-{index:03}", language)
@@ -648,7 +710,8 @@ class RegistryLookupTests(unittest.TestCase):
     def test_java_and_rust_first_releases_publish_without_a_github_first_release(self) -> None:
         selection = select([item("slack", "java"), item("gmail", "rust")], 0,
                            project_exists=lambda _language, _package: False,
-                           pypi_release_exists=lambda _package, _version: False)
+                           pypi_release_exists=lambda _package, _version: False,
+                           missing_sdk_release_tag=lambda _item: None)
         self.assertEqual(["slack", "gmail"], names(selection["first"]))
         self.assertEqual([], selection["github_first"])
         self.assertEqual(("connectors/slack", "java", "v0.1.0"),

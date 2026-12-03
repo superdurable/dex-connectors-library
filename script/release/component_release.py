@@ -60,6 +60,11 @@ LANGUAGE_SDK_TAG_PREFIXES = {"python": "sdkpython/", "typescript": "sdkts/", "ja
 JAVA_GROUP_ID = "io.superdurable"
 JAVA_SDK_ARTIFACT_ID = "dex-connectors-sdk"
 RUST_SDK_CRATE = "dex-connectors-sdk"
+# Packages of these languages may be checked before their SDK version's first release; see is_sdk_release_pending.
+PENDING_SDK_RELEASE_LANGUAGES = ("java", "rust")
+# Release builds pass -PreleaseVersion; the snapshot default names the version the sdkjava source releases next.
+JAVA_SDK_SNAPSHOT_VERSION_PATTERN = re.compile(
+    r"providers\.gradleProperty\('releaseVersion'\)\.getOrElse\('([0-9]+\.[0-9]+\.[0-9]+)-SNAPSHOT'\)")
 REGISTRY_LOOKUP_ATTEMPTS = 4
 REGISTRY_USER_AGENT = "dex-connector-release/1"
 JAVA_PROPERTY_LINE = re.compile(r"^\s*([A-Za-z][A-Za-z0-9_.-]*)\s*=\s*(\S+)\s*$")
@@ -1067,7 +1072,7 @@ def validate_python_trigger_sdk_floor(path: Path, requirement: PythonSDKRequirem
 
 def validate_language_package(
     component_path: str, language: str, lookup: DependencyReleaseLookup, require_go_release: bool = True,
-    allow_pending_go_release: bool = False,
+    allow_pending_go_release: bool = False, allow_pending_sdk_release: bool = False,
 ) -> str:
     """Require a registry-ready package whose SDK requirement names a released SDK version.
 
@@ -1075,6 +1080,9 @@ def validate_language_package(
     parse_python_sdk_requirement. A TypeScript package names one version, optionally with >=, ^, or ~.
     A Java package sets dexConnectorsSdkVersion=X.Y.Z in gradle.properties. A Rust package requires
     dex-connectors-sdk = "=X.Y.Z" in [dependencies].
+
+    allow_pending_sdk_release lets a Java or Rust package require an SDK tag that does not exist yet when it
+    names the in-repository SDK version; an existing tag keeps every release check.
     """
     path = Path(component_path)
     if language == "python":
@@ -1106,10 +1114,8 @@ def validate_language_package(
         sdk_versions = [match.group(1)] if match else []
         tag_prefix = "sdkts/"
     elif language == "java":
-        properties = java_package_properties(path)
         sdk_name = f"{JAVA_GROUP_ID}:{JAVA_SDK_ARTIFACT_ID}"
-        sdk_version = properties.get("dexConnectorsSdkVersion", "")
-        sdk_versions = [sdk_version] if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", sdk_version) else []
+        sdk_versions = java_sdk_requirement_versions(path)
         tag_prefix = "sdkjava/"
     elif language == "rust":
         sdk_name = RUST_SDK_CRATE
@@ -1120,14 +1126,69 @@ def validate_language_package(
     if len(sdk_versions) != 1:
         raise ValueError(f"{component_path} must require one {sdk_name} release")
     tag = tag_prefix + "v" + sdk_versions[0]
-    if not lookup.has_tag(tag) or not lookup.is_tag_reachable_from_main(tag):
-        raise ValueError(f"required SDK release tag is missing or not on main: {tag}")
-    if "language-release.json" not in lookup.release_asset_names(tag):
-        raise ValueError(f"required SDK GitHub release is missing: {tag}")
-    if not lookup.is_language_sdk_published(language, sdk_versions[0]):
-        raise ValueError(f"required SDK version is not published in the registry: {tag}")
+    if allow_pending_sdk_release and language in PENDING_SDK_RELEASE_LANGUAGES and \
+            is_sdk_release_pending(tag, language, lookup):
+        print(f"{component_path}: required SDK release {tag} is pending; it names the in-repository SDK version",
+              file=sys.stderr)
+    else:
+        if not lookup.has_tag(tag) or not lookup.is_tag_reachable_from_main(tag):
+            raise ValueError(f"required SDK release tag is missing or not on main: {tag}")
+        if "language-release.json" not in lookup.release_asset_names(tag):
+            raise ValueError(f"required SDK GitHub release is missing: {tag}")
+        if not lookup.is_language_sdk_published(language, sdk_versions[0]):
+            raise ValueError(f"required SDK version is not published in the registry: {tag}")
     validate_language_connector_release(path, language, lookup, require_go_release, allow_pending_go_release)
     return tag
+
+
+def java_or_rust_sdk_release_tag(path: Path, language: str) -> str:
+    """Return the sdkjava/vX.Y.Z or sdkrust/vX.Y.Z tag that a Java or Rust package requires."""
+    if language == "java":
+        sdk_versions = java_sdk_requirement_versions(path)
+    elif language == "rust":
+        sdk_versions = rust_sdk_requirement_versions(path)
+    else:
+        raise ValueError(f"not a Java or Rust package language: {language}")
+    if len(sdk_versions) != 1:
+        raise ValueError(f"{path} must require one {language} SDK release")
+    return LANGUAGE_SDK_TAG_PREFIXES[language] + "v" + sdk_versions[0]
+
+
+def is_sdk_release_pending(tag: str, language: str, lookup: DependencyReleaseLookup) -> bool:
+    """Return whether the SDK tag does not exist yet and names the version the in-repository SDK releases next.
+
+    Reads sdkjava or sdkrust relative to the current directory, which must be the repository root.
+    """
+    if lookup.has_tag(tag):
+        return False
+    return tag == LANGUAGE_SDK_TAG_PREFIXES[language] + "v" + read_in_repository_sdk_version(language, Path("."))
+
+
+def read_in_repository_sdk_version(language: str, repository_root: Path) -> str:
+    """Return the version the in-repository Java or Rust SDK source releases next.
+
+    sdkjava/build.gradle names it as its X.Y.Z-SNAPSHOT releaseVersion default; sdkrust/Cargo.toml as its package
+    version. A missing or ambiguous declaration raises ValueError.
+    """
+    if language == "java":
+        build_file = repository_root / "sdkjava/build.gradle"
+        versions = JAVA_SDK_SNAPSHOT_VERSION_PATTERN.findall(build_file.read_text(encoding="utf-8"))
+        if len(versions) != 1:
+            raise ValueError(f"{build_file} must declare one X.Y.Z-SNAPSHOT releaseVersion default")
+        return versions[0]
+    if language == "rust":
+        manifest_file = repository_root / "sdkrust/Cargo.toml"
+        version = tomllib.loads(manifest_file.read_text(encoding="utf-8")).get("package", {}).get("version")
+        if not isinstance(version, str) or not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+            raise ValueError(f"{manifest_file} has no X.Y.Z package version")
+        return version
+    raise ValueError(f"only Java and Rust packages may require a pending SDK release, not {language}")
+
+
+def java_sdk_requirement_versions(path: Path) -> list[str]:
+    """Return the exact dexConnectorsSdkVersion=X.Y.Z of a Java package; anything else returns no version."""
+    sdk_version = java_package_properties(path).get("dexConnectorsSdkVersion", "")
+    return [sdk_version] if re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", sdk_version) else []
 
 
 def rust_sdk_requirement_versions(path: Path) -> list[str]:
@@ -1453,6 +1514,7 @@ def main() -> int:
     language_validate_mode = language_validate_parser.add_mutually_exclusive_group()
     language_validate_mode.add_argument("--dry-run", action="store_true")
     language_validate_mode.add_argument("--allow-pending-go-release", action="store_true")
+    language_validate_parser.add_argument("--allow-pending-sdk-release", action="store_true")
     candidate_manifest_parser = subparsers.add_parser("stamp-language-candidate-manifest")
     candidate_manifest_parser.add_argument("--component-path", type=Path, required=True)
     candidate_manifest_parser.add_argument("--language", choices=PACKAGE_LANGUAGES, required=True)
@@ -1513,7 +1575,7 @@ def main() -> int:
         elif arguments.command == "validate-language-package":
             print(validate_language_package(arguments.component_path, arguments.language,
                                             DependencyReleaseLookup(arguments.main_ref), not arguments.dry_run,
-                                            arguments.allow_pending_go_release))
+                                            arguments.allow_pending_go_release, arguments.allow_pending_sdk_release))
         elif arguments.command == "stamp-language-candidate-manifest":
             stamp_language_candidate_connector_manifest(arguments.component_path, arguments.language,
                                                         arguments.version)
