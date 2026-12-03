@@ -319,7 +319,6 @@ func executeOrderMutation(client *Client, call sdkgo.Call, write orderWriteReque
 	return sdkgo.NewMutationBranch(write.successBranch, order, nil, sdkgo.Receipt{})
 }
 
-// confirmOrderWrite reads the order when a 200 may not reflect this update.
 // hasPossibleEarlierSend counts every later update attempt, since async durability rules out the Fence.
 func (write orderWriteRequest) hasPossibleEarlierSend(call sdkgo.Call) bool {
 	return write.orderID != "" && call.Context != nil && call.Context.Attempt() > 1
@@ -336,6 +335,7 @@ func refuseOrderWrite(client *Client, call sdkgo.Call, write orderWriteRequest, 
 	return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureAvailability, "an earlier attempt may have applied the order update, so the refusal is not final"), 0)
 }
 
+// confirmOrderWrite reads the order when a 200 may not reflect this update.
 func confirmOrderWrite(client *Client, call sdkgo.Call, write orderWriteRequest) sdkgo.MutationAttempt[Order] {
 	if confirmed, order := readOrderWriteConfirmation(client, call, write); confirmed {
 		return sdkgo.NewMutationBranch(write.successBranch, order, nil, sdkgo.Receipt{})
