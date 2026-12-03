@@ -301,8 +301,53 @@ func executeOrderMutation(client *Client, call sdkgo.Call, write orderWriteReque
 		return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureAvailability, "provider order response was interrupted"), 0)
 	}
 	order, err := decodeOrder(responseBody)
-	if err != nil || (write.orderID != "" && (order.ID != write.orderID || order.ReferenceID != write.referenceID)) {
+	if err != nil {
 		return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureProtocol, "provider response did not confirm the requested order"), 0)
 	}
+	if write.orderID != "" && !write.confirmsOrder(order) {
+		return confirmOrderWrite(client, call, write)
+	}
 	return sdkgo.NewMutationBranch(write.successBranch, order, nil, sdkgo.Receipt{})
+}
+
+// confirmOrderWrite reads the order because Square replays the stored response
+// for a reused idempotency key, so resending cannot correct it.
+func confirmOrderWrite(client *Client, call sdkgo.Call, write orderWriteRequest) sdkgo.MutationAttempt[Order] {
+	if confirmed, order := readOrderWriteConfirmation(client, call, write); confirmed {
+		return sdkgo.NewMutationBranch(write.successBranch, order, nil, sdkgo.Receipt{})
+	}
+	return sdkgo.NewMutationRetry[Order](*failureFor(write.operation, sdkgo.FailureProtocol, "provider response did not confirm the requested order"), 0)
+}
+
+func readOrderWriteConfirmation(client *Client, call sdkgo.Call, write orderWriteRequest) (bool, Order) {
+	request, err := http.NewRequestWithContext(call.Context, http.MethodGet, client.baseURL+write.path, nil)
+	if err != nil {
+		return false, Order{}
+	}
+	request.Header.Set("Accept", "application/json")
+	authorization := client.authorize(call, write.operation, request, write.defectBranch, write.rejectedBranch, write.invalidBranch)
+	if authorization.failure != nil {
+		return false, Order{}
+	}
+	response, err := client.httpClient.Do(request)
+	if err != nil {
+		return false, Order{}
+	}
+	defer func() { _ = response.Body.Close() }()
+	if response.StatusCode != http.StatusOK {
+		return false, Order{}
+	}
+	body, err := providerhttp.ReadBoundedBody(response.Body, client.maxResponseBytes)
+	if err != nil {
+		return false, Order{}
+	}
+	order, err := decodeOrder(body)
+	if err != nil || !write.confirmsOrder(order) {
+		return false, Order{}
+	}
+	return true, order
+}
+
+func (write orderWriteRequest) confirmsOrder(order Order) bool {
+	return order.ID == write.orderID && order.ReferenceID == write.referenceID
 }

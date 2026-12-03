@@ -16,7 +16,14 @@ interface WriteOptions<Output> {
   honorServerDelay?: boolean;
   responseErrorsAreProtocol?: boolean;
   confirm?: () => Promise<Output | undefined>;
+  readBackRefusal?: () => Promise<ReadBack<Output>>;
+  confirmUnmatched?: () => Promise<Output | undefined>;
 }
+
+type ReadBack<Output> = { outcome: 'confirmed'; value: Output } | { outcome: 'contradicted' | 'unavailable' };
+
+/** A well-formed success response that describes another write. */
+class UnconfirmedWriteResponse extends TypeError {}
 
 abstract class SquareMutation<Input, Output> implements Mutation<Input, Output> {
   constructor(protected readonly client: Client, private readonly contract: MutationDefinition,
@@ -37,7 +44,8 @@ abstract class SquareMutation<Input, Output> implements Mutation<Input, Output> 
     call: Call, method: string, path: string, decode: (body: Uint8Array, status: number) => Output,
     options: WriteOptions<Output> = {},
   ): Promise<MutationAttempt<Output>> {
-    const { authFailures = false, honorServerDelay = true, responseErrorsAreProtocol = false, confirm, payload } = options;
+    const { authFailures = false, honorServerDelay = true, responseErrorsAreProtocol = false, confirm, readBackRefusal,
+      confirmUnmatched, payload } = options;
     const { status, body, retryAfterMs, error } = await this.client.writeExchange(call, method, path, payload);
     if (error === 'credential') return this.terminal('defect', 'AUTHENTICATION', 'Square credentials are unavailable');
     if (error === 'construction') return this.invalid('Square request could not be encoded');
@@ -49,14 +57,29 @@ abstract class SquareMutation<Input, Output> implements Mutation<Input, Output> 
       if (error || !isDefiniteRefusal(status, body)) return this.retry('AVAILABILITY', 'Square write outcome is unknown');
       if (status === 404 && this.contract.branches.some(branch => branch.id === 'notFound'))
         return this.terminal('notFound', 'NOT_FOUND', 'Square resource was not found');
+      if (readBackRefusal && status !== 401 && status !== 403) {
+        // Square refuses a repeated transition that an earlier attempt already applied.
+        const readBack = await readBackRefusal();
+        if (readBack.outcome === 'confirmed') return this.success(readBack.value);
+        if (readBack.outcome === 'unavailable')
+          return this.retry('AVAILABILITY', 'Square refusal could not be checked against the resource');
+      }
       const kind = authFailures && status === 401 ? 'AUTHENTICATION' : authFailures && status === 403 ? 'AUTHORIZATION' : 'PROVIDER_REJECTION';
       return this.terminal('providerRejected', kind, 'Square rejected the write');
     }
     if (error && responseErrorsAreProtocol) return this.retry('PROTOCOL', 'Square response could not confirm the write');
     if (error === 'oversize') return this.retry('RESPONSE_TOO_LARGE', 'Square response exceeded its configured limit');
     if (error) return this.unavailable(confirm);
-    try { return this.success(decode(body, status)); }
-    catch { return this.retry('PROTOCOL', 'Square response could not confirm the write'); }
+    let value: Output;
+    try { value = decode(body, status); }
+    catch (decodeError) {
+      if (decodeError instanceof UnconfirmedWriteResponse && confirmUnmatched) {
+        const confirmed = await confirmUnmatched();
+        if (confirmed !== undefined) return this.success(confirmed);
+      }
+      return this.retry('PROTOCOL', 'Square response could not confirm the write');
+    }
+    return this.success(value);
   }
 
   protected invalid(message: string): MutationAttempt<Output> {
@@ -103,12 +126,17 @@ abstract class PaymentMutation<Input> extends SquareMutation<Input, models.Payme
       if (!matches(payment)) throw new TypeError('Square returned a different payment or payment status');
       return payment;
     };
-    const confirm = async (): Promise<models.Payment | undefined> => {
+    const readBack = async (): Promise<ReadBack<models.Payment>> => {
       const outcome = await this.client.getPayment().invoke(call, { paymentId: paymentId! });
-      return outcome.kind === 'branch' && outcome.branch === 'found' && matches(outcome.value) ? outcome.value : undefined;
+      if (outcome.kind !== 'branch' || outcome.branch !== 'found' || outcome.value.id !== paymentId) return { outcome: 'unavailable' };
+      return matches(outcome.value) ? { outcome: 'confirmed', value: outcome.value } : { outcome: 'contradicted' };
+    };
+    const confirm = async (): Promise<models.Payment | undefined> => {
+      const result = await readBack();
+      return result.outcome === 'confirmed' ? result.value : undefined;
     };
     return this.send(call, method, path, decode, { authFailures: true, honorServerDelay: false,
-      ...(payload === undefined ? {} : { payload }), ...(confirmationStatus ? { confirm } : {}) });
+      ...(payload === undefined ? {} : { payload }), ...(confirmationStatus ? { confirm, readBackRefusal: readBack } : {}) });
   }
 }
 
@@ -383,12 +411,18 @@ export class UpdateOrderOperation extends SquareMutation<models.UpdateOrderInput
     if (!isValidPathSegment(input.orderId) || !Number.isSafeInteger(input.version) || input.version <= 0 || !input.referenceId)
       return Promise.resolve(this.invalid('an order ID, positive version, and reference are required'));
     const payload = { order: { version: input.version, reference_id: input.referenceId }, idempotency_key: call.idempotencyKey ?? '' };
+    const confirms = (candidate: models.Order): boolean =>
+      candidate.id === input.orderId && candidate.reference_id === input.referenceId;
+    // Square replays a reused idempotency key's stored response, so read the order instead.
+    const confirmUnmatched = async (): Promise<models.Order | undefined> => {
+      const outcome = await this.client.getOrder().invoke(call, { orderId: input.orderId });
+      return outcome.kind === 'branch' && outcome.branch === 'found' && confirms(outcome.value) ? outcome.value : undefined;
+    };
     return this.send(call, 'PUT', `/orders/${escapePathSegment(input.orderId)}`, body => {
       const confirmed = orderDocument(body);
-      if (confirmed.id !== input.orderId || confirmed.reference_id !== input.referenceId)
-        throw new TypeError('Square did not confirm the requested order reference');
+      if (!confirms(confirmed)) throw new UnconfirmedWriteResponse('Square did not confirm the requested order reference');
       return confirmed;
-    }, { payload });
+    }, { payload, confirmUnmatched });
   }
 }
 

@@ -10,7 +10,7 @@ import re
 from collections.abc import Awaitable, Callable
 from datetime import date
 from hashlib import sha256
-from typing import Generic, TypeVar
+from typing import Generic, Literal, TypeVar
 
 from dex_connectors.sdk import (
     Call,
@@ -35,6 +35,11 @@ from .queries import _customer, _identified, _inventory_counts, _order, _path, _
 
 _Input = TypeVar("_Input")
 _Output = TypeVar("_Output")
+_ReadBackOutcome = Literal["confirmed", "contradicted", "unavailable"]
+
+
+class _UnconfirmedWriteResponse(ValueError):
+    """A well-formed success response that describes another write."""
 
 
 class _SquareMutation(Generic[_Input, _Output]):
@@ -73,6 +78,8 @@ class _SquareMutation(Generic[_Input, _Output]):
         honor_server_delay: bool = True,
         response_errors_are_protocol: bool = False,
         confirm: Callable[[], Awaitable[_Output | None]] | None = None,
+        read_back_refusal: Callable[[], Awaitable[tuple[_ReadBackOutcome, _Output | None]]] | None = None,
+        confirm_unmatched: Callable[[], Awaitable[_Output | None]] | None = None,
     ) -> MutationAttempt[_Output]:
         response = await self._client._write_exchange(call, method, path, payload)
         if response.error == "credential":
@@ -91,6 +98,15 @@ class _SquareMutation(Generic[_Input, _Output]):
                 return self._retry(FailureKind.AVAILABILITY, "Square write outcome is unknown")
             if status == 404 and self._has_not_found:
                 return self._terminal("notFound", FailureKind.NOT_FOUND, "Square resource was not found")
+            if read_back_refusal is not None and status not in (401, 403):
+                # Square refuses a repeated transition that an earlier attempt already applied.
+                outcome, confirmed = await read_back_refusal()
+                if outcome == "confirmed" and confirmed is not None:
+                    return MutationAttempt.branch_result(self._success, confirmed, Receipt())
+                if outcome == "unavailable":
+                    return self._retry(
+                        FailureKind.AVAILABILITY, "Square refusal could not be checked against the resource"
+                    )
             kind = FailureKind.PROVIDER_REJECTION
             if auth_failures and status == 401:
                 kind = FailureKind.AUTHENTICATION
@@ -107,6 +123,12 @@ class _SquareMutation(Generic[_Input, _Output]):
             return await self._unavailable(confirm)
         try:
             value = decode(response.body, status)
+        except _UnconfirmedWriteResponse:
+            if confirm_unmatched is not None:
+                confirmed_value = await confirm_unmatched()
+                if confirmed_value is not None:
+                    return MutationAttempt.branch_result(self._success, confirmed_value, Receipt())
+            return self._retry(FailureKind.PROTOCOL, "Square response could not confirm the write")
         except (ValueError, TypeError, OverflowError):
             return self._retry(FailureKind.PROTOCOL, "Square response could not confirm the write")
         return MutationAttempt.branch_result(self._success, value, Receipt())
@@ -155,10 +177,18 @@ class _PaymentMutation(_SquareMutation[_Input, models.Payment]):
                 raise ValueError("Square returned a different payment or payment status")
             return payment
 
-        async def confirm() -> models.Payment | None:
+        async def read_back() -> tuple[_ReadBackOutcome, models.Payment | None]:
             outcome = await self._client.get_payment().invoke(call, models.GetPaymentInput(payment_id))
             payment = outcome.value
-            return payment if outcome.branch == "found" and payment is not None and matches(payment) else None
+            if outcome.branch != "found" or payment is None or payment.id != payment_id:
+                return "unavailable", None
+            if not matches(payment):
+                return "contradicted", None
+            return "confirmed", payment
+
+        async def confirm() -> models.Payment | None:
+            outcome, payment = await read_back()
+            return payment if outcome == "confirmed" else None
 
         return await self._send(
             call,
@@ -169,6 +199,7 @@ class _PaymentMutation(_SquareMutation[_Input, models.Payment]):
             auth_failures=True,
             honor_server_delay=False,
             confirm=confirm if confirmation_status else None,
+            read_back_refusal=read_back if confirmation_status else None,
         )
 
 
@@ -535,17 +566,33 @@ class UpdateOrderOperation(_SquareMutation[models.UpdateOrderInput, models.Order
         ):
             return self._invalid("an order ID, positive version, and reference are required")
 
+        def confirms(order: models.Order) -> bool:
+            return order.id == input.order_id and order.reference_id == input.reference_id
+
         def decode(body: bytes, status: int) -> models.Order:
             order = _order_document(body, status)
-            if order.id != input.order_id or order.reference_id != input.reference_id:
-                raise ValueError("Square did not confirm the requested order reference")
+            if not confirms(order):
+                raise _UnconfirmedWriteResponse("Square did not confirm the requested order reference")
             return order
+
+        async def confirm_unmatched() -> models.Order | None:
+            # Square replays a reused idempotency key's stored response, so read the order instead.
+            outcome = await self._client.get_order().invoke(call, models.GetOrderInput(input.order_id))
+            order = outcome.value
+            return order if outcome.branch == "found" and order is not None and confirms(order) else None
 
         payload: dict[str, object] = {
             "order": {"version": input.version, "reference_id": input.reference_id},
             "idempotency_key": call.idempotency_key,
         }
-        return await self._send(call, "PUT", "/orders/" + _path(input.order_id), decode, payload=payload)
+        return await self._send(
+            call,
+            "PUT",
+            "/orders/" + _path(input.order_id),
+            decode,
+            payload=payload,
+            confirm_unmatched=confirm_unmatched,
+        )
 
 
 class UpsertCatalogObjectOperation(_SquareMutation[models.UpsertCatalogObjectInput, models.CatalogObject]):
