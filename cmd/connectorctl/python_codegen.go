@@ -8,10 +8,12 @@ import (
 	_ "embed"
 	"encoding/json"
 	"fmt"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strings"
 
 	"github.com/superdurable/dex-connectors-library/internal/codegen"
@@ -77,16 +79,6 @@ func generatedPythonFiles(manifestPath string, manifest schema.Manifest, goPacka
 	}
 	connectorDirectory, err := connectorDirectoryInCatalog(manifestPath)
 	if err != nil {
-		return nil, err
-	}
-	repositoryRoot, err := filepath.Abs(filepath.Dir(manifestPath))
-	if err != nil {
-		return nil, err
-	}
-	for range strings.Split(connectorDirectory, "/") {
-		repositoryRoot = filepath.Dir(repositoryRoot)
-	}
-	if err := rejectPythonPackageSymlinks(repositoryRoot, connectorDirectory); err != nil {
 		return nil, err
 	}
 	packageName := pythonImportPackageName(connectorDirectory)
@@ -188,6 +180,28 @@ func generatedPythonFiles(manifestPath string, manifest schema.Manifest, goPacka
 		files[filepath.Join(packageDirectory, pythonGeneratedDataDirectory, name)] = contents
 	}
 	return files, nil
+}
+
+// rejectManifestPythonPackageSymlinks checks the python/ directory beside a manifest, even an undeclared one.
+func rejectManifestPythonPackageSymlinks(manifestPath string) error {
+	pythonPath := filepath.Join(filepath.Dir(manifestPath), "python")
+	if _, err := os.Lstat(pythonPath); os.IsNotExist(err) {
+		return nil
+	} else if err != nil {
+		return fmt.Errorf("inspect connector Python package %s: %w", pythonPath, err)
+	}
+	connectorDirectory, err := connectorDirectoryInCatalog(manifestPath)
+	if err != nil {
+		return err
+	}
+	repositoryRoot, err := filepath.Abs(filepath.Dir(manifestPath))
+	if err != nil {
+		return err
+	}
+	for range strings.Split(connectorDirectory, "/") {
+		repositoryRoot = filepath.Dir(repositoryRoot)
+	}
+	return rejectPythonPackageSymlinks(repositoryRoot, connectorDirectory)
 }
 
 // pythonGeneratedDataDirectory is generator-owned, so any file it holds that generation did not produce is stale.
@@ -314,9 +328,31 @@ func stalePythonFiles(manifestPath string, generated map[string][]byte) ([]strin
 	}
 	for _, entry := range dataEntries {
 		path := filepath.Join(dataDirectory, entry.Name())
-		if _, expected := generated[path]; !expected {
-			stale = append(stale, path)
+		if _, expected := generated[path]; expected {
+			continue
 		}
+		subtree, err := pathsChildrenFirst(path)
+		if err != nil {
+			return nil, err
+		}
+		stale = append(stale, subtree...)
 	}
 	return stale, nil
+}
+
+// pathsChildrenFirst lists a subtree so removing paths in order empties each directory before removing it.
+func pathsChildrenFirst(root string) ([]string, error) {
+	var paths []string
+	err := filepath.WalkDir(root, func(path string, _ fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		paths = append(paths, path)
+		return nil
+	})
+	if err != nil {
+		return nil, fmt.Errorf("list stale generated Python data %s: %w", root, err)
+	}
+	slices.Reverse(paths)
+	return paths, nil
 }

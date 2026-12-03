@@ -628,12 +628,23 @@ func rejectPythonPackageSymlinks(repositoryRoot, connectorDirectory string) erro
 		if entry.Type()&os.ModeSymlink != 0 {
 			return fmt.Errorf("connector Python package cannot contain symlinks because Python builds keep them: %s", filePath)
 		}
-		// Local tool directories such as .venv are never packaged.
-		if entry.IsDir() && filePath != pythonRoot && (entry.Name() == "node_modules" || strings.HasPrefix(entry.Name(), ".")) {
-			return filepath.SkipDir
+		if entry.IsDir() {
+			if filepath.Dir(filePath) == pythonRoot && pythonProjectLocalDirectoryNames[entry.Name()] {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !entry.Type().IsRegular() {
+			return fmt.Errorf("connector Python package files must be regular files: %s", filePath)
 		}
 		return nil
 	})
+}
+
+// pythonProjectLocalDirectoryNames are tool outputs at the python/ root that builds never package.
+var pythonProjectLocalDirectoryNames = map[string]bool{
+	".venv": true, "node_modules": true, ".pytest_cache": true, ".mypy_cache": true, ".ruff_cache": true,
+	"dist": true, "build": true, "__pycache__": true,
 }
 
 func requireRegularFile(filePath, description string) error {
@@ -669,6 +680,10 @@ func validateDiscoveredConnectorDirectories(repositoryRoot string, registeredDir
 	return filepath.WalkDir(connectorsRoot, func(filePath string, entry fs.DirEntry, walkErr error) error {
 		if walkErr != nil {
 			return walkErr
+		}
+		// Local tool directories, such as .venv and node_modules, hold no connectors.
+		if entry.IsDir() && filePath != connectorsRoot && (entry.Name() == "node_modules" || strings.HasPrefix(entry.Name(), ".")) {
+			return filepath.SkipDir
 		}
 		if entry.IsDir() || entry.Name() != "connector.yaml" {
 			return nil

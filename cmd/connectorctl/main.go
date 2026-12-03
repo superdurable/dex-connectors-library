@@ -504,6 +504,10 @@ func generate(args []string) error {
 	if len(args) != 1 {
 		return errors.New("usage: connectorctl generate [--check] [--lang python|typescript|java|rust] <manifest>")
 	}
+	// Every generation path may read or remove Python package files, so links are rejected first.
+	if err := rejectManifestPythonPackageSymlinks(args[0]); err != nil {
+		return err
+	}
 	manifest, err := load(args[0])
 	if err != nil {
 		return err
