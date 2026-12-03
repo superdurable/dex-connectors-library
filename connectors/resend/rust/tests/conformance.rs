@@ -140,246 +140,276 @@ fn replay_go_worker_queries() {
     assert!(!scenarios.is_empty());
     for scenario in scenarios {
         let name = scenario["name"].as_str().unwrap();
-        assert!(scenario.get("pending").is_none(), "{name} is pending");
+        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| {
+            assert!(scenario.get("pending").is_none(), "{name} is pending");
 
-        let recorded = Arc::new(RecordedProvider {
-            scenario: name.into(),
-            origin: "https://api.resend.com",
-            exchanges: Mutex::new(scenario["exchanges"].as_array().unwrap().clone().into()),
-            requests: Mutex::new(0),
-        });
-        let connection = ConnectionRef::new("resend", "resend");
-        let http =
-            ProviderHttpClient::with_transport(recorded.clone(), Duration::from_secs(15)).unwrap();
-        let credentials = Credentials {
-            api_key: SecretString::new("test-secret-token"),
-        };
-        let provider = Arc::new(StaticCredentialProvider::new(
-            std::collections::HashMap::from([(connection.clone(), credentials)]),
-        ));
-        let client = Arc::new(
-            Client::with_http_client(
-                ORIGIN,
-                provider,
-                http,
-                if name.ends_with("-smallLimit") {
-                    16
-                } else {
-                    2_097_152
-                },
+            let recorded = Arc::new(RecordedProvider {
+                scenario: name.into(),
+                origin: "https://api.resend.com",
+                exchanges: Mutex::new(scenario["exchanges"].as_array().unwrap().clone().into()),
+                requests: Mutex::new(0),
+            });
+            let connection = ConnectionRef::new("resend", "resend");
+            let http =
+                ProviderHttpClient::with_transport(recorded.clone(), Duration::from_secs(15))
+                    .unwrap();
+            let credentials = Credentials {
+                api_key: SecretString::new("test-secret-token"),
+            };
+            let provider = Arc::new(StaticCredentialProvider::new(
+                std::collections::HashMap::from([(connection.clone(), credentials)]),
+            ));
+            let client = Arc::new(
+                Client::with_http_client(
+                    ORIGIN,
+                    provider,
+                    http,
+                    if name.ends_with("-smallLimit") {
+                        16
+                    } else {
+                        2_097_152
+                    },
+                )
+                .unwrap(),
+            );
+            let operation = scenario["operation"].as_str().unwrap();
+            let call = Call::new(
+                CallId::new(scenario["callId"].as_str().unwrap()),
+                connection,
+                OperationRef::new("resend", operation),
             )
-            .unwrap(),
-        );
-        let operation = scenario["operation"].as_str().unwrap();
-        let call = Call::new(
-            CallId::new(scenario["callId"].as_str().unwrap()),
-            connection,
-            OperationRef::new("resend", operation),
-        )
-        .unwrap();
-        let call = call.with_idempotency_key(dex_connectors_sdk::IdempotencyKey::new(
-            scenario["idempotencyKey"].as_str().unwrap_or(""),
-        ));
-        match operation {
-            "duplicateTemplate" => {
-                replay_limited(client.duplicate_template(), &call, scenario, &recorded)
+            .unwrap();
+            let call = call.with_idempotency_key(dex_connectors_sdk::IdempotencyKey::new(
+                scenario["idempotencyKey"].as_str().unwrap_or(""),
+            ));
+            match operation {
+                "duplicateTemplate" => {
+                    replay_limited(client.duplicate_template(), &call, scenario, &recorded)
+                }
+                "duplicateAutomation" => {
+                    replay_limited(client.duplicate_automation(), &call, scenario, &recorded)
+                }
+                "duplicateBroadcast" => {
+                    replay_limited(client.duplicate_broadcast(), &call, scenario, &recorded)
+                }
+                "replayWebhookEvent" => {
+                    replay_limited(client.replay_webhook_event(), &call, scenario, &recorded)
+                }
+                "sendEvent" => replay_limited(client.send_event(), &call, scenario, &recorded),
+                "createContact" => {
+                    replay_limited(client.create_contact(), &call, scenario, &recorded)
+                }
+                "createInbox" => replay_limited(client.create_inbox(), &call, scenario, &recorded),
+                "createSuppression" => {
+                    replay_limited(client.create_suppression(), &call, scenario, &recorded)
+                }
+                "batchAddSuppressions" => {
+                    replay_limited(client.batch_add_suppressions(), &call, scenario, &recorded)
+                }
+                "sendBroadcast" => {
+                    replay_limited(client.send_broadcast(), &call, scenario, &recorded)
+                }
+                "createDomain" => {
+                    replay_limited(client.create_domain(), &call, scenario, &recorded)
+                }
+                "createDomainClaim" => {
+                    replay_limited(client.create_domain_claim(), &call, scenario, &recorded)
+                }
+                "createInboxLabel" => {
+                    replay_limited(client.create_inbox_label(), &call, scenario, &recorded)
+                }
+                "createSegment" => {
+                    replay_limited(client.create_segment(), &call, scenario, &recorded)
+                }
+                "createTopic" => replay_limited(client.create_topic(), &call, scenario, &recorded),
+                "createContactProperty" => {
+                    replay_limited(client.create_contact_property(), &call, scenario, &recorded)
+                }
+                "createWebhook" => {
+                    replay_limited(client.create_webhook(), &call, scenario, &recorded)
+                }
+                "createEvent" => replay_limited(client.create_event(), &call, scenario, &recorded),
+                "createBroadcast" => {
+                    replay_limited(client.create_broadcast(), &call, scenario, &recorded)
+                }
+                "createTemplate" => {
+                    replay_limited(client.create_template(), &call, scenario, &recorded)
+                }
+                "createAutomation" => {
+                    replay_limited(client.create_automation(), &call, scenario, &recorded)
+                }
+                "getEmail" => replay(client.get_email(), &call, scenario),
+                "listEmails" => replay(client.list_emails(), &call, scenario),
+                "getTemplate" => replay(client.get_template(), &call, scenario),
+                "listTemplates" => replay(client.list_templates(), &call, scenario),
+                "getWebhook" => replay(client.get_webhook(), &call, scenario),
+                "listWebhooks" => replay(client.list_webhooks(), &call, scenario),
+                "getWebhookEvent" => replay(client.get_webhook_event(), &call, scenario),
+                "listWebhookEvents" => replay(client.list_webhook_events(), &call, scenario),
+                "listWebhookEventAttempts" => {
+                    replay(client.list_webhook_event_attempts(), &call, scenario)
+                }
+                "getInbox" => replay(client.get_inbox(), &call, scenario),
+                "listInboxes" => replay(client.list_inboxes(), &call, scenario),
+                "getInboxThread" => replay(client.get_inbox_thread(), &call, scenario),
+                "listInboxLabels" => replay(client.list_inbox_labels(), &call, scenario),
+                "getInboxAgent" => replay(client.get_inbox_agent(), &call, scenario),
+                "getAutomation" => replay(client.get_automation(), &call, scenario),
+                "listAutomations" => replay(client.list_automations(), &call, scenario),
+                "getAutomationRun" => replay(client.get_automation_run(), &call, scenario),
+                "listAutomationRuns" => replay(client.list_automation_runs(), &call, scenario),
+                "getContactImport" => replay(client.get_contact_import(), &call, scenario),
+                "listContactImports" => replay(client.list_contact_imports(), &call, scenario),
+                "listContactSegments" => replay(client.list_contact_segments(), &call, scenario),
+                "listSegmentContacts" => replay(client.list_segment_contacts(), &call, scenario),
+                "getContactTopics" => replay(client.get_contact_topics(), &call, scenario),
+                "getSuppression" => replay(client.get_suppression(), &call, scenario),
+                "listSuppressions" => replay(client.list_suppressions(), &call, scenario),
+                "getReceivedEmail" => replay(client.get_received_email(), &call, scenario),
+                "listReceivedEmails" => replay(client.list_received_emails(), &call, scenario),
+                "getEmailAttachment" => replay(client.get_email_attachment(), &call, scenario),
+                "listEmailAttachments" => replay(client.list_email_attachments(), &call, scenario),
+                "getReceivedEmailAttachment" => {
+                    replay(client.get_received_email_attachment(), &call, scenario)
+                }
+                "listReceivedEmailAttachments" => {
+                    replay(client.list_received_email_attachments(), &call, scenario)
+                }
+                "getDomainClaim" => replay(client.get_domain_claim(), &call, scenario),
+                "listInboxThreads" => replay(client.list_inbox_threads(), &call, scenario),
+                "searchInboxThreads" => replay(client.search_inbox_threads(), &call, scenario),
+                "listInboxThreadEmails" => {
+                    replay(client.list_inbox_thread_emails(), &call, scenario)
+                }
+                "getInboxThreadEmail" => replay(client.get_inbox_thread_email(), &call, scenario),
+                "listInboxDrafts" => replay(client.list_inbox_drafts(), &call, scenario),
+                "getInboxDraft" => replay(client.get_inbox_draft(), &call, scenario),
+                "listBroadcastRecipients" => {
+                    replay(client.list_broadcast_recipients(), &call, scenario)
+                }
+                "getContactProperty" => replay(client.get_contact_property(), &call, scenario),
+                "listContactProperties" => {
+                    replay(client.list_contact_properties(), &call, scenario)
+                }
+                "getEvent" => replay(client.get_event(), &call, scenario),
+                "listEvents" => replay(client.list_events(), &call, scenario),
+                "getUsage" => replay(client.get_usage(), &call, scenario),
+                "getEmailMetrics" => replay(client.get_email_metrics(), &call, scenario),
+                "deleteContact" => replay_mutation(client.delete_contact(), &call, scenario),
+                "deleteDomain" => replay_mutation(client.delete_domain(), &call, scenario),
+                "deleteTopic" => replay_mutation(client.delete_topic(), &call, scenario),
+                "deleteSegment" => replay_mutation(client.delete_segment(), &call, scenario),
+                "deleteContactProperty" => {
+                    replay_mutation(client.delete_contact_property(), &call, scenario)
+                }
+                "deleteBroadcast" => replay_mutation(client.delete_broadcast(), &call, scenario),
+                "deleteTemplate" => replay_mutation(client.delete_template(), &call, scenario),
+                "deleteSuppression" => {
+                    replay_mutation(client.delete_suppression(), &call, scenario)
+                }
+                "deleteWebhook" => replay_mutation(client.delete_webhook(), &call, scenario),
+                "deleteEvent" => replay_mutation(client.delete_event(), &call, scenario),
+                "deleteAutomation" => replay_mutation(client.delete_automation(), &call, scenario),
+                "deleteInbox" => replay_mutation(client.delete_inbox(), &call, scenario),
+                "deleteInboxLabel" => replay_mutation(client.delete_inbox_label(), &call, scenario),
+                "deleteInboxThread" => {
+                    replay_mutation(client.delete_inbox_thread(), &call, scenario)
+                }
+                "deleteInboxDraft" => replay_mutation(client.delete_inbox_draft(), &call, scenario),
+                "stopAutomation" => replay_mutation(client.stop_automation(), &call, scenario),
+                "publishTemplate" => replay_mutation(client.publish_template(), &call, scenario),
+                "cancelBroadcast" => replay_mutation(client.cancel_broadcast(), &call, scenario),
+                "verifyDomain" => replay_mutation(client.verify_domain(), &call, scenario),
+                "cancelScheduledEmail" => {
+                    replay_mutation(client.cancel_scheduled_email(), &call, scenario)
+                }
+                "verifyDomainClaim" => {
+                    replay_mutation(client.verify_domain_claim(), &call, scenario)
+                }
+                "addContactToSegment" => {
+                    replay_mutation(client.add_contact_to_segment(), &call, scenario)
+                }
+                "removeContactFromSegment" => {
+                    replay_mutation(client.remove_contact_from_segment(), &call, scenario)
+                }
+                "updateContact" => replay_mutation(client.update_contact(), &call, scenario),
+                "updateDomain" => replay_mutation(client.update_domain(), &call, scenario),
+                "updateSegment" => replay_mutation(client.update_segment(), &call, scenario),
+                "updateTopic" => replay_mutation(client.update_topic(), &call, scenario),
+                "updateInboxLabel" => replay_mutation(client.update_inbox_label(), &call, scenario),
+                "updateInbox" => replay_mutation(client.update_inbox(), &call, scenario),
+                "updateInboxThread" => {
+                    replay_mutation(client.update_inbox_thread(), &call, scenario)
+                }
+                "addInboxThreadLabels" => {
+                    replay_mutation(client.add_inbox_thread_labels(), &call, scenario)
+                }
+                "setInboxThreadLabels" => {
+                    replay_mutation(client.set_inbox_thread_labels(), &call, scenario)
+                }
+                "removeInboxThreadLabel" => {
+                    replay_mutation(client.remove_inbox_thread_label(), &call, scenario)
+                }
+                "updateInboxAgent" => replay_mutation(client.update_inbox_agent(), &call, scenario),
+                "updateBroadcast" => replay_mutation(client.update_broadcast(), &call, scenario),
+                "updateWebhook" => replay_mutation(client.update_webhook(), &call, scenario),
+                "updateInboxDraft" => replay_mutation(client.update_inbox_draft(), &call, scenario),
+                "updateEvent" => replay_mutation(client.update_event(), &call, scenario),
+                "updateScheduledEmail" => {
+                    replay_mutation(client.update_scheduled_email(), &call, scenario)
+                }
+                "updateContactProperty" => {
+                    replay_mutation(client.update_contact_property(), &call, scenario)
+                }
+                "updateContactTopics" => {
+                    replay_mutation(client.update_contact_topics(), &call, scenario)
+                }
+                "sendEmail" => replay_mutation(client.send_email(), &call, scenario),
+                "sendBatchEmails" => replay_mutation(client.send_batch_emails(), &call, scenario),
+                "updateTemplate" => replay_mutation(client.update_template(), &call, scenario),
+                "updateAutomation" => replay_mutation(client.update_automation(), &call, scenario),
+                "batchRemoveSuppressions" => {
+                    replay_mutation(client.batch_remove_suppressions(), &call, scenario)
+                }
+                "replyInboxThreadEmail" => {
+                    replay_mutation(client.reply_inbox_thread_email(), &call, scenario)
+                }
+                "forwardInboxThreadEmail" => {
+                    replay_mutation(client.forward_inbox_thread_email(), &call, scenario)
+                }
+                "createInboxDraft" => replay_mutation(client.create_inbox_draft(), &call, scenario),
+                "sendInboxDraft" => replay_mutation(client.send_inbox_draft(), &call, scenario),
+                "getLog" => replay(client.get_log(), &call, scenario),
+                "listLogs" => replay(client.list_logs(), &call, scenario),
+                "listBroadcastClickedLinks" => {
+                    replay(client.list_broadcast_clicked_links(), &call, scenario)
+                }
+                "getContact" => replay(client.get_contact(), &call, scenario),
+                "listContacts" => replay(client.list_contacts(), &call, scenario),
+                "getDomain" => replay(client.get_domain(), &call, scenario),
+                "listDomains" => replay(client.list_domains(), &call, scenario),
+                "getSegment" => replay(client.get_segment(), &call, scenario),
+                "listSegments" => replay(client.list_segments(), &call, scenario),
+                "getTopic" => replay(client.get_topic(), &call, scenario),
+                "listTopics" => replay(client.list_topics(), &call, scenario),
+                "getBroadcast" => replay(client.get_broadcast(), &call, scenario),
+                "listBroadcasts" => replay(client.list_broadcasts(), &call, scenario),
+                _ => unreachable!(),
             }
-            "duplicateAutomation" => {
-                replay_limited(client.duplicate_automation(), &call, scenario, &recorded)
-            }
-            "duplicateBroadcast" => {
-                replay_limited(client.duplicate_broadcast(), &call, scenario, &recorded)
-            }
-            "replayWebhookEvent" => {
-                replay_limited(client.replay_webhook_event(), &call, scenario, &recorded)
-            }
-            "sendEvent" => replay_limited(client.send_event(), &call, scenario, &recorded),
-            "createContact" => replay_limited(client.create_contact(), &call, scenario, &recorded),
-            "createInbox" => replay_limited(client.create_inbox(), &call, scenario, &recorded),
-            "createSuppression" => {
-                replay_limited(client.create_suppression(), &call, scenario, &recorded)
-            }
-            "batchAddSuppressions" => {
-                replay_limited(client.batch_add_suppressions(), &call, scenario, &recorded)
-            }
-            "sendBroadcast" => replay_limited(client.send_broadcast(), &call, scenario, &recorded),
-            "createDomain" => replay_limited(client.create_domain(), &call, scenario, &recorded),
-            "createDomainClaim" => {
-                replay_limited(client.create_domain_claim(), &call, scenario, &recorded)
-            }
-            "createInboxLabel" => {
-                replay_limited(client.create_inbox_label(), &call, scenario, &recorded)
-            }
-            "createSegment" => replay_limited(client.create_segment(), &call, scenario, &recorded),
-            "createTopic" => replay_limited(client.create_topic(), &call, scenario, &recorded),
-            "createContactProperty" => {
-                replay_limited(client.create_contact_property(), &call, scenario, &recorded)
-            }
-            "createWebhook" => replay_limited(client.create_webhook(), &call, scenario, &recorded),
-            "createEvent" => replay_limited(client.create_event(), &call, scenario, &recorded),
-            "createBroadcast" => {
-                replay_limited(client.create_broadcast(), &call, scenario, &recorded)
-            }
-            "createTemplate" => {
-                replay_limited(client.create_template(), &call, scenario, &recorded)
-            }
-            "createAutomation" => {
-                replay_limited(client.create_automation(), &call, scenario, &recorded)
-            }
-            "getEmail" => replay(client.get_email(), &call, scenario),
-            "listEmails" => replay(client.list_emails(), &call, scenario),
-            "getTemplate" => replay(client.get_template(), &call, scenario),
-            "listTemplates" => replay(client.list_templates(), &call, scenario),
-            "getWebhook" => replay(client.get_webhook(), &call, scenario),
-            "listWebhooks" => replay(client.list_webhooks(), &call, scenario),
-            "getWebhookEvent" => replay(client.get_webhook_event(), &call, scenario),
-            "listWebhookEvents" => replay(client.list_webhook_events(), &call, scenario),
-            "listWebhookEventAttempts" => {
-                replay(client.list_webhook_event_attempts(), &call, scenario)
-            }
-            "getInbox" => replay(client.get_inbox(), &call, scenario),
-            "listInboxes" => replay(client.list_inboxes(), &call, scenario),
-            "getInboxThread" => replay(client.get_inbox_thread(), &call, scenario),
-            "listInboxLabels" => replay(client.list_inbox_labels(), &call, scenario),
-            "getInboxAgent" => replay(client.get_inbox_agent(), &call, scenario),
-            "getAutomation" => replay(client.get_automation(), &call, scenario),
-            "listAutomations" => replay(client.list_automations(), &call, scenario),
-            "getAutomationRun" => replay(client.get_automation_run(), &call, scenario),
-            "listAutomationRuns" => replay(client.list_automation_runs(), &call, scenario),
-            "getContactImport" => replay(client.get_contact_import(), &call, scenario),
-            "listContactImports" => replay(client.list_contact_imports(), &call, scenario),
-            "listContactSegments" => replay(client.list_contact_segments(), &call, scenario),
-            "listSegmentContacts" => replay(client.list_segment_contacts(), &call, scenario),
-            "getContactTopics" => replay(client.get_contact_topics(), &call, scenario),
-            "getSuppression" => replay(client.get_suppression(), &call, scenario),
-            "listSuppressions" => replay(client.list_suppressions(), &call, scenario),
-            "getReceivedEmail" => replay(client.get_received_email(), &call, scenario),
-            "listReceivedEmails" => replay(client.list_received_emails(), &call, scenario),
-            "getEmailAttachment" => replay(client.get_email_attachment(), &call, scenario),
-            "listEmailAttachments" => replay(client.list_email_attachments(), &call, scenario),
-            "getReceivedEmailAttachment" => {
-                replay(client.get_received_email_attachment(), &call, scenario)
-            }
-            "listReceivedEmailAttachments" => {
-                replay(client.list_received_email_attachments(), &call, scenario)
-            }
-            "getDomainClaim" => replay(client.get_domain_claim(), &call, scenario),
-            "listInboxThreads" => replay(client.list_inbox_threads(), &call, scenario),
-            "searchInboxThreads" => replay(client.search_inbox_threads(), &call, scenario),
-            "listInboxThreadEmails" => replay(client.list_inbox_thread_emails(), &call, scenario),
-            "getInboxThreadEmail" => replay(client.get_inbox_thread_email(), &call, scenario),
-            "listInboxDrafts" => replay(client.list_inbox_drafts(), &call, scenario),
-            "getInboxDraft" => replay(client.get_inbox_draft(), &call, scenario),
-            "listBroadcastRecipients" => {
-                replay(client.list_broadcast_recipients(), &call, scenario)
-            }
-            "getContactProperty" => replay(client.get_contact_property(), &call, scenario),
-            "listContactProperties" => replay(client.list_contact_properties(), &call, scenario),
-            "getEvent" => replay(client.get_event(), &call, scenario),
-            "listEvents" => replay(client.list_events(), &call, scenario),
-            "getUsage" => replay(client.get_usage(), &call, scenario),
-            "getEmailMetrics" => replay(client.get_email_metrics(), &call, scenario),
-            "deleteContact" => replay_mutation(client.delete_contact(), &call, scenario),
-            "deleteDomain" => replay_mutation(client.delete_domain(), &call, scenario),
-            "deleteTopic" => replay_mutation(client.delete_topic(), &call, scenario),
-            "deleteSegment" => replay_mutation(client.delete_segment(), &call, scenario),
-            "deleteContactProperty" => {
-                replay_mutation(client.delete_contact_property(), &call, scenario)
-            }
-            "deleteBroadcast" => replay_mutation(client.delete_broadcast(), &call, scenario),
-            "deleteTemplate" => replay_mutation(client.delete_template(), &call, scenario),
-            "deleteSuppression" => replay_mutation(client.delete_suppression(), &call, scenario),
-            "deleteWebhook" => replay_mutation(client.delete_webhook(), &call, scenario),
-            "deleteEvent" => replay_mutation(client.delete_event(), &call, scenario),
-            "deleteAutomation" => replay_mutation(client.delete_automation(), &call, scenario),
-            "deleteInbox" => replay_mutation(client.delete_inbox(), &call, scenario),
-            "deleteInboxLabel" => replay_mutation(client.delete_inbox_label(), &call, scenario),
-            "deleteInboxThread" => replay_mutation(client.delete_inbox_thread(), &call, scenario),
-            "deleteInboxDraft" => replay_mutation(client.delete_inbox_draft(), &call, scenario),
-            "stopAutomation" => replay_mutation(client.stop_automation(), &call, scenario),
-            "publishTemplate" => replay_mutation(client.publish_template(), &call, scenario),
-            "cancelBroadcast" => replay_mutation(client.cancel_broadcast(), &call, scenario),
-            "verifyDomain" => replay_mutation(client.verify_domain(), &call, scenario),
-            "cancelScheduledEmail" => {
-                replay_mutation(client.cancel_scheduled_email(), &call, scenario)
-            }
-            "verifyDomainClaim" => replay_mutation(client.verify_domain_claim(), &call, scenario),
-            "addContactToSegment" => {
-                replay_mutation(client.add_contact_to_segment(), &call, scenario)
-            }
-            "removeContactFromSegment" => {
-                replay_mutation(client.remove_contact_from_segment(), &call, scenario)
-            }
-            "updateContact" => replay_mutation(client.update_contact(), &call, scenario),
-            "updateDomain" => replay_mutation(client.update_domain(), &call, scenario),
-            "updateSegment" => replay_mutation(client.update_segment(), &call, scenario),
-            "updateTopic" => replay_mutation(client.update_topic(), &call, scenario),
-            "updateInboxLabel" => replay_mutation(client.update_inbox_label(), &call, scenario),
-            "updateInbox" => replay_mutation(client.update_inbox(), &call, scenario),
-            "updateInboxThread" => replay_mutation(client.update_inbox_thread(), &call, scenario),
-            "addInboxThreadLabels" => {
-                replay_mutation(client.add_inbox_thread_labels(), &call, scenario)
-            }
-            "setInboxThreadLabels" => {
-                replay_mutation(client.set_inbox_thread_labels(), &call, scenario)
-            }
-            "removeInboxThreadLabel" => {
-                replay_mutation(client.remove_inbox_thread_label(), &call, scenario)
-            }
-            "updateInboxAgent" => replay_mutation(client.update_inbox_agent(), &call, scenario),
-            "updateBroadcast" => replay_mutation(client.update_broadcast(), &call, scenario),
-            "updateWebhook" => replay_mutation(client.update_webhook(), &call, scenario),
-            "updateInboxDraft" => replay_mutation(client.update_inbox_draft(), &call, scenario),
-            "updateEvent" => replay_mutation(client.update_event(), &call, scenario),
-            "updateScheduledEmail" => {
-                replay_mutation(client.update_scheduled_email(), &call, scenario)
-            }
-            "updateContactProperty" => {
-                replay_mutation(client.update_contact_property(), &call, scenario)
-            }
-            "updateContactTopics" => {
-                replay_mutation(client.update_contact_topics(), &call, scenario)
-            }
-            "sendEmail" => replay_mutation(client.send_email(), &call, scenario),
-            "sendBatchEmails" => replay_mutation(client.send_batch_emails(), &call, scenario),
-            "updateTemplate" => replay_mutation(client.update_template(), &call, scenario),
-            "updateAutomation" => replay_mutation(client.update_automation(), &call, scenario),
-            "batchRemoveSuppressions" => {
-                replay_mutation(client.batch_remove_suppressions(), &call, scenario)
-            }
-            "replyInboxThreadEmail" => {
-                replay_mutation(client.reply_inbox_thread_email(), &call, scenario)
-            }
-            "forwardInboxThreadEmail" => {
-                replay_mutation(client.forward_inbox_thread_email(), &call, scenario)
-            }
-            "createInboxDraft" => replay_mutation(client.create_inbox_draft(), &call, scenario),
-            "sendInboxDraft" => replay_mutation(client.send_inbox_draft(), &call, scenario),
-            "getLog" => replay(client.get_log(), &call, scenario),
-            "listLogs" => replay(client.list_logs(), &call, scenario),
-            "listBroadcastClickedLinks" => {
-                replay(client.list_broadcast_clicked_links(), &call, scenario)
-            }
-            "getContact" => replay(client.get_contact(), &call, scenario),
-            "listContacts" => replay(client.list_contacts(), &call, scenario),
-            "getDomain" => replay(client.get_domain(), &call, scenario),
-            "listDomains" => replay(client.list_domains(), &call, scenario),
-            "getSegment" => replay(client.get_segment(), &call, scenario),
-            "listSegments" => replay(client.list_segments(), &call, scenario),
-            "getTopic" => replay(client.get_topic(), &call, scenario),
-            "listTopics" => replay(client.list_topics(), &call, scenario),
-            "getBroadcast" => replay(client.get_broadcast(), &call, scenario),
-            "listBroadcasts" => replay(client.list_broadcasts(), &call, scenario),
-            _ => unreachable!(),
-        }
-        let expected = &scenario["expected"];
+            let expected = &scenario["expected"];
 
-        assert_eq!(
-            expected["requestCount"],
-            *recorded.requests.lock().unwrap(),
-            "{name}"
-        );
-        assert!(recorded.exchanges.lock().unwrap().is_empty(), "{name}");
+            assert_eq!(
+                expected["requestCount"],
+                *recorded.requests.lock().unwrap(),
+                "{name}"
+            );
+            assert!(recorded.exchanges.lock().unwrap().is_empty(), "{name}");
+        }));
+        if let Err(panic) = outcome {
+            // Several replay assertions do not carry the scenario name.
+            eprintln!("conformance scenario {name} failed");
+            std::panic::resume_unwind(panic);
+        }
     }
 }
 
@@ -472,5 +502,16 @@ fn replay_limited<M: dex_connectors_sdk::Mutation>(
     M::Output: serde::Serialize,
 {
     let count = scenario["exchanges"].as_array().unwrap().len();
-    mutation_attempts::replay(operation, original, scenario, || (count - provider.exchanges.lock().unwrap().len(), *provider.requests.lock().unwrap()), Value::eq);
+    mutation_attempts::replay(
+        operation,
+        original,
+        scenario,
+        || {
+            (
+                count - provider.exchanges.lock().unwrap().len(),
+                *provider.requests.lock().unwrap(),
+            )
+        },
+        Value::eq,
+    );
 }
