@@ -19,6 +19,7 @@ const (
 	readStepType           = "ReadSquareResource"
 	createPaymentStepType  = "CreateSquareCashPayment"
 	refundPaymentStepType  = "RefundSquarePayment"
+	capturePaymentStepType = "CaptureSquarePayment"
 	createCustomerStepType = "CreateSquareCustomer"
 	createOrderStepType    = "CreateSquareOrder"
 	upsertCatalogStepType  = "CreateSquareCatalogItem"
@@ -37,6 +38,8 @@ type Request struct {
 	AmountMoney square.Money `json:"amountMoney,omitempty"`
 	// RefundPaymentID selects a completed payment to refund when set.
 	RefundPaymentID string `json:"refundPaymentId,omitempty"`
+	// CapturePaymentID selects an approved payment to capture when set.
+	CapturePaymentID string `json:"capturePaymentId,omitempty"`
 	// CreateCustomer selects the customer create path when true.
 	CreateCustomer bool `json:"createCustomer,omitempty"`
 	// CustomerGivenName is the new customer's given name.
@@ -79,6 +82,8 @@ type Outcome struct {
 	Payment square.Payment `json:"payment,omitempty"`
 	// Refund is the accepted payment refund when RefundPaymentID was set.
 	Refund square.Refund `json:"refund,omitempty"`
+	// CapturedPayment is the COMPLETED payment when CapturePaymentID was set.
+	CapturedPayment square.Payment `json:"capturedPayment,omitempty"`
 	// Customer is the new Square customer when CreateCustomer was selected.
 	Customer square.Customer `json:"customer,omitempty"`
 	// Order is the created Square order when OrderLocationID was set.
@@ -128,6 +133,12 @@ func (flow *Flow) GetSteps() []dex.StepDef {
 			MapToOperationInput: MapToRefundPaymentInput,
 			Refunded:            sdkgo.GoTo(completeRefund{}),
 		})),
+		dex.DefineStep(square.NewCompletePaymentStep(square.CompletePaymentStepConfig[Request]{
+			StepType: capturePaymentStepType, ConnectionName: ConnectionName, Connection: flow.connection,
+			Annotations:         sdkgo.StepAnnotations{GroupID: "square", GroupLabel: "Square", Explanation: "Capture the selected approved payment."},
+			MapToOperationInput: MapToCompletePaymentInput,
+			Completed:           sdkgo.GoTo(completeCapture{}),
+		})),
 		dex.DefineStep(square.NewCreateCustomerStep(square.CreateCustomerStepConfig[Request]{
 			StepType: createCustomerStepType, ConnectionName: ConnectionName, Connection: flow.connection,
 			Annotations:         sdkgo.StepAnnotations{GroupID: "square", GroupLabel: "Square", Explanation: "Create the requested customer profile."},
@@ -167,6 +178,7 @@ func (flow *Flow) GetSteps() []dex.StepDef {
 		dex.DefineStep(completeRead{}),
 		dex.DefineStep(completeCashPayment{}),
 		dex.DefineStep(completeRefund{}),
+		dex.DefineStep(completeCapture{}),
 		dex.DefineStep(completeCustomer{}),
 		dex.DefineStep(completeOrder{}),
 		dex.DefineStep(completeCatalogItem{}),
@@ -215,6 +227,11 @@ func MapToRefundPaymentInput(request Request) square.RefundPaymentInput {
 	return square.RefundPaymentInput{PaymentID: request.RefundPaymentID, AmountMoney: request.AmountMoney}
 }
 
+// MapToCompletePaymentInput selects the approved payment to capture.
+func MapToCompletePaymentInput(request Request) square.CompletePaymentInput {
+	return square.CompletePaymentInput{PaymentID: request.CapturePaymentID}
+}
+
 // MapToCreateCustomerInput maps the customer profile fields.
 func MapToCreateCustomerInput(request Request) square.CreateCustomerInput {
 	return square.CreateCustomerInput{GivenName: request.CustomerGivenName, EmailAddress: request.CustomerEmailAddress}
@@ -260,6 +277,10 @@ func PrepareRequest(request Request) (Request, error) {
 	}
 	if request.RecordCashPayment && request.RefundPaymentID != "" {
 		return Request{}, errors.New("choose one payment action")
+	}
+	if request.CapturePaymentID != "" && (request.RecordCashPayment || request.RefundPaymentID != "" || request.CreateCustomer ||
+		request.OrderLocationID != "" || request.CatalogItemName != "" || request.InventoryVariationID != "" || request.InvoiceOrderID != "" || request.ListLocations) {
+		return Request{}, errors.New("choose one Square action")
 	}
 	if request.CreateCustomer {
 		if request.CustomerGivenName == "" && request.CustomerEmailAddress == "" {
@@ -321,6 +342,9 @@ func (prepareRequest) Execute(ctx dex.Context, request Request) (*dex.StepDecisi
 	if prepared.RefundPaymentID != "" {
 		return dex.GoTo(sdkgo.StepRef[Request](refundPaymentStepType), prepared), nil
 	}
+	if prepared.CapturePaymentID != "" {
+		return dex.GoTo(sdkgo.StepRef[Request](capturePaymentStepType), prepared), nil
+	}
 	if prepared.CreateCustomer {
 		return dex.GoTo(sdkgo.StepRef[Request](createCustomerStepType), prepared), nil
 	}
@@ -381,6 +405,21 @@ type completeRefund struct {
 func (completeRefund) GetStepType() string { return "CompleteRefund" }
 func (completeRefund) Execute(ctx dex.Context, result square.RefundPaymentResult) (*dex.StepDecision, error) {
 	outcome := Outcome{Refund: result.Value}
+	if err := outcomeAttribute.Set(ctx, outcome); err != nil {
+		return nil, err
+	}
+	return dex.GracefulComplete(outcome), nil
+}
+
+// dex:group group-id:resource-result group-label:"Resource result"
+// dex:explanation text:"Persist the captured payment as the Flow outcome."
+type completeCapture struct {
+	dex.StepDefaultsNoWaitFor[square.CompletePaymentResult]
+}
+
+func (completeCapture) GetStepType() string { return "CompleteCapture" }
+func (completeCapture) Execute(ctx dex.Context, result square.CompletePaymentResult) (*dex.StepDecision, error) {
+	outcome := Outcome{CapturedPayment: result.Value}
 	if err := outcomeAttribute.Set(ctx, outcome); err != nil {
 		return nil, err
 	}
