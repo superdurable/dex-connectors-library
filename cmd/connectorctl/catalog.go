@@ -446,6 +446,9 @@ func loadConnectorDirectoryEntries(catalogPath string) ([]connectorDirectoryEntr
 		if err := rejectSymlinkPath(repositoryRoot, directory); err != nil {
 			return nil, err
 		}
+		if err := rejectPythonPackageSymlinks(repositoryRoot, directory); err != nil {
+			return nil, err
+		}
 		manifestPath := filepath.Join(repositoryRoot, filepath.FromSlash(directory), "connector.yaml")
 		if err := requireRegularFile(manifestPath, "connector manifest"); err != nil {
 			return nil, err
@@ -606,6 +609,33 @@ func rejectSymlinkPath(repositoryRoot, directory string) error {
 	return nil
 }
 
+// rejectPythonPackageSymlinks rejects links under python/: sdists keep them, so wheels lose the content.
+func rejectPythonPackageSymlinks(repositoryRoot, connectorDirectory string) error {
+	pythonDirectory := path.Join(connectorDirectory, "python")
+	pythonRoot := filepath.Join(repositoryRoot, filepath.FromSlash(pythonDirectory))
+	if _, err := os.Lstat(pythonRoot); os.IsNotExist(err) {
+		return nil
+	} else if err != nil {
+		return fmt.Errorf("inspect connector Python package %s: %w", pythonDirectory, err)
+	}
+	if err := rejectSymlinkPath(repositoryRoot, pythonDirectory); err != nil {
+		return err
+	}
+	return filepath.WalkDir(pythonRoot, func(filePath string, entry fs.DirEntry, walkErr error) error {
+		if walkErr != nil {
+			return walkErr
+		}
+		if entry.Type()&os.ModeSymlink != 0 {
+			return fmt.Errorf("connector Python package cannot contain symlinks because Python builds keep them: %s", filePath)
+		}
+		// Local tool directories such as .venv are never packaged.
+		if entry.IsDir() && filePath != pythonRoot && (entry.Name() == "node_modules" || strings.HasPrefix(entry.Name(), ".")) {
+			return filepath.SkipDir
+		}
+		return nil
+	})
+}
+
 func requireRegularFile(filePath, description string) error {
 	info, err := os.Lstat(filePath)
 	if err != nil {
@@ -640,12 +670,6 @@ func validateDiscoveredConnectorDirectories(repositoryRoot string, registeredDir
 		if walkErr != nil {
 			return walkErr
 		}
-		if entry.IsDir() && (entry.Name() == "node_modules" || strings.HasPrefix(entry.Name(), ".")) {
-			return filepath.SkipDir
-		}
-		if entry.Type()&os.ModeSymlink != 0 && hasPythonPackageSegment(filePath) {
-			return fmt.Errorf("connector Python package cannot contain symlinks because Python builds keep them: %s", filePath)
-		}
 		if entry.IsDir() || entry.Name() != "connector.yaml" {
 			return nil
 		}
@@ -662,13 +686,6 @@ func validateDiscoveredConnectorDirectories(repositoryRoot string, registeredDir
 		}
 		return nil
 	})
-}
-
-// hasPythonPackageSegment reports whether a connector path lies in a connector's python/ package directory.
-func hasPythonPackageSegment(filePath string) bool {
-	segments := strings.Split(filepath.ToSlash(filePath), "/")
-	connectorsIndex := slices.Index(segments, "connectors")
-	return connectorsIndex >= 0 && slices.Contains(segments[connectorsIndex+1:], "python")
 }
 
 func encodeConnectorCatalog(entries []connectorDirectoryEntry, completedGoTags, completedLanguageTags, pypiPublishedLanguageTags map[string]bool,

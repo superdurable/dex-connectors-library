@@ -17,51 +17,6 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-func TestPythonSharedDataFileReplacesSymlinkWithGeneratedCopy(t *testing.T) {
-	connectorDirectory := filepath.Join(t.TempDir(), "connectors", "example")
-	packageDirectory := filepath.Join(connectorDirectory, "python", "src", "dex_connectors", "example")
-	rustDirectory := filepath.Join(connectorDirectory, "rust", "src")
-	for _, directory := range []string{packageDirectory, rustDirectory} {
-		if err := os.MkdirAll(directory, 0o755); err != nil {
-			t.Fatal(err)
-		}
-	}
-	sharedTable := filepath.Join(connectorDirectory, "table.json")
-	if err := os.WriteFile(sharedTable, []byte("[1]\n"), 0o600); err != nil {
-		t.Fatal(err)
-	}
-	sharedFiles, err := connectorSharedDataFiles(connectorDirectory)
-	if err != nil || len(sharedFiles) != 1 || string(sharedFiles["table.json"]) != "[1]\n" {
-		t.Fatalf("shared data files = %v, %v", sharedFiles, err)
-	}
-	pythonCopy := filepath.Join(packageDirectory, "table.json")
-	rustLink := filepath.Join(rustDirectory, "table.json")
-	for _, link := range []string{pythonCopy, rustLink} {
-		if err := os.Symlink(sharedTable, link); err != nil {
-			t.Fatal(err)
-		}
-	}
-	generated := map[string][]byte{pythonCopy: sharedFiles["table.json"], rustLink: sharedFiles["table.json"]}
-	if err := checkGeneratedFiles(generated); err == nil || !strings.Contains(err.Error(), "must be a regular file: "+pythonCopy) {
-		t.Fatalf("check accepted a Python package symlink: %v", err)
-	}
-	if err := writeGeneratedFiles(generated); err != nil {
-		t.Fatal(err)
-	}
-	if err := checkGeneratedFiles(generated); err != nil {
-		t.Fatal(err)
-	}
-	if info, err := os.Lstat(pythonCopy); err != nil || !info.Mode().IsRegular() {
-		t.Fatalf("Python copy is not a regular file: %v", err)
-	}
-	if info, err := os.Lstat(rustLink); err != nil || info.Mode()&os.ModeSymlink == 0 {
-		t.Fatalf("Rust package link was replaced: %v", err)
-	}
-	if contents, err := os.ReadFile(sharedTable); err != nil || string(contents) != "[1]\n" {
-		t.Fatalf("shared table changed: %q, %v", contents, err)
-	}
-}
-
 func TestPythonRefreshDeclarationUsesDecodedManifest(t *testing.T) {
 	manifestPath := filepath.Join("..", "..", "connectors", "google", "gmail", "connector.yaml")
 	manifest, err := load(manifestPath)
@@ -902,6 +857,26 @@ func TestPythonCodegenPreservesOptionalPointerPresence(t *testing.T) {
 }
 
 func TestPythonGenerateCheckDetectsModelDrift(t *testing.T) {
+	_, manifestPath, packageDirectory := writePythonGenerationFixture(t)
+	if err := generate([]string{"--lang", "python", manifestPath}); err != nil {
+		t.Fatal(err)
+	}
+	if err := generate([]string{"--check", "--lang", "python", manifestPath}); err != nil {
+		t.Fatal(err)
+	}
+	modelPath := filepath.Join(packageDirectory, "_generated", "models.py")
+	if err := os.WriteFile(modelPath, []byte("# drift\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := generate([]string{"--lang", "python", "--check", manifestPath}); err == nil || !strings.Contains(err.Error(), "stale") {
+		t.Fatalf("expected Python model drift, got %v", err)
+	}
+}
+
+// writePythonGenerationFixture copies the Bitbucket connector with only its Python package declared.
+// It returns the connector directory, manifest path, and Python import package directory.
+func writePythonGenerationFixture(t *testing.T) (string, string, string) {
+	t.Helper()
 	manifestSource := filepath.Join("..", "..", "connectors", "atlassian", "bitbucket", "connector.yaml")
 	manifestContents, err := os.ReadFile(manifestSource)
 	if err != nil {
@@ -954,18 +929,118 @@ func TestPythonGenerateCheckDetectsModelDrift(t *testing.T) {
 	if err := os.CopyFS(filepath.Join(connectorDirectory, "go"), os.DirFS(filepath.Join(filepath.Dir(manifestSource), "go"))); err != nil {
 		t.Fatal(err)
 	}
-	if err := generate([]string{"--lang", "python", manifestPath}); err != nil {
+	return connectorDirectory, manifestPath, packageDirectory
+}
+
+func TestPythonGenerateOwnsSharedDataCopiesFromConnectorRoot(t *testing.T) {
+	connectorDirectory, _, packageDirectory := writePythonGenerationFixture(t)
+	writeFixtureFile(t, filepath.Join(connectorDirectory, "table.json"), "[1]\n")
+	// A root file with a reserved package name must not replace the package's own metadata.
+	writeFixtureFile(t, filepath.Join(connectorDirectory, "dex-connector.json"), "{}\n")
+	packageMetadata := filepath.Join(packageDirectory, "dex-connector.json")
+	writeFixtureFile(t, packageMetadata, "{\"connectorId\":\"bitbucket\"}\n")
+	t.Chdir(connectorDirectory)
+
+	if err := generate([]string{"--lang", "python", "connector.yaml"}); err != nil {
 		t.Fatal(err)
 	}
-	if err := generate([]string{"--check", "--lang", "python", manifestPath}); err != nil {
+	if err := generate([]string{"--check", "--lang", "python", "connector.yaml"}); err != nil {
 		t.Fatal(err)
 	}
-	modelPath := filepath.Join(packageDirectory, "_generated", "models.py")
-	if err := os.WriteFile(modelPath, []byte("# drift\n"), 0o644); err != nil {
+	dataDirectory := filepath.Join(packageDirectory, "_generated", "data")
+	for name, expected := range map[string]string{"table.json": "[1]\n", "dex-connector.json": "{}\n"} {
+		if contents, err := os.ReadFile(filepath.Join(dataDirectory, name)); err != nil || string(contents) != expected {
+			t.Fatalf("generated copy %s = %q, %v", name, contents, err)
+		}
+	}
+	if contents, err := os.ReadFile(packageMetadata); err != nil || string(contents) != "{\"connectorId\":\"bitbucket\"}\n" {
+		t.Fatalf("package metadata changed: %q, %v", contents, err)
+	}
+
+	if err := os.Remove(filepath.Join(connectorDirectory, "table.json")); err != nil {
 		t.Fatal(err)
 	}
-	if err := generate([]string{"--lang", "python", "--check", manifestPath}); err == nil || !strings.Contains(err.Error(), "stale") {
-		t.Fatalf("expected Python model drift, got %v", err)
+	orphan := filepath.Join("python", "src", "dex_connectors", "atlassian_bitbucket", "_generated", "data", "table.json")
+	if err := generate([]string{"--check", "--lang", "python", "connector.yaml"}); err == nil || !strings.Contains(err.Error(), "stale: "+orphan) {
+		t.Fatalf("expected orphaned copy to be stale, got %v", err)
+	}
+	if err := generate([]string{"--lang", "python", "connector.yaml"}); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := os.Lstat(orphan); !os.IsNotExist(err) {
+		t.Fatalf("orphaned copy was not removed: %v", err)
+	}
+	if err := generate([]string{"--check", "--lang", "python", "connector.yaml"}); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestPythonGenerateRejectsPackageSymlinksFromConnectorRoot(t *testing.T) {
+	for _, test := range []struct {
+		name       string
+		linkPath   string
+		linkTarget string
+	}{
+		{name: "generated copy", linkPath: "_generated/data/table.json", linkTarget: "../../../../../../table.json"},
+		{name: "unowned file", linkPath: "other.json", linkTarget: "../../../../table.json"},
+		{name: "parent directory", linkPath: "_generated/data", linkTarget: "outside"},
+	} {
+		t.Run(test.name, func(t *testing.T) {
+			connectorDirectory, _, packageDirectory := writePythonGenerationFixture(t)
+			writeFixtureFile(t, filepath.Join(connectorDirectory, "table.json"), "[1]\n")
+			// The full generation entry point resolves the connector through the catalog.
+			writeFixtureFile(t, filepath.Join(connectorDirectory, "..", "..", "..", "catalog.yaml"),
+				"apiVersion: connectors.dex.dev/catalog-source/v1alpha1\nkind: ConnectorCatalogSource\ndirectories:\n  - connectors/atlassian/bitbucket\n")
+			scenarios, err := os.ReadFile(filepath.Join("..", "..", "conformance", "connectors", "atlassian", "bitbucket", "scenarios.json"))
+			if err != nil {
+				t.Fatal(err)
+			}
+			writeFixtureFile(t, filepath.Join(connectorDirectory, "..", "..", "..", "conformance", "connectors", "atlassian", "bitbucket", "scenarios.json"), string(scenarios))
+			t.Chdir(connectorDirectory)
+			if err := generate([]string{"--lang", "python", "connector.yaml"}); err != nil {
+				t.Fatal(err)
+			}
+			linkPath := filepath.Join(packageDirectory, filepath.FromSlash(test.linkPath))
+			if err := os.RemoveAll(linkPath); err != nil {
+				t.Fatal(err)
+			}
+			target := test.linkTarget
+			if test.name == "parent directory" {
+				target = filepath.Join(t.TempDir(), "outside")
+				if err := os.MkdirAll(target, 0o755); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := os.Symlink(target, linkPath); err != nil {
+				t.Fatal(err)
+			}
+			for _, arguments := range [][]string{
+				{"--check", "--lang", "python", "connector.yaml"},
+				{"--lang", "python", "connector.yaml"},
+				{"--check", "connector.yaml"},
+			} {
+				err := generate(arguments)
+				if err == nil || !strings.Contains(err.Error(), "connector Python package cannot contain symlinks") {
+					t.Fatalf("generate %v accepted a Python package symlink: %v", arguments, err)
+				}
+			}
+			if test.name == "parent directory" {
+				entries, err := os.ReadDir(target)
+				if err != nil || len(entries) != 0 {
+					t.Fatalf("generation wrote through a directory symlink: %v, %v", entries, err)
+				}
+			}
+		})
+	}
+}
+
+func writeFixtureFile(t *testing.T, path, contents string) {
+	t.Helper()
+	if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(path, []byte(contents), 0o644); err != nil {
+		t.Fatal(err)
 	}
 }
 

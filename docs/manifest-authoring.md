@@ -107,9 +107,12 @@ accepts exactly three field forms; generation rejects it elsewhere:
 - a `json.RawMessage`, when the provider distinguishes omission from explicit
   JSON null.
 
-The generated Python field defaults to `None`, which omits the key. Python
-constructors preserve an explicitly empty tuple, an empty object, or JSON null
-through the Dex codec and provider request.
+An omitted argument omits the key, but the default differs by form. A slice or
+map field defaults to `None`, and an explicitly empty tuple or empty mapping
+stays present. A `json.RawMessage` field defaults to the internal
+`_ABSENT_JSON` marker, so passing `None` explicitly emits JSON null. Python
+constructors preserve these distinctions through the Dex codec and provider
+request.
 
 Preserve historical Python constructors and mock names
 through hand-written facade modules when they differ from the canonical

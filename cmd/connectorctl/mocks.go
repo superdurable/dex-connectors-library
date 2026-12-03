@@ -291,12 +291,6 @@ func writeGeneratedFiles(files map[string][]byte) error {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			return fmt.Errorf("create %s: %w", filepath.Dir(path), err)
 		}
-		// Python builds keep symlinks, so a Python package file replaces one instead of writing through it.
-		if info, err := os.Lstat(path); err == nil && info.Mode()&os.ModeSymlink != 0 && hasPythonPackageSegment(path) {
-			if err := os.Remove(path); err != nil {
-				return fmt.Errorf("replace symlink %s: %w", path, err)
-			}
-		}
 		if err := os.WriteFile(path, contents, 0o644); err != nil {
 			return fmt.Errorf("write %s: %w", path, err)
 		}
@@ -306,9 +300,6 @@ func writeGeneratedFiles(files map[string][]byte) error {
 
 func checkGeneratedFiles(files map[string][]byte) error {
 	for path, generated := range files {
-		if info, err := os.Lstat(path); err == nil && !info.Mode().IsRegular() && hasPythonPackageSegment(path) {
-			return fmt.Errorf("generated Python package file must be a regular file: %s", path)
-		}
 		current, err := os.ReadFile(path)
 		if err != nil {
 			return fmt.Errorf("generated file is missing: %s", path)

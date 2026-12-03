@@ -2498,7 +2498,9 @@ def _same_folded_text(left: str, right: str) -> bool:
 @functools.cache
 def _simple_fold_map() -> dict[int, str]:
     classes: list[str] = json.loads(
-        resources.files("dex_connectors.resend").joinpath("unicode-simple-fold.json").read_bytes()
+        resources.files("dex_connectors.resend")
+        .joinpath("_generated", "data", "unicode-simple-fold.json")
+        .read_bytes()
     )
     return {ord(character): group[0] for group in classes for character in group}
 

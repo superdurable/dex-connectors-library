@@ -79,6 +79,16 @@ func generatedPythonFiles(manifestPath string, manifest schema.Manifest, goPacka
 	if err != nil {
 		return nil, err
 	}
+	repositoryRoot, err := filepath.Abs(filepath.Dir(manifestPath))
+	if err != nil {
+		return nil, err
+	}
+	for range strings.Split(connectorDirectory, "/") {
+		repositoryRoot = filepath.Dir(repositoryRoot)
+	}
+	if err := rejectPythonPackageSymlinks(repositoryRoot, connectorDirectory); err != nil {
+		return nil, err
+	}
 	packageName := pythonImportPackageName(connectorDirectory)
 	packageDirectory := filepath.Join(filepath.Dir(manifestPath), "python", "src", "dex_connectors", packageName)
 	if _, err := os.Stat(filepath.Join(packageDirectory, "__init__.py")); os.IsNotExist(err) {
@@ -175,14 +185,15 @@ func generatedPythonFiles(manifestPath string, manifest schema.Manifest, goPacka
 		return nil, err
 	}
 	for name, contents := range sharedDataFiles {
-		files[filepath.Join(packageDirectory, name)] = contents
+		files[filepath.Join(packageDirectory, pythonGeneratedDataDirectory, name)] = contents
 	}
 	return files, nil
 }
 
-// connectorSharedDataFiles reads the JSON data files at the connector root that every language package embeds.
-// Python packages receive generated copies because Python builds keep symlinks, and the built wheel would lack
-// the data; the other package builds resolve a symlink to its content.
+// pythonGeneratedDataDirectory is generator-owned, so any file it holds that generation did not produce is stale.
+var pythonGeneratedDataDirectory = filepath.Join("_generated", "data")
+
+// Copy shared JSON because Python builds preserve symlinks.
 func connectorSharedDataFiles(connectorPath string) (map[string][]byte, error) {
 	entries, err := os.ReadDir(connectorPath)
 	if err != nil {
@@ -277,7 +288,8 @@ func stalePythonFiles(manifestPath string, generated map[string][]byte) ([]strin
 	if err != nil {
 		return nil, err
 	}
-	packageDirectory := filepath.Join(filepath.Dir(manifestPath), "python", "src", "dex_connectors", pythonImportPackageName(connectorDirectory), "_generated")
+	importPackageDirectory := filepath.Join(filepath.Dir(manifestPath), "python", "src", "dex_connectors", pythonImportPackageName(connectorDirectory))
+	packageDirectory := filepath.Join(importPackageDirectory, "_generated")
 	entries, err := os.ReadDir(packageDirectory)
 	if os.IsNotExist(err) {
 		return nil, nil
@@ -291,6 +303,17 @@ func stalePythonFiles(manifestPath string, generated map[string][]byte) ([]strin
 			continue
 		}
 		path := filepath.Join(packageDirectory, entry.Name())
+		if _, expected := generated[path]; !expected {
+			stale = append(stale, path)
+		}
+	}
+	dataDirectory := filepath.Join(importPackageDirectory, pythonGeneratedDataDirectory)
+	dataEntries, err := os.ReadDir(dataDirectory)
+	if err != nil && !os.IsNotExist(err) {
+		return nil, fmt.Errorf("read generated Python data: %w", err)
+	}
+	for _, entry := range dataEntries {
+		path := filepath.Join(dataDirectory, entry.Name())
 		if _, expected := generated[path]; !expected {
 			stale = append(stale, path)
 		}
