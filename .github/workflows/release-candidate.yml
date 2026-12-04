@@ -309,11 +309,11 @@ jobs:
           npm ci --prefix "${COMPONENT_PATH}"
           npm run typecheck --prefix "${COMPONENT_PATH}"
           npm run lint --prefix "${COMPONENT_PATH}"
-          npm test --prefix "${COMPONENT_PATH}"
           npm version --prefix "${COMPONENT_PATH}" --no-git-tag-version "${CANDIDATE_VERSION#v}"
           python3 script/release/component_release.py stamp-language-candidate-manifest \
             --component-path "${COMPONENT_PATH}" --language typescript --version "${CANDIDATE_VERSION}"
           npm run build --prefix "${COMPONENT_PATH}"
+          npm test --prefix "${COMPONENT_PATH}"
           mkdir -p "${RUNNER_TEMP}/language-dist"
           npm pack "./${COMPONENT_PATH}" --pack-destination "${RUNNER_TEMP}/language-dist"
       - name: Test and build Java candidate

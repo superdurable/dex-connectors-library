@@ -579,8 +579,8 @@ jobs:
           npm ci --prefix "${COMPONENT_PATH}"
           npm run typecheck --prefix "${COMPONENT_PATH}"
           npm run lint --prefix "${COMPONENT_PATH}"
-          npm test --prefix "${COMPONENT_PATH}"
           npm run build --prefix "${COMPONENT_PATH}"
+          npm test --prefix "${COMPONENT_PATH}"
           mkdir -p "${RUNNER_TEMP}/language-work/dist"
           npm pack "./${COMPONENT_PATH}" --pack-destination "${RUNNER_TEMP}/language-work/dist"
       - name: Test and build Java package
